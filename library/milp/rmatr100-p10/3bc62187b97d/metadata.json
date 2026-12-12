@@ -1,0 +1,130 @@
+{
+  "id": "rmatr100-p10/3bc62187b97d",
+  "family_id": "rmatr100-p10",
+  "version": "3bc62187b97d",
+  "collection": "milp",
+  "title": "p-median problem with square cost matrices",
+  "miplib_instance": "rmatr100-p10",
+  "description": "Generate new instances of the optimization problem behind MIPLIB instance rmatr100-p10 (p-median problem with square cost matrices). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+  "formulation_summary": "Choose exactly p sites. Each client pays the cost of its cheapest open site. Use the paper's truncated pseudo-Boolean formulation and its nested-prefix linearization, equations (9), (10) and (20). For client j, let a(j,k) be the site at rank k in increasing service cost, d(j,k) its cost, and L=n\u2212p. Ranks start at 1. Write h(j,1)=y[a(j,1)] and h(j,k)=z[j,k] for 2\u2264k\u2264L. A client pays its minimum cost plus one successive cost increment for each cheapest-site prefix that is entirely closed. At the default n=100, p=10, the model has 100 binary variables, 8,900 continuous variables and 8,901 rows.",
+  "problem_class": "network_and_location",
+  "tags": [],
+  "created_utc": "2026-12-12T21:01:13.361977+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "3bc62187b97dcacefab25b6d8cabd89eca3dcb0a3b0d59127d3e161148f16fad",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "n",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of candidate sites and, independently of the openings, the equal number of clients.",
+      "default": 72,
+      "minimum": 10,
+      "maximum": 800,
+      "adjustable": true
+    },
+    {
+      "name": "open_percent",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Opening budget as a percentage of sites. Set p=ceil(n\u00b7open_percent/100).",
+      "default": 16,
+      "minimum": 1,
+      "maximum": 40,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "n": 100,
+      "open_percent": 10
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "ok",
+    "fidelity": {
+      "structure_score": 0.9922,
+      "label": "close"
+    },
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 9000,
+        "constraints": 8901,
+        "nonzeros": 26800,
+        "integer_variables": 100
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+    "relation": "cited",
+    "title": "Complexity evaluation of benchmark instances for the p-median problem",
+    "authors": [
+      "B. Goldengorin",
+      "D. Krushinsky"
+    ],
+    "year": 2011
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "n",
+      "rule": "Convert the profile parameter n to an integer. Use it as both the number of candidate sites and the number of unit-demand clients. Each index runs from 0 through n \u2212 1.",
+      "basis": "parameter",
+      "evidence": "The profile parameter n supplies both matrix dimensions."
+    },
+    {
+      "field": "p",
+      "rule": "Convert open_percent to an integer. Multiply n by open_percent, add 99, and take the integer quotient on division by 100. This gives p = \u2308n \u00d7 open_percent / 100\u2309 sites to open.",
+      "basis": "parameter",
+      "evidence": "The opening budget uses the returned field n and the profile parameter open_percent."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Initialize the pseudorandom generator with seed. Before drawing any costs, sample p distinct site indices uniformly without replacement from 0 through n \u2212 1. For each site i, store 0 under the key y_i if the sample contains i and 1 otherwise. The witness therefore marks exactly n \u2212 p sites closed. The later site relabeling applies only to costs. Every set of p open sites can serve all clients, so the sampled set imposes no condition on the cost entries.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires feasible instances. Uniform sampling is a synthetic choice that supplies a feasible opening decision for every instance."
+    },
+    {
+      "field": "costs",
+      "rule": "Continue with the same pseudorandom generator after the witness draw. Start with offsets 0 through n \u2212 1 in increasing order and fix the first position. When n and the computed p equal the site count and opening budget of rmatr100-p10, uniformly shuffle the multiples of 4 from 0 through n \u2212 1 and take the first p in shuffled order. List the remaining offsets in increasing order, uniformly shuffle that list, and append it. For each prefix length k from 1 through n \u2212 1, test whether adding a shift from 1 through n \u2212 1 modulo n leaves the set of the first k offsets unchanged. If any shift leaves any such set unchanged, discard the proposal and immediately use the first p multiples of 4 in increasing order followed by all remaining offsets in increasing order. In either case on this branch, fix the first p positions. For each client j, add j modulo n to every offset in the resulting template to form its site order. At each length k from 1 through n \u2212 1, record the sets of the first k sites across all columns. Start with clients in increasing index order. Make two sweeps, uniformly shuffling the current client visit order at the start of each sweep. For each visited client, keep its fixed leading positions and its last site in place and uniformly shuffle the sites between them. Reject the proposal if any changed prefix set already occurs in another current column at the same length. On rejection, retain the current column and continue to the next client. On acceptance, replace the old prefix sets in the records and adopt the proposed order before the next visit. Finally, start with site and client labels in increasing order. Uniformly shuffle the site labels, then uniformly shuffle the client labels. Initialize an n \u00d7 n matrix to zero. For each client j and each site i at rank r in its final order, counting from 1, write r at the new row label of i and the new column label of j. Every entry receives a rank, so the minimum cost and each successive increase in every column equal one cost unit.",
+      "basis": "assumed",
+      "evidence": "The cyclic shifts, multiples-of-four template, fallback, fixed positions, two shuffle sweeps, rejection test, and label shuffles are synthetic choices for sampling orders that meet the paper\u2019s conditions. The paper specifies distinct sets of the first k sites across columns through \"internallyvertex-disjoint \u2205 \u2212 {1, . . . ,m}pathsintheHassediagramdefinedonsubsetsof {1, . . . ,m}.\" https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf The paper also describes \"ourcomplexinstanceswithrandomizedpermutationmatricesand\ndifferencesmatricescontainingallunitentries.\" https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf"
+    }
+  ],
+  "data_fidelity": {
+    "objective": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.0,
+      "decades": 0.0
+    },
+    "matrix": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.3324,
+      "decades": 0.0
+    },
+    "rhs": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.9999,
+      "decades": 0.0
+    },
+    "upper_bounds": null
+  },
+  "level": {
+    "level": 2,
+    "reason": "Each client\u2019s site ranking starts from a common order with cyclically shifted site labels. Random shuffles preserve a different set of cheapest sites for each client at every prefix length short of the full list, and the site at rank k costs k units to serve that client."
+  }
+}

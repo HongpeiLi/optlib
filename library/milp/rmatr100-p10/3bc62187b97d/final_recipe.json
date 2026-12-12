@@ -1,0 +1,163 @@
+{
+  "problem": {
+    "title": "p-median problem with square cost matrices",
+    "description": "Generate new instances of the optimization problem behind MIPLIB instance rmatr100-p10 (p-median problem with square cost matrices). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+      "https://miplib2010.zib.de/contrib/submission2010/dmitry_krushinsky/daten_1285755842_Dmitry_Krushinsky.txt"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {},
+    "miplib_instance": "rmatr100-p10"
+  },
+  "specification": {
+    "ready": true,
+    "family": "uncapacitated_p_median",
+    "title": "p-median with square unit-rank service cost matrices",
+    "formulation_summary": "Choose exactly p sites. Each client pays the cost of its cheapest open site. Use the paper's truncated pseudo-Boolean formulation and its nested-prefix linearization, equations (9), (10) and (20). For client j, let a(j,k) be the site at rank k in increasing service cost, d(j,k) its cost, and L=n−p. Ranks start at 1. Write h(j,1)=y[a(j,1)] and h(j,k)=z[j,k] for 2≤k≤L. A client pays its minimum cost plus one successive cost increment for each cheapest-site prefix that is entirely closed. At the default n=100, p=10, the model has 100 binary variables, 8,900 continuous variables and 8,901 rows.",
+    "variables": [
+      {
+        "name": "y",
+        "indices": [
+          "i"
+        ],
+        "type": "binary",
+        "description": "1 if candidate site i is closed and 0 if it is open."
+      },
+      {
+        "name": "z",
+        "indices": [
+          "j",
+          "k"
+        ],
+        "type": "continuous",
+        "description": "For each client j and rank 2≤k≤L, a value in [0,1]. At minimum cost for fixed openings it equals 1 exactly when all of the client's first k sites are closed."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_j d(j,1) + sum_j sum_{k=1..L} (d(j,k+1)−d(j,k)) h(j,k)"
+    },
+    "constraints": [
+      {
+        "name": "cardinality",
+        "indices": [],
+        "expression": "sum_i y[i] = n−p",
+        "optional": false
+      },
+      {
+        "name": "prefix",
+        "indices": [
+          "j",
+          "k"
+        ],
+        "expression": "z[j,k] ≥ h(j,k−1) + y[a(j,k)] − 1, for every client j and 2≤k≤L. The family is empty if L<2.",
+        "optional": true
+      }
+    ],
+    "data_schema": {
+      "n": "Positive integer. There are n candidate sites and n unit-demand clients, each indexed from 0 through n−1.",
+      "p": "Integer from 1 through n giving the required number of open sites.",
+      "costs": "Square matrix. costs[i][j] is the finite nonnegative cost, in service cost units, of serving client j from site i. The generated columns are permutations of 1 through n.",
+      "feasibility_witness": "Flat map containing y_i for every site i. A selected site has value 0. SCIP can complete all continuous variables.",
+      "solution_fields": {
+        "open_sites": "The sole solution field is a length-n binary vector in site order. Decode open_sites[i]=1−y[i] using the rounded binary value. Encode y_i=1−open_sites[i]. The solution's cost is the sum of column minima over open rows."
+      }
+    },
+    "parameter_schema": [
+      {
+        "name": "n",
+        "type": "integer",
+        "default": 100,
+        "minimum": 10,
+        "maximum": 800,
+        "role": "size",
+        "description": "Number of candidate sites and, independently of the openings, the equal number of clients."
+      },
+      {
+        "name": "open_percent",
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 40,
+        "role": "difficulty",
+        "description": "Opening budget as a percentage of sites. Set p=ceil(n·open_percent/100). The default reproduces the reference budget of 10 openings among 100 sites."
+      }
+    ],
+    "data_recipe": [
+      "1. Create n site rows and n client columns. [parameter: n]",
+      "2. Set p=ceil(n·open_percent/100). [parameter: open_percent]",
+      "3. Using the harness-seeded local generator, sample p distinct sites uniformly for the witness before drawing service rankings. Record 0 for those sites and 1 for all others. Every such selection can serve all clients. [assumed: any p sites are feasible under unlimited capacity and finite service costs]",
+      "4. Construct one randomized complete ordering per client. Maintain pairwise distinct unordered prefixes across clients at each rank 1 through n−1. The following two steps specify a bounded sampler for this condition. [source: \"the permutation matrix should correspond to a collection of internally vertex-disjoint ∅ − {1, . . . ,m} paths in the Hasse diagram\" https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf]",
+      "5. Use temporary site labels modulo n. Initialize column j by adding j modulo n to a common ordering of offsets. Ordinarily start with offsets in increasing order. At n=100, p=10, start instead with 0,4,…,36 followed by all unused offsets in increasing order. This fallback has distinct translates at every proper prefix: through offset 36 the occupied arc has length less than half the circle, and subsequent prefixes are consecutive arcs. At that default, propose a randomized replacement template by shuffling the 25 multiples of four, taking ten of them first, then shuffling all unused offsets. Accept the proposal if every nonempty proper prefix differs from each of its nonzero cyclic translates. Otherwise retain the valid fallback. [assumed: the default template gives a provable fractional relaxation gap while allowing randomized service preferences]",
+      "6. Visit columns in shuffled order for two sweeps. For each column propose a uniform shuffle of its interior, holding its first and last sites fixed. At the default hold its first ten sites in order and its last site fixed. Accept a replacement exactly when none of its proper prefix sets occurs in another current column at the same rank. Use per-rank sets of integer bit masks for these checks. A collision retains the current legal order and the sweep continues. Finally apply independent random permutations to the site labels and the client labels. [assumed: bounded whole-column moves diversify overlapping preferences while preserving every disjoint-path condition for every seed]",
+      "7. Assign costs[a(j,k)][j]=k at every rank k=1,…,n. The first cost and each successive cost difference are one. The cost matrix records the complete sampled rankings. [source: \"our complex instances with randomized permutation matrices and differences matrices containing all unit entries\" https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf]"
+    ],
+    "boundary_conditions": [
+      "This is a static decision. Every client has one unit of demand and every open site can serve any number of clients. Each column contributes exactly one cheapest-open-site cost.",
+      "The first-rank closure indicator is the corresponding site variable. The recurrence forces a value of 1 along an entirely closed prefix. After the first opening, setting all later indicators to 0 is feasible and minimizes their positive costs.",
+      "Exactly L sites are closed, so every prefix of length L+1 contains an open site. This justifies truncation without imposing a terminal value on h(j,L). For L=0 the objective is the sum of first-rank costs."
+    ],
+    "assumptions": {
+      "source_supported": "The paper defines the objective in equation (3), gives the closure convention and cardinality in equations (8)–(10), and develops the nested linearization in equation (20). Section 6 uses randomized orderings and unit differences for its computational comparison. The submitter identifies square matrices and p-truncation for the rmatr instances.",
+      "user_specified": "Use square synthetic instances, preserve every proper-prefix distinctness condition, keep all instances feasible, and target an incumbent and branching beyond the root at default settings.",
+      "synthetic_data": "The rankings, site and client labels, and feasible opening witness are generated. The incidence between ranked sites and clients determines the MILP rows.",
+      "inferred_model": "The bounded sampler and default rank structure are construction choices. At the default, y[i]=0.9 and h(j,k)=max(0,1−k/10) give an LP solution of cost 550. For any ten openings, at least 100−10k clients have a closed prefix at rank k≤9 because each site appears exactly k times among those prefixes. At rank ten, each client's prefix lies within its own residue class modulo four before relabeling. Some class of 25 sites has at most two openings, which together can hit at most 20 of its 25 client prefixes. Thus every integer solution costs at least 555. This gap holds for every default seed."
+    },
+    "evidence_links": [
+      "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+      "https://miplib2010.zib.de/contrib/submission2010/dmitry_krushinsky/daten_1285755842_Dmitry_Krushinsky.txt",
+      "https://miplib.zib.de/instance_details_rmatr100-p10.html"
+    ],
+    "limitations": [
+      "The gap bound applies before solver cuts. SCIP incumbent timing and branching after root cuts remain unmeasured for this sampler.",
+      "The specification preserves the objective for every feasible opening vector. It does not reproduce the archived matrix, its objective offset, or its exact preprocessing and row counts."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "n",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of candidate sites and, independently of the openings, the equal number of clients.",
+      "default": 100,
+      "minimum": 10,
+      "maximum": 800,
+      "adjustable": true
+    },
+    {
+      "name": "open_percent",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Opening budget as a percentage of sites. Set p=ceil(n·open_percent/100). The default reproduces the reference budget of 10 openings among 100 sites.",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 40,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "3bc62187b97dcacefab25b6d8cabd89eca3dcb0a3b0d59127d3e161148f16fad",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/rmatr100-p10/3bc62187b97d/config.json --generator library/milp/rmatr100-p10/3bc62187b97d/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

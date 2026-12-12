@@ -1,0 +1,22 @@
+[
+  {
+    "name": "n",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of candidate sites and, independently of the openings, the equal number of clients.",
+    "default": 72,
+    "minimum": 10,
+    "maximum": 800,
+    "adjustable": true
+  },
+  {
+    "name": "open_percent",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Opening budget as a percentage of sites. Set p=ceil(n\u00b7open_percent/100).",
+    "default": 16,
+    "minimum": 1,
+    "maximum": 40,
+    "adjustable": true
+  }
+]

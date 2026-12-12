@@ -1,0 +1,109 @@
+{
+  "generator_sha256": "3bc62187b97dcacefab25b6d8cabd89eca3dcb0a3b0d59127d3e161148f16fad",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:03:43+00:00",
+  "title": "Median facility location with a square cost matrix",
+  "summary": "There are as many candidate sites in $I$ as clients in $J$, and each site can serve any number of clients. Each client $j$ pays its rank cost $d_{j,k}=k$ when served by its $k$th choice $a_{j,k}$. Choose exactly $L$ sites to close so that the total cost of serving each client from its cheapest open site is as low as possible.",
+  "formulation_summary": "A binary variable marks each closed site, and a single cardinality equation fixes how many sites close. Each client contributes a base cost of one and pays one extra unit for each successive prefix of its ranking in which every site is closed. Continuous variables track these prefixes from the second rank through the number of closed sites. At the default size, the model has 100 binary variables, 8,900 continuous variables and 8,901 rows.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{j in J} d(j,1) + sum_{j in J} sum_{k=1..L} (d(j,k+1) - d(j,k)) * h(j,k)"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "i"
+      ],
+      "type": "binary",
+      "description": "For each site i in I, y[i] is 1 if the site is closed and 0 if it is open."
+    },
+    {
+      "name": "z",
+      "indices": [
+        "j",
+        "k"
+      ],
+      "type": "continuous",
+      "description": "For each client j in J and rank k from 2 through L, z[j,k] lies in [0,1]. At minimum cost for fixed openings, it equals 1 if all of the client's first k sites are closed and 0 otherwise."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "cardinality",
+      "indices": [],
+      "expression": "sum_{i in I} y[i] = L",
+      "optional": false
+    },
+    {
+      "name": "prefix",
+      "indices": [
+        "j",
+        "k"
+      ],
+      "expression": "z[j,k] >= h(j,k-1) + y[a(j,k)] - 1 for j in J and k = 2..L",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Use the integer parameter n, from 10 through 800 with default 100, for both the number of candidate sites and the number of unit-demand clients. Let I and J be the site and client index sets, each numbered from 0 through n-1. The integer parameter open_percent ranges from 1 through 40 with default 10. Set the number of openings to p = ceil(n * open_percent / 100) and the number of closures to L = n - p. 2. 2. Construct a common ordering of site offsets from 0 through n-1. Use increasing order except when n = 100 and p = 10. In that case, use the seeded random generator to draw ten distinct offsets in uniform random order from the 25 multiples of four, then append all remaining offsets in uniform random order. Accept this ordering if every nonempty proper prefix, viewed as a set, differs from each of its nonzero cyclic shifts modulo n. If the test fails, use 0, 4, ..., 36 followed by all unused offsets in increasing order. 3. 3. Give client j an initial site ranking by adding j modulo n to every offset in the common ordering. Make two sweeps through the clients, shuffling their visit order uniformly before each sweep. On each visit, keep the first and last sites fixed, except that when n = 100 and p = 10, keep the first ten sites and the last site fixed. Uniformly shuffle the sites between the fixed positions. Accept the proposed ranking only if, at every rank from 1 through n-1, its prefix set differs from the current prefix set of every other client at that rank. Otherwise retain the client's current ranking. 4. 4. Apply independent uniform permutations to the site and client labels. Let a(j,k) be the site at rank k in client j's resulting ranking, with ranks starting at 1. Set costs[a(j,k)][j] = k for k from 1 through n. Each column of the synthetic square cost matrix thus contains every integer from 1 through n exactly once. 5. 5. Let d(j,k) = costs[a(j,k)][j]. Each base cost d(j,1) and each successive difference d(j,k+1) - d(j,k) equals one. In the expressions, h(j,1) denotes y[a(j,1)] and h(j,k) denotes z[j,k] for k from 2 through L. Only prefixes through rank L enter the model because at least one of the first L+1 sites must be open.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{j \\in J} \\left[d_{j,1} + \\left(d_{j,2}-d_{j,1}\\right)y_{a_{j,1}} + \\sum_{k \\in \\{2,\\ldots,L\\}} \\left(d_{j,k+1}-d_{j,k}\\right)z_{j,k}\\right]",
+    "variables": {
+      "y": {
+        "symbol": "y_{i}",
+        "domain": "y_{i} \\in \\{0,1\\}",
+        "forall": "i \\in I"
+      },
+      "z": {
+        "symbol": "z_{j,k}",
+        "domain": "0 \\le z_{j,k} \\le 1",
+        "forall": "j \\in J,\\ k \\in \\{2,\\ldots,L\\}"
+      }
+    },
+    "constraints": {
+      "cardinality": {
+        "rows": [
+          "\\sum_{i \\in I} y_{i} = L"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "prefix": {
+        "rows": [
+          "z_{j,k} \\ge y_{a_{j,k}} - 1 + \\begin{cases} y_{a_{j,1}} & k=2 \\\\ z_{j,k-1} & k \\ge 3 \\end{cases}"
+        ],
+        "forall": "j \\in J,\\ k \\in \\{2,\\ldots,L\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "J",
+        "meaning": "Clients numbered from 0 through n minus one",
+        "field": "n"
+      },
+      {
+        "symbol": "d_{j,k}",
+        "meaning": "Cost of the site ranked kth by client j",
+        "field": "costs"
+      },
+      {
+        "symbol": "a_{j,k}",
+        "meaning": "Site ranked kth when client j's cost column is sorted in increasing order",
+        "field": ""
+      },
+      {
+        "symbol": "L",
+        "meaning": "Number of sites to close, computed as n minus p",
+        "field": ""
+      },
+      {
+        "symbol": "I",
+        "meaning": "Candidate sites numbered from 0 through n minus one",
+        "field": "n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "research_plan": {
+    "queries": [
+      "p-median facility selection demand assignment square cost matrices Krushinsky",
+      "rmatr100-p10 p-median test instance generation cost matrix Krushinsky",
+      "Central Facilities Location ReVelle"
+    ],
+    "candidate_urls": [
+      "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+      "https://miplib2010.zib.de/contrib/submission2010/dmitry_krushinsky/daten_1285755842_Dmitry_Krushinsky.txt"
+    ],
+    "rationale": "Start with the two supplied documents and the publication cited by MIPLIB. Look for what the matrix rows and columns represent, how assignment costs enter the objective, and which assignments are permitted after choosing p facilities. The second query targets the benchmark generation rules, especially whether costs are symmetric, obey the triangle inequality, or have a fixed diagonal. A square matrix alone implies none of those properties. The ReVelle paper is a fallback for the classical formulation. Record any undocumented cost-generation choices as synthetic assumptions and treat SCIP root-node behavior as a separate user requirement to verify."
+  },
+  "search_results": [
+    {
+      "query": "p-median facility selection demand assignment square cost matrices Krushinsky",
+      "results": []
+    },
+    {
+      "query": "rmatr100-p10 p-median test instance generation cost matrix Krushinsky",
+      "results": []
+    },
+    {
+      "query": "Central Facilities Location ReVelle",
+      "results": [
+        {
+          "title": "Central Facilities Location",
+          "year": 2010,
+          "doi": "https://doi.org/10.1111/J.1538-4632.1970.TB00142.X",
+          "urls": [],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "Central Facilities Location under an Investment Constraint",
+          "year": 2010,
+          "doi": "https://doi.org/10.1111/J.1538-4632.1970.TB00864.X",
+          "urls": [],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "Modeling future power plant location patterns. Final report. [Forecasts of power plant siting possibilities in mid-Atlantic and central regions in year 2000]",
+          "year": 1979,
+          "doi": "https://doi.org/10.2172/6019900",
+          "urls": [
+            "https://www.osti.gov/servlets/purl/6019900"
+          ],
+          "index": "semantic_scholar"
+        }
+      ]
+    },
+    {
+      "query": "Complexity evaluation of benchmark instances for the p-median problem Goldengorin",
+      "reference": "GoldengorinKrushinsky2011",
+      "results": [
+        {
+          "title": "Complexity evaluation of benchmark instances for the p-median problem",
+          "year": 2011,
+          "doi": "https://doi.org/10.1016/j.mcm.2010.12.047",
+          "urls": [
+            "https://doi.org/10.1016/j.mcm.2010.12.047"
+          ],
+          "index": "semantic_scholar"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "key": "GoldengorinKrushinsky2011",
+      "title": "Complexity evaluation of benchmark instances for the p-median problem",
+      "author": "B. Goldengorin and D. Krushinsky",
+      "year": "2011",
+      "candidates": [
+        "https://doi.org/10.1016/j.mcm.2010.12.047"
+      ]
+    }
+  ],
+  "open_copies": [
+    {
+      "doi": "10.1016/j.mcm.2010.12.047",
+      "urls": [
+        "https://research.rug.nl/en/publications/fc8c8498-77da-442e-9c60-a477a21b07da"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "query": "p-median facility selection demand assignment square cost matrices Krushinsky",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=p-median+facility+selection+demand+assignment+square+cost+matrices+Krushinsky&per_page=5&select=display_name%2Cdoi%2C"
+    },
+    {
+      "query": "p-median facility selection demand assignment square cost matrices Krushinsky",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/p-median%20facility%20selection%20demand%20assignment%20s"
+    },
+    {
+      "query": "rmatr100-p10 p-median test instance generation cost matrix Krushinsky",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=rmatr100-p10+p-median+test+instance+generation+cost+matrix+Krushinsky&per_page=5&select=display_name%2Cdoi%2Cpublicat"
+    },
+    {
+      "query": "rmatr100-p10 p-median test instance generation cost matrix Krushinsky",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=rmatr100-p10+p-median+test+instance+generation+cost+matrix+Krushinsky&limit=5&fields=title%2Cyear%2CexternalIds%"
+    },
+    {
+      "query": "rmatr100-p10 p-median test instance generation cost matrix Krushinsky",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/rmatr100-p10%20p-median%20test%20instance%20generation%20"
+    },
+    {
+      "query": "Central Facilities Location ReVelle",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Central+Facilities+Location+ReVelle&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access%2Cbest_oa_l"
+    },
+    {
+      "query": "Central Facilities Location ReVelle",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Central%20Facilities%20Location%20ReVelle/rows/5 (Caused "
+    },
+    {
+      "query": "Complexity evaluation of benchmark instances for the p-median problem Goldengorin",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22Complexity+evaluation+of+benchmark+instances+for+the+p-median+problem%22&per_page=5&select=display_name%2Cdoi%2Cpu"
+    },
+    {
+      "query": "Complexity evaluation of benchmark instances for the p-median problem Goldengorin",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Complexity%20evaluation%20of%20benchmark%20instances%20fo"
+    },
+    {
+      "url": "https://research.rug.nl/en/publications/fc8c8498-77da-442e-9c60-a477a21b07da",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://research.rug.nl/en/publications/fc8c8498-77da-442e-9c60-a477a21b07da"
+    },
+    {
+      "url": "https://doi.org/10.1016/j.mcm.2010.12.047",
+      "error": "ValueError",
+      "reason": "Source has insufficient extractable text"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

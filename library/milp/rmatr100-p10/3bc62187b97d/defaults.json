@@ -1,0 +1,473 @@
+{
+  "generator_sha256": "3bc62187b97dcacefab25b6d8cabd89eca3dcb0a3b0d59127d3e161148f16fad",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:09:27+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "n": 100,
+    "open_percent": 10
+  },
+  "chosen": {
+    "set": {
+      "n": 72,
+      "open_percent": 16
+    },
+    "variables": 4320,
+    "constraints": 4249,
+    "median_seconds": 15.78,
+    "seconds": [
+      9.47,
+      15.78,
+      17.25
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9000,
+          "constraints": 8901,
+          "build_seconds": 0.2,
+          "status": "time_limit",
+          "seconds": 120.002571,
+          "objective": 668.0,
+          "dual_bound": 552.9682466652145,
+          "gap": 0.20802596537596424,
+          "nodes": 94
+        },
+        {
+          "seed": 2,
+          "variables": 9000,
+          "constraints": 8901,
+          "build_seconds": 0.19,
+          "status": "time_limit",
+          "seconds": 120.000723,
+          "objective": 668.0,
+          "dual_bound": 553.7265053465372,
+          "gap": 0.20637172602374754,
+          "nodes": 97
+        },
+        {
+          "seed": 3,
+          "variables": 9000,
+          "constraints": 8901,
+          "build_seconds": 0.19,
+          "status": "time_limit",
+          "seconds": 120.000752,
+          "objective": 700.0,
+          "dual_bound": 552.8868475060068,
+          "gap": 0.2660818450603401,
+          "nodes": 75
+        }
+      ],
+      "variables": 9000,
+      "constraints": 8901,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "n": 36,
+        "open_percent": 16
+      },
+      "rationale": "With six openings, the LP can assign one-sixth of an opening to every site and eliminate every penalty for a closed prefix of length six or more, while an integer solution must choose six sites that cover overlapping client preferences.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1080,
+          "constraints": 1045,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.819149,
+          "objective": 110.0,
+          "dual_bound": 110.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1080,
+          "constraints": 1045,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.831437,
+          "objective": 113.0,
+          "dual_bound": 113.0,
+          "gap": 0.0,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 1080,
+          "constraints": 1045,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.719677,
+          "objective": 107.99999943046386,
+          "dual_bound": 107.99999943046386,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 1080,
+      "constraints": 1045,
+      "seconds": [
+        0.82,
+        0.83,
+        0.72
+      ],
+      "median_seconds": 0.82,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 48,
+        "open_percent": 16
+      },
+      "rationale": "Eight openings preserve the same fractional bound, while the solver must choose a single set of eight sites that appears early in the rankings of 48 clients.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1920,
+          "constraints": 1873,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 3.446398,
+          "objective": 147.0,
+          "dual_bound": 147.0,
+          "gap": 0.0,
+          "nodes": 32
+        },
+        {
+          "seed": 2,
+          "variables": 1920,
+          "constraints": 1873,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 3.794963,
+          "objective": 157.0,
+          "dual_bound": 157.0,
+          "gap": 0.0,
+          "nodes": 16
+        },
+        {
+          "seed": 3,
+          "variables": 1920,
+          "constraints": 1873,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 2.446833,
+          "objective": 147.0,
+          "dual_bound": 147.0,
+          "gap": 0.0,
+          "nodes": 5
+        }
+      ],
+      "variables": 1920,
+      "constraints": 1873,
+      "seconds": [
+        3.45,
+        3.79,
+        2.45
+      ],
+      "median_seconds": 3.45,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 60,
+        "open_percent": 16
+      },
+      "rationale": "With ten openings, every integer solution serves exactly ten clients at rank one, so the solver must distinguish competing site sets entirely through their coverage of later ranks.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3000,
+          "constraints": 2941,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 13.015199,
+          "objective": 196.0,
+          "dual_bound": 196.0,
+          "gap": 0.0,
+          "nodes": 121
+        },
+        {
+          "seed": 2,
+          "variables": 3000,
+          "constraints": 2941,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 6.339009,
+          "objective": 188.0,
+          "dual_bound": 188.0,
+          "gap": 0.0,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 3000,
+          "constraints": 2941,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 6.5539629999999995,
+          "objective": 185.0,
+          "dual_bound": 185.0,
+          "gap": 0.0,
+          "nodes": 13
+        }
+      ],
+      "variables": 3000,
+      "constraints": 2941,
+      "seconds": [
+        13.02,
+        6.34,
+        6.55
+      ],
+      "median_seconds": 6.55,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 60,
+        "open_percent": 20
+      },
+      "rationale": "With 12 openings, the uniform LP solution pays zero penalty on every five-site prefix, while an integer solution must hit all 60 of those overlapping prefixes with the same 12 sites to match that part of the bound.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2880,
+          "constraints": 2821,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 2.408489,
+          "objective": 152.0,
+          "dual_bound": 152.0,
+          "gap": 0.0,
+          "nodes": 3
+        },
+        {
+          "seed": 2,
+          "variables": 2880,
+          "constraints": 2821,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 2.929876,
+          "objective": 157.0,
+          "dual_bound": 157.0,
+          "gap": 0.0,
+          "nodes": 26
+        },
+        {
+          "seed": 3,
+          "variables": 2880,
+          "constraints": 2821,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 3.408732,
+          "objective": 159.0,
+          "dual_bound": 159.0,
+          "gap": 0.0,
+          "nodes": 16
+        }
+      ],
+      "variables": 2880,
+      "constraints": 2821,
+      "seconds": [
+        2.41,
+        2.93,
+        3.41
+      ],
+      "median_seconds": 2.93,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 63,
+        "open_percent": 14
+      },
+      "rationale": "Every choice of nine open sites serves exactly nine clients at rank one, so SCIP must distinguish choices by their coverage of later ranks, where the uniform LP solution already pays zero penalty from rank seven onward.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3402,
+          "constraints": 3340,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 5.679019,
+          "objective": 210.99999999999997,
+          "dual_bound": 210.99999999999997,
+          "gap": 0.0,
+          "nodes": 7
+        },
+        {
+          "seed": 2,
+          "variables": 3402,
+          "constraints": 3340,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 3.866455,
+          "objective": 216.0,
+          "dual_bound": 216.0,
+          "gap": 0.0,
+          "nodes": 3
+        },
+        {
+          "seed": 3,
+          "variables": 3402,
+          "constraints": 3340,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 6.709112,
+          "objective": 222.0,
+          "dual_bound": 222.0,
+          "gap": 0.0,
+          "nodes": 7
+        }
+      ],
+      "variables": 3402,
+      "constraints": 3340,
+      "seconds": [
+        5.68,
+        3.87,
+        6.71
+      ],
+      "median_seconds": 5.68,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 66,
+        "open_percent": 16
+      },
+      "rationale": "Eleven openings preserve the one-in-six opening ratio of the measured 60-site case, giving the same fractional penalty per client while increasing the number of competing integer site sets.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3630,
+          "constraints": 3565,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 6.6051590000000004,
+          "objective": 198.0,
+          "dual_bound": 198.0,
+          "gap": 0.0,
+          "nodes": 37
+        },
+        {
+          "seed": 2,
+          "variables": 3630,
+          "constraints": 3565,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 7.7847919999999995,
+          "objective": 209.0,
+          "dual_bound": 209.0,
+          "gap": 0.0,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 3630,
+          "constraints": 3565,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 5.071155,
+          "objective": 197.0,
+          "dual_bound": 197.0,
+          "gap": 0.0,
+          "nodes": 24
+        }
+      ],
+      "variables": 3630,
+      "constraints": 3565,
+      "seconds": [
+        6.61,
+        7.78,
+        5.07
+      ],
+      "median_seconds": 6.61,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 72,
+        "open_percent": 16
+      },
+      "rationale": "The uniform LP solution clears all six-site prefix penalties, while SCIP must determine how well a single set of 12 openings can cover the early choices of 72 clients.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4320,
+          "constraints": 4249,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 9.472426,
+          "objective": 224.0,
+          "dual_bound": 224.0,
+          "gap": 0.0,
+          "nodes": 48
+        },
+        {
+          "seed": 2,
+          "variables": 4320,
+          "constraints": 4249,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 15.784981,
+          "objective": 231.0,
+          "dual_bound": 231.0,
+          "gap": 0.0,
+          "nodes": 120
+        },
+        {
+          "seed": 3,
+          "variables": 4320,
+          "constraints": 4249,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 17.247931,
+          "objective": 229.0,
+          "dual_bound": 229.0,
+          "gap": 0.0,
+          "nodes": 138
+        }
+      ],
+      "variables": 4320,
+      "constraints": 4249,
+      "seconds": [
+        9.47,
+        15.78,
+        17.25
+      ],
+      "median_seconds": 15.78,
+      "solved": 3
+    }
+  ]
+}

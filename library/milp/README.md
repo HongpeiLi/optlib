@@ -98,7 +98,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [ran14x18-disj-8](ran14x18-disj-8/d3da75b43bb1/README.md) | Fixed charge transportation | Network design and telecommunications | Synthetic | 3 | 162 | – | 0.5573 |
 | [reblock115](reblock115/bf6d7cb9e892/README.md) | Multi-period open-pit mine production scheduling | Production, supply chain and natural resources | Scenario | 2 | 430 | – | 0.9934 |
 | [ridesharing-driver-rider-matching](ridesharing-driver-rider-matching/0384870dfe34/README.md) | Fixed-route ridesharing with seat limits and time windows | Transportation and routing | Scenario | 4 | – | – | – |
-| [rmatr100-p10](rmatr100-p10/5afba77ea3d5/README.md) | Discrete p-median with a square service cost matrix | Location and layout | withdrawn | 2 | 1,080 | – | 0.8354 |
+| [rmatr100-p10](rmatr100-p10/3bc62187b97d/README.md) | Median facility location with a square cost matrix | – | Synthetic | 2 | 4,320 | – | 0.9922 |
 | [rococob10-011000](rococob10-011000/6fa3d4abac59/README.md) | Link capacity design and routing in telecommunications networks | Network design and telecommunications | Scenario | 2 | 732 | – | 0.6697 |
 | [roi2alpha3n4](roi2alpha3n4/3e9f9242e607/README.md) | Scalp light source and detector placement for cortical coverage | Location and layout | Scenario | 1 | 1,182 | – | 0.7345 |
 | [roll3000](roll3000/179474cae273/README.md) | Rolling stock and line planning | Transportation and routing | Synthetic | 4 | 9,555 | – | 0.5326 |

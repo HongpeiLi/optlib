@@ -1,0 +1,80 @@
+{
+  "semantic_checks": [
+    "The feasible opening vectors are exactly the binary vectors with p entries equal to 1. Every such vector can serve all n clients because each site-client cost is finite and sites have unlimited capacity.",
+    "For any fixed opening vector, let r be the rank of a client's cheapest open site. The first r−1 prefix indicators are forced to 1. All subsequent indicators can simultaneously equal 0. The minimum objective contribution therefore telescopes to the cost at rank r.",
+    "The only discrete variables are site closures. Both solution mappings complement the same site-indexed binary values, so every feasible opening vector survives a round trip."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Open exactly p sites.",
+      "executable_code": "L0103: closed_count = n - data['p']\nL0106: y = [model.addVar(name=f'y_{i}', vtype='B', lb=0, ub=1) for i in range(n)]\nL0107: model.addCons(quicksum(y) == closed_count, name='cardinality')",
+      "reason": "The equality fixes both the lower and upper bounds on the number of closures to n−p. L0126 decodes each zero as an opening, and L0130 applies the inverse mapping."
+    },
+    {
+      "requirement": "Start each client at its cheapest service cost and use that site's closure as the first prefix indicator.",
+      "executable_code": "L0110: for j in range(n):\nL0111:     order = sorted(range(n), key=lambda i: costs[i][j])\nL0112:     base_cost += costs[order[0]][j]\nL0113:     previous = y[order[0]]",
+      "reason": "Sorting varies the site row while holding the client column fixed. Each client's minimum enters the base cost once. The first indicator is the binary closure variable itself."
+    },
+    {
+      "requirement": "Link each prefix of length k to the preceding prefix and the site at rank k.",
+      "executable_code": "L0114: for k in range(1, closed_count + 1):\nL0115:     if k >= 2:\nL0116:         z = model.addVar(name=f'z_{j}_{k}', vtype='C', lb=0, ub=1)\nL0117:         model.addCons(z >= previous + y[order[k - 1]] - 1, name=f'prefix_{j}_{k}')\nL0118:         previous = z",
+      "reason": "For k from 2 through n−p inclusive, both predecessor closures equal to 1 force z to its upper bound of 1. At the first opening, zero becomes feasible and remains feasible at all later ranks. Positive cost increments make this completion optimal for the fixed openings."
+    },
+    {
+      "requirement": "Include the final eligible cost increment and minimize the total cheapest-open-site cost.",
+      "executable_code": "L0119: increment = costs[order[k]][j] - costs[order[k - 1]][j]\nL0120: penalties.append(increment * previous)\nL0121: model.setObjective(quicksum(penalties) + base_cost, 'minimize')",
+      "reason": "With L=n−p, the last iteration charges the difference between ranks L+1 and L when the first L sites are closed. The rank-L indicator can validly equal 1. L0107 forces an opening among the first L+1 sites, so no further increment is needed. At L=1 only the first-site penalty applies. At L=0 the loop is empty and the base cost is exact."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The square dimensions and unit-rank costs are task requirements. The sampled rankings, label permutations, witness, and default residue-class construction are synthetic choices documented in the specification."
+  ],
+  "notes": "At the defaults, the preserved first ten ranks support the stated gap before solver cuts. Uniform fractional closures of 0.9 admit cost 550. Each site occurs in exactly k client prefixes of length k for k through 10. Ten openings therefore leave at least 100−10k prefixes closed at each rank k through 9. At rank 10, some residue class has at most two openings covering at most 20 of its 25 client prefixes, giving an integer cost of at least 555.",
+  "source_alignment": "Goldengorin and Krushinsky's equations (3)–(4) define the uncapacitated sum of column minima with exactly p openings. Equations (8)–(10), Section 4.1, and equation (20) support the closure convention, truncation, and nested inequalities used here. Section 6 supports distinct proper prefixes and unit cost differences. The submitter identifies square matrices and p-truncation, and the MIPLIB entry supplies the structural reference.",
+  "harness_checked_notes": [
+    "L0059–L0060 assign every binary closure in the witness. The prefix recurrence admits a continuous completion for any sampled set of p openings.",
+    "At n=100 and p=10, the loop bounds give 100 binary variables, 8,900 continuous variables, and 8,901 rows.",
+    "Incumbent timing and branching beyond the root after SCIP applies cuts remain unverified. The supplied evidence contains no solver run for this generator."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The uncapacitated square-matrix p-median problem chooses exactly p of n sites to minimize the sum, over n unit-demand clients, of the cheapest open-site cost in each client’s column.",
+    "checks": [
+      {
+        "requirement": "Generate a square cost matrix with a randomized site ordering for each client and cost k at rank k.",
+        "executable_code": "L0056–L0058 compute p as the ceiling of n times open_percent divided by 100, giving 1 ≤ p ≤ n throughout the declared ranges. L0062–L0067 construct n permutations of the n sites. L0073–L0088 shuffle interior entries subject to the prefix test. L0090–L0097 permute site and client labels and write ranks 1 through n into every column. Thus every site-client pair receives one finite positive cost, and every successive cost increase is one.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "For every k from 1 through n−1, the first-k site sets must be pairwise distinct across clients.",
+        "executable_code": "L0021–L0038 encode every proper prefix as a bit mask and test whether any nonzero cyclic shift preserves it. Passing that test makes all n translates at L0067 distinct at each rank. The ordinary template has consecutive cyclic prefixes. For the fallback at L0050–L0051, each proper prefix either lies within sites 0 through 36 and contains 0, giving it a unique largest cyclic gap, or is a consecutive interval starting at 0. Both cases have distinct translates. L0068–L0071 record all prefix sets by rank. L0081–L0088 reject a changed prefix if another column already uses it at that rank, preserving distinctness after every accepted shuffle. The final relabeling preserves set equality.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Admit every selection of exactly p open sites, with no site capacity limit.",
+        "executable_code": "L0103–L0107 create n binary variables and require their sum to equal n−p. L0125–L0130 complement each binary value, so exactly p entries of open_sites equal one. Every such selection extends to feasible auxiliary values by setting each prefix variable to one exactly when all sites in its prefix are closed. L0110–L0120 impose no limit on how many clients can use a site.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Charge a rank increment exactly when every cheaper site is closed.",
+        "executable_code": "L0113–L0120 use the cheapest site’s closure bit directly for k=1. For k≥2, L0116–L0118 impose 0 ≤ z ≤ 1 and z ≥ previous + current − 1. Inputs (1,1) force z=1. Inputs (1,0), (0,1), and (0,0) each allow z=0. In those three cases the row alone permits positive slack, but every z has objective coefficient one, and lowering it relaxes the next row. For any fixed site selection, minimization therefore sets each z to the exact all-closed indicator. Any feasible slack is dominated by the exact indicators for that same selection.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Include every client’s cheapest open-site cost in the minimized sum and justify the truncation bound.",
+        "executable_code": "L0110–L0121 visit every column, add its smallest cost, and add the increase from rank k to rank k+1 for each all-closed prefix of length k through n−p. If the first open site has rank r, exactly the increments for k=1 through r−1 apply, so the terms telescope to that site’s cost. Exactly n−p sites are closed, hence r≤n−p+1 and every omitted increment is zero. This gives the objective in Goldengorin and Krushinsky, equation (3), for every feasible open-site vector.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Preserve a meaningful choice of sites at the default size.",
+        "executable_code": "At the defaults in L0006–L0007 and L0058, n=100 and p=10. For any rank matrix written by L0094–L0097, a uniformly chosen 10-site set has expected cheapest rank 101/11 in each column. The mean total over all such sets is therefore 10100/11. Every actual total is an integer, so the totals cannot all be equal. The shuffled site labels at L0090–L0097 also preserve no preferred site label.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

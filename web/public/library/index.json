@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 85
+   "count": 86
   },
   {
    "id": "convex-qp",
@@ -72598,6 +72598,602 @@
     "generator": "library/milp/ridesharing-driver-rider-matching/generator.py",
     "bundle": "library/milp/ridesharing-driver-rider-matching/ridesharing-driver-rider-matching.zip",
     "patterns": "library/milp/ridesharing-driver-rider-matching/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "rmatr100-p10",
+   "version": "3bc62187b97d",
+   "title": "Median facility location with a square cost matrix",
+   "summary": "There are as many candidate sites in $I$ as clients in $J$, and each site can serve any number of clients. Each client $j$ pays its rank cost $d_{j,k}=k$ when served by its $k$th choice $a_{j,k}$. Choose exactly $L$ sites to close so that the total cost of serving each client from its cheapest open site is as low as possible.",
+   "problem": "A binary variable marks each closed site, and a single cardinality equation fixes how many sites close. Each client contributes a base cost of one and pays one extra unit for each successive prefix of its ranking in which every site is closed. Continuous variables track these prefixes from the second rank through the number of closed sites. At the default size, the model has 100 binary variables, 8,900 continuous variables and 8,901 rows.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{j in J} d(j,1) + sum_{j in J} sum_{k=1..L} (d(j,k+1) - d(j,k)) * h(j,k)",
+     "latex": "\\sum_{j \\in J} \\left[d_{j,1} + \\left(d_{j,2}-d_{j,1}\\right)y_{a_{j,1}} + \\sum_{k \\in \\{2,\\ldots,L\\}} \\left(d_{j,k+1}-d_{j,k}\\right)z_{j,k}\\right]"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "i"
+      ],
+      "type": "binary",
+      "description": "For each site i in I, y[i] is 1 if the site is closed and 0 if it is open.",
+      "symbol": "y_{i}",
+      "domain": "y_{i} \\in \\{0,1\\}",
+      "forall": "i \\in I"
+     },
+     {
+      "name": "z",
+      "indices": [
+       "j",
+       "k"
+      ],
+      "type": "continuous",
+      "description": "For each client j in J and rank k from 2 through L, z[j,k] lies in [0,1]. At minimum cost for fixed openings, it equals 1 if all of the client's first k sites are closed and 0 otherwise.",
+      "symbol": "z_{j,k}",
+      "domain": "0 \\le z_{j,k} \\le 1",
+      "forall": "j \\in J,\\ k \\in \\{2,\\ldots,L\\}"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "cardinality",
+      "indices": [],
+      "expression": "sum_{i in I} y[i] = L",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I} y_{i} = L"
+      ],
+      "forall": "",
+      "condition": ""
+     },
+     {
+      "name": "prefix",
+      "indices": [
+       "j",
+       "k"
+      ],
+      "expression": "z[j,k] >= h(j,k-1) + y[a(j,k)] - 1 for j in J and k = 2..L",
+      "optional": false,
+      "rows": [
+       "z_{j,k} \\ge y_{a_{j,k}} - 1 + \\begin{cases} y_{a_{j,1}} & k=2 \\\\ z_{j,k-1} & k \\ge 3 \\end{cases}"
+      ],
+      "forall": "j \\in J,\\ k \\in \\{2,\\ldots,L\\}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "J",
+      "meaning": "Clients numbered from 0 through n minus one",
+      "field": "n"
+     },
+     {
+      "symbol": "d_{j,k}",
+      "meaning": "Cost of the site ranked kth by client j",
+      "field": "costs"
+     },
+     {
+      "symbol": "a_{j,k}",
+      "meaning": "Site ranked kth when client j's cost column is sorted in increasing order",
+      "field": ""
+     },
+     {
+      "symbol": "L",
+      "meaning": "Number of sites to close, computed as n minus p",
+      "field": ""
+     },
+     {
+      "symbol": "I",
+      "meaning": "Candidate sites numbered from 0 through n minus one",
+      "field": "n"
+     }
+    ],
+    "data": "1. 1. Use the integer parameter n, from 10 through 800 with default 100, for both the number of candidate sites and the number of unit-demand clients. Let I and J be the site and client index sets, each numbered from 0 through n-1. The integer parameter open_percent ranges from 1 through 40 with default 10. Set the number of openings to p = ceil(n * open_percent / 100) and the number of closures to L = n - p. 2. 2. Construct a common ordering of site offsets from 0 through n-1. Use increasing order except when n = 100 and p = 10. In that case, use the seeded random generator to draw ten distinct offsets in uniform random order from the 25 multiples of four, then append all remaining offsets in uniform random order. Accept this ordering if every nonempty proper prefix, viewed as a set, differs from each of its nonzero cyclic shifts modulo n. If the test fails, use 0, 4, ..., 36 followed by all unused offsets in increasing order. 3. 3. Give client j an initial site ranking by adding j modulo n to every offset in the common ordering. Make two sweeps through the clients, shuffling their visit order uniformly before each sweep. On each visit, keep the first and last sites fixed, except that when n = 100 and p = 10, keep the first ten sites and the last site fixed. Uniformly shuffle the sites between the fixed positions. Accept the proposed ranking only if, at every rank from 1 through n-1, its prefix set differs from the current prefix set of every other client at that rank. Otherwise retain the client's current ranking. 4. 4. Apply independent uniform permutations to the site and client labels. Let a(j,k) be the site at rank k in client j's resulting ranking, with ranks starting at 1. Set costs[a(j,k)][j] = k for k from 1 through n. Each column of the synthetic square cost matrix thus contains every integer from 1 through n exactly once. 5. 5. Let d(j,k) = costs[a(j,k)][j]. Each base cost d(j,1) and each successive difference d(j,k+1) - d(j,k) equals one. In the expressions, h(j,1) denotes y[a(j,1)] and h(j,k) denotes z[j,k] for k from 2 through L. Only prefixes through rank L enter the model because at least one of the first L+1 sites must be open.",
+    "data_rules": [
+     {
+      "field": "n",
+      "rule": "Convert the profile parameter n to an integer. Use it as both the number of candidate sites and the number of unit-demand clients. Each index runs from 0 through n \u2212 1.",
+      "basis": "parameter",
+      "evidence": "The profile parameter n supplies both matrix dimensions."
+     },
+     {
+      "field": "p",
+      "rule": "Convert open_percent to an integer. Multiply n by open_percent, add 99, and take the integer quotient on division by 100. This gives p = \u2308n \u00d7 open_percent / 100\u2309 sites to open.",
+      "basis": "parameter",
+      "evidence": "The opening budget uses the returned field n and the profile parameter open_percent."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Initialize the pseudorandom generator with seed. Before drawing any costs, sample p distinct site indices uniformly without replacement from 0 through n \u2212 1. For each site i, store 0 under the key y_i if the sample contains i and 1 otherwise. The witness therefore marks exactly n \u2212 p sites closed. The later site relabeling applies only to costs. Every set of p open sites can serve all clients, so the sampled set imposes no condition on the cost entries.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires feasible instances. Uniform sampling is a synthetic choice that supplies a feasible opening decision for every instance."
+     },
+     {
+      "field": "costs",
+      "rule": "Continue with the same pseudorandom generator after the witness draw. Start with offsets 0 through n \u2212 1 in increasing order and fix the first position. When n and the computed p equal the site count and opening budget of rmatr100-p10, uniformly shuffle the multiples of 4 from 0 through n \u2212 1 and take the first p in shuffled order. List the remaining offsets in increasing order, uniformly shuffle that list, and append it. For each prefix length k from 1 through n \u2212 1, test whether adding a shift from 1 through n \u2212 1 modulo n leaves the set of the first k offsets unchanged. If any shift leaves any such set unchanged, discard the proposal and immediately use the first p multiples of 4 in increasing order followed by all remaining offsets in increasing order. In either case on this branch, fix the first p positions. For each client j, add j modulo n to every offset in the resulting template to form its site order. At each length k from 1 through n \u2212 1, record the sets of the first k sites across all columns. Start with clients in increasing index order. Make two sweeps, uniformly shuffling the current client visit order at the start of each sweep. For each visited client, keep its fixed leading positions and its last site in place and uniformly shuffle the sites between them. Reject the proposal if any changed prefix set already occurs in another current column at the same length. On rejection, retain the current column and continue to the next client. On acceptance, replace the old prefix sets in the records and adopt the proposed order before the next visit. Finally, start with site and client labels in increasing order. Uniformly shuffle the site labels, then uniformly shuffle the client labels. Initialize an n \u00d7 n matrix to zero. For each client j and each site i at rank r in its final order, counting from 1, write r at the new row label of i and the new column label of j. Every entry receives a rank, so the minimum cost and each successive increase in every column equal one cost unit.",
+      "basis": "assumed",
+      "evidence": "The cyclic shifts, multiples-of-four template, fallback, fixed positions, two shuffle sweeps, rejection test, and label shuffles are synthetic choices for sampling orders that meet the paper\u2019s conditions. The paper specifies distinct sets of the first k sites across columns through \"internallyvertex-disjoint \u2205 \u2212 {1, . . . ,m}pathsintheHassediagramdefinedonsubsetsof {1, . . . ,m}.\" https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf The paper also describes \"ourcomplexinstanceswithrandomizedpermutationmatricesand\ndifferencesmatricescontainingallunitentries.\" https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf"
+     }
+    ],
+    "sources": [
+     "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+     "https://miplib2010.zib.de/contrib/submission2010/dmitry_krushinsky/daten_1285755842_Dmitry_Krushinsky.txt",
+     "https://miplib.zib.de/instance_details_rmatr100-p10.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "n",
+     "description": "Number of candidate sites and number of unit-demand clients, each indexed from 0 through n-1."
+    },
+    {
+     "name": "p",
+     "description": "Required number of open candidate sites, in sites."
+    },
+    {
+     "name": "costs",
+     "description": "costs[i][j] is the service cost in cost units for site i to serve the unit demand of client j."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "open_sites",
+     "description": "Binary vector in candidate-site order, with 1 for an open site and 0 for a closed site."
+    }
+   ],
+   "checker": true,
+   "problem_class": "network_and_location",
+   "miplib_instance": "rmatr100-p10",
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Each client\u2019s site ranking starts from a common order with cyclically shifted site labels. Random shuffles preserve a different set of cheapest sites for each client at every prefix length short of the full list, and the site at rank k costs k units to serve that client."
+   },
+   "reference": null,
+   "definition": {
+    "title": "Complexity evaluation of benchmark instances for the p-median problem",
+    "authors": [
+     "B. Goldengorin",
+     "D. Krushinsky"
+    ],
+    "year": 2011,
+    "relation": "cited",
+    "url": "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+    "citation": "Goldengorin and Krushinsky (2011)",
+    "relation_label": "The publication MIPLIB cites for this instance."
+   },
+   "parameters": [
+    {
+     "name": "n",
+     "role": "size",
+     "type": "integer",
+     "default": 72,
+     "minimum": 10,
+     "maximum": 800,
+     "description": "Number of candidate sites and, independently of the openings, the equal number of clients.",
+     "adjustable": true
+    },
+    {
+     "name": "open_percent",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 16,
+     "minimum": 1,
+     "maximum": 40,
+     "description": "Opening budget as a percentage of sites. Set p=ceil(n\u00b7open_percent/100).",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "n"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "n": 10
+      },
+      "variables": 80,
+      "constraints": 71,
+      "nonzeros": 220,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "n": 18
+      },
+      "variables": 270,
+      "constraints": 253,
+      "nonzeros": 774,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "n": 36
+      },
+      "variables": 1080,
+      "constraints": 1045,
+      "nonzeros": 3168,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "n": 54
+      },
+      "variables": 2430,
+      "constraints": 2377,
+      "nonzeros": 7182,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "n": 72
+      },
+      "variables": 4320,
+      "constraints": 4249,
+      "nonzeros": 12816,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "n": 108
+      },
+      "variables": 9720,
+      "constraints": 9613,
+      "nonzeros": 28944,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "n": 144
+      },
+      "variables": 17280,
+      "constraints": 17137,
+      "nonzeros": 51552,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "n": 216
+      },
+      "variables": 39096,
+      "constraints": 38881,
+      "nonzeros": 116856,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "n": 288
+      },
+      "variables": 69408,
+      "constraints": 69121,
+      "nonzeros": 207648,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "n": 432
+      },
+      "variables": 156384,
+      "constraints": 155953,
+      "nonzeros": 468288,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "n": 576
+      },
+      "variables": 278208,
+      "constraints": 277633,
+      "nonzeros": 834048,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "n": 864
+      },
+      "variables": 626400,
+      "constraints": 625537,
+      "nonzeros": 1880064,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "n + n * max(0, n - (n * open_percent + 99) // 100 - 1)",
+     "constraints": "1 + n * max(0, n - (n * open_percent + 99) // 100 - 1)",
+     "nonzeros": "n + 3 * n * max(0, n - (n * open_percent + 99) // 100 - 1)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "var": "n"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "n"
+          },
+          {
+           "call": "max",
+           "args": [
+            {
+             "num": 0.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "n"
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "var": "n"
+                      },
+                      {
+                       "var": "open_percent"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 99.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 100.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "num": 1.0
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "n"
+          },
+          {
+           "call": "max",
+           "args": [
+            {
+             "num": 0.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "n"
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "var": "n"
+                      },
+                      {
+                       "var": "open_percent"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 99.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 100.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "var": "n"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 3.0
+            },
+            {
+             "var": "n"
+            }
+           ]
+          },
+          {
+           "call": "max",
+           "args": [
+            {
+             "num": 0.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "n"
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "var": "n"
+                      },
+                      {
+                       "var": "open_percent"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 99.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 100.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0014
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 4320,
+    "constraints": 4249,
+    "median_seconds": 15.78,
+    "seconds": [
+     9.47,
+     15.78,
+     17.25
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.3324,
+     "decades": 0.0
+    },
+    "rhs": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.9999,
+     "decades": 0.0
+    },
+    "upper_bounds": null
+   },
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.9922,
+    "dimensions": {
+     "variables": 9000,
+     "constraints": 8901,
+     "nonzeros": 26800,
+     "integer_variables": 100
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "3bc62187b97dcacefab25b6d8cabd89eca3dcb0a3b0d59127d3e161148f16fad",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/rmatr100-p10/generator.py",
+    "bundle": "library/milp/rmatr100-p10/rmatr100-p10.zip",
+    "patterns": "library/milp/rmatr100-p10/patterns.json"
    }
   },
   {

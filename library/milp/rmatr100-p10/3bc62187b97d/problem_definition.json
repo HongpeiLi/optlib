@@ -1,0 +1,79 @@
+{
+  "ready": true,
+  "source": "https://publications.hse.ru/pubs/share/folder/7a7e475rya/57287136.pdf",
+  "citation": {
+    "title": "Complexity evaluation of benchmark instances for the p-median problem",
+    "authors": [
+      "B. Goldengorin",
+      "D. Krushinsky"
+    ],
+    "year": 2011
+  },
+  "relation": "cited",
+  "problem": "Choose exactly p of n candidate sites to open so that the sum, over n unit-demand clients, of the cost of service from each client's cheapest open site is minimized, with no capacity limit on any site.",
+  "data": {
+    "n": "Positive integer giving both the number of candidate sites and the number of clients. Sites index the rows and clients index the columns.",
+    "p": "Required number of open sites, an integer from 1 through n inclusive.",
+    "costs": "Square n-by-n matrix in cost units. Entry [i][j] is the cost of serving the unit demand of client j from candidate site i."
+  },
+  "solution": {
+    "open_sites": "Binary vector indexed by candidate site i, with 1 meaning that site i opens and 0 meaning that it stays closed."
+  },
+  "requirements": [
+    {
+      "statement": "Open at least p and at most p candidate sites.",
+      "quote": "requiring exactly p locations to be opened",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "For each client j, take the minimum costs[i][j] over sites i with open_sites[i] equal to 1, then minimize the sum of these minima over all clients.",
+    "quote": "such that the total costs ... of satisfying all unit demands is minimized",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "Service cost for a site and a client",
+      "field": "costs",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each site-client pair has a finite service cost of at least zero.",
+          "quote": "We assume that entries of C are nonnegative and finite",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The paper specifies which randomized site orderings are admissible but leaves their sampling distribution open. The submitter reports Xpress-MP timings for the reference size. SCIP incumbent timing and the gap after root cuts are unverified for newly generated matrices.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "costs"
+      ],
+      "rule": "For each client column, generate a randomized ordering of the n sites. For each k from 1 through n minus 1, the sets of the first k sites must be pairwise distinct across columns. Assign service cost k to the site at rank k for ranks 1 through n, so the minimum cost and every successive increase are one cost unit.",
+      "quote": "wetreatweights c(i,j)asthecostsofservingclient j\n(j ∈J)fromlocation i(i ∈I). ... costs(supplyingcosts,distances,similarities,etc.)foreach j ∈Jfromeachi ∈I ... Correspondingtoanorderingmatrix Π = [πij],wedefinedifferencesbetweenthecostsforeach j ∈Jas\n1c[0,j] =cπ1jj, and (6)\n1c[k,j] =cπ(k+1)jj −cπkjj, k =1, . . . ,m −1. (7)\nThesedifferencescanbearrangedintoan m ×ndifferencesmatrix thatwedenoteby ∆. ... Havingthesetwomatricesitispossibletorestorethecostsmatrix Doftheaggregatedinstance: ... Themostcomplexinstanceshavepairwisedifferentandnonzeroentriesineverycolumnofthecostsmatrix ... thepermutationmatrixshouldcorrespondtoacollectionof\ninternallyvertex-disjoint ∅ − {1, . . . ,m}pathsintheHassediagramdefinedonsubsetsof {1, . . . ,m}. ... ourcomplexinstanceswithrandomizedpermutationmatricesand\ndifferencesmatricescontainingallunitentries.",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 100,
+        "description": "Number of candidate sites and number of clients. The default uses the reference matrix dimensions."
+      },
+      "p": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 10,
+        "description": "Number of sites to open. Validate p <= n for each instance. The default uses the reference median count."
+      }
+    }
+  }
+}
