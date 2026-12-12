@@ -1,0 +1,158 @@
+{
+  "problem": {
+    "title": "Distributed control of a convection-dominated diffusion equation (OPTPDE convdist1)",
+    "description": "Minimize (1/2)||y - y_d||^2 + (1/2)||u||^2 (L2 norms on Omega) over the control u and the state y subject to -epsilon Laplace(y) + c . grad(y) = f + u in Omega = (0, 1)^2 and y = 0 on the boundary, with diffusion epsilon > 0 and a constant convection direction c. The OPTPDE problem convdist1 (submitted by Roland Herzog, 2013), originally Example 3 of Collis and Heinkenschloss (2002), chooses f and y_d so that the optimum is known: with the boundary layer function eta(z) = z - (exp((z - 1)/epsilon) - exp(-1/epsilon)) / (1 - exp(-1/epsilon)) and xi(z) = eta(1 - z), f = -epsilon eta''(x1) eta(x2) - epsilon eta(x1) eta''(x2) + c . (eta'(x1) eta(x2), eta(x1) eta'(x2)) - xi(x1) xi(x2) and y_d = -epsilon xi''(x1) xi(x2) - epsilon xi(x1) xi''(x2) - c . (xi'(x1) xi(x2), xi(x1) xi'(x2)) + eta(x1) eta(x2), and the optimal state is y = eta(x1) eta(x2), the optimal control u = p = xi(x1) xi(x2). The boundary layers make conventional discretizations oscillate; Collis and Heinkenschloss discretize with streamline upwind Petrov-Galerkin (SUPG) finite elements. Discretized (upwind finite differences or SUPG finite elements on a uniform grid), the problem is a convex QP with linear equality constraints. Data: The values of Collis and Heinkenschloss and of Yücel et al.: epsilon = 10^-2 and c = (cos theta, sin theta) with theta = 45 degrees; variants with epsilon from 10^-1 to 10^-3 and other directions theta, on grids of 32 x 32 to 256 x 256 nodes; the analytic solution measures the discretization error.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "http://www.optpde.net/result.php?id=11"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Distributed optimal control of a stationary convection–diffusion equation",
+    "title": "Distributed control of a convection-dominated diffusion equation (OPTPDE convdist1)",
+    "formulation_summary": "On an N × N uniform grid of the unit square, choose the interior state y and distributed control u jointly. Let h = 1/(N−1), I = {1,…,N−2}², r = (i,j), and e₁ = (1,0), e₂ = (0,1). Extend y by zero on the boundary. Each interior node contributes one linear state balance and two squared objective terms. The Hessian in the interior variables is h² times the identity. The objective is coercive and the feasible set is nonempty, so the QP has a finite, unique minimizer.",
+    "variables": [
+      {
+        "name": "y",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Unrestricted real state at interior grid node (i,j) ∈ I, in state units. Boundary values are known constants."
+      },
+      {
+        "name": "u",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Unrestricted real distributed control at interior grid node (i,j) ∈ I, in forcing units."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "(h²/2) Σ_{r∈I} [(y_r − d_r)² + u_r²], where d_r = desired_state[i−1][j−1]. Retain the constant from the tracking square."
+    },
+    "constraints": [
+      {
+        "name": "balance",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "For every r = (i,j) ∈ I, Σ_{a=1,2} { (ε/h²)(2y_r − y_{r−e_a} − y_{r+e_a}) + [max(c_a,0)(y_r − y_{r−e_a}) + min(c_a,0)(y_{r+e_a} − y_r)]/h } = f_r + u_r, where f_r = right_hand_side[i−1][j−1].",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "nodes_per_axis": "Integer N, the number of uniformly spaced grid nodes on each coordinate axis, counting both endpoints. Node (i,j) has dimensionless coordinates (ih,jh).",
+      "epsilon": "Positive binary64 diffusion coefficient ε in normalized domain coordinates.",
+      "convection_direction": "Two real components [c₁,c₂] of the constant unit convection vector in coordinate order (x₁,x₂).",
+      "right_hand_side": "Interior forcing samples in control units. Entry [i−1][j−1] gives f(ih,jh) for (i,j) ∈ I.",
+      "desired_state": "Interior tracking target in state units. Entry [i−1][j−1] gives y_d(ih,jh) for (i,j) ∈ I.",
+      "feasibility_witness": "Flat map of model names y_i_j and u_i_j to feasible numerical values, with i and j replaced by their interior grid indices."
+    },
+    "parameter_schema": [
+      {
+        "name": "nodes_per_axis",
+        "type": "integer",
+        "default": 32,
+        "minimum": 32,
+        "maximum": 256,
+        "role": "size",
+        "description": "Number of nodes along each side of the square. The grid has (N−2)² interior state balances."
+      },
+      {
+        "name": "theta_degrees",
+        "type": "number",
+        "default": 45,
+        "minimum": -180,
+        "maximum": 180,
+        "role": "data",
+        "description": "Convection angle in degrees counterclockwise from the positive x₁ axis. The default is the published reference direction."
+      }
+    ],
+    "data_recipe": [
+      "1. Set N = nodes_per_axis and use the coordinates j/(N−1) for j = 0,…,N−1 on both axes. [parameter: nodes_per_axis]",
+      "2. For the supplied integer seed s, compute k = (2654435761 × s + 2³⁰) mod 2³¹ using integer arithmetic, then ε = 10^(−3 + k/2³⁰) in binary64. Preserve full precision. Seed zero gives 0.01. The odd multiplier permutes the seed range, and successive exponent levels are separated by 2⁻³⁰, ample to distinguish the coefficients in binary64. [assumed: the user prescribes this exact synthetic diffusion rule for seed-distinct instances]",
+      "3. Convert theta_degrees to radians and set c = [cos θ, sin θ]. [parameter: theta_degrees]",
+      "4. At each grid coordinate z, set D = 1−exp(−1/ε), E(z) = exp((z−1)/ε), and η(z) = z−[E(z)−exp(−1/ε)]/D. Use η′(z) = 1−E(z)/(εD), η″(z) = −E(z)/(ε²D), ξ(z) = η(1−z), ξ′(z) = −η′(1−z), and ξ″(z) = η″(1−z). Form Y(x) = η(x₁)η(x₂) and U(x) = ξ(x₁)ξ(x₂). [source: \"y = η(x1)η(x2) p = ξ(x1)ξ(x2) u = p.\" https://optpde.math.uni-hamburg.de/convdist1/convdist1.pdf]",
+      "5. Differentiate these products analytically, then sample f = −εΔY + c·∇Y − U and y_d = −εΔU − c·∇U + Y at every interior node. Store both fields in (x₁,x₂) order. [source: \"f =−εη′′(x1)η(x2)−εη (x1)η′′(x2) + c· (η′(x1)η(x2) η(x1)η′(x2)) −ξ(x1)ξ(x2) right hand side\" and \"yd =−εξ′′(x1)ξ(x2)−εξ (x1)ξ′′(x2) − c· (ξ′(x1)ξ(x2) ξ(x1)ξ′(x2)) +η(x1)η(x2) desired state\" https://optpde.math.uni-hamburg.de/convdist1/convdist1.pdf]",
+      "6. Record y_i_j = 0 and u_i_j = −right_hand_side[i−1][j−1] for every interior node in feasibility_witness. The stencil applied to zero vanishes, and the control cancels the forcing in every balance. [assumed: this discrete witness verifies feasibility independently of discretization error in the analytic optimum]"
+    ],
+    "boundary_conditions": {
+      "spatial": "The state is exactly zero along all four edges, including corners. Substitute zero wherever an interior stencil touches the boundary. Control values are defined only at interior nodes.",
+      "initial_final": "The problem is stationary and has no initial or terminal state.",
+      "conservation": "The balance rows impose diffusion plus advective transport equal to forcing plus control at each interior node. Boundary flux is free under the prescribed Dirichlet state.",
+      "indicators": "None.",
+      "solution_fields": {
+        "state": "Full N × N real state array in (x₁,x₂) order, including the zero boundary. Interior entry [i][j] corresponds to y_i_j.",
+        "control": "Real (N−2) × (N−2) distributed control array in (x₁,x₂) order. Entry [i−1][j−1] corresponds to u_i_j."
+      }
+    },
+    "assumptions": {
+      "source_supported": "The stationary state equation, homogeneous Dirichlet trace, equal tracking and effort weights, unrestricted distributed control, and manufactured continuous optimum are documented. OPTPDE identifies SUPG as the discretization used for the original Example 3.",
+      "user_specified": "Use a uniform grid with 32 to 256 nodes per axis. The task permits upwind finite differences and angle variants, and fixes the seed-to-diffusion map.",
+      "synthetic_data": "Only the seed-dependent diffusion and optional angle variation change the physical coefficients from the reference setting. Both sampled fields follow the documented manufactured-data equations for those coefficients.",
+      "inferred_model": "Use centered five-point diffusion, componentwise first-order upwind convection, boundary substitution, and interior nodal quadrature with area weight h² for both squared norms. A full turn of angles supports every flow direction. The adjoint characterizes optimality and requires no independent decision variable."
+    },
+    "evidence_links": [
+      "http://www.optpde.net/result.php?id=11",
+      "https://optpde.math.uni-hamburg.de/convdist1/convdist1.pdf"
+    ],
+    "limitations": [
+      "The analytic fields Y and U describe the continuous optimum. Their samples generally have a nonzero finite-difference residual, so they serve as references for measuring discretization error. Coarse grids can underresolve thin boundary layers.",
+      "The default 32 × 32 grid gives 1,800 continuous variables and 900 balance rows. Solver runtime at this setting has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "nodes_per_axis",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of nodes along each side of the square. The grid has (N−2)² interior state balances.",
+      "default": 32,
+      "minimum": 32,
+      "maximum": 256,
+      "adjustable": true
+    },
+    {
+      "name": "theta_degrees",
+      "type": "number",
+      "role": "data",
+      "description": "Convection angle in degrees counterclockwise from the positive x₁ axis. The default is the published reference direction.",
+      "default": 45.0,
+      "minimum": -180.0,
+      "maximum": 180.0,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "277761d0255a75df05e50489a24937825062a46dacf71287f1ab5e20609c8158",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/convex-qp/distributed-control-of-a-convection-dominated-diffusion-equa/277761d0255a/config.json --generator library/convex-qp/distributed-control-of-a-convection-dominated-diffusion-equa/277761d0255a/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

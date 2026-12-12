@@ -1,0 +1,112 @@
+{
+  "generator_sha256": "277761d0255a75df05e50489a24937825062a46dacf71287f1ab5e20609c8158",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T22:01:52+00:00",
+  "title": "Distributed control of a convection-dominated diffusion equation",
+  "summary": "Choose the distributed control $u_{i,j}$ and state $y_{i,j}$ to minimize an equally weighted sum of squared deviations from the target $d_{i,j}$ and squared control effort. At each interior node $(i,j) \\in I$ of the square grid, the state satisfies an upwind convection-diffusion balance with forcing $f_{i,j}+u_{i,j}$. The state is zero along all four edges.",
+  "formulation_summary": "The state and control are unrestricted continuous variables at each interior grid node. The objective weights the squared tracking error and squared control at each node by half the area of a grid cell. Each linear balance uses centered differences for diffusion and first-order upwind differences for convection, with zero boundary values substituted directly. The resulting strictly convex quadratic program has a unique minimizer.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "(h^2 / 2) * sum_{(i,j) in I} ((y[i,j] - d[i,j])^2 + u[i,j]^2)"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Unrestricted state at interior node (i,j) in I. Boundary state values are fixed at zero."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Unrestricted distributed control added to the forcing at interior node (i,j) in I."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "balance",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "L[1] * (y[i,j] - y[i-1,j]) + R[1] * (y[i,j] - y[i+1,j]) + L[2] * (y[i,j] - y[i,j-1]) + R[2] * (y[i,j] - y[i,j+1]) - u[i,j] = f[i,j] for each (i,j) in I, with y equal to zero at boundary nodes.",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set N to the integer parameter nodes_per_axis, from 32 to 256 with default 32. On each axis of the unit square, use coordinates z[m] = m/(N-1) for m = 0,...,N-1. The spacing is h = 1/(N-1), and the interior set I = {1,...,N-2} \u00d7 {1,...,N-2} has (N-2)^2 nodes. The objective uses the area weight h^2. 2. 2. Set the synthetic diffusion coefficient from the integer seed s in {0,...,2^31-1}. Compute k = (2654435761 * s + 2^30) mod 2^31 and epsilon = 10^(-3 + k/2^30). This assigns each seed a distinct level from 0.001 inclusive to 0.1 exclusive, equally spaced on a base-ten logarithmic scale. Seed zero gives epsilon = 0.01. 3. 3. Set theta = theta_degrees * pi/180, where theta_degrees ranges from -180 to 180 and defaults to 45. Store the constant unit vector c = (cos(theta), sin(theta)) as convection_direction. For each axis a in {1,2}, the balance uses lower-neighbor weight L[a] = epsilon/h^2 + max(c[a],0)/h and upper-neighbor weight R[a] = epsilon/h^2 - min(c[a],0)/h. 4. 4. At each axis coordinate z, set T = exp(-1/epsilon), D = 1-T and E = exp((z-1)/epsilon). Compute eta(z) = z - (E-T)/D, eta'(z) = 1 - E/(epsilon*D) and eta''(z) = -E/(epsilon^2*D). At index m, take xi, xi' and xi'' from eta, -eta' and eta'' at the reflected index N-1-m. 5. 5. Form the analytic products Y(x1,x2) = eta(x1)*eta(x2) and U(x1,x2) = xi(x1)*xi(x2). For either product V = g(x1)*g(x2), compute grad(V) = (g'(x1)*g(x2), g(x1)*g'(x2)) and Lap(V) = g''(x1)*g(x2) + g(x1)*g''(x2). At each interior node (z[i],z[j]), evaluate the forcing f[i,j] = -epsilon*Lap(Y) + c\u00b7grad(Y) - U and tracking target d[i,j] = -epsilon*Lap(U) - c\u00b7grad(U) + Y. Store these values in right_hand_side and desired_state, respectively, at entry [i-1][j-1].",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{h^{2}}{2}\\sum_{(i,j) \\in I}\\left[(y_{i,j}-d_{i,j})^{2}+u_{i,j}^{2}\\right]",
+    "variables": {
+      "y": {
+        "symbol": "y_{i,j}",
+        "domain": "y_{i,j} \\in \\mathbb{R}",
+        "forall": "(i,j) \\in I"
+      },
+      "u": {
+        "symbol": "u_{i,j}",
+        "domain": "u_{i,j} \\in \\mathbb{R}",
+        "forall": "(i,j) \\in I"
+      }
+    },
+    "constraints": {
+      "balance": {
+        "rows": [
+          "L_{1}(y_{i,j}-y_{i-1,j})+R_{1}(y_{i,j}-y_{i+1,j})+L_{2}(y_{i,j}-y_{i,j-1})+R_{2}(y_{i,j}-y_{i,j+1})-u_{i,j}=f_{i,j}"
+        ],
+        "forall": "(i,j) \\in I",
+        "condition": "where $L_{a}=\\frac{\\epsilon}{h^{2}}+\\frac{\\max\\{c_{a},0\\}}{h}$ and $R_{a}=\\frac{\\epsilon}{h^{2}}-\\frac{\\min\\{c_{a},0\\}}{h}$ for $a \\in \\{1,2\\}$, and $y_{p,q}=0$ at every boundary node $(p,q)$."
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "h",
+        "meaning": "Grid spacing, the reciprocal of one less than nodes_per_axis",
+        "field": ""
+      },
+      {
+        "symbol": "I",
+        "meaning": "Interior grid node pairs, with each index from 1 through nodes_per_axis minus 2",
+        "field": ""
+      },
+      {
+        "symbol": "d_{i,j}",
+        "meaning": "Desired state at the interior node",
+        "field": "desired_state"
+      },
+      {
+        "symbol": "L_{a}",
+        "meaning": "Lower-neighbor weight from diffusion, grid spacing and convection along the axis",
+        "field": ""
+      },
+      {
+        "symbol": "R_{a}",
+        "meaning": "Upper-neighbor weight from diffusion, grid spacing and convection along the axis",
+        "field": ""
+      },
+      {
+        "symbol": "f_{i,j}",
+        "meaning": "Forcing at the interior node",
+        "field": "right_hand_side"
+      },
+      {
+        "symbol": "\\epsilon",
+        "meaning": "Diffusion coefficient",
+        "field": "epsilon"
+      },
+      {
+        "symbol": "c_{a}",
+        "meaning": "Convection direction component along the axis",
+        "field": "convection_direction"
+      }
+    ]
+  }
+}

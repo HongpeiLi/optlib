@@ -1,0 +1,113 @@
+{
+  "id": "convection-diffusion-distributed-control/277761d0255a",
+  "family_id": "convection-diffusion-distributed-control",
+  "version": "277761d0255a",
+  "collection": "convex-qp",
+  "title": "Distributed control of a convection-dominated diffusion equation (OPTPDE convdist1)",
+  "miplib_instance": null,
+  "description": "Minimize (1/2)||y - y_d||^2 + (1/2)||u||^2 (L2 norms on Omega) over the control u and the state y subject to -epsilon Laplace(y) + c . grad(y) = f + u in Omega = (0, 1)^2 and y = 0 on the boundary, with diffusion epsilon > 0 and a constant convection direction c. The OPTPDE problem convdist1 (submitted by Roland Herzog, 2013), originally Example 3 of Collis and Heinkenschloss (2002), chooses f and y_d so that the optimum is known: with the boundary layer function eta(z) = z - (exp((z - 1)/epsilon) - exp(-1/epsilon)) / (1 - exp(-1/epsilon)) and xi(z) = eta(1 - z), f = -epsilon eta''(x1) eta(x2) - epsilon eta(x1) eta''(x2) + c . (eta'(x1) eta(x2), eta(x1) eta'(x2)) - xi(x1) xi(x2) and y_d = -epsilon xi''(x1) xi(x2) - epsilon xi(x1) xi''(x2) - c . (xi'(x1) xi(x2), xi(x1) xi'(x2)) + eta(x1) eta(x2), and the optimal state is y = eta(x1) eta(x2), the optimal control u = p = xi(x1) xi(x2). The boundary layers make conventional discretizations oscillate; Collis and Heinkenschloss discretize with streamline upwind Petrov-Galerkin (SUPG) finite elements. Discretized (upwind finite differences or SUPG finite elements on a uniform grid), the problem is a convex QP with linear equality constraints. Data: The values of Collis and Heinkenschloss and of Y\u00fccel et al.: epsilon = 10^-2 and c = (cos theta, sin theta) with theta = 45 degrees; variants with epsilon from 10^-1 to 10^-3 and other directions theta, on grids of 32 x 32 to 256 x 256 nodes; the analytic solution measures the discretization error.",
+  "formulation_summary": "On an N \u00d7 N uniform grid of the unit square, choose the interior state y and distributed control u jointly. Let h = 1/(N\u22121), I = {1,\u2026,N\u22122}\u00b2, r = (i,j), and e\u2081 = (1,0), e\u2082 = (0,1). Extend y by zero on the boundary. Each interior node contributes one linear state balance and two squared objective terms. The Hessian in the interior variables is h\u00b2 times the identity. The objective is coercive and the feasible set is nonempty, so the QP has a finite, unique minimizer.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-12T21:59:35.974081+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "277761d0255a75df05e50489a24937825062a46dacf71287f1ab5e20609c8158",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "nodes_per_axis",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of nodes along each side of the square. The grid has (N\u22122)\u00b2 interior state balances.",
+      "default": 72,
+      "minimum": 32,
+      "maximum": 256,
+      "adjustable": true
+    },
+    {
+      "name": "theta_degrees",
+      "type": "number",
+      "role": "data",
+      "description": "Convection angle in degrees counterclockwise from the positive x\u2081 axis.",
+      "default": 15.0,
+      "minimum": -180.0,
+      "maximum": 180.0,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "nodes_per_axis": 32,
+      "theta_degrees": 45.0
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 1800,
+        "constraints": 900,
+        "nonzeros": 5280,
+        "integer_variables": 0,
+        "quadratic_nonzeros": 1800
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "http://www.optpde.net/result.php?id=11",
+    "relation": "submitter",
+    "title": "CONVDIST1",
+    "authors": [
+      "Roland Herzog"
+    ],
+    "year": 2013
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "nodes_per_axis",
+      "rule": "Convert nodes_per_axis to an integer N. Use N nodes on each axis of the unit square, including both endpoints. Node i has coordinate z\u1d62 = i/(N\u22121) for i = 0, \u2026, N\u22121.",
+      "basis": "parameter",
+      "evidence": "The nodes_per_axis parameter determines N and the spacing 1/(N\u22121)."
+    },
+    {
+      "field": "convection_direction",
+      "rule": "Convert theta_degrees to a floating-point number and then to an angle \u03b8 in radians. Return [cos(\u03b8), sin(\u03b8)] in (x\u2081, x\u2082) coordinate order. The same vector applies at every node.",
+      "basis": "parameter",
+      "evidence": "The theta_degrees parameter determines both components of convection_direction."
+    },
+    {
+      "field": "epsilon",
+      "rule": "Compute k = (2654435761 \u00d7 seed + 2\u00b3\u2070) mod 2\u00b3\u00b9, then set \u03b5 = 10^(\u22123 + k/2\u00b3\u2070). Each allowed seed selects a distinct diffusion coefficient in [10\u207b\u00b3, 10\u207b\u00b9). The odd multiplier permutes all residues modulo 2\u00b3\u00b9, so uniformly sampled seeds give equal probability to each point on this base-10 logarithmic grid.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the diffusion range and requires distinct models for distinct seeds. The logarithmic spacing, multiplier and offset are synthetic choices."
+    },
+    {
+      "field": "right_hand_side, desired_state",
+      "rule": "Set t = exp(\u22121/\u03b5) and D = 1\u2212t. At each axis coordinate z\u1d62, compute L\u1d62 = exp((z\u1d62\u22121)/\u03b5) and s\u1d62 = L\u1d62/(\u03b5D). Store the value and analytic derivatives \u03b7\u1d62 = z\u1d62\u2212(L\u1d62\u2212t)/D, \u03b7\u2032\u1d62 = 1\u2212s\u1d62 and \u03b7\u2033\u1d62 = \u2212s\u1d62/\u03b5. Reverse the table to obtain \u03be\u1d62 = \u03b7\u2099\u208b\u2081\u208b\u1d62, \u03be\u2032\u1d62 = \u2212\u03b7\u2032\u2099\u208b\u2081\u208b\u1d62 and \u03be\u2033\u1d62 = \u03b7\u2033\u2099\u208b\u2081\u208b\u1d62, where n = N. The prescribed continuous optimal state Y\u1d62\u2c7c = \u03b7\u1d62\u03b7\u2c7c and control U\u1d62\u2c7c = \u03be\u1d62\u03be\u2c7c determine both fields. For i = 1, \u2026, N\u22122 in increasing order, visit j = 1, \u2026, N\u22122 in increasing order. First store f\u1d62\u2c7c = \u2212\u03b5(\u03b7\u2033\u1d62\u03b7\u2c7c + \u03b7\u1d62\u03b7\u2033\u2c7c) + c\u2081\u03b7\u2032\u1d62\u03b7\u2c7c + c\u2082\u03b7\u1d62\u03b7\u2032\u2c7c \u2212 U\u1d62\u2c7c in right_hand_side[i\u22121][j\u22121]. Then store \u2212\u03b5(\u03be\u2033\u1d62\u03be\u2c7c + \u03be\u1d62\u03be\u2033\u2c7c) \u2212 c\u2081\u03be\u2032\u1d62\u03be\u2c7c \u2212 c\u2082\u03be\u1d62\u03be\u2c7c\u2032 + Y\u1d62\u2c7c in desired_state[i\u22121][j\u22121].",
+      "basis": "source",
+      "evidence": "The OPTPDE problem description defines both boundary layer functions, their derivatives, the forcing and the desired state. \"\u03b7(z) =z\u2212 exp((z\u2212 1)/\u03b5)\u2212 exp(\u22121/\u03b5) 1\u2212 exp(\u22121/\u03b5) boundary layer function\n\u03b7\u2032(z) = 1\u2212 1 \u03b5\u00b7 exp((z\u2212 1)/\u03b5) 1\u2212 exp(\u22121/\u03b5) its \ufb01rst derivative\n\u03b7\u2032\u2032(z) = \u2212 1 \u03b52\u00b7 exp((z\u2212 1)/\u03b5) 1\u2212 exp(\u22121/\u03b5) its second derivative\n\u03be(z) = \u03b7(1\u2212z) boundary layer function\n\u03be\u2032(z) =\u2212\u03b7\u2032(1\u2212z) its \ufb01rst derivative\n\u03be\u2032\u2032(z) = \u03b7\u2032\u2032(1\u2212z) its second derivative\nf =\u2212\u03b5\u03b7\u2032\u2032(x1)\u03b7(x2)\u2212\u03b5\u03b7 (x1)\u03b7\u2032\u2032(x2)\n+ c\u00b7\n(\u03b7\u2032(x1)\u03b7(x2)\n\u03b7(x1)\u03b7\u2032(x2)\n)\n\u2212\u03be(x1)\u03be(x2) right hand side\nyd =\u2212\u03b5\u03be\u2032\u2032(x1)\u03be(x2)\u2212\u03b5\u03be (x1)\u03be\u2032\u2032(x2)\n\u2212 c\u00b7\n(\u03be\u2032(x1)\u03be(x2)\n\u03be(x1)\u03be\u2032(x2)\n)\n+\u03b7(x1)\u03b7(x2) desired state\" https://optpde.math.uni-hamburg.de/convdist1/convdist1.pdf"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Start with an empty dictionary. After computing the forcing and target at each interior node (i,j), insert 0.0 under y_{i}_{j} and \u2212f\u1d62\u2c7c under u_{i}_{j}, using the decimal indices in each key. With zero state throughout the grid, the discrete diffusion and convection terms vanish, so each balance reduces to \u2212u\u1d62\u2c7c = f\u1d62\u2c7c.",
+      "basis": "parameter",
+      "evidence": "The nodes_per_axis field determines the interior keys, and right_hand_side supplies the forcing value to negate for each control."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Each seed selects a distinct diffusion coefficient on a logarithmic scale. On a uniform grid of the unit square, analytic boundary layer functions and the prescribed convection direction determine the forcing and desired state at each interior node."
+  }
+}

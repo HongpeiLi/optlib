@@ -24,7 +24,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 
 | Entry | Problem | Class | Level | Parameters | Variables at the defaults | Agrees with an independent model | Fidelity |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [convection-diffusion-distributed-control](convection-diffusion-distributed-control/b2d62afca416/README.md) | Distributed control of a convection-diffusion equation | Optimal control and PDE-constrained optimization | withdrawn | 3 | 9,800 | – | – |
+| [convection-diffusion-distributed-control](convection-diffusion-distributed-control/277761d0255a/README.md) | Distributed control of a convection-dominated diffusion equation | Optimal control and PDE-constrained optimization | Synthetic | 2 | 9,800 | – | – |
 | [cvxqp-structured-synthetic](cvxqp-structured-synthetic/54a8ea8bc0a2/README.md) | Sparse convex quadratic programming with modular indexing | Mathematical problem classes | withdrawn | 1 | 18,134 | – | – |
 | [dc-optimal-power-flow](dc-optimal-power-flow/4e1673c7a9f4/README.md) | Direct current optimal power flow with quadratic generation costs | Energy and utilities | Scenario | 2 | 6,614 | – | – |
 | [discrete-time-lq-control](discrete-time-lq-control/817a92ee8e14/README.md) | Discrete-time linear-quadratic optimal control | Optimal control and PDE-constrained optimization | Synthetic | 1 | 14,999 | – | – |

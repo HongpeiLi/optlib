@@ -1,0 +1,528 @@
+{
+  "generator_sha256": "277761d0255a75df05e50489a24937825062a46dacf71287f1ab5e20609c8158",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T22:04:38+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "nodes_per_axis": 32,
+    "theta_degrees": 45.0
+  },
+  "chosen": {
+    "set": {
+      "nodes_per_axis": 72,
+      "theta_degrees": 15.0
+    },
+    "variables": 9800,
+    "constraints": 4900,
+    "median_seconds": 0.11,
+    "seconds": [
+      0.11,
+      0.11,
+      0.11
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.01258087158203125,
+          "objective": 0.566450018487107,
+          "dual_bound": 0.566450018487107,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.012246847152709961,
+          "objective": 0.44459117965374567,
+          "dual_bound": 0.44459117965374567,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.017235994338989258,
+          "objective": 0.3218902697869004,
+          "dual_bound": 0.3218902697869004,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 1800,
+      "constraints": 900,
+      "seconds": [
+        0.01,
+        0.01,
+        0.02
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 32,
+        "theta_degrees": 15.0
+      },
+      "rationale": "At the minimum size of 1,800 state and control variables, a 15\u00b0 angle gives the two axes unequal upwind weights and tests the effect of that asymmetry against the measured 45\u00b0 baseline.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.02491283416748047,
+          "objective": 0.7865925994048977,
+          "dual_bound": 0.7865925994048977,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.0265958309173584,
+          "objective": 0.5677626299165395,
+          "dual_bound": 0.5677626299165395,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.021261930465698242,
+          "objective": 0.26335982213238857,
+          "dual_bound": 0.26335982213238857,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 1800,
+      "constraints": 900,
+      "seconds": [
+        0.02,
+        0.03,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 48,
+        "theta_degrees": 15.0
+      },
+      "rationale": "At 4,232 variables, the finer grid increases the transport coefficients relative to the unit control coefficient while preserving the same directional asymmetry.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4232,
+          "constraints": 2116,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.0460360050201416,
+          "objective": 1.042139870176031,
+          "dual_bound": 1.042139870176031,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 4232,
+          "constraints": 2116,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.046121835708618164,
+          "objective": 0.6066919315460594,
+          "dual_bound": 0.6066919315460594,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 4232,
+          "constraints": 2116,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.04629206657409668,
+          "objective": 0.2717689860789871,
+          "dual_bound": 0.2717689860789871,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 4232,
+      "constraints": 2116,
+      "seconds": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "median_seconds": 0.05,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 62,
+        "theta_degrees": 15.0
+      },
+      "rationale": "At 7,200 variables, the wider grid increases sparse factorization work, and the diffusion coefficient in each stencil grows with the square of the inverse mesh spacing.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7200,
+          "constraints": 3600,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 0.08694100379943848,
+          "objective": 1.1854841885053096,
+          "dual_bound": 1.1854841885053096,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 7200,
+          "constraints": 3600,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 0.08757591247558594,
+          "objective": 0.6248677119579278,
+          "dual_bound": 0.6248677119579278,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 7200,
+          "constraints": 3600,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 0.08727002143859863,
+          "objective": 0.27976908612864804,
+          "dual_bound": 0.27976908612864804,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 7200,
+      "constraints": 3600,
+      "seconds": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "median_seconds": 0.09,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 72,
+        "theta_degrees": 15.0
+      },
+      "rationale": "At 9,800 variables, this is the widest admissible grid and gives the largest proposed two-dimensional system for COPT to factor.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.11326789855957031,
+          "objective": 1.2603109413522626,
+          "dual_bound": 1.2603109413522626,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.11158204078674316,
+          "objective": 0.6336494556049151,
+          "dual_bound": 0.6336494556049151,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.1102440357208252,
+          "objective": 0.2897575410703998,
+          "dual_bound": 0.2897575410703998,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 9800,
+      "constraints": 4900,
+      "seconds": [
+        0.11,
+        0.11,
+        0.11
+      ],
+      "median_seconds": 0.11,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 32,
+        "theta_degrees": 0.0
+      },
+      "rationale": "At the minimum of 1,800 variables, axial convection gives the largest possible difference between the two axes\u2019 upwind weights while diffusion still couples both axes.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.020869970321655273,
+          "objective": 1.0480322374783737,
+          "dual_bound": 1.0480322374783737,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.025988101959228516,
+          "objective": 0.713873282302363,
+          "dual_bound": 0.713873282302363,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1800,
+          "constraints": 900,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.024438142776489258,
+          "objective": 0.20482859345271365,
+          "dual_bound": 0.20482859345271365,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 1800,
+      "constraints": 900,
+      "seconds": [
+        0.02,
+        0.03,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 48,
+        "theta_degrees": 0.0
+      },
+      "rationale": "At 4,232 variables, the wider grid increases sparse factorization work and gives a direct comparison with the measured 15-degree run at the same size.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4232,
+          "constraints": 2116,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.04585909843444824,
+          "objective": 1.4869313760162906,
+          "dual_bound": 1.4869313760162906,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 4232,
+          "constraints": 2116,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.04624199867248535,
+          "objective": 0.7783526771972159,
+          "dual_bound": 0.7783526771972159,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 4232,
+          "constraints": 2116,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.04605889320373535,
+          "objective": 0.21205600939065433,
+          "dual_bound": 0.21205600939065433,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 4232,
+      "constraints": 2116,
+      "seconds": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "median_seconds": 0.05,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 72,
+        "theta_degrees": 0.0
+      },
+      "rationale": "At 9,800 variables, the widest admissible grid tests the largest axial upwind coefficient against the fixed unit control coefficient in every balance.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.1136159896850586,
+          "objective": 1.866959877960065,
+          "dual_bound": 1.866959877960065,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.11372804641723633,
+          "objective": 0.8233995567426801,
+          "dual_bound": 0.8233995567426801,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.11348605155944824,
+          "objective": 0.23356197449857502,
+          "dual_bound": 0.23356197449857502,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 9800,
+      "constraints": 4900,
+      "seconds": [
+        0.11,
+        0.11,
+        0.11
+      ],
+      "median_seconds": 0.11,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nodes_per_axis": 72,
+        "theta_degrees": 45.0
+      },
+      "rationale": "On the same 9,800-variable grid, 45 degrees maximizes the sum of the two upwind weights and hence the diagonal state coefficient for each seed.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.06411004066467285,
+          "objective": 0.7488950919675742,
+          "dual_bound": 0.7488950919675742,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.0644981861114502,
+          "objective": 0.47368334421612013,
+          "dual_bound": 0.47368334421612013,
+          "gap": null,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 9800,
+          "constraints": 4900,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.05949997901916504,
+          "objective": 0.3457587194276579,
+          "dual_bound": 0.3457587194276579,
+          "gap": null,
+          "nodes": 1
+        }
+      ],
+      "variables": 9800,
+      "constraints": 4900,
+      "seconds": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "median_seconds": 0.06,
+      "solved": 3
+    }
+  ]
+}

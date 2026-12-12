@@ -1,0 +1,77 @@
+{
+  "semantic_checks": [
+    "Every interior node has one unrestricted continuous state, one unrestricted continuous control, and one balance equality. For any interior state y, the rows determine exactly the required control u = A y − f, where A is the specified upwind convection–diffusion operator.",
+    "The stencil uses the lower neighbor for positive convection and the upper neighbor for negative convection on each axis independently. At zero convection, the two neighbor weights on that axis both equal ε/h².",
+    "The objective minimizes both squared terms with weight h²/2 and retains the tracking constant. Its Hessian in the state and control variables is h² times the identity, so the feasible QP has a finite, unique minimizer.",
+    "The four spatial edges and all corners have state zero. The equation is stationary, with no initial or terminal condition. No capacity, indicator, integrality, or big-M condition applies.",
+    "The solution mappings preserve the full state grid and interior control grid in the specified coordinate order."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Enforce −εΔy + c·∇y = f + u at every interior node.",
+      "executable_code": "L0060 `interior = range(1, n - 1)`; L0061–L0065 compute `inv_h = n - 1`, `diffusion = data['epsilon'] * inv_h**2`, `lower = [diffusion + max(v, 0.0) * inv_h for v in data['convection_direction']]`, and `upper = [diffusion - min(v, 0.0) * inv_h for v in data['convection_direction']]`. L0071–L0077 loop over both interior indices, apply the four weighted center-minus-neighbor differences, and impose `model.addCons(transport - u == data['right_hand_side'][i-1][j-1], name=f'balance_{i}_{j}')`.",
+      "reason": "Each axis contributes centered diffusion. For a negative component c, the upper-neighbor convection term is (−c)(y_center − y_upper)/h, exactly c(y_upper − y_center)/h. The equality pairs each control with the forcing at the same node, including the last interior row and column."
+    },
+    {
+      "requirement": "Fix the state to zero on the entire spatial boundary.",
+      "executable_code": "L0066 `y = [[0.0] * n for _ in range(n)]`; L0067–L0069 replace only entries indexed by `for i in interior:` and `for j in interior:`. L0075–L0076 read the neighbors directly from `y`.",
+      "reason": "Entries with i = 0, i = n−1, j = 0, or j = n−1 remain literal zeros. This fixes all four edges and corners by substitution. L0087–L0094 reconstruct the solution with the same zero boundary."
+    },
+    {
+      "requirement": "Allow real state and control values of either sign at every interior node.",
+      "executable_code": "L0069 `y[i][j] = model.addVar(name=f'y_{i}_{j}', vtype='C', lb=None, ub=None)`; L0073 `u = model.addVar(name=f'u_{i}_{j}', vtype='C', lb=None, ub=None)`.",
+      "reason": "Both variable families are continuous and unrestricted. In particular, negative control values needed to offset positive forcing are admissible."
+    },
+    {
+      "requirement": "Minimize (h²/2) times the sum of squared tracking errors and squared controls.",
+      "executable_code": "L0078 `error = state - data['desired_state'][i-1][j-1]`; L0079 `costs.append(error * error + u * u)`; L0080 `objective = (0.5 / inv_h**2) * quicksum(costs)`; L0081 `set_nonlinear_objective(model, objective, 'minimize')`.",
+      "reason": "Squaring the full difference includes the target-dependent constant. Since inv_h = n−1, the multiplier is exactly the specified nodal quadrature weight h²/2."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The task permits first-order upwind finite differences. The specification selects centered diffusion, zero-boundary substitution, and interior nodal quadrature on the uniform grid.",
+    "The seed-dependent diffusion rule is prescribed synthetic data. The convection angle is a profile input. Seed zero and the default angle recover the published reference coefficients."
+  ],
+  "notes": "The manufactured state and control characterize the continuous optimum. Their grid samples can have a discretization residual, so imposing them as additional equalities would change the specified QP. L0088–L0094 and L0098–L0104 agree on the different offsets for the full state array and interior control array.",
+  "source_alignment": "The supplied OPTPDE excerpts document the stationary equation, zero Dirichlet trace, equal tracking and control weights, and manufactured fields. L0020–L0034 implement the analytic derivatives, including the sign reversal in ξ′ and the preserved sign in ξ″. L0042–L0048 use those derivatives with the documented convection signs in both forcing and target. The source reports SUPG for the original example. The implemented upwind stencil is expressly permitted by the task.",
+  "harness_checked_notes": [
+    "L0049–L0050 assign y = 0 and u = −f under the model variable names. Substitution gives zero transport and satisfies each balance.",
+    "This review inspected the supplied executable expressions. Solver runtime, QPS roundtrip, and harness execution were not measured here."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "OPTPDE convdist1 chooses a distributed control and state on the unit square to minimize one half of the squared L² tracking error plus one half of the squared L² control effort, subject to the stationary convection–diffusion equation and zero state on the entire boundary.",
+    "checks": [
+      {
+        "requirement": "Generate the prescribed seed-dependent diffusion coefficient, constant convection vector, and uniform grid.",
+        "executable_code": "L0027–L0035 compute c = (cos θ, sin θ), k = (2654435761 × seed + 2³⁰) mod 2³¹, ε = 10^(−3 + k/2³⁰), and coordinates i/(n−1) for i = 0 through n−1. Seed zero gives ε = 0.01. The odd multiplier permutes the 31-bit seeds, and adjacent k values change ε by a relative factor increment of about 2.14 × 10⁻⁹, well above binary64 rounding precision. L0062–L0065 use ε in the model coefficients.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate the forcing and tracking target from analytic derivatives before sampling.",
+        "executable_code": "L0020–L0023 and L0032–L0034 compute η, η′, and η″, then reverse the grid samples and negate only the first derivative to obtain ξ, ξ′, and ξ″. For every interior pair (i,j), L0039–L0052 use Y = ηᵢηⱼ and U = ξᵢξⱼ to form f = −εΔY + c·∇Y − U and y_d = −εΔU − c·∇U + Y. The outer loop indexes x₁ and the inner loop indexes x₂.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Represent unrestricted real interior states and controls and impose homogeneous Dirichlet data on every edge and corner.",
+        "executable_code": "L0060 and L0066–L0073 initialize every state entry to zero and replace exactly the entries with 1 ≤ i,j ≤ n−2 by unbounded continuous variables. They create one unbounded continuous control at each of those same nodes. Boundary entries therefore contribute literal zeros to adjacent equations. L0086–L0094 reconstruct the full state with the same zero boundary.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce the upwind finite-difference state equation at every interior node for either sign of each convection component.",
+        "executable_code": "With h = 1/(n−1), L0061–L0065 and L0071–L0077 contribute ε(2y−y₋−y₊)/h² along each axis, where y₋ and y₊ are the lower and upper neighbors. For a positive component cₐ, the additional term is cₐ(y−y₋)/h. For a negative component it is cₐ(y₊−y)/h. For zero it vanishes. The nested loops set the sum over both axes minus the local control equal to f[i−1][j−1] at all (n−2)² interior nodes.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the discretized tracking error and control effort with the specified weights and retain a nonconstant objective.",
+        "executable_code": "L0078–L0081 minimize (h²/2) times the sum of (yᵢⱼ−y_d,ᵢⱼ)² + uᵢⱼ² over every interior node. For any interior state, L0075–L0077 permit the control given by the stencil value minus f. Varying one state entry by t and adjusting the controls accordingly keeps the equations feasible and gives a strictly positive coefficient on t² in the objective. L0049–L0050 store the zero-state witness only in the data. All decision variables are continuous, and the products in the objective are direct squares with no binary or logical linearizations.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

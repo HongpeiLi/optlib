@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 13
+   "count": 14
   },
   {
    "id": "nonconvex-qp",
@@ -94152,6 +94152,496 @@
     "generator": "library/milp/vertex-coloring-description/generator.py",
     "bundle": "library/milp/vertex-coloring-description/vertex-coloring-description.zip",
     "patterns": "library/milp/vertex-coloring-description/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "convection-diffusion-distributed-control",
+   "version": "277761d0255a",
+   "title": "Distributed control of a convection-dominated diffusion equation",
+   "summary": "Choose the distributed control $u_{i,j}$ and state $y_{i,j}$ to minimize an equally weighted sum of squared deviations from the target $d_{i,j}$ and squared control effort. At each interior node $(i,j) \\in I$ of the square grid, the state satisfies an upwind convection-diffusion balance with forcing $f_{i,j}+u_{i,j}$. The state is zero along all four edges.",
+   "problem": "The state and control are unrestricted continuous variables at each interior grid node. The objective weights the squared tracking error and squared control at each node by half the area of a grid cell. Each linear balance uses centered differences for diffusion and first-order upwind differences for convection, with zero boundary values substituted directly. The resulting strictly convex quadratic program has a unique minimizer.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "(h^2 / 2) * sum_{(i,j) in I} ((y[i,j] - d[i,j])^2 + u[i,j]^2)",
+     "latex": "\\frac{h^{2}}{2}\\sum_{(i,j) \\in I}\\left[(y_{i,j}-d_{i,j})^{2}+u_{i,j}^{2}\\right]"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Unrestricted state at interior node (i,j) in I. Boundary state values are fixed at zero.",
+      "symbol": "y_{i,j}",
+      "domain": "y_{i,j} \\in \\mathbb{R}",
+      "forall": "(i,j) \\in I"
+     },
+     {
+      "name": "u",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Unrestricted distributed control added to the forcing at interior node (i,j) in I.",
+      "symbol": "u_{i,j}",
+      "domain": "u_{i,j} \\in \\mathbb{R}",
+      "forall": "(i,j) \\in I"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "balance",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "L[1] * (y[i,j] - y[i-1,j]) + R[1] * (y[i,j] - y[i+1,j]) + L[2] * (y[i,j] - y[i,j-1]) + R[2] * (y[i,j] - y[i,j+1]) - u[i,j] = f[i,j] for each (i,j) in I, with y equal to zero at boundary nodes.",
+      "optional": false,
+      "rows": [
+       "L_{1}(y_{i,j}-y_{i-1,j})+R_{1}(y_{i,j}-y_{i+1,j})+L_{2}(y_{i,j}-y_{i,j-1})+R_{2}(y_{i,j}-y_{i,j+1})-u_{i,j}=f_{i,j}"
+      ],
+      "forall": "(i,j) \\in I",
+      "condition": "where $L_{a}=\\frac{\\epsilon}{h^{2}}+\\frac{\\max\\{c_{a},0\\}}{h}$ and $R_{a}=\\frac{\\epsilon}{h^{2}}-\\frac{\\min\\{c_{a},0\\}}{h}$ for $a \\in \\{1,2\\}$, and $y_{p,q}=0$ at every boundary node $(p,q)$."
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "h",
+      "meaning": "Grid spacing, the reciprocal of one less than nodes_per_axis",
+      "field": ""
+     },
+     {
+      "symbol": "I",
+      "meaning": "Interior grid node pairs, with each index from 1 through nodes_per_axis minus 2",
+      "field": ""
+     },
+     {
+      "symbol": "d_{i,j}",
+      "meaning": "Desired state at the interior node",
+      "field": "desired_state"
+     },
+     {
+      "symbol": "L_{a}",
+      "meaning": "Lower-neighbor weight from diffusion, grid spacing and convection along the axis",
+      "field": ""
+     },
+     {
+      "symbol": "R_{a}",
+      "meaning": "Upper-neighbor weight from diffusion, grid spacing and convection along the axis",
+      "field": ""
+     },
+     {
+      "symbol": "f_{i,j}",
+      "meaning": "Forcing at the interior node",
+      "field": "right_hand_side"
+     },
+     {
+      "symbol": "\\epsilon",
+      "meaning": "Diffusion coefficient",
+      "field": "epsilon"
+     },
+     {
+      "symbol": "c_{a}",
+      "meaning": "Convection direction component along the axis",
+      "field": "convection_direction"
+     }
+    ],
+    "data": "1. 1. Set N to the integer parameter nodes_per_axis, from 32 to 256 with default 32. On each axis of the unit square, use coordinates z[m] = m/(N-1) for m = 0,...,N-1. The spacing is h = 1/(N-1), and the interior set I = {1,...,N-2} \u00d7 {1,...,N-2} has (N-2)^2 nodes. The objective uses the area weight h^2. 2. 2. Set the synthetic diffusion coefficient from the integer seed s in {0,...,2^31-1}. Compute k = (2654435761 * s + 2^30) mod 2^31 and epsilon = 10^(-3 + k/2^30). This assigns each seed a distinct level from 0.001 inclusive to 0.1 exclusive, equally spaced on a base-ten logarithmic scale. Seed zero gives epsilon = 0.01. 3. 3. Set theta = theta_degrees * pi/180, where theta_degrees ranges from -180 to 180 and defaults to 45. Store the constant unit vector c = (cos(theta), sin(theta)) as convection_direction. For each axis a in {1,2}, the balance uses lower-neighbor weight L[a] = epsilon/h^2 + max(c[a],0)/h and upper-neighbor weight R[a] = epsilon/h^2 - min(c[a],0)/h. 4. 4. At each axis coordinate z, set T = exp(-1/epsilon), D = 1-T and E = exp((z-1)/epsilon). Compute eta(z) = z - (E-T)/D, eta'(z) = 1 - E/(epsilon*D) and eta''(z) = -E/(epsilon^2*D). At index m, take xi, xi' and xi'' from eta, -eta' and eta'' at the reflected index N-1-m. 5. 5. Form the analytic products Y(x1,x2) = eta(x1)*eta(x2) and U(x1,x2) = xi(x1)*xi(x2). For either product V = g(x1)*g(x2), compute grad(V) = (g'(x1)*g(x2), g(x1)*g'(x2)) and Lap(V) = g''(x1)*g(x2) + g(x1)*g''(x2). At each interior node (z[i],z[j]), evaluate the forcing f[i,j] = -epsilon*Lap(Y) + c\u00b7grad(Y) - U and tracking target d[i,j] = -epsilon*Lap(U) - c\u00b7grad(U) + Y. Store these values in right_hand_side and desired_state, respectively, at entry [i-1][j-1].",
+    "data_rules": [
+     {
+      "field": "nodes_per_axis",
+      "rule": "Convert nodes_per_axis to an integer N. Use N nodes on each axis of the unit square, including both endpoints. Node i has coordinate z\u1d62 = i/(N\u22121) for i = 0, \u2026, N\u22121.",
+      "basis": "parameter",
+      "evidence": "The nodes_per_axis parameter determines N and the spacing 1/(N\u22121)."
+     },
+     {
+      "field": "convection_direction",
+      "rule": "Convert theta_degrees to a floating-point number and then to an angle \u03b8 in radians. Return [cos(\u03b8), sin(\u03b8)] in (x\u2081, x\u2082) coordinate order. The same vector applies at every node.",
+      "basis": "parameter",
+      "evidence": "The theta_degrees parameter determines both components of convection_direction."
+     },
+     {
+      "field": "epsilon",
+      "rule": "Compute k = (2654435761 \u00d7 seed + 2\u00b3\u2070) mod 2\u00b3\u00b9, then set \u03b5 = 10^(\u22123 + k/2\u00b3\u2070). Each allowed seed selects a distinct diffusion coefficient in [10\u207b\u00b3, 10\u207b\u00b9). The odd multiplier permutes all residues modulo 2\u00b3\u00b9, so uniformly sampled seeds give equal probability to each point on this base-10 logarithmic grid.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the diffusion range and requires distinct models for distinct seeds. The logarithmic spacing, multiplier and offset are synthetic choices."
+     },
+     {
+      "field": "right_hand_side, desired_state",
+      "rule": "Set t = exp(\u22121/\u03b5) and D = 1\u2212t. At each axis coordinate z\u1d62, compute L\u1d62 = exp((z\u1d62\u22121)/\u03b5) and s\u1d62 = L\u1d62/(\u03b5D). Store the value and analytic derivatives \u03b7\u1d62 = z\u1d62\u2212(L\u1d62\u2212t)/D, \u03b7\u2032\u1d62 = 1\u2212s\u1d62 and \u03b7\u2033\u1d62 = \u2212s\u1d62/\u03b5. Reverse the table to obtain \u03be\u1d62 = \u03b7\u2099\u208b\u2081\u208b\u1d62, \u03be\u2032\u1d62 = \u2212\u03b7\u2032\u2099\u208b\u2081\u208b\u1d62 and \u03be\u2033\u1d62 = \u03b7\u2033\u2099\u208b\u2081\u208b\u1d62, where n = N. The prescribed continuous optimal state Y\u1d62\u2c7c = \u03b7\u1d62\u03b7\u2c7c and control U\u1d62\u2c7c = \u03be\u1d62\u03be\u2c7c determine both fields. For i = 1, \u2026, N\u22122 in increasing order, visit j = 1, \u2026, N\u22122 in increasing order. First store f\u1d62\u2c7c = \u2212\u03b5(\u03b7\u2033\u1d62\u03b7\u2c7c + \u03b7\u1d62\u03b7\u2033\u2c7c) + c\u2081\u03b7\u2032\u1d62\u03b7\u2c7c + c\u2082\u03b7\u1d62\u03b7\u2032\u2c7c \u2212 U\u1d62\u2c7c in right_hand_side[i\u22121][j\u22121]. Then store \u2212\u03b5(\u03be\u2033\u1d62\u03be\u2c7c + \u03be\u1d62\u03be\u2033\u2c7c) \u2212 c\u2081\u03be\u2032\u1d62\u03be\u2c7c \u2212 c\u2082\u03be\u1d62\u03be\u2c7c\u2032 + Y\u1d62\u2c7c in desired_state[i\u22121][j\u22121].",
+      "basis": "source",
+      "evidence": "The OPTPDE problem description defines both boundary layer functions, their derivatives, the forcing and the desired state. \"\u03b7(z) =z\u2212 exp((z\u2212 1)/\u03b5)\u2212 exp(\u22121/\u03b5) 1\u2212 exp(\u22121/\u03b5) boundary layer function\n\u03b7\u2032(z) = 1\u2212 1 \u03b5\u00b7 exp((z\u2212 1)/\u03b5) 1\u2212 exp(\u22121/\u03b5) its \ufb01rst derivative\n\u03b7\u2032\u2032(z) = \u2212 1 \u03b52\u00b7 exp((z\u2212 1)/\u03b5) 1\u2212 exp(\u22121/\u03b5) its second derivative\n\u03be(z) = \u03b7(1\u2212z) boundary layer function\n\u03be\u2032(z) =\u2212\u03b7\u2032(1\u2212z) its \ufb01rst derivative\n\u03be\u2032\u2032(z) = \u03b7\u2032\u2032(1\u2212z) its second derivative\nf =\u2212\u03b5\u03b7\u2032\u2032(x1)\u03b7(x2)\u2212\u03b5\u03b7 (x1)\u03b7\u2032\u2032(x2)\n+ c\u00b7\n(\u03b7\u2032(x1)\u03b7(x2)\n\u03b7(x1)\u03b7\u2032(x2)\n)\n\u2212\u03be(x1)\u03be(x2) right hand side\nyd =\u2212\u03b5\u03be\u2032\u2032(x1)\u03be(x2)\u2212\u03b5\u03be (x1)\u03be\u2032\u2032(x2)\n\u2212 c\u00b7\n(\u03be\u2032(x1)\u03be(x2)\n\u03be(x1)\u03be\u2032(x2)\n)\n+\u03b7(x1)\u03b7(x2) desired state\" https://optpde.math.uni-hamburg.de/convdist1/convdist1.pdf"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Start with an empty dictionary. After computing the forcing and target at each interior node (i,j), insert 0.0 under y_{i}_{j} and \u2212f\u1d62\u2c7c under u_{i}_{j}, using the decimal indices in each key. With zero state throughout the grid, the discrete diffusion and convection terms vanish, so each balance reduces to \u2212u\u1d62\u2c7c = f\u1d62\u2c7c.",
+      "basis": "parameter",
+      "evidence": "The nodes_per_axis field determines the interior keys, and right_hand_side supplies the forcing value to negate for each control."
+     }
+    ],
+    "sources": [
+     "http://www.optpde.net/result.php?id=11",
+     "https://optpde.math.uni-hamburg.de/convdist1/convdist1.pdf"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "nodes_per_axis",
+     "description": "Number of uniformly spaced nodes on each axis of the unit square, including both endpoints. Node (i,j) has coordinates (i,j)/(nodes_per_axis-1)."
+    },
+    {
+     "name": "epsilon",
+     "description": "Positive diffusion coefficient in normalized domain coordinates."
+    },
+    {
+     "name": "convection_direction",
+     "description": "Dimensionless constant unit convection vector [c1,c2] in (x1,x2) coordinate order."
+    },
+    {
+     "name": "right_hand_side",
+     "description": "Interior forcing in control units. Entry [i-1][j-1] is f at grid node (i,j)."
+    },
+    {
+     "name": "desired_state",
+     "description": "Interior tracking target in state units. Entry [i-1][j-1] is the desired state at grid node (i,j)."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "state",
+     "description": "Full square grid of state values in state units. Entry [i][j] is the state at node (i,j), including the zero boundary."
+    },
+    {
+     "name": "control",
+     "description": "Interior grid of distributed control values in forcing units. Entry [i-1][j-1] is the control at node (i,j)."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Each seed selects a distinct diffusion coefficient on a logarithmic scale. On a uniform grid of the unit square, analytic boundary layer functions and the prescribed convection direction determine the forcing and desired state at each interior node."
+   },
+   "reference": {
+    "citation": "Herzog (2013)",
+    "authors": [
+     "Herzog"
+    ],
+    "year": 2013,
+    "title": "CONVDIST1",
+    "venue": "",
+    "url": "http://www.optpde.net/result.php?id=11"
+   },
+   "definition": {
+    "title": "CONVDIST1",
+    "authors": [
+     "Roland Herzog"
+    ],
+    "year": 2013,
+    "relation": "submitter",
+    "url": "http://www.optpde.net/result.php?id=11",
+    "citation": "Herzog (2013)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "nodes_per_axis",
+     "role": "size",
+     "type": "integer",
+     "default": 72,
+     "minimum": 32,
+     "maximum": 256,
+     "description": "Number of nodes along each side of the square. The grid has (N\u22122)\u00b2 interior state balances.",
+     "adjustable": true
+    },
+    {
+     "name": "theta_degrees",
+     "role": "data",
+     "type": "number",
+     "default": 15.0,
+     "minimum": -180.0,
+     "maximum": 180.0,
+     "description": "Convection angle in degrees counterclockwise from the positive x\u2081 axis.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "nodes_per_axis"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "nodes_per_axis": 32
+      },
+      "variables": 1800,
+      "constraints": 900,
+      "nonzeros": 5280,
+      "pattern": true,
+      "quadratic_nonzeros": 1800
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "nodes_per_axis": 36
+      },
+      "variables": 2312,
+      "constraints": 1156,
+      "nonzeros": 6800,
+      "pattern": true,
+      "quadratic_nonzeros": 2312
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "nodes_per_axis": 54
+      },
+      "variables": 5408,
+      "constraints": 2704,
+      "nonzeros": 16016,
+      "pattern": true,
+      "quadratic_nonzeros": 5408
+     },
+     {
+      "factor": 1,
+      "set": {
+       "nodes_per_axis": 72
+      },
+      "variables": 9800,
+      "constraints": 4900,
+      "nonzeros": 29120,
+      "pattern": true,
+      "quadratic_nonzeros": 9800
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "nodes_per_axis": 108
+      },
+      "variables": 22472,
+      "constraints": 11236,
+      "nonzeros": 66992,
+      "pattern": true,
+      "quadratic_nonzeros": 22472
+     },
+     {
+      "factor": 2,
+      "set": {
+       "nodes_per_axis": 144
+      },
+      "variables": 40328,
+      "constraints": 20164,
+      "nonzeros": 120416,
+      "pattern": true,
+      "quadratic_nonzeros": 40328
+     },
+     {
+      "factor": 3,
+      "set": {
+       "nodes_per_axis": 216
+      },
+      "variables": 91592,
+      "constraints": 45796,
+      "nonzeros": 273920,
+      "pattern": true,
+      "quadratic_nonzeros": 91592
+     },
+     {
+      "factor": 4,
+      "set": {
+       "nodes_per_axis": 288
+      },
+      "variables": 163592,
+      "constraints": 81796,
+      "nonzeros": 489632,
+      "pattern": true,
+      "quadratic_nonzeros": 163592
+     },
+     {
+      "factor": 6,
+      "set": {
+       "nodes_per_axis": 432
+      },
+      "variables": 369800,
+      "constraints": 184900,
+      "nonzeros": 1107680,
+      "pattern": true,
+      "quadratic_nonzeros": 369800
+     }
+    ],
+    "formula": {
+     "variables": "2 * (nodes_per_axis - 2)**2",
+     "constraints": "(nodes_per_axis - 2)**2",
+     "nonzeros": "2 * (nodes_per_axis - 2)**2 + 4 * (nodes_per_axis - 2) * (nodes_per_axis - 3)",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "num": 2.0
+        },
+        {
+         "op": "**",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "nodes_per_axis"
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "**",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "nodes_per_axis"
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        },
+        {
+         "num": 2.0
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 2.0
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "nodes_per_axis"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 4.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "nodes_per_axis"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "nodes_per_axis"
+            },
+            {
+             "num": 3.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 9800,
+    "constraints": 4900,
+    "median_seconds": 0.11,
+    "seconds": [
+     0.11,
+     0.11,
+     0.11
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 1800,
+     "constraints": 900,
+     "nonzeros": 5280,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 1800
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "277761d0255a75df05e50489a24937825062a46dacf71287f1ab5e20609c8158",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/convex-qp/convection-diffusion-distributed-control/generator.py",
+    "bundle": "library/convex-qp/convection-diffusion-distributed-control/convection-diffusion-distributed-control.zip",
+    "patterns": "library/convex-qp/convection-diffusion-distributed-control/patterns.json"
    }
   },
   {

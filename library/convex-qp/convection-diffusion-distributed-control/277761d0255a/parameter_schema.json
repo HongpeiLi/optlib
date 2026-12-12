@@ -1,0 +1,22 @@
+[
+  {
+    "name": "nodes_per_axis",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of nodes along each side of the square. The grid has (N\u22122)\u00b2 interior state balances.",
+    "default": 72,
+    "minimum": 32,
+    "maximum": 256,
+    "adjustable": true
+  },
+  {
+    "name": "theta_degrees",
+    "type": "number",
+    "role": "data",
+    "description": "Convection angle in degrees counterclockwise from the positive x\u2081 axis.",
+    "default": 15.0,
+    "minimum": -180.0,
+    "maximum": 180.0,
+    "adjustable": true
+  }
+]

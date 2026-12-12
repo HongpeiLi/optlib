@@ -1,0 +1,139 @@
+{
+  "research_plan": {
+    "queries": [
+      "Analysis of the Streamline Upwind/Petrov Galerkin Method Applied to the Solution of Optimal Control Problems Collis",
+      "OPTPDE convdist1 Herzog distributed control convection diffusion manufactured solution",
+      "Yücel convection diffusion optimal control Collis Heinkenschloss Example 3 numerical experiments mesh diffusion coefficient convection angle"
+    ],
+    "candidate_urls": [
+      "http://www.optpde.net/result.php?id=11"
+    ],
+    "rationale": "The task identifies Example 3 of Collis and Heinkenschloss as the original source. Check it for the objective, state equation, sign convention for the adjoint and control, manufactured data, and SUPG discretization. The supplied OPTPDE entry can establish which formulation and parameter values belong to convdist1. The Yücel query targets test-instance construction, specifically which meshes, diffusion coefficients, and convection angles were used. Record any seed-based variation introduced beyond the documented experiments as synthetic."
+  },
+  "search_results": [
+    {
+      "query": "Analysis of the Streamline Upwind/Petrov Galerkin Method Applied to the Solution of Optimal Control Problems Collis",
+      "results": [
+        {
+          "title": "A streamline upwind/Petrov-Galerkin method for the magnetic advection-diffusion problem",
+          "year": "2025",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2509.09913v2"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "Explicit and Implicit Kinetic Streamlined-Upwind Petrov Galerkin Method for Hyperbolic Partial Differential Equations",
+          "year": "2015",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/1505.04089v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "A Post-processing Technique for Streamline Upwind/Petrov-Galerkin for Advection Dominated Partial Differential Equations",
+          "year": "2014",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/1410.2302v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "Robust recovery-type a posteriori error estimators for streamline upwind/Petrov Galerkin discretizations for singularly perturbed problems",
+          "year": "2016",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/1609.04437v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "Moving Mesh with Streamline Upwind Petrov-Galerkin (MM-SUPG) Method for Time-dependent Convection-Dominated Convection-Diffusion Problems",
+          "year": "2021",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2105.08765v4"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "OPTPDE convdist1 Herzog distributed control convection diffusion manufactured solution",
+      "results": []
+    },
+    {
+      "query": "Yücel convection diffusion optimal control Collis Heinkenschloss Example 3 numerical experiments mesh diffusion coefficient convection angle",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Analysis of the Streamline Upwind/Petrov Galerkin Method Applied to the Solution of Optimal Control Problems Collis",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Analysis+of+the+Streamline+Upwind+Petrov+Galerkin+Method+Applied+to+the+Solution+of+Optimal+Control+Problems+Collis&p"
+    },
+    {
+      "query": "Analysis of the Streamline Upwind/Petrov Galerkin Method Applied to the Solution of Optimal Control Problems Collis",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Analysis+of+the+Streamline+Upwind+Petrov+Galerkin+Method+Applied+to+the+Solution+of+Optimal+Control+Problems+Col"
+    },
+    {
+      "query": "Analysis of the Streamline Upwind/Petrov Galerkin Method Applied to the Solution of Optimal Control Problems Collis",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Analysis%20of%20the%20Streamline%20Upwind%20Petrov%20Gale"
+    },
+    {
+      "query": "OPTPDE convdist1 Herzog distributed control convection diffusion manufactured solution",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=OPTPDE+convdist1+Herzog+distributed+control+convection+diffusion+manufactured+solution&per_page=5&select=display_name"
+    },
+    {
+      "query": "OPTPDE convdist1 Herzog distributed control convection diffusion manufactured solution",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=OPTPDE+convdist1+Herzog+distributed+control+convection+diffusion+manufactured+solution&limit=5&fields=title%2Cye"
+    },
+    {
+      "query": "OPTPDE convdist1 Herzog distributed control convection diffusion manufactured solution",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/OPTPDE%20convdist1%20Herzog%20distributed%20control%20con"
+    },
+    {
+      "query": "Yücel convection diffusion optimal control Collis Heinkenschloss Example 3 numerical experiments mesh diffusion coefficient convection angle",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Y%C3%BCcel+convection+diffusion+optimal+control+Collis+Heinkenschloss+Example+3+numerical+experiments+mesh+diffusion+"
+    },
+    {
+      "query": "Yücel convection diffusion optimal control Collis Heinkenschloss Example 3 numerical experiments mesh diffusion coefficient convection angle",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Y%C3%BCcel+convection+diffusion+optimal+control+Collis+Heinkenschloss+Example+3+numerical+experiments+mesh+diffu"
+    },
+    {
+      "query": "Yücel convection diffusion optimal control Collis Heinkenschloss Example 3 numerical experiments mesh diffusion coefficient convection angle",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Y%C3%BCcel%20convection%20diffusion%20optimal%20control%2"
+    },
+    {
+      "url": "http://www.caam.rice.edu/~heinken/papers/supg_analysis.pdf",
+      "error": "SSLError",
+      "reason": "HTTPSConnectionPool(host='www.caam.rice.edu', port=443): Max retries exceeded with url: /~heinken/papers/supg_analysis.pdf (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)')))"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 2,
+  "grounding_status": "documents_retrieved"
+}
