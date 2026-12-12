@@ -1,0 +1,186 @@
+{
+  "ready": true,
+  "source": "https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf",
+  "citation": {
+    "title": "Energy-Cost Aware Scheduling/Forecasting Competition",
+    "authors": [
+      "H. Simonis",
+      "B. O’Sullivan",
+      "D. Mehta",
+      "B. Hurley",
+      "M. De Cauwer"
+    ],
+    "year": 2014
+  },
+  "relation": "other",
+  "problem": "Choose a server and an uninterrupted start time for every task in one day, together with each server’s on and off periods, to minimize forecast electricity and switching costs while meeting task time windows and server resource capacities.",
+  "data": {
+    "tasks": "Ordered task identifiers indexed by j.",
+    "num_tasks": "Number of tasks to schedule in the day, equal to the length of tasks.",
+    "servers": "Ordered server identifiers indexed by m.",
+    "num_servers": "Number of available servers, equal to the length of servers.",
+    "resources": "Ordered resource identifiers indexed by r, representing CPU, memory and I/O.",
+    "num_resources": "Number of resource dimensions, equal to the length of resources and three for the stated application.",
+    "period_minutes": "Positive integer q giving the length of one scheduling period in minutes.",
+    "num_periods": "Number H of electricity billing and execution periods in one day, equal to 1440 divided by period_minutes.",
+    "periods": "Ordered period indices t from 0 through H − 1, with boundary 0 at the opening midnight and boundary H at the closing midnight.",
+    "task_durations": "Positive integer number of consecutive periods occupied by each task, indexed by j.",
+    "earliest_starts": "Earliest permitted start boundary in periods since midnight, indexed by j.",
+    "latest_ends": "Latest permitted completion boundary in periods since midnight, indexed by j. Execution excludes the completion boundary.",
+    "task_power_w": "Constant additional power consumed during task execution, indexed by j, stored in watts under the unit convention stated in missing.",
+    "resource_needs": "Positive integer demand in units of the corresponding resource, indexed by [j, r] and applied in every occupied period.",
+    "server_capacities": "Positive integer capacity in the same units as resource_needs, indexed by [m, r] and available in each period.",
+    "idle_power_w": "Nonnegative integer baseline power in watts consumed whenever a server is on, indexed by m.",
+    "startup_costs": "Nonnegative fixed cost in euros for one server start-up, indexed by m.",
+    "shutdown_costs": "Nonnegative fixed cost in euros for one server shut-down, indexed by m.",
+    "forecast_prices": "Day-ahead electricity prices in euros per kWh, indexed by t and available to the scheduler. Values may be positive, zero or negative.",
+    "actual_prices": "Realized electricity prices in euros per kWh, indexed by t and used only to evaluate the fixed schedule. Values may be positive, zero or negative."
+  },
+  "solution": {
+    "task_starts": "Binary [j, m, t], equal to one when task j starts on server m at the beginning of period t.",
+    "server_running": "Binary [m, t], equal to one when server m is on during period t, including periods when it runs idle.",
+    "server_startups": "Binary [m, t], equal to one when server m changes from off to on at the beginning of period t.",
+    "server_shutdowns": "Binary [m, t], equal to one when server m changes from on to off at the end of period t."
+  },
+  "requirements": [
+    {
+      "statement": "For each task, the total number of starts across all servers and periods is at least one and at most one.",
+      "quote": "We ﬁrst need to enforce that each task is scheduled on one machine, exactly once",
+      "source": ""
+    },
+    {
+      "statement": "Each task j starts at a boundary at least earliest_starts[j].",
+      "quote": "No task can be scheduled before its earliest start",
+      "source": ""
+    },
+    {
+      "statement": "Each task j finishes at a boundary at most latest_ends[j], with completion equal to its start plus task_durations[j].",
+      "quote": "The duration gives the length of the task, so that the end is the start plus the duration. ... No task can be scheduled to end after its latest end",
+      "source": ""
+    },
+    {
+      "statement": "Starting in period t, task j occupies its assigned server for at least task_durations[j] and at most task_durations[j] consecutive periods, from t through t + task_durations[j] − 1.",
+      "quote": "Tasks can not be interrupted, once started, they must run for their given duration.",
+      "source": ""
+    },
+    {
+      "statement": "For every server m, resource r and period t, the total demand for r from tasks executing on m in t is at most server_capacities[m, r].",
+      "quote": "The resource requirements of all tasks scheduled on the same machine at the same time must ﬁt within the capacity of the machine",
+      "source": ""
+    },
+    {
+      "statement": "For every task executing on server m in period t, server_running[m, t] is at least one.",
+      "quote": "If a task is starting at time t on some machine m, then that machine must be active at least while the task is running",
+      "source": ""
+    },
+    {
+      "statement": "The number of servers on immediately before period 0 is at most zero, and the number on immediately after period H − 1 is at most zero. A server used in the first or last period incurs the corresponding boundary transition.",
+      "quote": "All machines are oﬀ at the beginning of the planning period, all machines must be oﬀ at the end of the planning period.",
+      "source": ""
+    },
+    {
+      "statement": "For each server and period, the start-up indicator is at least one when the previous state is off and the current state is on. It is at most zero for every other pair of states.",
+      "quote": "If a machine is starting at time t, then we consider it running at this time. ... If a machine is starting up at time t, then it was not running at time t− 1. ... If a machine is running at time t, then it was either already running at time t− 1 or it starts up at time t.",
+      "source": ""
+    },
+    {
+      "statement": "For each server and period, the shut-down indicator is at least one when the current state is on and the next state is off. It is at most zero for every other pair of states.",
+      "quote": "If a machine is shutting down at time t, then it is still running at this time. ... If a machine is shutting down at time t, then is is not running at time t + 1. ... If a machine is running at time t, then it is either also running at time t + 1, or it shuts down at time t.",
+      "source": ""
+    },
+    {
+      "statement": "Use the forecast price series to choose the schedule. Use the actual price series only after all scheduling decisions are fixed.",
+      "quote": "The actual price is not known in advance, a forecast must be used to generate a schedule. The total cost of the schedule is determined after the fact by applying the actual price of electricity to the energy consumption in each time period.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the total forecast bill in euros. For each period, add the watts of every executing task and the idle watts of every running server, multiply by period_minutes / 60000 to obtain kWh, and multiply by forecast_prices[t]. Sum over periods and add startup_costs[m] for each start-up and shutdown_costs[m] for each shut-down. For competition scoring, replace forecast_prices with actual_prices in that same calculation on the fixed schedule.",
+    "quote": "The objective is to minimize the total cost of operation, consisting of the energy cost running all tasks cJ, the cost of running the servers when they are active cM, the startup cost of the servers cup and the shutdown cost of the servers cdown. ... we may decide to use the forecast price ft in the optimisation instead. ... ﬁnal evaluation of the solution quality will be based on the actual price",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "task",
+      "field": "tasks",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each task has a positive integer duration of at most one day, measured in scheduling periods.",
+          "quote": "duration of task j, the values are positive integers less than or equal to |T|",
+          "source": ""
+        },
+        {
+          "statement": "Each task has integer release and deadline boundaries within the same day, from 0 through H inclusive.",
+          "quote": "these dates are set so that no task stretches over midnight between two days. ... Duration, earliest start and latest end are given as integers in multiple of q minutes, with a total range from 0 to 1440 /q.",
+          "source": ""
+        },
+        {
+          "statement": "Each task has a positive integer demand for every resource.",
+          "quote": "resource use for task j for resource r, this is a positive integer value.",
+          "source": ""
+        },
+        {
+          "statement": "Each task’s power is constant throughout execution. Section 2.3 specifies a nonnegative integer power value.",
+          "quote": "the power use is constant during execution of the task. This is a non-negative integer value.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "server",
+      "field": "servers",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each server has a positive integer capacity for each resource.",
+          "quote": "capacity of server m for resource r, this is a positive integer.",
+          "source": ""
+        },
+        {
+          "statement": "Each server has a nonnegative integer idle power.",
+          "quote": "idle power of running serverm for one time period, this is a non-negative integer number.",
+          "source": ""
+        },
+        {
+          "statement": "Each server has a nonnegative fixed start-up cost independent of the electricity price at start-up.",
+          "quote": "The cost of starting up machine m once. This cost is not dependent on the energy cost at this time. The value is a non-negative ﬂoating point number.",
+          "source": ""
+        },
+        {
+          "statement": "Each server has a nonnegative fixed shut-down cost independent of the electricity price at shut-down.",
+          "quote": "The cost of shutting down a server once. This cost is not dependent on the energy cost at the shutdown time. The values is a non-negative ﬂoating point number.",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The specification gives no sampling distributions for synthetic workloads, server characteristics or price curves. It labels idle power in watts, prices energy per kWh and shows fractional task powers despite the integer domain in Section 2.3, so the explicit convention here is to use integer watts for synthetic task and server powers and convert to kWh before pricing.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "num_periods",
+        "periods"
+      ],
+      "rule": "For time resolution q minutes, form 1440/q scheduling periods in the day and supply one price entry per period.",
+      "quote": "The ﬁrst line contains the number of time periods in the day, which will be the value 1440/q. The next 1440/q lines will contain two numbers: the index of the time periods, followed by a decimal representing the energy price for that time period.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "earliest_starts",
+        "latest_ends"
+      ],
+      "rule": "Set release and due dates so that no task stretches across midnight between two days.",
+      "quote": "Each task\nhas a duration, an earliest start and latest end ... All tasks must be scheduled within their release and\ndue dates, these dates are set so that no task stretches over midnight between\ntwo days.",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

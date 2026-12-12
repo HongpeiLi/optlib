@@ -1,0 +1,42 @@
+[
+  {
+    "name": "num_servers",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of physical servers available.",
+    "default": 3,
+    "minimum": 1,
+    "maximum": 40,
+    "adjustable": true
+  },
+  {
+    "name": "num_tasks",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of customer tasks arriving for the day.",
+    "default": 56,
+    "minimum": 1,
+    "maximum": 2048,
+    "adjustable": true
+  },
+  {
+    "name": "resolution_index",
+    "type": "integer",
+    "role": "other",
+    "description": "Selects q from the ordered list 5, 10, 15, 30 minutes, using zero-based indexing.",
+    "default": 3,
+    "minimum": 0,
+    "maximum": 3,
+    "adjustable": true
+  },
+  {
+    "name": "window_slack",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Maximum extra periods on each side of a planted execution. Smaller values tighten time windows.",
+    "default": 2,
+    "minimum": 0,
+    "maximum": 3,
+    "adjustable": true
+  }
+]

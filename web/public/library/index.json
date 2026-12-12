@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 74
+   "count": 75
   },
   {
    "id": "convex-qp",
@@ -30091,6 +30091,1668 @@
     "generator": "library/milp/dws008-01/generator.py",
     "bundle": "library/milp/dws008-01/dws008-01.zip",
     "patterns": "library/milp/dws008-01/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "energy-cost-aware-scheduling",
+   "version": "2f40a45a6617",
+   "title": "Cloud task scheduling with time-varying electricity prices",
+   "summary": "Choose task starts $x_{j,m,s}$ within the allowed windows $W_{j}$ and server operating periods $v_{m,t}$. Each task runs without interruption on one server, where concurrent tasks share processor, memory and input/output capacities $c_{m,r}$. The schedule minimizes the cost of task power $p_{j}$ and server idle power $h_{m}$ at forecast prices $f_{t}$, plus start-up charges $a_{m}$ and shut-down charges $b_{m}$.",
+   "problem": "Each task has a binary start decision for every server and every start time that permits completion by its deadline. In each period, the tasks running on a server share its three resource capacities, which are available only while the server is on. Servers are off immediately before and after the day, and changes between consecutive states determine each start-up and shut-down. The objective prices task power and server idle power at the forecast rate in each period and adds fixed switching charges.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{j in J, m in M, s in W_j} (q/60000) * p_j * (sum_{t=s}^{s+d_j-1} f_t) * x[j,m,s] + sum_{m in M, t in T} ((q/60000) * f_t * idle_m * v[m,t] + up_m * y[m,t] + down_m * z[m,t])",
+     "latex": "\\sum_{j \\in J}\\sum_{m \\in M}\\sum_{s \\in W_{j}} \\frac{q}{60000} p_{j} \\left(\\sum_{t=s}^{s+d_{j}-1} f_{t}\\right) x_{j,m,s} + \\sum_{m \\in M}\\sum_{t \\in T} \\left(\\frac{q}{60000} f_{t} h_{m} v_{m,t} + a_{m} y_{m,t} + b_{m} z_{m,t}\\right)"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "j",
+       "m",
+       "s"
+      ],
+      "type": "binary",
+      "description": "One if task j starts on server m at boundary s. Defined for j in J, m in M and s in W_j.",
+      "symbol": "x_{j,m,s}",
+      "domain": "x_{j,m,s} \\in \\{0,1\\}",
+      "forall": "j \\in J,\\ m \\in M,\\ s \\in W_{j}"
+     },
+     {
+      "name": "v",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if server m is on during period t, including periods when it runs no tasks. Defined for m in M and t in T. The exterior states v[m,-1] and v[m,H] are fixed constants equal to zero.",
+      "symbol": "v_{m,t}",
+      "domain": "v_{m,t} \\in \\{0,1\\}",
+      "forall": "m \\in M,\\ t \\in T"
+     },
+     {
+      "name": "y",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if server m switches on at the beginning of period t. Defined for m in M and t in T.",
+      "symbol": "y_{m,t}",
+      "domain": "y_{m,t} \\in \\{0,1\\}",
+      "forall": "m \\in M,\\ t \\in T"
+     },
+     {
+      "name": "z",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if server m switches off at the end of period t. Defined for m in M and t in T.",
+      "symbol": "z_{m,t}",
+      "domain": "z_{m,t} \\in \\{0,1\\}",
+      "forall": "m \\in M,\\ t \\in T"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assignment",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{m in M, s in W_j} x[j,m,s] = 1 for each j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{m \\in M}\\sum_{s \\in W_{j}} x_{j,m,s} = 1"
+      ],
+      "forall": "j \\in J",
+      "condition": "where $W_{j} = \\{s \\in T \\mid e_{j} \\le s \\le \\ell_{j} - d_{j}\\}$"
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "m",
+       "r",
+       "t"
+      ],
+      "expression": "sum_{j in J, s in A(j,t)} u[j,r] * x[j,m,s] <= c[m,r] * v[m,t] for each m in M, r in R and t in T with A(j,t) nonempty for at least one j",
+      "optional": false,
+      "rows": [
+       "\\sum_{j \\in J}\\sum_{s \\in A_{j,t}} u_{j,r} x_{j,m,s} \\le c_{m,r} v_{m,t}"
+      ],
+      "forall": "m \\in M,\\ r \\in R,\\ t \\in T \\text{ with } \\bigcup_{j \\in J} A_{j,t} \\ne \\varnothing",
+      "condition": "where $A_{j,t} = \\{s \\in W_{j} \\mid s \\le t < s + d_{j}\\}$"
+     },
+     {
+      "name": "startup",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "expression": "y[m,t] >= v[m,t] - v[m,t-1] for each m in M and t in T",
+      "optional": false,
+      "rows": [
+       "y_{m,t} \\ge v_{m,t} - \\sum_{\\substack{k \\in T \\\\ k=t-1}} v_{m,k}"
+      ],
+      "forall": "m \\in M,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "starton",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "expression": "y[m,t] <= v[m,t] for each m in M and t in T",
+      "optional": false,
+      "rows": [
+       "y_{m,t} \\le v_{m,t}"
+      ],
+      "forall": "m \\in M,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "startoff",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "expression": "y[m,t] <= 1 - v[m,t-1] for each m in M and t in T",
+      "optional": false,
+      "rows": [
+       "y_{m,t} \\le 1 - \\sum_{\\substack{k \\in T \\\\ k=t-1}} v_{m,k}"
+      ],
+      "forall": "m \\in M,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "shutdown",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "expression": "z[m,t] >= v[m,t] - v[m,t+1] for each m in M and t in T",
+      "optional": false,
+      "rows": [
+       "z_{m,t} \\ge v_{m,t} - \\sum_{\\substack{k \\in T \\\\ k=t+1}} v_{m,k}"
+      ],
+      "forall": "m \\in M,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "stopon",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "expression": "z[m,t] <= v[m,t] for each m in M and t in T",
+      "optional": false,
+      "rows": [
+       "z_{m,t} \\le v_{m,t}"
+      ],
+      "forall": "m \\in M,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "stopoff",
+      "indices": [
+       "m",
+       "t"
+      ],
+      "expression": "z[m,t] <= 1 - v[m,t+1] for each m in M and t in T",
+      "optional": false,
+      "rows": [
+       "z_{m,t} \\le 1 - \\sum_{\\substack{k \\in T \\\\ k=t+1}} v_{m,k}"
+      ],
+      "forall": "m \\in M,\\ t \\in T",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "J",
+      "meaning": "Set of tasks",
+      "field": "tasks"
+     },
+     {
+      "symbol": "M",
+      "meaning": "Set of servers",
+      "field": "servers"
+     },
+     {
+      "symbol": "W_{j}",
+      "meaning": "Permissible starts from the task's earliest start, deadline and duration",
+      "field": ""
+     },
+     {
+      "symbol": "q",
+      "meaning": "Period length in minutes",
+      "field": "period_minutes"
+     },
+     {
+      "symbol": "p_{j}",
+      "meaning": "Task power in watts",
+      "field": "task_power_w"
+     },
+     {
+      "symbol": "d_{j}",
+      "meaning": "Task duration in periods",
+      "field": "task_durations"
+     },
+     {
+      "symbol": "f_{t}",
+      "meaning": "Forecast electricity price in euros per kilowatt-hour",
+      "field": "forecast_prices"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Set of consecutive periods indexed from zero",
+      "field": "periods"
+     },
+     {
+      "symbol": "h_{m}",
+      "meaning": "Server idle power in watts",
+      "field": "idle_power_w"
+     },
+     {
+      "symbol": "a_{m}",
+      "meaning": "Server start-up charge in euros",
+      "field": "startup_costs"
+     },
+     {
+      "symbol": "b_{m}",
+      "meaning": "Server shut-down charge in euros",
+      "field": "shutdown_costs"
+     },
+     {
+      "symbol": "e_{j}",
+      "meaning": "Earliest task start boundary",
+      "field": "earliest_starts"
+     },
+     {
+      "symbol": "\\ell_{j}",
+      "meaning": "Latest task completion boundary",
+      "field": "latest_ends"
+     },
+     {
+      "symbol": "A_{j,t}",
+      "meaning": "Starts covering the period, derived from permissible starts and task duration",
+      "field": ""
+     },
+     {
+      "symbol": "u_{j,r}",
+      "meaning": "Task demand for the resource",
+      "field": "resource_needs"
+     },
+     {
+      "symbol": "c_{m,r}",
+      "meaning": "Server capacity for the resource",
+      "field": "server_capacities"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Set of resource types",
+      "field": "resources"
+     }
+    ],
+    "data": "1. 1. Set J to the task identifiers from 0 through num_tasks minus one and M to the server identifiers from 0 through num_servers minus one. num_tasks ranges from 1 to 2048 and defaults to 100. num_servers ranges from 1 to 40 and defaults to 5. The zero-based resolution_index selects the period length q from 5, 10, 15 and 30 minutes. Its default of 2 gives 15-minute periods. Set H = 1440/q and T = {0, ..., H-1}. The three resource indices R = {0, 1, 2} represent CPU, memory and I/O, respectively. 2. 2. Use the seed for all synthetic draws. For each task j, choose a reference server uniformly from M and a reference hour uniformly from 2, 8, 13 and 18. Add a uniform integer offset from -60 to 60 minutes to the reference hour in minutes, then divide by q and round down to obtain the reference start b_j. Draw an integer duration uniformly from 30 to 120 minutes, divide by q and round up to obtain d_j consecutive periods. All integer draw ranges include both endpoints. 3. 3. Choose one dominant resource uniformly for each task. Draw its demand u[j,r] uniformly from the integers 20 to 35 on that resource and independently from 8 to 19 on each other resource. Set task power p_j in watts to twice the sum of its three demands plus a uniform integer from 0 to 35. 4. 4. Draw independent left and right allowances L_j and D_j uniformly from the integers 0 through window_slack. This parameter ranges from 0 to 3 periods and defaults to 2. Set the release boundary e_j = max(0, b_j - L_j) and the completion deadline l_j = min(H, b_j + d_j + D_j). The permissible starts W_j are the integers from e_j through l_j - d_j inclusive. For each period t, A(j,t) = {s in W_j such that s <= t < s + d_j}. 5. 5. For each server and period, sum the demands of tasks on that reference server whose reference executions cover the period, using periods b_j through b_j + d_j - 1. For each server m and resource r, draw a base capacity uniformly from the integers 55 to 85. Set c[m,r] to the larger of that base and the peak reference load on that server for that resource. This sizing makes the reference starts and server assignments feasible. 6. 6. Set server idle power idle_m in watts to 30 + ceil(0.30 * max_{r in R} c[m,r]) plus a uniform integer from 0 to 15. Independently draw the start-up charge up_m and shut-down charge down_m uniformly from 1 to 100 whole euro cents and divide each by 100 to express it in euros. 7. 7. Draw independent daily morning and evening peak amplitudes U and V uniformly on [0.020, 0.045] and [0.045, 0.100], respectively. At the midpoint h = (t + 0.5) * q/60 hours of each period, the unrounded price in euros per kilowatt-hour is F_t = 0.035 + U * B(h,8) + V * B(h,19), where B(h,a) = max(0, 1 - |h-a|/3). Round F_t to five decimal places to obtain the forecast price f_t. The objective multiplies watts by q/60000 to obtain kilowatt-hours per period. 8. 8. Draw 25 independent hourly price errors uniformly on [-0.040, 0.040], one at each hour from 0 through 24. Linearly interpolate the two adjacent errors at each period midpoint, add the result to the unrounded F_t and round to five decimal places. These actual prices value the energy used by a fixed schedule when computing its realized bill.",
+    "data_rules": [
+     {
+      "field": "num_tasks, tasks",
+      "rule": "Convert num_tasks to an integer n. Return n as num_tasks and the consecutive identifiers 0 through n \u2212 1, in order, as tasks.",
+      "basis": "parameter",
+      "evidence": "The num_tasks parameter determines the count and every identifier in tasks."
+     },
+     {
+      "field": "num_servers, servers",
+      "rule": "Convert num_servers to an integer M. Return M as num_servers and the consecutive identifiers 0 through M \u2212 1, in order, as servers.",
+      "basis": "parameter",
+      "evidence": "The num_servers parameter determines the count and every identifier in servers."
+     },
+     {
+      "field": "period_minutes",
+      "rule": "Convert resolution_index to an integer and use it as a zero-based index into the ordered list [5, 10, 15, 30]. Return the selected period length q in minutes.",
+      "basis": "parameter",
+      "evidence": "The resolution_index parameter specifies the ordered list and selects its entry."
+     },
+     {
+      "field": "num_periods, periods",
+      "rule": "Divide 1440 by period_minutes using integer division to obtain num_periods, denoted H. Use one indexed price per period in each price series. The generator uses zero-based indexing and returns periods as the integers 0 through H \u2212 1 in order.",
+      "basis": "source",
+      "evidence": "The paper specifies the period count and one indexed price per period in a price series. \"The \ufb01rst line contains the number of time periods in the day, which will be\nthe value 1440/q. The next 1440/q lines will contain two numbers: the index of\nthe time periods, followed by a decimal representing the energy price for that\ntime period.\" https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf"
+     },
+     {
+      "field": "resources, num_resources",
+      "rule": "Return the fixed resource labels [\"CPU\", \"memory\", \"I/O\"] in that order and set num_resources to 3. Every demand, load and capacity vector uses this order.",
+      "basis": "source",
+      "evidence": "The CSPLib page names the three resource dimensions in order. \"resource requirements expressed as integer values for CPU,\nMemory and I/O attributes.\" https://www.csplib.org/Problems/prob059/"
+     },
+     {
+      "field": "task_durations",
+      "rule": "For each j in tasks, first choose a planted server uniformly from servers. Choose a center hour uniformly from [2, 8, 13, 18], multiply it by 60 and add a uniform integer from \u221260 through 60 minutes. Divide this minute by q and round down to obtain the planted start s. Next draw a uniform integer D from 30 through 120 minutes and return d = \u2308D/q\u2309 as the duration in periods. The planted execution occupies periods s through s + d \u2212 1 on the chosen server.",
+      "basis": "assumed",
+      "evidence": "The paper specifies uninterrupted execution measured in periods. The server draw, four arrival centers, minute offsets and duration distribution are synthetic choices. Rounding the start down and the duration up places the execution on the selected time grid."
+     },
+     {
+      "field": "resource_needs",
+      "rule": "After drawing the duration, choose one dominant resource index uniformly from {0, 1, 2}. Visit CPU, memory and I/O in order. For the dominant index draw a uniform integer from 20 through 35. For each other index draw a separate uniform integer from 8 through 19. Return the three draws as the demand vector for j.",
+      "basis": "assumed",
+      "evidence": "The paper specifies integer resource demands. The dominant-resource choice and the two sampling ranges are synthetic assumptions."
+     },
+     {
+      "field": "task_power_w",
+      "rule": "Add the three entries of resource_needs for j, multiply the sum by 2 and add a fresh uniform integer from 0 through 35. Return the result as constant execution power in watts.",
+      "basis": "assumed",
+      "evidence": "The paper specifies constant power during execution. The linear dependence on total resource demand and the additive variation are synthetic assumptions."
+     },
+     {
+      "field": "earliest_starts, latest_ends",
+      "rule": "Convert window_slack to an integer W before generating placements. After computing power for j, draw a uniform integer L from 0 through W and set earliest_starts[j] = max(0, s \u2212 L). Independently draw a uniform integer R from 0 through W and set latest_ends[j] = min(H, s + d + R). The permitted starts run from earliest_starts[j] through latest_ends[j] \u2212 d, inclusive. This window contains the planted start s and keeps every permitted execution within the day.",
+      "basis": "assumed",
+      "evidence": "Extending each side of the planted execution by an independent uniform integer is a synthetic choice that preserves feasibility. The paper supplies the day-boundary condition. \"All tasks must be scheduled within their release and\ndue dates, these dates are set so that no task stretches over midnight between\ntwo days.\" https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Initialize an empty witness and a zero vector of three resource loads for every server and period. After setting the window for j, add resource_needs[j] to the planted server's load in each period from s through s + d \u2212 1. Visit every server m and every integer start a from earliest_starts[j] through latest_ends[j] \u2212 d, inclusive. Set x_{j}_{m}_{a} to 1 exactly when m is the planted server and a = s, and to 0 for every other enumerated pair. Once all placements are recorded, process each server's capacities, idle power and switching costs. Then set v_{m}_{t} to 1 exactly when its planted CPU load in period t is positive. Set y_{m}_{t} to 1 exactly when it is on in t and off in the preceding period. Set z_{m}_{t} to 1 exactly when it is on in t and off in the following period. Treat the server as off immediately before and after the horizon and set all other transition entries to 0. Return the witness dictionary after generating prices.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires feasible instances. The generator plants a random placement, builds windows around it and raises capacities to cover its simultaneous loads. Every execution consumes CPU, so positive CPU load identifies every occupied period. Running servers exactly in those periods gives the witness its on, start-up and shut-down values."
+     },
+     {
+      "field": "server_capacities",
+      "rule": "After accumulating all planted loads, visit servers in order. For each server m, visit CPU, memory and I/O in order. Draw a fresh uniform integer B from 55 through 85 for each resource r and set its capacity to max(B, max\u209c load[m,t,r]). The peak is taken separately for each resource over every period, including periods of zero load.",
+      "basis": "assumed",
+      "evidence": "The paper specifies integer capacities. The random baseline and the increase to the planted peak are synthetic choices that make all simultaneous demands in the witness fit."
+     },
+     {
+      "field": "idle_power_w",
+      "rule": "For the current server, take C as the largest of its three final capacities. Set idle power to 30 + \u230a(3C + 9)/10\u230b + U watts, where U is a fresh uniform integer from 0 through 15.",
+      "basis": "assumed",
+      "evidence": "The paper specifies idle power for a running server. The 30-watt base, rounded capacity contribution and additive variation are synthetic assumptions."
+     },
+     {
+      "field": "startup_costs, shutdown_costs",
+      "rule": "After computing idle power for the current server, draw a uniform integer from 1 through 100 and divide by 100 for its start-up charge in euros. Repeat with an independent draw for its shut-down charge. Both are fixed charges per transition.",
+      "basis": "assumed",
+      "evidence": "The paper defines separate switching charges in euros. The cent increments, range and independent uniform draws are synthetic assumptions."
+     },
+     {
+      "field": "forecast_prices, actual_prices",
+      "rule": "After processing all servers, draw a morning amplitude A uniformly on [0.020, 0.045], then an evening amplitude B uniformly on [0.045, 0.100]. Next draw 25 independent hourly errors E\u2080 through E\u2082\u2084 uniformly on [\u22120.040, 0.040]. Visit periods in order. At the midpoint hour h = (t + 0.5)q/60, compute P = 0.035 + A max(0, 1 \u2212 |h \u2212 8|/3) + B max(0, 1 \u2212 |h \u2212 19|/3). Set k = \u230ah\u230b and f = h \u2212 k, then interpolate the error as (1 \u2212 f)E\u2096 + fE\u2096\u208a\u2081. Return P rounded to five decimal places as forecast_prices[t]. Add the interpolated error to the unrounded P and round that sum to five decimal places for actual_prices[t]. Both series use euros per kWh. Negative actual prices are retained.",
+      "basis": "assumed",
+      "evidence": "The problem statement calls for morning and evening peaks, and the paper distinguishes forecast prices from realized prices. The baseline, triangular peak shapes, amplitudes, hourly error distribution, interpolation and rounding are synthetic choices."
+     }
+    ],
+    "sources": [
+     "https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf",
+     "https://www.csplib.org/Problems/prob059/"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "tasks",
+     "description": "tasks[j] is the integer identifier j of the task in position j."
+    },
+    {
+     "name": "num_tasks",
+     "description": "Number of tasks in the day, equal to the length of tasks."
+    },
+    {
+     "name": "servers",
+     "description": "servers[m] is the integer identifier m of the server in position m."
+    },
+    {
+     "name": "num_servers",
+     "description": "Number of available servers, equal to the length of servers."
+    },
+    {
+     "name": "resources",
+     "description": "resources[r] names resource dimension r in CPU, memory, I/O order."
+    },
+    {
+     "name": "num_resources",
+     "description": "Number of renewable resource dimensions, equal to three."
+    },
+    {
+     "name": "period_minutes",
+     "description": "Length of one execution and billing period in minutes."
+    },
+    {
+     "name": "num_periods",
+     "description": "Number H of periods in the day, equal to 1440 divided by period_minutes."
+    },
+    {
+     "name": "periods",
+     "description": "periods[t] is period index t, beginning t periods after opening midnight, for t from 0 through H minus one."
+    },
+    {
+     "name": "task_durations",
+     "description": "task_durations[j] is the number of consecutive execution periods for task j."
+    },
+    {
+     "name": "earliest_starts",
+     "description": "earliest_starts[j] is the earliest inclusive start boundary of task j in periods since midnight."
+    },
+    {
+     "name": "latest_ends",
+     "description": "latest_ends[j] is the latest inclusive completion boundary of task j in periods since midnight. Execution excludes that boundary."
+    },
+    {
+     "name": "task_power_w",
+     "description": "task_power_w[j] is the constant additional power in watts while task j executes."
+    },
+    {
+     "name": "resource_needs",
+     "description": "resource_needs[j][r] is the demand of task j in units of resource r during each occupied period."
+    },
+    {
+     "name": "server_capacities",
+     "description": "server_capacities[m][r] is the capacity of running server m in units of resource r in each period."
+    },
+    {
+     "name": "idle_power_w",
+     "description": "idle_power_w[m] is the baseline power in watts whenever server m is on."
+    },
+    {
+     "name": "startup_costs",
+     "description": "startup_costs[m] is the fixed charge in euros per start-up of server m."
+    },
+    {
+     "name": "shutdown_costs",
+     "description": "shutdown_costs[m] is the fixed charge in euros per shut-down of server m."
+    },
+    {
+     "name": "forecast_prices",
+     "description": "forecast_prices[t] is the day-ahead electricity price in euros per kWh during period t."
+    },
+    {
+     "name": "actual_prices",
+     "description": "actual_prices[t] is the realized electricity price in euros per kWh during period t for fixed-schedule evaluation."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "task_starts",
+     "description": "Binary task_starts[j][m][t] indicates that task j starts on server m at the beginning of period t."
+    },
+    {
+     "name": "server_running",
+     "description": "Binary server_running[m][t] indicates that server m is on during period t, including idle operation."
+    },
+    {
+     "name": "server_startups",
+     "description": "Binary server_startups[m][t] indicates an off-to-on transition at the beginning of period t on server m."
+    },
+    {
+     "name": "server_shutdowns",
+     "description": "Binary server_shutdowns[m][t] indicates an on-to-off transition at the end of period t on server m."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Tasks have random durations and resource demands, and their power use increases with total demand plus a random allowance. A random assignment of tasks to servers sets a feasible time inside each task\u2019s window and a peak load that each server\u2019s capacity must cover. Forecast electricity prices peak in the morning and evening, and actual prices include a random adjustment."
+   },
+   "reference": {
+    "citation": "Simonis et al. (2014)",
+    "authors": [
+     "Simonis",
+     "O\u2019Sullivan",
+     "Mehta",
+     "Hurley",
+     "Cauwer"
+    ],
+    "year": 2014,
+    "title": "Energy-Cost Aware Scheduling/Forecasting Competition",
+    "venue": "",
+    "url": "https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf"
+   },
+   "definition": {
+    "title": "Energy-Cost Aware Scheduling/Forecasting Competition",
+    "authors": [
+     "H. Simonis",
+     "B. O\u2019Sullivan",
+     "D. Mehta",
+     "B. Hurley",
+     "M. De Cauwer"
+    ],
+    "year": 2014,
+    "relation": "other",
+    "url": "https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf",
+    "citation": "Simonis et al. (2014)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "num_servers",
+     "role": "size",
+     "type": "integer",
+     "default": 3,
+     "minimum": 1,
+     "maximum": 40,
+     "description": "Number of physical servers available.",
+     "adjustable": true
+    },
+    {
+     "name": "num_tasks",
+     "role": "size",
+     "type": "integer",
+     "default": 56,
+     "minimum": 1,
+     "maximum": 2048,
+     "description": "Number of customer tasks arriving for the day.",
+     "adjustable": true
+    },
+    {
+     "name": "resolution_index",
+     "role": "other",
+     "type": "integer",
+     "default": 3,
+     "minimum": 0,
+     "maximum": 3,
+     "description": "Selects q from the ordered list 5, 10, 15, 30 minutes, using zero-based indexing.",
+     "adjustable": true
+    },
+    {
+     "name": "window_slack",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 2,
+     "minimum": 0,
+     "maximum": 3,
+     "description": "Maximum extra periods on each side of a planted execution. Smaller values tighten time windows.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_servers",
+     "num_tasks"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_servers": 1,
+       "num_tasks": 7
+      },
+      "variables": 162,
+      "constraints": 359,
+      "nonzeros": 911,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_servers": 1,
+       "num_tasks": 14
+      },
+      "variables": 185,
+      "constraints": 392,
+      "nonzeros": 1191,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_servers": 2,
+       "num_tasks": 28
+      },
+      "variables": 451,
+      "constraints": 820,
+      "nonzeros": 3038,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_servers": 2,
+       "num_tasks": 42
+      },
+      "variables": 546,
+      "constraints": 852,
+      "nonzeros": 3970,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_servers": 3,
+       "num_tasks": 56
+      },
+      "variables": 973,
+      "constraints": 1280,
+      "nonzeros": 7509,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_servers": 4,
+       "num_tasks": 84
+      },
+      "variables": 1590,
+      "constraints": 1722,
+      "nonzeros": 13132,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_servers": 6,
+       "num_tasks": 112
+      },
+      "variables": 2904,
+      "constraints": 2560,
+      "nonzeros": 24708,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_servers": 9,
+       "num_tasks": 168
+      },
+      "variables": 5719,
+      "constraints": 3880,
+      "nonzeros": 52686,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_servers": 12,
+       "num_tasks": 224
+      },
+      "variables": 9822,
+      "constraints": 5192,
+      "nonzeros": 91140,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_servers": 18,
+       "num_tasks": 336
+      },
+      "variables": 20466,
+      "constraints": 7788,
+      "nonzeros": 196596,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_servers": 24,
+       "num_tasks": 448
+      },
+      "variables": 35604,
+      "constraints": 10420,
+      "nonzeros": 346464,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_servers": 36,
+       "num_tasks": 672
+      },
+      "variables": 76122,
+      "constraints": 15630,
+      "nonzeros": 747864,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_servers": 48,
+       "num_tasks": 896
+      },
+      "variables": 133680,
+      "constraints": 20912,
+      "nonzeros": 1312128,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_servers": 72,
+       "num_tasks": 1344
+      },
+      "variables": 298728,
+      "constraints": 31368,
+      "nonzeros": 2923272,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "num_servers": 96,
+       "num_tasks": 1792
+      },
+      "variables": 529632,
+      "constraints": 41824,
+      "nonzeros": 5186784,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "num_servers * (3 * 288 / (1 + resolution_index + 2 * (resolution_index == 3)) + num_tasks * (1 + window_slack - (30 / 1936 if resolution_index == 3 and window_slack == 3 else 0)))",
+     "constraints": "num_tasks + num_servers * (6 * 288 / (1 + resolution_index + 2 * (resolution_index == 3)) + 3 * num_tasks / ((num_tasks - 1) / min(192 / (1 + resolution_index + 2 * (resolution_index == 3)) + 8 * window_slack, 240 / (1 + resolution_index + 2 * (resolution_index == 3)) + 2 * window_slack) + 1 / ((45 + 1356 / (1 + resolution_index + 2 * (resolution_index == 3))) / 91 + window_slack)))",
+     "nonzeros": "num_servers * (14 * 288 / (1 + resolution_index + 2 * (resolution_index == 3)) - 4 + num_tasks * (1 + window_slack - (30 / 1936 if resolution_index == 3 and window_slack == 3 else 0)) * (1 + 3 * (45 + 1356 / (1 + resolution_index + 2 * (resolution_index == 3))) / 91) + 3 * num_tasks / ((num_tasks - 1) / min(192 / (1 + resolution_index + 2 * (resolution_index == 3)) + 8 * window_slack, 240 / (1 + resolution_index + 2 * (resolution_index == 3)) + 2 * window_slack) + 1 / ((45 + 1356 / (1 + resolution_index + 2 * (resolution_index == 3))) / 91 + window_slack)))",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_servers"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "/",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 3.0
+              },
+              {
+               "num": 288.0
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 1.0
+                },
+                {
+                 "var": "resolution_index"
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "resolution_index"
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "var": "num_tasks"
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 1.0
+                },
+                {
+                 "var": "window_slack"
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": "and",
+                 "args": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "resolution_index"
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "window_slack"
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 30.0
+                  },
+                  {
+                   "num": 1936.0
+                  }
+                 ]
+                },
+                {
+                 "num": 0.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "var": "num_tasks"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_servers"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "/",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 6.0
+                },
+                {
+                 "num": 288.0
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "var": "resolution_index"
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "resolution_index"
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "/",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 3.0
+                },
+                {
+                 "var": "num_tasks"
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "var": "num_tasks"
+                    },
+                    {
+                     "num": 1.0
+                    }
+                   ]
+                  },
+                  {
+                   "call": "min",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 192.0
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "num": 1.0
+                            },
+                            {
+                             "var": "resolution_index"
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "resolution_index"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 8.0
+                        },
+                        {
+                         "var": "window_slack"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 240.0
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "num": 1.0
+                            },
+                            {
+                             "var": "resolution_index"
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "resolution_index"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 2.0
+                        },
+                        {
+                         "var": "window_slack"
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "num": 45.0
+                        },
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "num": 1356.0
+                          },
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "op": "+",
+                             "args": [
+                              {
+                               "num": 1.0
+                              },
+                              {
+                               "var": "resolution_index"
+                              }
+                             ]
+                            },
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 2.0
+                              },
+                              {
+                               "op": "==",
+                               "args": [
+                                {
+                                 "var": "resolution_index"
+                                },
+                                {
+                                 "num": 3.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 91.0
+                      }
+                     ]
+                    },
+                    {
+                     "var": "window_slack"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_servers"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "/",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 14.0
+                  },
+                  {
+                   "num": 288.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "var": "resolution_index"
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 2.0
+                    },
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "resolution_index"
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 4.0
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "num_tasks"
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "var": "window_slack"
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "and",
+                     "args": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "resolution_index"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "window_slack"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 30.0
+                      },
+                      {
+                       "num": 1936.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 0.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 1.0
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 3.0
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "num": 45.0
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1356.0
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "num": 1.0
+                            },
+                            {
+                             "var": "resolution_index"
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "resolution_index"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 91.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "/",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 3.0
+              },
+              {
+               "var": "num_tasks"
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "/",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "num_tasks"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "call": "min",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 192.0
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "num": 1.0
+                          },
+                          {
+                           "var": "resolution_index"
+                          }
+                         ]
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 2.0
+                          },
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "resolution_index"
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 8.0
+                      },
+                      {
+                       "var": "window_slack"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 240.0
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "num": 1.0
+                          },
+                          {
+                           "var": "resolution_index"
+                          }
+                         ]
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 2.0
+                          },
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "resolution_index"
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 2.0
+                      },
+                      {
+                       "var": "window_slack"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "/",
+               "args": [
+                {
+                 "num": 1.0
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "num": 45.0
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1356.0
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "num": 1.0
+                            },
+                            {
+                             "var": "resolution_index"
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "resolution_index"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 91.0
+                    }
+                   ]
+                  },
+                  {
+                   "var": "window_slack"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.038,
+      "constraints": 0.0141,
+      "nonzeros": 0.0569
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 960,
+    "constraints": 1280,
+    "median_seconds": 20.71,
+    "seconds": [
+     19.53,
+     50.01,
+     20.71
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 2970,
+     "constraints": 4030,
+     "nonzeros": 34780,
+     "integer_variables": 2970
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "2f40a45a6617e257652fb56bdd51d5bd3d750617f5e5c5c2ab21ddfc87ab087e",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/energy-cost-aware-scheduling/generator.py",
+    "bundle": "library/milp/energy-cost-aware-scheduling/energy-cost-aware-scheduling.zip",
+    "patterns": "library/milp/energy-cost-aware-scheduling/patterns.json"
    }
   },
   {

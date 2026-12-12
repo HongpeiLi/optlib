@@ -54,7 +54,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [dg012142](dg012142/0e373f81e3ac/README.md) | Capacitated multilevel lot sizing with overtime | Production, supply chain and natural resources | Scenario | 2 | 2,016 | – | 0.76 |
 | [dws008-01](dws008-01/31d605ec8901/README.md) | Decentralized drinking water supply design for skyscrapers | Energy and utilities | Synthetic | 1 | 13,332 | – | 0.8714 |
 | [eil33-2](eil33-2/b8f26c9d6529/README.md) | Set partitioning for capacitated vehicle routing | Transportation and routing | withdrawn | 2 | 667 | – | 0.9837 |
-| [energy-cost-aware-scheduling](energy-cost-aware-scheduling/376feec78239/README.md) | Cloud task scheduling with electricity and server switching costs | Scheduling and timetabling | withdrawn | 4 | 879 | – | – |
+| [energy-cost-aware-scheduling](energy-cost-aware-scheduling/2f40a45a6617/README.md) | Cloud task scheduling with time-varying electricity prices | Scheduling and timetabling | Synthetic | 4 | 973 | – | – |
 | [enlight-hard](enlight-hard/1093b68f78e0/README.md) | Minimum presses in the EnLight puzzle | Logic and puzzles | withdrawn | 1 | 2,592 | – | 0.9055 |
 | [evolomino-puzzle](evolomino-puzzle/39c278a0d673/README.md) | Evolomino puzzle | Logic and puzzles | withdrawn | 3 | 5,158 | – | – |
 | [facility-location-description](facility-location-description/cb219abb4215/README.md) | Single-source capacitated facility location | Location and layout | withdrawn | 3 | 752 | – | – |

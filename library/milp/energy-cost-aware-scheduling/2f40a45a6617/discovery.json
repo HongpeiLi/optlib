@@ -1,0 +1,76 @@
+{
+  "research_plan": {
+    "queries": [
+      "Energy-cost aware scheduling/forecasting competition Simonis",
+      "ICON Challenge 2014 CSPLib 059 scheduling benchmark instance generation machine capacities task windows Irish electricity prices"
+    ],
+    "candidate_urls": [
+      "https://www.csplib.org/Problems/prob059/assets/iconchallenge.pdf",
+      "https://www.csplib.org/Problems/prob059/"
+    ],
+    "rationale": "The task identifies Section 2.4 of the competition specification as the defining source. Check its task and server decisions, boundary conditions, and objective, especially which price series is available when scheduling. For instance construction, check Section 2.5 and the data references on the CSPLib page for task windows, machine capacities, time resolution, and price provenance. Record any synthetic generation choices separately from documented competition data. Treat SCIP incumbent and root-gap targets as user requirements."
+  },
+  "search_results": [
+    {
+      "query": "Energy-cost aware scheduling/forecasting competition Simonis",
+      "results": [
+        {
+          "title": "Trend-Aware Multi-Task Learning for Short-Term Energy Forecasting",
+          "year": "2025",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2511.09789v3"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "ICON Challenge 2014 CSPLib 059 scheduling benchmark instance generation machine capacities task windows Irish electricity prices",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Energy-cost aware scheduling/forecasting competition Simonis",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Energy-cost+aware+scheduling+forecasting+competition+Simonis&per_page=5&select=display_name%2Cdoi%2Cpublication_year%"
+    },
+    {
+      "query": "Energy-cost aware scheduling/forecasting competition Simonis",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Energy-cost+aware+scheduling+forecasting+competition+Simonis&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAcc"
+    },
+    {
+      "query": "Energy-cost aware scheduling/forecasting competition Simonis",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Energy-cost%20aware%20scheduling%20forecasting%20competit"
+    },
+    {
+      "query": "ICON Challenge 2014 CSPLib 059 scheduling benchmark instance generation machine capacities task windows Irish electricity prices",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=ICON+Challenge+2014+CSPLib+059+scheduling+benchmark+instance+generation+machine+capacities+task+windows+Irish+electri"
+    },
+    {
+      "query": "ICON Challenge 2014 CSPLib 059 scheduling benchmark instance generation machine capacities task windows Irish electricity prices",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=ICON+Challenge+2014+CSPLib+059+scheduling+benchmark+instance+generation+machine+capacities+task+windows+Irish+el"
+    },
+    {
+      "query": "ICON Challenge 2014 CSPLib 059 scheduling benchmark instance generation machine capacities task windows Irish electricity prices",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/ICON%20Challenge%202014%20CSPLib%20059%20scheduling%20ben"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 2,
+  "grounding_status": "documents_retrieved"
+}

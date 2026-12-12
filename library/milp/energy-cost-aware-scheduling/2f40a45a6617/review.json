@@ -1,0 +1,98 @@
+{
+  "semantic_checks": [
+    "Every task selects one server and one legal start. The selected start determines its resource use and power draw on that server for exactly its duration.",
+    "Every modeled decision is binary with bounds 0 and 1. All constraints and objective terms are linear. The capacity multiplier is the installed capacity of the specific server and resource.",
+    "The transition constraints determine both indicators for every state change, including at midnight. A server may run idle, and a one-period run incurs both switching charges.",
+    "The model minimizes the forecast bill in euros. The fixed-schedule scoring function uses realized prices with the same execution periods, idle decisions and switching charges.",
+    "The solution mappings preserve all four decision fields, including idle-on periods, and decode every excluded start as zero."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Exactly one start per task, at or after release and with completion by the deadline.",
+      "executable_code": "L0046: `return range(data['earliest_starts'][j], data['latest_ends'][j] - data['task_durations'][j] + 1)`. L0132–L0138 create a binary start for each server and legal start and execute `assignment[j].append(start)`. L0162: `model.addCons(quicksum(assignment[j]) == 1, name=f'assignment_{j}')`.",
+      "reason": "The last included start is exactly the deadline minus duration. Every generated window contains its planted start (L0086–L0095), and there is at least one server, so the guard at L0161 retains every assignment equality."
+    },
+    {
+      "requirement": "A task executes uninterrupted on its assigned server, within all three resource capacities, while that server is on.",
+      "executable_code": "L0134 creates `active` inside the server loop. L0140–L0141: `for t in range(s, s + data['task_durations'][j]):` and `active[t].append((j, start))`. L0157–L0159: `for r in range(data['num_resources']):`, `load = quicksum(data['resource_needs'][j][r] * x for j, x in active[t])`, and `model.addCons(load <= data['server_capacities'][m][r] * on, name=f'capacity_{m}_{r}_{t}')`.",
+      "reason": "The same start variable contributes to every occupied period and stops at the completion boundary. Demands are positive (L0090), so any executing task forces the binary on-state to one. With no candidate execution, load is zero for either server state."
+    },
+    {
+      "requirement": "The server is off immediately before period zero. Start-up occurs exactly on an off-to-on transition.",
+      "executable_code": "L0144: `prev = running[t - 1] if t > 0 else 0`. L0148–L0150 impose `up >= on - prev`, `up <= on`, and `up <= 1 - prev`.",
+      "reason": "At opening midnight the literal zero gives `up == on`. In later periods the lower bound forces a start-up when the state rises, and the upper bounds exclude it whenever the current state is off or the preceding state was on."
+    },
+    {
+      "requirement": "The server is off immediately after the last period. Shut-down occurs exactly on an on-to-off transition.",
+      "executable_code": "L0145: `following = running[t + 1] if t + 1 < horizon else 0`. L0151–L0153 impose `down >= on - following`, `down <= on`, and `down <= 1 - following`.",
+      "reason": "At closing midnight the literal zero gives `down == on` in the last period. A server can therefore serve that period and must pay for shutting down afterward. At interior boundaries the inequalities force a shut-down precisely when the state falls."
+    },
+    {
+      "requirement": "Minimize forecast task energy, idle energy and fixed transition costs. Evaluate the fixed schedule using actual prices.",
+      "executable_code": "L0128: `prices = data['forecast_prices']`. L0120–L0121 compute `end = s + data['task_durations'][j]` and `return data['period_minutes'] / 60000 * data['task_power_w'][j] * sum(prices[s:end])`. L0139 adds this coefficient times `start`. L0154–L0155 add idle energy times the period price and the two fixed charges. L0163: `model.setObjective(quicksum(objective), 'minimize')`. L0191: `prices = data['actual_prices']`.",
+      "reason": "The price slice covers exactly the execution interval. Multiplying watts by minutes divided by 60000 gives kWh. L0192–L0198 apply realized prices to the supplied schedule and retain its fixed switching charges."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The problem definition specifies integer watts, euros per kWh, H billing periods and H+1 time boundaries.",
+    "Task demands, arrival waves, installed capacities, switching charges and price curves are synthetic inputs authorized by the task. The sampling ranges are specification choices.",
+    "The activated capacity inequality combines the source's resource limit and running requirement. Its equivalence uses the stated positive demands and binary server states."
+  ],
+  "notes": "L0169–L0176 initialize the full start array to zero, fill legal starts and read all server states directly. L0181–L0186 map each legal start and every server state back to its variable. This preserves schedules that keep a server on between tasks.",
+  "source_alignment": "The implementation matches the supplied ICON Challenge excerpts on assignment, nonpreemption, resource limits and transitions (Section 2.4, equations 1–11). Its four cost components follow equations 12–16 with the unit conversion specified by the problem definition. The H-period price series agrees with Section 2.6.2, and fixed-schedule scoring uses actual prices as described in Section 4.",
+  "harness_checked_notes": [
+    "L0096–L0105 accumulate planted loads and size each resource capacity to cover its peak. L0099–L0101 and L0109–L0113 populate the witness. No harness execution was performed for this review.",
+    "Default incumbent timing and a positive gap after root cuts remain empirical acceptance conditions. No solver results were supplied."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The ICON 2014 energy-cost aware scheduling problem assigns every task exactly once to one server for an uninterrupted run within its time window, respects CPU, memory and I/O capacities, and minimizes forecast task energy, server idle energy and switching costs with every server off immediately outside the day.",
+    "checks": [
+      {
+        "requirement": "Generate one day of periods, with one forecast and one actual price per period.",
+        "executable_code": "L0070–L0077 select q from 5, 10, 15 and 30 minutes, all divisors of 1440, and generate periods 0 through 1440/q − 1. L0049–L0063 and L0114 produce one entry in each price series per period. The synthetic forecast adds peaks centered at 08:00 and 19:00 to a baseline. The actual price adds an interpolated hourly error.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate tasks and servers with the specified attributes and same-day execution windows.",
+        "executable_code": "L0073–L0095 generate consecutively indexed tasks and servers, three resource dimensions, positive integer demands, one constant integer wattage per task and a duration of ceil(sampled minutes/q) periods. The planted start lies between 01:00 and 19:00 and its execution ends by 21:00. L0094–L0095 expand the window around that execution and clip it to the day, so every window contains a legal start. L0096–L0108 give each server an integer capacity at least its planted peak load in each dimension, positive integer idle watts and fixed positive switching charges.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Choose exactly one legal server and start for every task, with uninterrupted execution for its full duration.",
+        "executable_code": "L0045–L0046 and L0132–L0141 create a binary start for every server and every integer s from earliest_start through latest_end − duration, inclusive. Each start enters its task's assignment sum once and its own server's activity lists for periods s through s + duration − 1. L0160–L0162 set each assignment sum to one. The guard is always true on generated data because there is at least one server and the planted start belongs to the window. L0167–L0176 restore the full solution arrays with zeros at excluded starts.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce all three resource capacities on every server in every period and require the server to run throughout each selected execution.",
+        "executable_code": "L0132–L0143 and L0156–L0159 sum demand times the start bit over every candidate execution covering the server-period, separately for each resource, and bound that sum by capacity times the running bit. With the server off, any selected covering start violates the zero bound because its demand is positive. With the server on, selected starts are allowed exactly up to each capacity. With no selected start, either server state is allowed. An empty activity list skips only inequalities whose left side is identically zero.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Charge a start-up exactly on an off-to-on transition, including entry into the first period.",
+        "executable_code": "L0143–L0150 impose on − prev ≤ up, up ≤ on and up ≤ 1 − prev. For (prev,on) equal to (0,0), (0,1), (1,0) and (1,1), these bounds force up to 0, 1, 0 and 0 respectively. At t = 0, prev is the constant zero, so up equals the first running bit.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Charge a shut-down exactly on an on-to-off transition, including exit from the last period.",
+        "executable_code": "L0143–L0147 and L0151–L0153 impose on − following ≤ down, down ≤ on and down ≤ 1 − following. For (on,following) equal to (0,0), (0,1), (1,0) and (1,1), these bounds force down to 0, 0, 1 and 0 respectively. In the last period, following is the constant zero, so down equals the last running bit.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the forecast bill in euros and evaluate the fixed schedule using actual prices.",
+        "executable_code": "L0119–L0121, L0128–L0129 and L0135–L0139 charge each selected start its task watts times q/60000 times the sum of forecast prices over precisely its occupied periods. L0154–L0155 add idle watts times q/60000 times the current forecast price for each running server-period, plus the server's fixed charge for each indicated transition. L0163 minimizes their sum. L0190–L0198 apply the same four terms to the supplied solution using actual prices, with no scheduling decision in that calculation.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Retain genuine schedule choices and a nonconstant objective.",
+        "executable_code": "L0085–L0088 and L0109–L0113 leave every planted server off in periods 0 and 1, even at the coarsest resolution. Keeping the planted task assignments and turning one server on only for period 0 adds one idle period, one start-up and one shut-down. This is feasible under L0143–L0159 and strictly increases the bill because all three added charges are positive. The planted choices are never fixed in build_model, and the generated release windows around 02:00 and 18:00 can be disjoint for the same task across instances.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "generator_sha256": "2f40a45a6617e257652fb56bdd51d5bd3d750617f5e5c5c2ab21ddfc87ab087e",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T18:35:24+00:00",
+  "title": "Cloud task scheduling with time-varying electricity prices",
+  "summary": "Choose task starts $x_{j,m,s}$ within the allowed windows $W_{j}$ and server operating periods $v_{m,t}$. Each task runs without interruption on one server, where concurrent tasks share processor, memory and input/output capacities $c_{m,r}$. The schedule minimizes the cost of task power $p_{j}$ and server idle power $h_{m}$ at forecast prices $f_{t}$, plus start-up charges $a_{m}$ and shut-down charges $b_{m}$.",
+  "formulation_summary": "Each task has a binary start decision for every server and every start time that permits completion by its deadline. In each period, the tasks running on a server share its three resource capacities, which are available only while the server is on. Servers are off immediately before and after the day, and changes between consecutive states determine each start-up and shut-down. The objective prices task power and server idle power at the forecast rate in each period and adds fixed switching charges.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{j in J, m in M, s in W_j} (q/60000) * p_j * (sum_{t=s}^{s+d_j-1} f_t) * x[j,m,s] + sum_{m in M, t in T} ((q/60000) * f_t * idle_m * v[m,t] + up_m * y[m,t] + down_m * z[m,t])"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "j",
+        "m",
+        "s"
+      ],
+      "type": "binary",
+      "description": "One if task j starts on server m at boundary s. Defined for j in J, m in M and s in W_j."
+    },
+    {
+      "name": "v",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if server m is on during period t, including periods when it runs no tasks. Defined for m in M and t in T. The exterior states v[m,-1] and v[m,H] are fixed constants equal to zero."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if server m switches on at the beginning of period t. Defined for m in M and t in T."
+    },
+    {
+      "name": "z",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if server m switches off at the end of period t. Defined for m in M and t in T."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assignment",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{m in M, s in W_j} x[j,m,s] = 1 for each j in J",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "m",
+        "r",
+        "t"
+      ],
+      "expression": "sum_{j in J, s in A(j,t)} u[j,r] * x[j,m,s] <= c[m,r] * v[m,t] for each m in M, r in R and t in T with A(j,t) nonempty for at least one j",
+      "optional": false
+    },
+    {
+      "name": "startup",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "expression": "y[m,t] >= v[m,t] - v[m,t-1] for each m in M and t in T",
+      "optional": false
+    },
+    {
+      "name": "starton",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "expression": "y[m,t] <= v[m,t] for each m in M and t in T",
+      "optional": false
+    },
+    {
+      "name": "startoff",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "expression": "y[m,t] <= 1 - v[m,t-1] for each m in M and t in T",
+      "optional": false
+    },
+    {
+      "name": "shutdown",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "expression": "z[m,t] >= v[m,t] - v[m,t+1] for each m in M and t in T",
+      "optional": false
+    },
+    {
+      "name": "stopon",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "expression": "z[m,t] <= v[m,t] for each m in M and t in T",
+      "optional": false
+    },
+    {
+      "name": "stopoff",
+      "indices": [
+        "m",
+        "t"
+      ],
+      "expression": "z[m,t] <= 1 - v[m,t+1] for each m in M and t in T",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set J to the task identifiers from 0 through num_tasks minus one and M to the server identifiers from 0 through num_servers minus one. num_tasks ranges from 1 to 2048 and defaults to 100. num_servers ranges from 1 to 40 and defaults to 5. The zero-based resolution_index selects the period length q from 5, 10, 15 and 30 minutes. Its default of 2 gives 15-minute periods. Set H = 1440/q and T = {0, ..., H-1}. The three resource indices R = {0, 1, 2} represent CPU, memory and I/O, respectively. 2. 2. Use the seed for all synthetic draws. For each task j, choose a reference server uniformly from M and a reference hour uniformly from 2, 8, 13 and 18. Add a uniform integer offset from -60 to 60 minutes to the reference hour in minutes, then divide by q and round down to obtain the reference start b_j. Draw an integer duration uniformly from 30 to 120 minutes, divide by q and round up to obtain d_j consecutive periods. All integer draw ranges include both endpoints. 3. 3. Choose one dominant resource uniformly for each task. Draw its demand u[j,r] uniformly from the integers 20 to 35 on that resource and independently from 8 to 19 on each other resource. Set task power p_j in watts to twice the sum of its three demands plus a uniform integer from 0 to 35. 4. 4. Draw independent left and right allowances L_j and D_j uniformly from the integers 0 through window_slack. This parameter ranges from 0 to 3 periods and defaults to 2. Set the release boundary e_j = max(0, b_j - L_j) and the completion deadline l_j = min(H, b_j + d_j + D_j). The permissible starts W_j are the integers from e_j through l_j - d_j inclusive. For each period t, A(j,t) = {s in W_j such that s <= t < s + d_j}. 5. 5. For each server and period, sum the demands of tasks on that reference server whose reference executions cover the period, using periods b_j through b_j + d_j - 1. For each server m and resource r, draw a base capacity uniformly from the integers 55 to 85. Set c[m,r] to the larger of that base and the peak reference load on that server for that resource. This sizing makes the reference starts and server assignments feasible. 6. 6. Set server idle power idle_m in watts to 30 + ceil(0.30 * max_{r in R} c[m,r]) plus a uniform integer from 0 to 15. Independently draw the start-up charge up_m and shut-down charge down_m uniformly from 1 to 100 whole euro cents and divide each by 100 to express it in euros. 7. 7. Draw independent daily morning and evening peak amplitudes U and V uniformly on [0.020, 0.045] and [0.045, 0.100], respectively. At the midpoint h = (t + 0.5) * q/60 hours of each period, the unrounded price in euros per kilowatt-hour is F_t = 0.035 + U * B(h,8) + V * B(h,19), where B(h,a) = max(0, 1 - |h-a|/3). Round F_t to five decimal places to obtain the forecast price f_t. The objective multiplies watts by q/60000 to obtain kilowatt-hours per period. 8. 8. Draw 25 independent hourly price errors uniformly on [-0.040, 0.040], one at each hour from 0 through 24. Linearly interpolate the two adjacent errors at each period midpoint, add the result to the unrounded F_t and round to five decimal places. These actual prices value the energy used by a fixed schedule when computing its realized bill.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{j \\in J}\\sum_{m \\in M}\\sum_{s \\in W_{j}} \\frac{q}{60000} p_{j} \\left(\\sum_{t=s}^{s+d_{j}-1} f_{t}\\right) x_{j,m,s} + \\sum_{m \\in M}\\sum_{t \\in T} \\left(\\frac{q}{60000} f_{t} h_{m} v_{m,t} + a_{m} y_{m,t} + b_{m} z_{m,t}\\right)",
+    "variables": {
+      "x": {
+        "symbol": "x_{j,m,s}",
+        "domain": "x_{j,m,s} \\in \\{0,1\\}",
+        "forall": "j \\in J,\\ m \\in M,\\ s \\in W_{j}"
+      },
+      "v": {
+        "symbol": "v_{m,t}",
+        "domain": "v_{m,t} \\in \\{0,1\\}",
+        "forall": "m \\in M,\\ t \\in T"
+      },
+      "y": {
+        "symbol": "y_{m,t}",
+        "domain": "y_{m,t} \\in \\{0,1\\}",
+        "forall": "m \\in M,\\ t \\in T"
+      },
+      "z": {
+        "symbol": "z_{m,t}",
+        "domain": "z_{m,t} \\in \\{0,1\\}",
+        "forall": "m \\in M,\\ t \\in T"
+      }
+    },
+    "constraints": {
+      "assignment": {
+        "rows": [
+          "\\sum_{m \\in M}\\sum_{s \\in W_{j}} x_{j,m,s} = 1"
+        ],
+        "forall": "j \\in J",
+        "condition": "where $W_{j} = \\{s \\in T \\mid e_{j} \\le s \\le \\ell_{j} - d_{j}\\}$"
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{j \\in J}\\sum_{s \\in A_{j,t}} u_{j,r} x_{j,m,s} \\le c_{m,r} v_{m,t}"
+        ],
+        "forall": "m \\in M,\\ r \\in R,\\ t \\in T \\text{ with } \\bigcup_{j \\in J} A_{j,t} \\ne \\varnothing",
+        "condition": "where $A_{j,t} = \\{s \\in W_{j} \\mid s \\le t < s + d_{j}\\}$"
+      },
+      "startup": {
+        "rows": [
+          "y_{m,t} \\ge v_{m,t} - \\sum_{\\substack{k \\in T \\\\ k=t-1}} v_{m,k}"
+        ],
+        "forall": "m \\in M,\\ t \\in T",
+        "condition": ""
+      },
+      "starton": {
+        "rows": [
+          "y_{m,t} \\le v_{m,t}"
+        ],
+        "forall": "m \\in M,\\ t \\in T",
+        "condition": ""
+      },
+      "startoff": {
+        "rows": [
+          "y_{m,t} \\le 1 - \\sum_{\\substack{k \\in T \\\\ k=t-1}} v_{m,k}"
+        ],
+        "forall": "m \\in M,\\ t \\in T",
+        "condition": ""
+      },
+      "shutdown": {
+        "rows": [
+          "z_{m,t} \\ge v_{m,t} - \\sum_{\\substack{k \\in T \\\\ k=t+1}} v_{m,k}"
+        ],
+        "forall": "m \\in M,\\ t \\in T",
+        "condition": ""
+      },
+      "stopon": {
+        "rows": [
+          "z_{m,t} \\le v_{m,t}"
+        ],
+        "forall": "m \\in M,\\ t \\in T",
+        "condition": ""
+      },
+      "stopoff": {
+        "rows": [
+          "z_{m,t} \\le 1 - \\sum_{\\substack{k \\in T \\\\ k=t+1}} v_{m,k}"
+        ],
+        "forall": "m \\in M,\\ t \\in T",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "J",
+        "meaning": "Set of tasks",
+        "field": "tasks"
+      },
+      {
+        "symbol": "M",
+        "meaning": "Set of servers",
+        "field": "servers"
+      },
+      {
+        "symbol": "W_{j}",
+        "meaning": "Permissible starts from the task's earliest start, deadline and duration",
+        "field": ""
+      },
+      {
+        "symbol": "q",
+        "meaning": "Period length in minutes",
+        "field": "period_minutes"
+      },
+      {
+        "symbol": "p_{j}",
+        "meaning": "Task power in watts",
+        "field": "task_power_w"
+      },
+      {
+        "symbol": "d_{j}",
+        "meaning": "Task duration in periods",
+        "field": "task_durations"
+      },
+      {
+        "symbol": "f_{t}",
+        "meaning": "Forecast electricity price in euros per kilowatt-hour",
+        "field": "forecast_prices"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Set of consecutive periods indexed from zero",
+        "field": "periods"
+      },
+      {
+        "symbol": "h_{m}",
+        "meaning": "Server idle power in watts",
+        "field": "idle_power_w"
+      },
+      {
+        "symbol": "a_{m}",
+        "meaning": "Server start-up charge in euros",
+        "field": "startup_costs"
+      },
+      {
+        "symbol": "b_{m}",
+        "meaning": "Server shut-down charge in euros",
+        "field": "shutdown_costs"
+      },
+      {
+        "symbol": "e_{j}",
+        "meaning": "Earliest task start boundary",
+        "field": "earliest_starts"
+      },
+      {
+        "symbol": "\\ell_{j}",
+        "meaning": "Latest task completion boundary",
+        "field": "latest_ends"
+      },
+      {
+        "symbol": "A_{j,t}",
+        "meaning": "Starts covering the period, derived from permissible starts and task duration",
+        "field": ""
+      },
+      {
+        "symbol": "u_{j,r}",
+        "meaning": "Task demand for the resource",
+        "field": "resource_needs"
+      },
+      {
+        "symbol": "c_{m,r}",
+        "meaning": "Server capacity for the resource",
+        "field": "server_capacities"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Set of resource types",
+        "field": "resources"
+      }
+    ]
+  }
+}

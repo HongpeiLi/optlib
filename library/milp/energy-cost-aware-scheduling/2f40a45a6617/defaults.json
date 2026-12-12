@@ -1,0 +1,318 @@
+{
+  "generator_sha256": "2f40a45a6617e257652fb56bdd51d5bd3d750617f5e5c5c2ab21ddfc87ab087e",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T18:41:08+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_servers": 5,
+    "num_tasks": 100,
+    "resolution_index": 2
+  },
+  "chosen": {
+    "set": {
+      "num_servers": 3,
+      "num_tasks": 56,
+      "resolution_index": 3
+    },
+    "variables": 960,
+    "constraints": 1280,
+    "median_seconds": 20.71,
+    "seconds": [
+      19.53,
+      50.01,
+      20.71
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2950,
+          "constraints": 4060,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.003348,
+          "objective": 3.2482600625000044,
+          "dual_bound": 2.7184494678392728,
+          "gap": 0.19489440614169123,
+          "nodes": 3
+        },
+        {
+          "seed": 2,
+          "variables": 3015,
+          "constraints": 3970,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000155,
+          "objective": 4.325856315,
+          "dual_bound": 4.324436534124398,
+          "gap": 0.00032831580817482587,
+          "nodes": 3995
+        },
+        {
+          "seed": 3,
+          "variables": 2915,
+          "constraints": 4015,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000424,
+          "objective": 1.9991677824999974,
+          "dual_bound": 1.993916712415746,
+          "gap": 0.0026335453489877373,
+          "nodes": 1030
+        }
+      ],
+      "variables": 2950,
+      "constraints": 4015,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_servers": 2,
+        "num_tasks": 40,
+        "resolution_index": 3,
+        "window_slack": 1
+      },
+      "rationale": "On the 48-period grid, shifting a task by one period can change which tasks fit on the cheaper server, while the LP relaxation can split a task across both servers and several starts.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 438,
+          "constraints": 808,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.12329799999999999,
+          "objective": 2.641388795,
+          "dual_bound": 2.641388795,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 450,
+          "constraints": 808,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.192565,
+          "objective": 2.238077295,
+          "dual_bound": 2.238077295,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 454,
+          "constraints": 802,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.06662799999999999,
+          "objective": 1.1633898299999998,
+          "dual_bound": 1.1633898299999998,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 450,
+      "constraints": 808,
+      "seconds": [
+        0.12,
+        0.19,
+        0.07
+      ],
+      "median_seconds": 0.12,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_servers": 3,
+        "num_tasks": 56,
+        "resolution_index": 3,
+        "window_slack": 0
+      },
+      "rationale": "Fixed starts concentrate the difficulty in just 600 binaries because avoiding a server's switching charges requires packing overlapping tasks onto the other servers under all three resource limits.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 600,
+          "constraints": 1163,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 1.428726,
+          "objective": 3.729257915,
+          "dual_bound": 3.729257915,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 600,
+          "constraints": 1163,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.689749,
+          "objective": 5.026608080000002,
+          "dual_bound": 5.026608080000002,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 600,
+          "constraints": 1145,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 12.17662,
+          "objective": 4.706095230000002,
+          "dual_bound": 4.706095230000002,
+          "gap": 0.0,
+          "nodes": 1435
+        }
+      ],
+      "variables": 600,
+      "constraints": 1163,
+      "seconds": [
+        1.43,
+        0.69,
+        12.18
+      ],
+      "median_seconds": 1.43,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_servers": 3,
+        "num_tasks": 56,
+        "resolution_index": 3,
+        "window_slack": 2
+      },
+      "rationale": "At the same task and server counts, alternative starts let tasks move away from price peaks while competing for capacity in cheaper periods, where fractional starts can spread the load.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 960,
+          "constraints": 1280,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 19.525751,
+          "objective": 1.942558535,
+          "dual_bound": 1.942558535,
+          "gap": 0.0,
+          "nodes": 71
+        },
+        {
+          "seed": 2,
+          "variables": 987,
+          "constraints": 1280,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 50.010388,
+          "objective": 2.0011087950000004,
+          "dual_bound": 2.0011087950000004,
+          "gap": 0.0,
+          "nodes": 327
+        },
+        {
+          "seed": 3,
+          "variables": 933,
+          "constraints": 1253,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 20.714659,
+          "objective": 2.425210925,
+          "dual_bound": 2.425210925,
+          "gap": 0.0,
+          "nodes": 98
+        }
+      ],
+      "variables": 960,
+      "constraints": 1280,
+      "seconds": [
+        19.53,
+        50.01,
+        20.71
+      ],
+      "median_seconds": 20.71,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_servers": 4,
+        "num_tasks": 60,
+        "resolution_index": 3,
+        "window_slack": 2
+      },
+      "rationale": "Each start has the same task energy cost on all four servers, so distinguishing assignments requires accounting for their combined effects on capacity, idle power and switching charges.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1276,
+          "constraints": 1668,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 25.057344,
+          "objective": 2.8109857600000003,
+          "dual_bound": 2.8109857600000003,
+          "gap": 0.0,
+          "nodes": 1778
+        },
+        {
+          "seed": 2,
+          "variables": 1304,
+          "constraints": 1704,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 6.379169,
+          "objective": 1.5050782049999996,
+          "dual_bound": 1.5050782049999996,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1316,
+          "constraints": 1668,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 11.117107,
+          "objective": 2.7424413650000004,
+          "dual_bound": 2.7424413650000004,
+          "gap": 0.0,
+          "nodes": 190
+        }
+      ],
+      "variables": 1304,
+      "constraints": 1668,
+      "seconds": [
+        25.06,
+        6.38,
+        11.12
+      ],
+      "median_seconds": 11.12,
+      "solved": 3
+    }
+  ]
+}
