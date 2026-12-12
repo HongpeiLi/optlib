@@ -1,0 +1,273 @@
+{
+  "ready": true,
+  "family": "Fixed-route ridesharing with time windows, segment capacities and shifter role decisions",
+  "title": "CSPLib 060 — maximize the number of riders served",
+  "formulation_summary": "Let r index requests, d offers, s shifters and k positions on an offered route. Build C from all pairs (r,d) with distinct user IDs for which the route visits the requested origin at position p(r,d) before the destination at q(r,d). Generated routes are simple shortest paths, so these positions are unique. Let o(s) and r(s) denote a shifter's offer and request. Let E and L be the earliest and latest times of the indicated offer or request, B_d its passenger seats, t_dk the arc time from k to k+1, and H the greatest latest time in the data. The model chooses assignments, roles and a common timetable for all passengers on each occupied offer.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "type": "binary",
+      "description": "One for a passenger assignment, defined for every pair in C. All other assignments are implicitly zero."
+    },
+    {
+      "name": "z",
+      "indices": [
+        "s"
+      ],
+      "type": "binary",
+      "description": "One if shifter s drives, zero if the shifter rides with another user."
+    },
+    {
+      "name": "used",
+      "indices": [
+        "d"
+      ],
+      "type": "binary",
+      "description": "One exactly when offer d carries at least one passenger."
+    },
+    {
+      "name": "arr",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "type": "continuous",
+      "description": "Arrival at route position k in clock minutes, bounded by 0 and H."
+    },
+    {
+      "name": "dep",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "type": "continuous",
+      "description": "Departure from route position k in clock minutes, bounded by 0 and H."
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_{(r,d) in C} x[r,d]"
+  },
+  "constraints": [
+    {
+      "name": "match",
+      "indices": [
+        "r"
+      ],
+      "expression": "sum_d x[r,d] <= 1 for each request having a candidate offer. All assignment sums range over C.",
+      "optional": false
+    },
+    {
+      "name": "role",
+      "indices": [
+        "s"
+      ],
+      "expression": "z[s] + sum_d x[r(s),d] = 1, including z[s] = 1 when the sum is empty.",
+      "optional": false
+    },
+    {
+      "name": "host",
+      "indices": [
+        "s"
+      ],
+      "expression": "used[o(s)] <= z[s].",
+      "optional": false
+    },
+    {
+      "name": "activate",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "expression": "x[r,d] <= used[d] for (r,d) in C.",
+      "optional": false
+    },
+    {
+      "name": "occupied",
+      "indices": [
+        "d"
+      ],
+      "expression": "used[d] <= sum_r x[r,d], with used[d] <= 0 for an offer without candidates.",
+      "optional": false
+    },
+    {
+      "name": "dwell",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "expression": "arr[d,k] <= dep[d,k] at every position.",
+      "optional": false
+    },
+    {
+      "name": "travel",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "expression": "arr[d,k+1] >= dep[d,k] + t_dk * used[d] on every consecutive segment.",
+      "optional": false
+    },
+    {
+      "name": "start",
+      "indices": [
+        "d"
+      ],
+      "expression": "dep[d,0] >= E_d * used[d].",
+      "optional": false
+    },
+    {
+      "name": "finish",
+      "indices": [
+        "d"
+      ],
+      "expression": "arr[d,last(d)] <= L_d + (H-L_d)*(1-used[d]).",
+      "optional": false
+    },
+    {
+      "name": "pickup",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "expression": "dep[d,p(r,d)] >= E_r * x[r,d] for (r,d) in C.",
+      "optional": false
+    },
+    {
+      "name": "dropoff",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "expression": "arr[d,q(r,d)] <= L_r + (H-L_r)*(1-x[r,d]) for (r,d) in C.",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "expression": "sum_{r: p(r,d) <= k < q(r,d)} x[r,d] <= B_d on each segment with at least one candidate passenger covering it.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "data_fields": {
+      "num_locations": "Number of road locations.",
+      "location_ids": "Location IDs in grid position order.",
+      "num_arcs": "Number of directed road arcs.",
+      "map_arcs": "By arc index, [source ID, destination ID, distance in synthetic km, travel time in minutes, cost in synthetic cost units].",
+      "num_driver_offers": "Number of offers, including shifters' offers.",
+      "driver_offers": "By offer index, [user ID, origin ID, destination ID, earliest departure minute, latest arrival minute, passenger seats].",
+      "driver_routes": "Location IDs indexed by offer, then visit position, including both endpoints.",
+      "num_rider_requests": "Number of requests, including shifters' requests.",
+      "rider_requests": "By request index, [user ID, origin ID, destination ID, earliest departure minute, latest arrival minute, reward in synthetic units].",
+      "shifter_user_ids": "Sorted user IDs appearing in both the offers and the requests, defining shifter index order."
+    },
+    "feasibility_witness": "Flat mapping from exact binary variable names to values, with indices joined by underscores.",
+    "solution_fields": {
+      "rider_assignments": "Binary matrix in request, offer order, including zeros for pairs outside C.",
+      "shifter_drives": "Binary drive decisions in shifter_user_ids order.",
+      "route_arrival_times": "Clock minutes in offer, route-position order for offers carrying passengers. Use an empty list for an unused offer.",
+      "route_departure_times": "Clock minutes with the same indexing and empty-list convention as arrival times."
+    },
+    "solution_mapping": "Read assignments, roles and occupied timetables directly. In reverse, compute used from each assignment column, set every x and z from the stated decisions, copy occupied times and set unused times to zero. The first arrival and final departure may be represented by the first departure and final arrival respectively if an exterior time lies outside the modeled clock bounds."
+  },
+  "parameter_schema": [
+    {
+      "name": "locations",
+      "type": "integer",
+      "default": 50,
+      "minimum": 50,
+      "maximum": 400,
+      "role": "size",
+      "description": "Number of grid locations."
+    },
+    {
+      "name": "offers",
+      "type": "integer",
+      "default": 20,
+      "minimum": 20,
+      "maximum": 150,
+      "role": "size",
+      "description": "Number of offered trips."
+    },
+    {
+      "name": "requests",
+      "type": "integer",
+      "default": 50,
+      "minimum": 50,
+      "maximum": 400,
+      "role": "size",
+      "description": "Number of requested trips."
+    },
+    {
+      "name": "shifter_fraction",
+      "type": "number",
+      "default": 0.25,
+      "minimum": 0.1,
+      "maximum": 0.3,
+      "role": "difficulty",
+      "description": "Fraction of offer users who can ride instead. Changes the coupling between passenger demand and available seats."
+    }
+  ],
+  "data_recipe": [
+    "1. Read locations, offers and requests as entity counts. With grid width w = floor(sqrt(locations)), number locations in row-major order, retain the partial final row, and connect existing horizontal and vertical neighbors in both directions. [parameter: locations, offers, requests; user requirement: road grid]",
+    "2. Run a two-way arterial along the first row and then down the last column to the last complete row. Index its stops from 0 through K, with the turn at A = w - 1 and second-leg length B = K - A. Set arterial block time b to 150/K rounded to the nearest integer, rounding halves up, in ticks of one fifth of a minute. Other blocks take 2b ticks. Each block is b/10 km and costs one synthetic unit per km. This represents roughly 30 minutes of end-to-end arterial travel at 30 km/h, with local streets at 15 km/h. [assumed: synthetic urban geography, speeds, map resolution and cost units]",
+    "3. Use arterial stops 0, floor((A+2)/4) and floor(A/2) as residential hubs. Use stops K, K-floor((B+2)/4) and K-floor(B/2) as workplace hubs. Shuffle the nine home–work pairs for each successive group of nine offers, taking a prefix for the final group. Give each offer its index as user ID. Compute its minimum-travel-time route on the map with Dijkstra's algorithm and random choice among tied predecessors. Between these hubs the arterial follows a Manhattan-shortest path using the fastest blocks. [user requirement: shortest-path offers; assumed: regular commutes with staggered boarding and alighting hubs]",
+    "4. Draw each driver's reference passage time at the turn uniformly from minutes 461 through 479 on a continuous clock. Subtract travel time from the offered origin to the turn to obtain reference departure. Draw an integer window width uniformly from 51 through 60 minutes. Place a uniform fraction from 0.3 through 0.7 of the width in excess of travel time before reference departure and the rest after reference arrival. Draw 2, 3 or 4 passenger seats with probabilities 0.7, 0.2 and 0.1. [user requirement: seat and window ranges; assumed: flexible morning departures and mostly two-seat offers]",
+    "5. Uniformly select floor(offers × shifter_fraction + 0.5) distinct offer users. In increasing user-ID order, give each a request with their offer's endpoints and window. Give ordinary requests distinct IDs starting at the offer count. Derive the sorted shifter list from the intersection of the final offer and request user IDs. [parameter: shifter_fraction; supplied problem definition: a shifter submits both records; assumed: both describe the same commute]",
+    "6. Let W = A-floor(A/3) and E = A+floor(B/3) mark the edges of a central district. For each ordinary request independently sample a residential and a workplace hub uniformly. Draw pickup uniformly from stops between the residential hub and W inclusive, and drop-off uniformly from E through the workplace hub inclusive. With probability 0.2 replace drop-off by a uniform stop strictly inside the district, with probability 0.2 replace pickup the same way, and otherwise retain both. Draw an independent reference passage at the turn uniformly from minutes 448 through 492. Translate this reference to pickup by adding (pickup index - A) × b/5 minutes, including for journeys that cover only one side of the turn. For trip duration T minutes use window width max(15, ceil(T) + J), with J uniform among integers 2 through 6, and divide excess width as in step 4. The full arterial duration bounds every subtrip: it is at most (150 + K/2)/5 minutes, with K at most 38, so every request width is below 60 minutes. Draw every request's reward independently and uniformly from integers 1 through 3. [assumed: through commutes, central-district journeys and independent passenger schedules; user requirement: window range; supplied problem definition: count each served request once]",
+    "7. Set every shifter's drive variable to one, every geographically compatible assignment to zero and every occupancy variable to zero in the witness. Zero arrival and departure times then satisfy the timing rows, all loads vanish, and every shifter travels as a driver. [supplied problem definition: unassigned shifters drive and offers may carry zero passengers]"
+  ],
+  "boundary_conditions": [
+    "Passengers board at pickup, occupy exactly the segments up to drop-off, and leave before the outgoing drop-off segment. Each vehicle starts empty before boarding and ends empty after alighting.",
+    "Waiting is allowed. Summing consecutive travel inequalities and intermediate dwell inequalities enforces the cumulative travel time between every earlier departure and later arrival. The final arrival is bounded by the driver's deadline on an occupied trip; it has no prescribed terminal value.",
+    "An ordinary driver always drives. An unused offer requires no reported timetable. A shifter with no passenger assignment drives even if their own vehicle is empty."
+  ],
+  "assumptions": {
+    "source_supported": "CSPLib specifies the record fields, fixed routes, time windows, seat limits, exclusive shifter roles and participant-count objective.",
+    "user_specified": "Use shortest-path routes on synthetic grids, the stated entity, seat, window and shifter ranges, feasible instances and a default difficulty target beyond the root node.",
+    "synthetic_data": "Grid geometry, street speeds, commute banks, endpoint clustering, window allowances and reward frequencies are constructed. The shifter percentage uses offer users as its denominator.",
+    "inferred_model": "Use real clock minutes, nonnegative waiting, cumulative time along the offered path, unique visits on positive-time shortest paths and one offer or request per user per role. A window width includes travel. Reward is retained as data; every passenger assignment contributes one."
+  },
+  "evidence_links": [
+    "https://www.csplib.org/Problems/prob060/"
+  ],
+  "limitations": [
+    "The retrieved page gives examples and application rules. The synthetic distributions and proposed defaults have no reported calibration against original instances. Shared segments, competing time windows and shifter decisions target a fractional relaxation, but a positive gap after root cuts at the defaults remains unverified and requires computational acceptance testing."
+  ],
+  "amendments": [
+    {
+      "attempt": 1,
+      "reason": "trivial",
+      "data_recipe": [
+        "1. Read locations, offers and requests directly as entity counts. Number locations in row-major order on a grid of width floor(sqrt(locations)), retaining the partial final row. Connect each existing horizontal and vertical neighbor in both directions. [parameter: locations, offers, requests; user requirement: road grid]",
+        "2. Use the middle complete row as the commuting avenue. Set each block to 1.2 km, avenue speed to 30 km/h, all other speeds to 18 km/h and cost to one synthetic unit per km. The corresponding travel times are 2.4 and 4 minutes. [assumed: synthetic urban arterial and feeder streets]",
+        "3. At the west end, place two residential hubs one row north and south of the avenue endpoint and a third hub one block east of that endpoint on the avenue. Mirror this layout at the east end for workplace hubs. Shuffle the nine home–work pairs for each successive group of nine offers, taking a prefix for the final group. Give each offer its index as user ID and compute a minimum-time path with random selection among tied predecessors. The shortest paths pass the avenue midpoint. Even at the minimum width, six avenue blocks plus two feeder blocks take 22.4 minutes compared with 24 minutes along the parallel local street. The maximum route duration is 53.6 minutes. [user requirement: shortest-path offers; assumed: regular commute service between shared hubs]",
+        "4. For each offer, draw its preferred passage time at the middle avenue column as minute 470 plus a uniform integer from -13 through 13. Subtract travel time to that column to obtain its reference departure. For duration T, draw an integer window width W uniformly from min(60, ceil(T) + 24) through 60 minutes. Put a uniform fraction from 0.3 through 0.7 of W-T before the reference departure and the remainder after the reference arrival. Draw 2, 3 or 4 passenger seats with probabilities 0.7, 0.2 and 0.1. [user requirement: seat and window ranges; assumed: flexible driver departures and mostly two-seat offers]",
+        "5. Select floor(offers × shifter_fraction + 0.5) distinct offer users uniformly as shifters. Give each a request with its offer endpoints and window. Give ordinary requests distinct IDs starting at the offer count. Derive the sorted shifter list by intersecting the final offer and request user IDs. [parameter: shifter_fraction; supplied problem definition: a shifter submits both an offer and a request; assumed: the two records describe the same commute]",
+        "6. Independently select one busy residential hub and one busy workplace hub uniformly. For each ordinary request, sample an offer uniformly from those leaving the busy home with probability one quarter, from those reaching the busy workplace with probability one quarter, and from all offers otherwise. For a path of length L, use floor(L/3) positions in each outer third. Choose the pickup at the first position with probability one half and uniformly in the first third otherwise. Choose the drop-off analogously at the last position or in the last third. With probability one sixth replace the pickup by a uniform middle-third position, with probability one sixth replace the drop-off that way, and otherwise keep both. Draw the rider's own reference midpoint passage as minute 470 plus a uniform integer from -27 through 27. Translate that time to the pickup using the sampled route's travel times. For subtrip duration T, set width W to min(60, max(15, ceil(T) + J)), with J uniform among integers 2 through 7. Split the slack as in step 4. Draw each request's reward, including shifter rewards, uniformly from integers 1 through 3. The sampled offer supplies the geography only. Every offer visiting the endpoints in order remains eligible under the matching rules. [assumed: uneven neighborhood demand, mixed journey lengths and independent passenger schedules; supplied problem definition: each served request counts once]",
+        "7. Record every shifter as driving, every geographically compatible assignment as zero and every occupancy variable as zero in the feasibility witness. Zero arrival and departure times complete the witness because every conditional travel and start lower bound is then zero, passenger loads vanish and all deadlines are positive. [supplied problem definition: shifters drive when unassigned and offers may carry zero passengers]"
+      ]
+    },
+    {
+      "attempt": 2,
+      "reason": "trivial",
+      "data_recipe": [
+        "1. Read locations, offers and requests as entity counts. With grid width w = floor(sqrt(locations)), number locations in row-major order, retain the partial final row, and connect existing horizontal and vertical neighbors in both directions. [parameter: locations, offers, requests; user requirement: road grid]",
+        "2. Run a two-way arterial along the first row and then down the last column to the last complete row. Index its stops from 0 through K, with the turn at A = w - 1 and second-leg length B = K - A. Set arterial block time b to 150/K rounded to the nearest integer, rounding halves up, in ticks of one fifth of a minute. Other blocks take 2b ticks. Each block is b/10 km and costs one synthetic unit per km. This represents roughly 30 minutes of end-to-end arterial travel at 30 km/h, with local streets at 15 km/h. [assumed: synthetic urban geography, speeds, map resolution and cost units]",
+        "3. Use arterial stops 0, floor((A+2)/4) and floor(A/2) as residential hubs. Use stops K, K-floor((B+2)/4) and K-floor(B/2) as workplace hubs. Shuffle the nine home–work pairs for each successive group of nine offers, taking a prefix for the final group. Give each offer its index as user ID. Compute its minimum-travel-time route on the map with Dijkstra's algorithm and random choice among tied predecessors. Between these hubs the arterial follows a Manhattan-shortest path using the fastest blocks. [user requirement: shortest-path offers; assumed: regular commutes with staggered boarding and alighting hubs]",
+        "4. Draw each driver's reference passage time at the turn uniformly from minutes 461 through 479 on a continuous clock. Subtract travel time from the offered origin to the turn to obtain reference departure. Draw an integer window width uniformly from 51 through 60 minutes. Place a uniform fraction from 0.3 through 0.7 of the width in excess of travel time before reference departure and the rest after reference arrival. Draw 2, 3 or 4 passenger seats with probabilities 0.7, 0.2 and 0.1. [user requirement: seat and window ranges; assumed: flexible morning departures and mostly two-seat offers]",
+        "5. Uniformly select floor(offers × shifter_fraction + 0.5) distinct offer users. In increasing user-ID order, give each a request with their offer's endpoints and window. Give ordinary requests distinct IDs starting at the offer count. Derive the sorted shifter list from the intersection of the final offer and request user IDs. [parameter: shifter_fraction; supplied problem definition: a shifter submits both records; assumed: both describe the same commute]",
+        "6. Let W = A-floor(A/3) and E = A+floor(B/3) mark the edges of a central district. For each ordinary request independently sample a residential and a workplace hub uniformly. Draw pickup uniformly from stops between the residential hub and W inclusive, and drop-off uniformly from E through the workplace hub inclusive. With probability 0.2 replace drop-off by a uniform stop strictly inside the district, with probability 0.2 replace pickup the same way, and otherwise retain both. Draw an independent reference passage at the turn uniformly from minutes 448 through 492. Translate this reference to pickup by adding (pickup index - A) × b/5 minutes, including for journeys that cover only one side of the turn. For trip duration T minutes use window width max(15, ceil(T) + J), with J uniform among integers 2 through 6, and divide excess width as in step 4. The full arterial duration bounds every subtrip: it is at most (150 + K/2)/5 minutes, with K at most 38, so every request width is below 60 minutes. Draw every request's reward independently and uniformly from integers 1 through 3. [assumed: through commutes, central-district journeys and independent passenger schedules; user requirement: window range; supplied problem definition: count each served request once]",
+        "7. Set every shifter's drive variable to one, every geographically compatible assignment to zero and every occupancy variable to zero in the witness. Zero arrival and departure times then satisfy the timing rows, all loads vanish, and every shifter travels as a driver. [supplied problem definition: unassigned shifters drive and offers may carry zero passengers]"
+      ]
+    }
+  ]
+}

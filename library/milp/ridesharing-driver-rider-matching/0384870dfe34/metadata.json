@@ -1,0 +1,165 @@
+{
+  "id": "ridesharing-driver-rider-matching/0384870dfe34",
+  "family_id": "ridesharing-driver-rider-matching",
+  "version": "0384870dfe34",
+  "collection": "milp",
+  "title": "Ridesharing: matching riders to drivers' trips with seats, routes and time windows (CSPLib 060)",
+  "miplib_instance": null,
+  "description": "Match riders to drivers so that as many riders as possible travel (CSPLib problem 060, proposed by Vincent Armant). A driver's trip offer is a route from start to finish on a road map, a time window from earliest departure to latest arrival, and a number of seats; a rider's request has a start, a destination and a time window. Shifters are flexible drivers who state both an offer and a request: a shifter travels in any case, drives when not assigned as a passenger, and when assigned as a passenger does not drive and takes no riders; a rider assigned to a shifter's trip makes the shifter a driver. Every driver with at least one rider gets a departure and arrival time at each point of the route with gaps at least the travel times; a rider can be assigned to a driver only if the rider's start and destination lie on the route in this order and the driver's times at them meet the rider's time window; the passengers between any two consecutive route locations may not exceed the seats. Maximize the number of riders served (rider requests carry a reward). An integer program with binary rider-driver assignments, shifter role variables, time variables along each route, and seat constraints per route segment. Data: The CSPLib data format: a map of arcs (source, destination, distance, time, cost), driver offers (user, departure, arrival, earliest start, latest arrival, car capacity), rider requests (user, departure, arrival, earliest start, latest arrival, reward), with small examples on the page. Instances: road grids of 50 to 400 nodes, 20 to 150 drivers with shortest-path routes and 2 to 4 seats, 50 to 400 riders with origin-destination pairs near the routes, time windows of 15 to 60 minutes, and 10% to 30% shifters.",
+  "formulation_summary": "Let r index requests, d offers, s shifters and k positions on an offered route. Build C from all pairs (r,d) with distinct user IDs for which the route visits the requested origin at position p(r,d) before the destination at q(r,d). Generated routes are simple shortest paths, so these positions are unique. Let o(s) and r(s) denote a shifter's offer and request. Let E and L be the earliest and latest times of the indicated offer or request, B_d its passenger seats, t_dk the arc time from k to k+1, and H the greatest latest time in the data. The model chooses assignments, roles and a common timetable for all passengers on each occupied offer.",
+  "problem_class": "transportation",
+  "tags": [],
+  "created_utc": "2026-12-12T20:57:00.939751+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "locations",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of grid locations.",
+      "default": 50,
+      "minimum": 50,
+      "maximum": 400,
+      "adjustable": true
+    },
+    {
+      "name": "offers",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of offered trips.",
+      "default": 20,
+      "minimum": 20,
+      "maximum": 150,
+      "adjustable": true
+    },
+    {
+      "name": "requests",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of requested trips.",
+      "default": 50,
+      "minimum": 50,
+      "maximum": 400,
+      "adjustable": true
+    },
+    {
+      "name": "shifter_fraction",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Fraction of offer users who can ride instead. Changes the coupling between passenger demand and available seats.",
+      "default": 0.3,
+      "minimum": 0.1,
+      "maximum": 0.3,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "locations": 50,
+      "offers": 20,
+      "requests": 50,
+      "shifter_fraction": 0.25
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "trivial": 1,
+      "medium": 1
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 1158,
+        "constraints": 2906,
+        "nonzeros": 10223,
+        "integer_variables": 776
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://www.csplib.org/Problems/prob060/",
+    "relation": "problem_class",
+    "title": "060: Ridesharing",
+    "authors": [
+      "Vincent Armant"
+    ],
+    "year": null
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_locations",
+      "rule": "Convert locations to an integer and return it as the location count n.",
+      "basis": "parameter",
+      "evidence": "The count comes directly from locations."
+    },
+    {
+      "field": "location_ids",
+      "rule": "List the integers from 0 through n \u2212 1 in ascending order. The grid has width w = \u230a\u221an\u230b. Location u occupies row \u230au/w\u230b and column u mod w, counting from zero. Any partial final row fills from the left.",
+      "basis": "parameter",
+      "evidence": "num_locations determines the ID range and grid width."
+    },
+    {
+      "field": "map_arcs",
+      "rule": "Let h = \u230an/w\u230b be the number of full rows, t = w \u2212 1 the last column, and L = t + h \u2212 1. Form an avenue A indexed from 0 through L. It follows the top row from left to right, then descends column t through the last full row. Set b = \u230a(150 + \u230aL/2\u230b)/L\u230b travel ticks and k = b/10 km. Visit location IDs u in ascending order. Consider the right neighbor v = u + 1 first, if it exists in the same row, then the lower neighbor v = u + w, if it exists. Give the link b ticks if it lies on the avenue and 2b ticks otherwise. For each link, append [u, v, k, ticks/5, k], then [v, u, k, ticks/5, k]. The last three entries give distance in km, time in minutes, and cost in synthetic units.",
+      "basis": "assumed",
+      "evidence": "The CSPLib page specifies the five arc fields, and the problem statement specifies a road grid. The avenue, bidirectional links, travel-time scale, and cost numerically equal to distance are synthetic choices."
+    },
+    {
+      "field": "num_arcs",
+      "rule": "Count the records in map_arcs after both directions of every grid link have been added.",
+      "basis": "parameter",
+      "evidence": "map_arcs determines the count, including links to locations in a partial final row."
+    },
+    {
+      "field": "num_driver_offers",
+      "rule": "Convert offers to an integer and return it as the offer count D. This count includes offers from shifters.",
+      "basis": "parameter",
+      "evidence": "The count comes directly from offers."
+    },
+    {
+      "field": "driver_offers, driver_routes",
+      "rule": "Use avenue indices for endpoints. Set \u2113 = L \u2212 t. Form the home list H = [0, \u230a(t + 2)/4\u230b, \u230at/2\u230b] and the work list W = [L, L \u2212 \u230a(\u2113 + 2)/4\u230b, L \u2212 \u230a\u2113/2\u230b]. List all nine (home, work) pairs in home-list order, using work-list order within each home. For offer indices d from 0 through D \u2212 1, shuffle the current pair list in place whenever d mod 9 = 0, including before the first offer. Take the pair at index d mod 9. Run Dijkstra's algorithm in travel ticks from A[home] to A[work]. The queue orders entries by cumulative ticks, then by location ID. Skip stale entries and stop when the destination is popped. A shorter distance replaces the predecessor list, and an equal distance appends the predecessor. Starting at the destination, draw one predecessor uniformly from its list at each step back to the origin, then reverse the path. Store that path as driver_routes[d]. Let C be its cumulative ticks at the avenue turn A[t] and T its total ticks. Draw U uniformly on [\u22129, 9] and set the reference departure R = 470 + U \u2212 C/5 minutes. Draw an integer width B uniformly from 51 through 60, then draw F uniformly on [0.3, 0.7]. Set earliest departure E = R \u2212 F(B \u2212 T/5) and latest arrival to E + B. Finally draw 2, 3, or 4 passenger seats with respective probabilities 7/10, 2/10, and 1/10. Store [d, first path ID, last path ID, E, E + B, seats] as driver_offers[d].",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies shortest-path offers with two to four seats. The endpoint lists, shuffled blocks, predecessor sampling, timing around minute 470 at the turn, and seat probabilities define the synthetic offer population."
+    },
+    {
+      "field": "num_rider_requests",
+      "rule": "Convert requests to an integer and return it as the request count N. Shifter requests occupy the first positions within this count.",
+      "basis": "parameter",
+      "evidence": "The count comes directly from requests."
+    },
+    {
+      "field": "rider_requests",
+      "rule": "Set S = \u230aD \u00d7 float(shifter_fraction) + 0.5\u230b. Sample S distinct offer indices uniformly without replacement and sort them. In that order, copy each selected offer's user ID, origin, destination, earliest departure, and latest arrival into a request, then draw its integer reward uniformly from 1 through 3. For the remaining requests, set a = t \u2212 \u230at/3\u230b and c = t + \u230a\u2113/3\u230b. For each j from 0 through N \u2212 S \u2212 1, draw a home uniformly from H and a work uniformly from W. Draw pickup index p uniformly from the integers home through a and drop-off index q uniformly from c through work. Next draw an integer m uniformly from 0 through 9. If m is 0 or 1, replace q with a uniform integer from a + 1 through c \u2212 1. If m is 2 or 3, replace p with a uniform integer from that same interval. For m from 4 through 9, keep both original draws. Using the final indices, set T = (q \u2212 p)b ticks. Draw U uniformly on [\u221222, 22] for a passage time of 470 + U minutes at the turn, then set the pickup reference R = 470 + U + (p \u2212 t)b/5. Draw an integer J uniformly from 2 through 6 and set the window width B = max(15, \u230a(T + 4)/5\u230b + J) minutes. Draw F uniformly on [0.3, 0.7], set earliest pickup E = R \u2212 F(B \u2212 T/5), and set latest arrival to E + B. Finally draw an integer reward uniformly from 1 through 3 and append [D + j, A[p], A[q], E, E + B, reward].",
+      "basis": "assumed",
+      "evidence": "The CSPLib page describes shifters as having both an offer and a request. The problem statement calls for requests near routes and a configurable shifter fraction. Uniform shifter sampling, copying offer windows, choosing ordinary riders' stops directly on the avenue, and the time and reward distributions are synthetic choices."
+    },
+    {
+      "field": "shifter_user_ids",
+      "rule": "Intersect the set of user IDs in driver_offers with the set of user IDs in rider_requests. Return the common IDs in ascending order.",
+      "basis": "parameter",
+      "evidence": "driver_offers and rider_requests determine membership and order. offers and shifter_fraction determine how many offer IDs appear in requests."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Plant the feasible assignment in which every shifter drives and every offer carries zero passengers. For each zero-based position s in shifter_user_ids, set z_s = 1. For each offer index d, set used_d = 0 and index the locations in driver_routes[d] by visit position. Scan rider_requests in order. Include x_r_d only when request r has a different user ID from the driver and its pickup and drop-off both occur on the route with pickup strictly before drop-off. Set every included x_r_d = 0. The pair filter uses only user IDs and route positions. The witness stores these binary values. Setting every route arrival and departure to zero completes the feasible schedule.",
+      "basis": "parameter",
+      "evidence": "shifter_user_ids supplies the role indices. driver_offers, driver_routes, and rider_requests determine the offer and assignment keys. The witness values are fixed constants."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 1,
+    "reason": "Drivers follow shortest paths along a fast avenue on a road grid, with two to four seats drawn at random and time windows based on travel time and a random commute time. Shifters request the trips they offer, while other riders draw pickup and drop-off stops along the avenue, where only drivers who pass both stops in order can serve them."
+  }
+}

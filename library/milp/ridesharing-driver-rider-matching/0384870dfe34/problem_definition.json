@@ -1,0 +1,144 @@
+{
+  "ready": true,
+  "source": "https://www.csplib.org/Problems/prob060/",
+  "citation": {
+    "title": "060: Ridesharing",
+    "authors": [
+      "Vincent Armant"
+    ],
+    "year": null
+  },
+  "relation": "problem_class",
+  "problem": "Assign rider requests to drivers’ offered routes, choose whether each shifter drives or rides, and schedule trips carrying passengers so as to serve as many riders as possible within the route, time-window and seat constraints.",
+  "data": {
+    "num_locations": "Number of road-map locations, in locations.",
+    "location_ids": "Location identifiers indexed by location position, used by arcs, routes, offers and requests.",
+    "num_arcs": "Number of directed road-map arcs, in arcs.",
+    "map_arcs": "Records indexed by arc, with fields in the order source location ID, destination location ID, distance, travel time and cost. Travel time uses the trip windows’ time unit. CSPLib does not specify distance or cost units.",
+    "num_driver_offers": "Number of trip offers, in offers, including the offer of each shifter.",
+    "driver_offers": "Records indexed by offer, with fields in the order user ID, departure location ID, arrival location ID, earliest starting time, latest arrival time and available passenger seats. Both times use the instance clock.",
+    "driver_routes": "Ordered lists of map location IDs indexed first by offer, then by position from the offered start to the offered finish. Consecutive locations identify the road segments whose travel times and passenger loads matter.",
+    "num_rider_requests": "Number of trip requests, in requests, including the request of each shifter.",
+    "rider_requests": "Records indexed by request, with fields in the order user ID, departure location ID, arrival location ID, earliest starting time, latest arrival time and reward. Both times use the instance clock. CSPLib gives no unit for reward, and the stated objective counts each served request once.",
+    "shifter_user_ids": "User IDs appearing in both an offer and a request, derived by matching the user ID fields. The number of distinct IDs in this list is the number of shifters."
+  },
+  "solution": {
+    "rider_assignments": "Binary for each request and offer, equal to one when the requesting user travels as a passenger on that offered trip.",
+    "shifter_drives": "Binary for each shifter, equal to one when the shifter drives and zero when the shifter travels as another driver’s passenger.",
+    "route_arrival_times": "Arrival time on the instance clock for each offer and route position, required when the offer carries at least one rider. Real-valued times are a modeling convention because CSPLib specifies no time granularity.",
+    "route_departure_times": "Departure time on the instance clock for each offer and route position, required when the offer carries at least one rider, using the same domain as arrival times."
+  },
+  "requirements": [
+    {
+      "statement": "Assign each rider request to at most one driver’s trip. A request is served exactly when it has an assignment.",
+      "quote": "a rider is served when he or she is assigned to a trip.",
+      "source": ""
+    },
+    {
+      "statement": "Each ordinary driver drives even with zero assigned riders. Each shifter travels in exactly one role and drives if assigned to zero other trips as a passenger.",
+      "quote": "We assume a driver will definitely drive, regardless of whether or not match is made; a shifter will definitely travel, and thus will drive if not selected as a passenger and no rider is matched.",
+      "source": ""
+    },
+    {
+      "statement": "A shifter who rides must be assigned to another driver and may carry at most zero riders on the shifter’s own offer. A shifter carrying at least one rider must drive.",
+      "quote": "If a shifter is assigned as a passenger for another driver, then the shifter doesnot drive, and no rider can be assigned to the shifter. Similarly, if a rider is assigned as a passenger on the shifter’s trip, then the shifter cannot be assigned as a passenger.",
+      "source": ""
+    },
+    {
+      "statement": "For every offer carrying at least one rider, provide an arrival and a departure time at every route point. From departure at any earlier route point to arrival at any later one, allow at least the known travel time between the points.",
+      "quote": "Each driver that is allocated one or more riders must be given a departure time and an arrival time at each point on the route, such that the time gap between any pair of locations is not less than the known travel times.",
+      "source": ""
+    },
+    {
+      "statement": "On each scheduled offer, departure from the route start must be at least the driver’s earliest departure time, and arrival at the route finish must be at most the driver’s latest arrival time.",
+      "quote": "A driver’s trip offer is specified as a route from start to finish, a time window of earliest departure and latest arrival, and the number of available seats for passengers.",
+      "source": ""
+    },
+    {
+      "statement": "For each assigned rider, the offered route must visit the rider’s start before the rider’s destination. Departure at pickup must be at least the rider’s earliest starting time, and arrival at drop-off must be at most the rider’s latest arrival time.",
+      "quote": "For a rider to be assigned to a driver, the rider’s start and finish locations must be on the drivers route in the right order, and the driver’s times must satisfy the rider’s time window.",
+      "source": ""
+    },
+    {
+      "statement": "On every segment between consecutive route locations, the number of passengers aboard must be at most the number of passenger seats in that driver’s offer.",
+      "quote": "Multiple riders can be allocated to the same driver, as long as the number of passengers travelling between any pair of locations on the route does not exceed the available number of seats.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "statement": "Maximize the number of served rider requests, counting a shifter once when that shifter travels as a passenger. The reward field does not weight this count.",
+    "quote": "The aim is to match riders to drivers, satisfying car capacities and individual trip constraints, while maximizing the total number of rider participants.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "map arc",
+      "field": "map_arcs",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each arc runs from its source location to its destination location and has distance, travel time and cost fields.",
+          "quote": "The Map\n“source” “destination” “distance” “time” “cost”",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "offered route",
+      "field": "driver_routes",
+      "made_of": "map locations",
+      "conditions": [
+        {
+          "statement": "The ordered route begins at the driver’s offered departure location and ends at the driver’s offered arrival location.",
+          "quote": "A driver’s trip offer is specified as a route from start to finish",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "driver trip offer",
+      "field": "driver_offers",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each offer specifies a route, an earliest departure, a latest arrival and a number of seats available to passengers.",
+          "quote": "A driver’s trip offer is specified as a route from start to finish, a time window of earliest departure and latest arrival, and the number of available seats for passengers.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "rider trip request",
+      "field": "rider_requests",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each request identifies a start location, a destination and a travel time window.",
+          "quote": "A rider’s trip request specifies a start location and destination and a time window.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "shifter",
+      "field": "shifter_user_ids",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "The same user supplies both a driver offer and a rider request.",
+          "quote": "Shifters specify both a trip offer and a trip request.",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "CSPLib defines the offered route, but its offer record lists only the endpoints and gives no rule for recovering intermediate locations. It supplies a small example and leaves the instance-generation procedure and use of the reward field unspecified.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

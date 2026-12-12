@@ -1,0 +1,107 @@
+{
+  "semantic_checks": [
+    "The model maximizes the number of served requests. Each assignment appears once in the objective, including a shifter’s passenger assignment. Reward, driving alone and carrying passengers add no separate objective terms.",
+    "Assignments, occupancy indicators and shifter roles are binary. Arrival and departure times are continuous. Every variable has finite bounds, and every constraint and objective term is linear.",
+    "Each occupied offer has one timetable shared by all its passengers. The assignment and role constraints prevent self-assignment, multiple assignments for one request and a shifter carrying riders while riding elsewhere.",
+    "The solution mappings preserve the assignment matrix, shifter roles and occupied timetables. L0193–L0204 report empty timetables for unused offers. L0207–L0225 reconstruct occupancy from assignments and implement the specified endpoint-time convention."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Assign each request at most once, to a distinct user whose route visits pickup before drop-off.",
+      "executable_code": "L0060–L0067 look up both positions and yield only `if uid != driver and 0 <= p < q:`. L0163–L0165 create and collect those assignments. L0178–L0180 impose `quicksum(terms) <= 1`.",
+      "reason": "A missing endpoint has position -1. Missing endpoints, reversed trips and self-rides produce no assignment variable. A positive-time shortest path has unique visit positions."
+    },
+    {
+      "requirement": "Schedule an offer exactly when it carries passengers. An ordinary driver drives even when empty.",
+      "executable_code": "L0166 collects every candidate assignment for the offer. L0170 imposes `x <= used[d]`. L0173–L0174 impose `used[d] <= count`, with `count = 0` for an empty candidate list.",
+      "reason": "One assigned passenger activates the timetable, and an empty offer has `used[d] = 0`. This indicator records occupancy. Ordinary drivers have a fixed driving role and need no timetable when empty."
+    },
+    {
+      "requirement": "Each shifter drives or rides exactly once and can carry passengers only while driving.",
+      "executable_code": "L0181–L0186 identify the shifter’s own offer and request by user ID and sum assignments for that request. L0187 imposes `z + rides == 1`. L0188 imposes `used[driver_index[str(uid)]] <= z`.",
+      "reason": "Riding forces both the driving role and own-offer occupancy to zero. Carrying a passenger forces the driving role to one. A shifter with no passenger assignment drives, including when the candidate list is empty."
+    },
+    {
+      "requirement": "Respect the driver’s initial departure, final arrival and travel time between every pair of ordered route points.",
+      "executable_code": "L0146–L0147 store directed arc times. L0152–L0155 bound arrivals and departures in [0,H] and impose `arr[k] <= dep[k]` at every position. L0157–L0159 impose `arr[k + 1] >= dep[k] + time * used[d]` on every segment. L0160 bounds `dep[0]` below by the occupied offer’s earliest time. L0161 bounds `arr[-1]` above by its deadline when occupied.",
+      "reason": "Chaining segment and dwell rows gives cumulative travel time with waiting allowed. First arrival lies between zero and first departure. Final departure lies between final arrival and H. Neither exterior time has a prescribed value, and the final arrival has an explicit deadline."
+    },
+    {
+      "requirement": "Enforce each assigned passenger’s pickup and drop-off window without restricting other passengers when that assignment is zero.",
+      "executable_code": "L0136–L0137 take H as the greatest offer or request deadline. L0169–L0172 impose `dep[p] >= earliest * x` and `arr[q] <= latest + (horizon - latest) * (1 - x)`.",
+      "reason": "At x = 1 the inequalities use the request’s actual endpoints and window. At x = 0 they reduce to the existing clock bounds. The same horizon calculation makes the inactive driver deadline at L0161 valid."
+    },
+    {
+      "requirement": "Enforce passenger seats on every traversed segment, with an empty vehicle before initial boarding and after final alighting.",
+      "executable_code": "L0156 allocates one load list per segment. L0167–L0168 append each assignment for `k in range(p, q)`. L0175–L0177 impose `quicksum(terms) <= offer[5]` on every nonempty list.",
+      "reason": "A passenger occupies exactly the segments from pickup through the one entering drop-off. The final incoming segment is covered when q is the last position. Every interval starts and ends on the route, so no independent initial or terminal load can remain."
+    },
+    {
+      "requirement": "Maximize the unweighted count of served requests.",
+      "executable_code": "L0165 appends each candidate variable once to its request list. L0189 sets `model.setObjective(quicksum(x for terms in by_request for x in terms), 'maximize')`.",
+      "reason": "The at-most-one row makes each request’s contribution zero or one, regardless of reward or shifter status."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The task specifies synthetic grids and shortest-path offers. Street speeds, commute patterns, window sampling and reward frequencies are synthetic choices. The shifter fraction uses offer users as its denominator.",
+    "The specification adopts real-valued clock minutes, permits waiting, accumulates travel time along the offered route and assumes one offer and one request at most per user. Positive generated arc times make the shortest routes simple."
+  ],
+  "notes": "A rider can leave at the same stop where another boards, even when the incoming segment is full. The half-open segment indexing admits this valid seat reuse. An unused offer can take an all-zero timetable, which the solution mapping omits.",
+  "source_alignment": "The formulation implements the fixed-route, time-window, seat and shifter conditions in the supplied CSPLib 060 excerpt. It follows the problem definition’s participant-count objective and retains reward as request data. The synthetic distributions are documented separately from the source rules.",
+  "harness_checked_notes": [
+    "L0127–L0132 give the all-drivers witness. Setting all continuous times to zero completes it algebraically.",
+    "No solver or harness run was performed for this review. Incumbent timing and the required post-cut root gap at default sizes remain empirically unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "CSPLib 060 maximizes the number of rider requests assigned to drivers’ trips, subject to pickup before drop-off, driver and rider time windows, travel times, segment seat capacities, and each shifter either driving or riding with another driver.",
+    "checks": [
+      {
+        "requirement": "Generate the road map, shortest-path offers, requests and shifters from the stated data recipe.",
+        "executable_code": "L0076–L0097 connect horizontal and vertical grid neighbors in both directions and store source, destination, distance, travel time and cost for each arc. L0027–L0050 minimize total travel ticks and reconstruct a shortest path. L0104–L0114 use that path’s endpoints for the offer, draw 2–4 seats and set a 51–60 minute window. L0117–L0118 copy selected offers’ user IDs, endpoints and windows into shifter requests. L0123–L0139 place other requests along the grid avenue. Their window width is the larger of 15 and the rounded-up ride duration plus 2–6 minutes, which stays below 60 for the stated grid sizes. L0140 derives shifter IDs by intersecting offer and request IDs. The avenue, travel speeds and time draws are synthetic choices.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Consider every eligible request–offer pair and assign each request at most once.",
+        "executable_code": "For every offered route, L0059–L0067 and L0167–L0183 examine every request and create a binary assignment exactly when the user differs from the driver and both stops occur at positions p < q. Positive arc times make each reconstructed shortest path simple, so a single position per location suffices. L0195–L0197 sum all assignment variables for each request and bound that sum by one. A request with no eligible offer has sum zero.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Schedule exactly the offers carrying passengers while allowing ordinary drivers to drive empty.",
+        "executable_code": "L0187 and L0190–L0191 impose x ≤ used for every assignment to an offer and used ≤ the sum of those assignments. If all assignments are zero, used is zero, including when the sum is empty. Any one assignment equal to one forces used to one, whether the other assignments are zero or one. Thus used records occupancy. An ordinary offer needs no passenger for its driver to travel.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Allow waiting, respect travel times between all ordered route points, and enforce occupied drivers’ windows.",
+        "executable_code": "L0169–L0178 create continuous arrival and departure times at every position and require arrival ≤ departure there. With used = 1, each next arrival is at least the preceding departure plus the corresponding map arc’s travel time, the first departure is at least the offer’s earliest start, and the final arrival is at most its deadline. Chaining through intermediate stops gives the full travel-time lower bound for every earlier–later pair. With used = 0, the travel increments and start lower bound become zero, the finish upper bound becomes the horizon, and all-zero times satisfy the rows.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce each assigned passenger’s pickup and drop-off window with valid conditional bounds.",
+        "executable_code": "At x = 1, L0186–L0189 require departure at p at or after the request’s earliest time and arrival at q at or before its latest time. At x = 0, the rows reduce to departure ≥ 0 and arrival ≤ horizon, the existing variable bounds. L0153–L0154 take the maximum of every offer and request deadline. Generated starts are positive. On an occupied route, all times from first departure through final arrival lie between the driver’s start and deadline. First arrival and final departure can equal their respective same-stop times without affecting any ride, travel gap or objective value.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce seat capacity on every consecutive route segment.",
+        "executable_code": "L0173 and L0184–L0185 put an assignment in the load of each segment k with p ≤ k < q. L0192–L0194 cap each nonempty segment sum at the offer’s passenger-seat count. An omitted empty sum is zero. This counts a rider on the segment leaving pickup through the segment entering drop-off and permits reuse of the seat at drop-off.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Give each shifter exactly one role and prohibit a riding shifter from carrying passengers.",
+        "executable_code": "L0198–L0205 link each shifter’s own request and offer by user ID. The equation z + rides = 1 forces z = 1 with zero passenger assignments and z = 0 with one. In the latter case used ≤ z forces the shifter’s offer empty. Conversely, any passenger on that offer forces used = 1, hence z = 1 and rides = 0. With neither a passenger assignment nor an occupied offer, z = 1 and the shifter drives empty. L0066 excludes riding on one’s own offer.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Maximize the unweighted count of served requests, including shifters who ride.",
+        "executable_code": "L0206 maximizes the sum of every assignment binary once. L0195–L0197 make each request’s contribution zero or one, and L0180–L0183 include shifter requests by the same rule. Neither reward nor occupancy contributes a separate term. The empty matching scores zero. For example, L0104–L0118 can generate two offers with the same route and overlapping feasible departure intervals, one belonging to a shifter. Assigning that shifter to the other offer then scores one.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  },
+  "reused_from_attempt": 0
+}

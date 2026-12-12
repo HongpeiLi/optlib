@@ -1,0 +1,42 @@
+[
+  {
+    "name": "locations",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of grid locations.",
+    "default": 50,
+    "minimum": 50,
+    "maximum": 400,
+    "adjustable": true
+  },
+  {
+    "name": "offers",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of offered trips.",
+    "default": 20,
+    "minimum": 20,
+    "maximum": 150,
+    "adjustable": true
+  },
+  {
+    "name": "requests",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of requested trips.",
+    "default": 50,
+    "minimum": 50,
+    "maximum": 400,
+    "adjustable": true
+  },
+  {
+    "name": "shifter_fraction",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Fraction of offer users who can ride instead. Changes the coupling between passenger demand and available seats.",
+    "default": 0.3,
+    "minimum": 0.1,
+    "maximum": 0.3,
+    "adjustable": true
+  }
+]

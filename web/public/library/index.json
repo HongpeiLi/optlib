@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 79
+   "count": 80
   },
   {
    "id": "convex-qp",
@@ -63756,6 +63756,1625 @@
     "generator": "library/milp/reblock115/generator.py",
     "bundle": "library/milp/reblock115/reblock115.zip",
     "patterns": "library/milp/reblock115/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "ridesharing-driver-rider-matching",
+   "version": "0384870dfe34",
+   "title": "Fixed-route ridesharing with seat limits and time windows",
+   "summary": "Choose assignments $x_{r,d}$ to serve as many riders as possible, matching each to at most one driver whose route visits pickup before drop-off. Arrival and departure times $a_{d,k}$ and $b_{d,k}$ must respect travel times $t_{d,k}$, driver windows $[e^{\\mathrm{o}}_d,\\ell^{\\mathrm{o}}_d]$ and rider windows $[e^{\\mathrm{r}}_r,\\ell^{\\mathrm{r}}_r]$, with at most $B_d$ passengers per segment. Each flexible driver either drives ($z_s=1$) or rides with another driver ($z_s=0$).",
+   "problem": "A request can use another traveler\u2019s offer only if the route visits its pickup before its drop-off. The model assigns each request at most once and maximizes the number served, giving every assignment equal weight. All passengers on an occupied offer share one timetable that respects the driver\u2019s window, each assigned passenger\u2019s window and travel times between stops. Seat limits apply segment by segment, and a traveler assigned as a passenger cannot carry riders on their own offer.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "sum_{(r,d) in C} x[r,d]",
+     "latex": "\\sum_{(r,d) \\in C} x_{r,d}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "r",
+       "d"
+      ],
+      "type": "binary",
+      "description": "Equals one if request r rides on offer d. Defined for each candidate pair (r,d) in C.",
+      "symbol": "x_{r,d}",
+      "domain": "x_{r,d} \\in \\{0,1\\}",
+      "forall": "(r,d) \\in C"
+     },
+     {
+      "name": "used",
+      "indices": [
+       "d"
+      ],
+      "type": "binary",
+      "description": "Equals one if offer d carries at least one passenger.",
+      "symbol": "u_{d}",
+      "domain": "u_{d} \\in \\{0,1\\}",
+      "forall": "d \\in D"
+     },
+     {
+      "name": "z",
+      "indices": [
+       "s"
+      ],
+      "type": "binary",
+      "description": "Equals one if shifter s drives and zero if the shifter rides as a passenger. Driving may mean traveling alone.",
+      "symbol": "z_{s}",
+      "domain": "z_{s} \\in \\{0,1\\}",
+      "forall": "s \\in S"
+     },
+     {
+      "name": "arr",
+      "indices": [
+       "d",
+       "k"
+      ],
+      "type": "continuous",
+      "description": "Arrival time in clock minutes at position k on offer d\u2019s route, bounded from 0 to H inclusive.",
+      "symbol": "a_{d,k}",
+      "domain": "0 \\le a_{d,k} \\le H",
+      "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}\\}"
+     },
+     {
+      "name": "dep",
+      "indices": [
+       "d",
+       "k"
+      ],
+      "type": "continuous",
+      "description": "Departure time in clock minutes at position k on offer d\u2019s route, bounded from 0 to H inclusive.",
+      "symbol": "b_{d,k}",
+      "domain": "0 \\le b_{d,k} \\le H",
+      "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}\\}"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "match",
+      "indices": [
+       "r"
+      ],
+      "expression": "sum_{d in D(r)} x[r,d] <= 1 for each r in R with nonempty D(r)",
+      "optional": false,
+      "rows": [
+       "\\sum_{d \\in D_{r}} x_{r,d} \\le 1"
+      ],
+      "forall": "r \\in R \\text{ with } D_{r} \\ne \\varnothing",
+      "condition": ""
+     },
+     {
+      "name": "role",
+      "indices": [
+       "s"
+      ],
+      "expression": "z[s] + sum_{d in D(r(s))} x[r(s),d] = 1 for each s in S",
+      "optional": false,
+      "rows": [
+       "z_{s} + \\sum_{d \\in D_{i_{s}}} x_{i_{s},d} = 1"
+      ],
+      "forall": "s \\in S",
+      "condition": ""
+     },
+     {
+      "name": "host",
+      "indices": [
+       "s"
+      ],
+      "expression": "used[o(s)] <= z[s] for each s in S",
+      "optional": false,
+      "rows": [
+       "u_{o_{s}} \\le z_{s}"
+      ],
+      "forall": "s \\in S",
+      "condition": ""
+     },
+     {
+      "name": "activate",
+      "indices": [
+       "r",
+       "d"
+      ],
+      "expression": "x[r,d] <= used[d] for each (r,d) in C",
+      "optional": false,
+      "rows": [
+       "x_{r,d} \\le u_{d}"
+      ],
+      "forall": "(r,d) \\in C",
+      "condition": ""
+     },
+     {
+      "name": "occupied",
+      "indices": [
+       "d"
+      ],
+      "expression": "used[d] <= sum_{r in R(d)} x[r,d] for each d in D",
+      "optional": false,
+      "rows": [
+       "u_{d} \\le \\sum_{r \\in R_{d}} x_{r,d}"
+      ],
+      "forall": "d \\in D",
+      "condition": ""
+     },
+     {
+      "name": "dwell",
+      "indices": [
+       "d",
+       "k"
+      ],
+      "expression": "arr[d,k] <= dep[d,k] for each d in D and k = 0,...,last(d)",
+      "optional": false,
+      "rows": [
+       "a_{d,k} \\le b_{d,k}"
+      ],
+      "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}\\}",
+      "condition": ""
+     },
+     {
+      "name": "travel",
+      "indices": [
+       "d",
+       "k"
+      ],
+      "expression": "arr[d,k+1] >= dep[d,k] + t[d,k] * used[d] for each d in D and k = 0,...,last(d)-1",
+      "optional": false,
+      "rows": [
+       "a_{d,k+1} \\ge b_{d,k} + t_{d,k} u_{d}"
+      ],
+      "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}-1\\}",
+      "condition": ""
+     },
+     {
+      "name": "start",
+      "indices": [
+       "d"
+      ],
+      "expression": "dep[d,0] >= E_offer[d] * used[d] for each d in D",
+      "optional": false,
+      "rows": [
+       "b_{d,0} \\ge e^{\\mathrm{o}}_{d} u_{d}"
+      ],
+      "forall": "d \\in D",
+      "condition": ""
+     },
+     {
+      "name": "finish",
+      "indices": [
+       "d"
+      ],
+      "expression": "arr[d,last(d)] <= L_offer[d] + (H - L_offer[d]) * (1 - used[d]) for each d in D",
+      "optional": false,
+      "rows": [
+       "a_{d,n_{d}} \\le \\ell^{\\mathrm{o}}_{d} + (H - \\ell^{\\mathrm{o}}_{d})(1 - u_{d})"
+      ],
+      "forall": "d \\in D",
+      "condition": ""
+     },
+     {
+      "name": "pickup",
+      "indices": [
+       "r",
+       "d"
+      ],
+      "expression": "dep[d,p(r,d)] >= E_request[r] * x[r,d] for each (r,d) in C",
+      "optional": false,
+      "rows": [
+       "b_{d,p_{r,d}} \\ge e^{\\mathrm{r}}_{r} x_{r,d}"
+      ],
+      "forall": "(r,d) \\in C",
+      "condition": ""
+     },
+     {
+      "name": "dropoff",
+      "indices": [
+       "r",
+       "d"
+      ],
+      "expression": "arr[d,q(r,d)] <= L_request[r] + (H - L_request[r]) * (1 - x[r,d]) for each (r,d) in C",
+      "optional": false,
+      "rows": [
+       "a_{d,q_{r,d}} \\le \\ell^{\\mathrm{r}}_{r} + (H - \\ell^{\\mathrm{r}}_{r})(1 - x_{r,d})"
+      ],
+      "forall": "(r,d) \\in C",
+      "condition": ""
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "d",
+       "k"
+      ],
+      "expression": "sum_{r in R(d,k)} x[r,d] <= B[d] for each d in D and segment k with nonempty R(d,k)",
+      "optional": false,
+      "rows": [
+       "\\sum_{r \\in R_{d,k}} x_{r,d} \\le B_{d}"
+      ],
+      "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}-1\\} \\text{ with } R_{d,k} \\ne \\varnothing",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "C",
+      "meaning": "Request\u2013offer pairs with distinct user IDs whose route visits pickup before drop-off",
+      "field": ""
+     },
+     {
+      "symbol": "D",
+      "meaning": "Set of driver offers",
+      "field": "driver_offers"
+     },
+     {
+      "symbol": "S",
+      "meaning": "Set of shifters indexed in increasing user ID order",
+      "field": "shifter_user_ids"
+     },
+     {
+      "symbol": "H",
+      "meaning": "Greatest latest arrival among all offers and requests",
+      "field": ""
+     },
+     {
+      "symbol": "n_{d}",
+      "meaning": "Number of stops on the offer route minus one",
+      "field": ""
+     },
+     {
+      "symbol": "D_{r}",
+      "meaning": "Offers paired with the request in the candidate set",
+      "field": ""
+     },
+     {
+      "symbol": "R",
+      "meaning": "Set of rider requests",
+      "field": "rider_requests"
+     },
+     {
+      "symbol": "i_{s}",
+      "meaning": "Request index matched by shifter user ID",
+      "field": ""
+     },
+     {
+      "symbol": "o_{s}",
+      "meaning": "Offer index matched by shifter user ID",
+      "field": ""
+     },
+     {
+      "symbol": "R_{d}",
+      "meaning": "Requests paired with the offer in the candidate set",
+      "field": ""
+     },
+     {
+      "symbol": "t_{d,k}",
+      "meaning": "Map arc travel time in minutes from route position k to the next stop",
+      "field": "map_arcs"
+     },
+     {
+      "symbol": "e^{\\mathrm{o}}_{d}",
+      "meaning": "Earliest departure of the driver offer",
+      "field": "driver_offers"
+     },
+     {
+      "symbol": "\\ell^{\\mathrm{o}}_{d}",
+      "meaning": "Latest arrival of the driver offer",
+      "field": "driver_offers"
+     },
+     {
+      "symbol": "p_{r,d}",
+      "meaning": "Position of the request origin on the offer route",
+      "field": ""
+     },
+     {
+      "symbol": "e^{\\mathrm{r}}_{r}",
+      "meaning": "Earliest pickup of the rider request",
+      "field": "rider_requests"
+     },
+     {
+      "symbol": "q_{r,d}",
+      "meaning": "Position of the request destination on the offer route",
+      "field": ""
+     },
+     {
+      "symbol": "\\ell^{\\mathrm{r}}_{r}",
+      "meaning": "Latest drop-off of the rider request",
+      "field": "rider_requests"
+     },
+     {
+      "symbol": "R_{d,k}",
+      "meaning": "Candidate requests whose pickup is at or before position k and whose drop-off is after it",
+      "field": ""
+     },
+     {
+      "symbol": "B_{d}",
+      "meaning": "Passenger seat capacity of the driver offer",
+      "field": "driver_offers"
+     }
+    ],
+    "data": "1. 1. The seed controls all random draws for the synthetic instance. The integer parameters locations (50\u2013400, default 50), offers (20\u2013150, default 20) and requests (50\u2013400, default 50) give the numbers of map locations, driver offers and passenger requests. Number each set from zero. D is the set of offers and R is the set of requests. Both counts include travelers who submit both records. 2. 2. For n = locations, lay out the locations in row-major order on a grid of width w = floor(sqrt(n)), keeping any partial final row. Join every existing horizontal and vertical neighbor in both directions. The directed arc count is twice the number of neighboring pairs. A two-way arterial runs across the first row, then down the rightmost column to the last complete row. Number its stops from 0 to K in travel order. The turn is at A = w - 1, the second leg has B_arc = floor(n/w) - 1 blocks, and K = A + B_arc. Set b to 150/K rounded to the nearest integer with halves rounded up. Every block has distance b/10 kilometers and cost b/10 synthetic units in each direction. Travel time is b/5 minutes on arterial blocks and 2*b/5 minutes elsewhere. 3. 3. Place residential hubs at arterial stops 0, floor((A+2)/4) and floor(A/2). Place workplace hubs at K, K-floor((B_arc+2)/4) and K-floor(B_arc/2). For every group of nine offers, shuffle the nine residential\u2013workplace pairs uniformly and assign one pair per offer in that order. Use the required prefix for the final group. Offer d has user ID d. Compute a minimum-travel-time route between its hubs with Dijkstra\u2019s algorithm, choosing uniformly among tied predecessors at each backtracking step. Number its route positions from 0 to last(d), and let t[d,k] be the map travel time from position k to k+1. 4. 4. For each offer d, draw a reference passage time at the arterial turn uniformly on the continuous interval from minute 461 to minute 479. Subtract the route travel time from the origin to the turn to get reference departure F. Draw the window width W uniformly from the integers 51 through 60 minutes. For route duration T, draw U uniformly from 0.3 to 0.7 and set earliest departure E_offer[d] = F - U * (W - T) and latest arrival L_offer[d] = E_offer[d] + W. Draw passenger capacity B[d] as 2, 3 or 4 seats with respective probabilities 0.7, 0.2 and 0.1. 5. 5. The parameter shifter_fraction ranges from 0.1 to 0.3 and defaults to 0.25. Select floor(offers * shifter_fraction + 0.5) distinct offer users uniformly without replacement. In increasing user-ID order, give each a request with the same user ID, endpoints and time window as their offer. Fill the remaining request slots with ordinary riders, assigning them consecutive user IDs starting at offers. 6. 6. For each ordinary rider, independently choose a residential hub and a workplace hub, each uniformly from its three possibilities. The central district extends from arterial stop a = A-floor(A/3) to stop c = A+floor(B_arc/3). Choose pickup stop i uniformly from the residential hub through a and drop-off stop j uniformly from c through the workplace hub, including the endpoints. With probability 0.2 replace j by a uniformly chosen stop strictly between a and c. With probability 0.2 replace i in the same way. With the remaining probability 0.6 retain both stops. The request endpoints are the map locations at the resulting stops i and j. 7. 7. For each ordinary request r, draw an independent reference passage time P at the turn uniformly on the continuous interval from minute 448 to minute 492. Its reference pickup time is F = P + (i-A)*b/5 and its trip duration is T = (j-i)*b/5 minutes. Draw J uniformly from the integers 2 through 6 and set W = max(15, ceil(T) + J). With a fresh uniform draw U from 0.3 to 0.7, set E_request[r] = F - U * (W - T) and L_request[r] = E_request[r] + W. For shifter requests these two times are the copied offer limits. Draw every request\u2019s recorded reward independently and uniformly from the integers 1 through 3. Each served request contributes one to the objective regardless of its reward. 8. 8. Index the user IDs common to offers and requests in ascending order to form the shifter index set S. For shifter s, o(s) and r(s) denote the corresponding offer and request. Set H to the greatest latest arrival among all offers and requests. Form C from every pair (r,d) with distinct user IDs for which route d visits the request origin at position p(r,d) before its destination at position q(r,d). Candidate membership depends only on user IDs and route order. D(r) contains the candidate offers for r, R(d) contains the candidate requests for d, and R(d,k) contains those requests in R(d) with p(r,d) <= k < q(r,d).",
+    "data_rules": [
+     {
+      "field": "num_locations",
+      "rule": "Convert locations to an integer and return it as the location count n.",
+      "basis": "parameter",
+      "evidence": "The count comes directly from locations."
+     },
+     {
+      "field": "location_ids",
+      "rule": "List the integers from 0 through n \u2212 1 in ascending order. The grid has width w = \u230a\u221an\u230b. Location u occupies row \u230au/w\u230b and column u mod w, counting from zero. Any partial final row fills from the left.",
+      "basis": "parameter",
+      "evidence": "num_locations determines the ID range and grid width."
+     },
+     {
+      "field": "map_arcs",
+      "rule": "Let h = \u230an/w\u230b be the number of full rows, t = w \u2212 1 the last column, and L = t + h \u2212 1. Form an avenue A indexed from 0 through L. It follows the top row from left to right, then descends column t through the last full row. Set b = \u230a(150 + \u230aL/2\u230b)/L\u230b travel ticks and k = b/10 km. Visit location IDs u in ascending order. Consider the right neighbor v = u + 1 first, if it exists in the same row, then the lower neighbor v = u + w, if it exists. Give the link b ticks if it lies on the avenue and 2b ticks otherwise. For each link, append [u, v, k, ticks/5, k], then [v, u, k, ticks/5, k]. The last three entries give distance in km, time in minutes, and cost in synthetic units.",
+      "basis": "assumed",
+      "evidence": "The CSPLib page specifies the five arc fields, and the problem statement specifies a road grid. The avenue, bidirectional links, travel-time scale, and cost numerically equal to distance are synthetic choices."
+     },
+     {
+      "field": "num_arcs",
+      "rule": "Count the records in map_arcs after both directions of every grid link have been added.",
+      "basis": "parameter",
+      "evidence": "map_arcs determines the count, including links to locations in a partial final row."
+     },
+     {
+      "field": "num_driver_offers",
+      "rule": "Convert offers to an integer and return it as the offer count D. This count includes offers from shifters.",
+      "basis": "parameter",
+      "evidence": "The count comes directly from offers."
+     },
+     {
+      "field": "driver_offers, driver_routes",
+      "rule": "Use avenue indices for endpoints. Set \u2113 = L \u2212 t. Form the home list H = [0, \u230a(t + 2)/4\u230b, \u230at/2\u230b] and the work list W = [L, L \u2212 \u230a(\u2113 + 2)/4\u230b, L \u2212 \u230a\u2113/2\u230b]. List all nine (home, work) pairs in home-list order, using work-list order within each home. For offer indices d from 0 through D \u2212 1, shuffle the current pair list in place whenever d mod 9 = 0, including before the first offer. Take the pair at index d mod 9. Run Dijkstra's algorithm in travel ticks from A[home] to A[work]. The queue orders entries by cumulative ticks, then by location ID. Skip stale entries and stop when the destination is popped. A shorter distance replaces the predecessor list, and an equal distance appends the predecessor. Starting at the destination, draw one predecessor uniformly from its list at each step back to the origin, then reverse the path. Store that path as driver_routes[d]. Let C be its cumulative ticks at the avenue turn A[t] and T its total ticks. Draw U uniformly on [\u22129, 9] and set the reference departure R = 470 + U \u2212 C/5 minutes. Draw an integer width B uniformly from 51 through 60, then draw F uniformly on [0.3, 0.7]. Set earliest departure E = R \u2212 F(B \u2212 T/5) and latest arrival to E + B. Finally draw 2, 3, or 4 passenger seats with respective probabilities 7/10, 2/10, and 1/10. Store [d, first path ID, last path ID, E, E + B, seats] as driver_offers[d].",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies shortest-path offers with two to four seats. The endpoint lists, shuffled blocks, predecessor sampling, timing around minute 470 at the turn, and seat probabilities define the synthetic offer population."
+     },
+     {
+      "field": "num_rider_requests",
+      "rule": "Convert requests to an integer and return it as the request count N. Shifter requests occupy the first positions within this count.",
+      "basis": "parameter",
+      "evidence": "The count comes directly from requests."
+     },
+     {
+      "field": "rider_requests",
+      "rule": "Set S = \u230aD \u00d7 float(shifter_fraction) + 0.5\u230b. Sample S distinct offer indices uniformly without replacement and sort them. In that order, copy each selected offer's user ID, origin, destination, earliest departure, and latest arrival into a request, then draw its integer reward uniformly from 1 through 3. For the remaining requests, set a = t \u2212 \u230at/3\u230b and c = t + \u230a\u2113/3\u230b. For each j from 0 through N \u2212 S \u2212 1, draw a home uniformly from H and a work uniformly from W. Draw pickup index p uniformly from the integers home through a and drop-off index q uniformly from c through work. Next draw an integer m uniformly from 0 through 9. If m is 0 or 1, replace q with a uniform integer from a + 1 through c \u2212 1. If m is 2 or 3, replace p with a uniform integer from that same interval. For m from 4 through 9, keep both original draws. Using the final indices, set T = (q \u2212 p)b ticks. Draw U uniformly on [\u221222, 22] for a passage time of 470 + U minutes at the turn, then set the pickup reference R = 470 + U + (p \u2212 t)b/5. Draw an integer J uniformly from 2 through 6 and set the window width B = max(15, \u230a(T + 4)/5\u230b + J) minutes. Draw F uniformly on [0.3, 0.7], set earliest pickup E = R \u2212 F(B \u2212 T/5), and set latest arrival to E + B. Finally draw an integer reward uniformly from 1 through 3 and append [D + j, A[p], A[q], E, E + B, reward].",
+      "basis": "assumed",
+      "evidence": "The CSPLib page describes shifters as having both an offer and a request. The problem statement calls for requests near routes and a configurable shifter fraction. Uniform shifter sampling, copying offer windows, choosing ordinary riders' stops directly on the avenue, and the time and reward distributions are synthetic choices."
+     },
+     {
+      "field": "shifter_user_ids",
+      "rule": "Intersect the set of user IDs in driver_offers with the set of user IDs in rider_requests. Return the common IDs in ascending order.",
+      "basis": "parameter",
+      "evidence": "driver_offers and rider_requests determine membership and order. offers and shifter_fraction determine how many offer IDs appear in requests."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Plant the feasible assignment in which every shifter drives and every offer carries zero passengers. For each zero-based position s in shifter_user_ids, set z_s = 1. For each offer index d, set used_d = 0 and index the locations in driver_routes[d] by visit position. Scan rider_requests in order. Include x_r_d only when request r has a different user ID from the driver and its pickup and drop-off both occur on the route with pickup strictly before drop-off. Set every included x_r_d = 0. The pair filter uses only user IDs and route positions. The witness stores these binary values. Setting every route arrival and departure to zero completes the feasible schedule.",
+      "basis": "parameter",
+      "evidence": "shifter_user_ids supplies the role indices. driver_offers, driver_routes, and rider_requests determine the offer and assignment keys. The witness values are fixed constants."
+     }
+    ],
+    "sources": [
+     "https://www.csplib.org/Problems/prob060/"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_locations",
+     "description": "Number of road-map locations."
+    },
+    {
+     "name": "location_ids",
+     "description": "Location IDs in row-major grid position order."
+    },
+    {
+     "name": "num_arcs",
+     "description": "Number of directed road-map arcs."
+    },
+    {
+     "name": "map_arcs",
+     "description": "By arc: [source ID, destination ID, distance in km, travel time in minutes, cost in synthetic cost units]."
+    },
+    {
+     "name": "num_driver_offers",
+     "description": "Number of driver offers, including shifter offers."
+    },
+    {
+     "name": "driver_offers",
+     "description": "By offer: [user ID, origin ID, destination ID, earliest departure minute, latest arrival minute, available passenger seats]."
+    },
+    {
+     "name": "driver_routes",
+     "description": "Location IDs by offer and visit position, from offered origin to destination inclusive."
+    },
+    {
+     "name": "num_rider_requests",
+     "description": "Number of rider requests, including shifter requests."
+    },
+    {
+     "name": "rider_requests",
+     "description": "By request: [user ID, origin ID, destination ID, earliest pickup minute, latest arrival minute, reward in synthetic units]."
+    },
+    {
+     "name": "shifter_user_ids",
+     "description": "User IDs common to offers and requests, in ascending shifter index order."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "rider_assignments",
+     "description": "Binary matrix by request and offer, with one for each assigned passenger trip."
+    },
+    {
+     "name": "shifter_drives",
+     "description": "Binary decisions in shifter_user_ids order, with one for driving and zero for riding."
+    },
+    {
+     "name": "route_arrival_times",
+     "description": "Arrival minutes by offer and route position, with an empty list for an offer carrying no passengers."
+    },
+    {
+     "name": "route_departure_times",
+     "description": "Departure minutes by offer and route position, with an empty list for an offer carrying no passengers."
+    }
+   ],
+   "checker": true,
+   "problem_class": "transportation",
+   "miplib_instance": null,
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Drivers follow shortest paths along a fast avenue on a road grid, with two to four seats drawn at random and time windows based on travel time and a random commute time. Shifters request the trips they offer, while other riders draw pickup and drop-off stops along the avenue, where only drivers who pass both stops in order can serve them."
+   },
+   "reference": {
+    "citation": "Armant",
+    "authors": [
+     "Armant"
+    ],
+    "year": null,
+    "title": "060: Ridesharing",
+    "venue": "",
+    "url": "https://www.csplib.org/Problems/prob060/"
+   },
+   "definition": {
+    "title": "060: Ridesharing",
+    "authors": [
+     "Vincent Armant"
+    ],
+    "year": null,
+    "relation": "problem_class",
+    "url": "https://www.csplib.org/Problems/prob060/",
+    "citation": "Armant",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "locations",
+     "role": "size",
+     "type": "integer",
+     "default": 50,
+     "minimum": 50,
+     "maximum": 400,
+     "description": "Number of grid locations.",
+     "adjustable": true
+    },
+    {
+     "name": "offers",
+     "role": "size",
+     "type": "integer",
+     "default": 20,
+     "minimum": 20,
+     "maximum": 150,
+     "description": "Number of offered trips.",
+     "adjustable": true
+    },
+    {
+     "name": "requests",
+     "role": "size",
+     "type": "integer",
+     "default": 50,
+     "minimum": 50,
+     "maximum": 400,
+     "description": "Number of requested trips.",
+     "adjustable": true
+    },
+    {
+     "name": "shifter_fraction",
+     "role": "difficulty",
+     "type": "number",
+     "default": 0.3,
+     "minimum": 0.1,
+     "maximum": 0.3,
+     "description": "Fraction of offer users who can ride instead. Changes the coupling between passenger demand and available seats.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "locations",
+     "offers",
+     "requests"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "locations": 50,
+       "offers": 20,
+       "requests": 50
+      },
+      "variables": 1115,
+      "constraints": 2779,
+      "nonzeros": 10462,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "locations": 75,
+       "offers": 30,
+       "requests": 75
+      },
+      "variables": 2469,
+      "constraints": 6301,
+      "nonzeros": 25390,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "locations": 100,
+       "offers": 40,
+       "requests": 100
+      },
+      "variables": 4167,
+      "constraints": 10710,
+      "nonzeros": 50465,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "locations": 150,
+       "offers": 60,
+       "requests": 150
+      },
+      "variables": 8740,
+      "constraints": 23043,
+      "nonzeros": 114956,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "locations": 200,
+       "offers": 80,
+       "requests": 200
+      },
+      "variables": 15042,
+      "constraints": 40111,
+      "nonzeros": 231788,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "locations": 300,
+       "offers": 120,
+       "requests": 300
+      },
+      "variables": 31541,
+      "constraints": 85635,
+      "nonzeros": 559167,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "locations": 400,
+       "offers": 160,
+       "requests": 400
+      },
+      "variables": 57926,
+      "constraints": 159545,
+      "nonzeros": 1123556,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "locations": 600,
+       "offers": 240,
+       "requests": 600
+      },
+      "variables": 120232,
+      "constraints": 334551,
+      "nonzeros": 2756498,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "locations": 800,
+       "offers": 320,
+       "requests": 800
+      },
+      "variables": 205641,
+      "constraints": 576946,
+      "nonzeros": 5469813,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "locations": 1200,
+       "offers": 480,
+       "requests": 1200
+      },
+      "variables": 446127,
+      "constraints": 1264560,
+      "nonzeros": 14024934,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "offers*(3+1.5*(floor(sqrt(locations))+locations//floor(sqrt(locations))-2))+offers*max(0,requests-floor(offers*shifter_fraction+0.5))*(0.715+0.6/sqrt(locations))+floor(offers*shifter_fraction+0.5)*(4*offers/9)",
+     "constraints": "offers*(4+2.25*(floor(sqrt(locations))+locations//floor(sqrt(locations))-2))+3*offers*max(0,requests-floor(offers*shifter_fraction+0.5))*(0.715+0.6/sqrt(locations))+3*floor(offers*shifter_fraction+0.5)*(4*offers/9-1)+max(requests,floor(offers*shifter_fraction+0.5))+2*floor(offers*shifter_fraction+0.5)",
+     "nonzeros": "offers*(7+3.75*(floor(sqrt(locations))+locations//floor(sqrt(locations))-2))+offers*max(0,requests-floor(offers*shifter_fraction+0.5))*(0.715+0.6/sqrt(locations))*(8+0.381*(floor(sqrt(locations))+locations//floor(sqrt(locations))-2))+floor(offers*shifter_fraction+0.5)*(4*offers/9-1)*(9+2*(floor(sqrt(locations))+locations//floor(sqrt(locations))-2)/3)+3*floor(offers*shifter_fraction+0.5)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "var": "offers"
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "num": 3.0
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 1.5
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "call": "floor",
+                     "args": [
+                      {
+                       "call": "sqrt",
+                       "args": [
+                        {
+                         "var": "locations"
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "//",
+                     "args": [
+                      {
+                       "var": "locations"
+                      },
+                      {
+                       "call": "floor",
+                       "args": [
+                        {
+                         "call": "sqrt",
+                         "args": [
+                          {
+                           "var": "locations"
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "var": "offers"
+              },
+              {
+               "call": "max",
+               "args": [
+                {
+                 "num": 0.0
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "requests"
+                  },
+                  {
+                   "call": "floor",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "var": "offers"
+                        },
+                        {
+                         "var": "shifter_fraction"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 0.5
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "num": 0.715
+              },
+              {
+               "op": "/",
+               "args": [
+                {
+                 "num": 0.6
+                },
+                {
+                 "call": "sqrt",
+                 "args": [
+                  {
+                   "var": "locations"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "call": "floor",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "offers"
+                },
+                {
+                 "var": "shifter_fraction"
+                }
+               ]
+              },
+              {
+               "num": 0.5
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "/",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 4.0
+              },
+              {
+               "var": "offers"
+              }
+             ]
+            },
+            {
+             "num": 9.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "offers"
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 4.0
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 2.25
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "call": "floor",
+                         "args": [
+                          {
+                           "call": "sqrt",
+                           "args": [
+                            {
+                             "var": "locations"
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "//",
+                         "args": [
+                          {
+                           "var": "locations"
+                          },
+                          {
+                           "call": "floor",
+                           "args": [
+                            {
+                             "call": "sqrt",
+                             "args": [
+                              {
+                               "var": "locations"
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 3.0
+                    },
+                    {
+                     "var": "offers"
+                    }
+                   ]
+                  },
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.0
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "requests"
+                      },
+                      {
+                       "call": "floor",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "var": "offers"
+                            },
+                            {
+                             "var": "shifter_fraction"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 0.5
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 0.715
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 0.6
+                    },
+                    {
+                     "call": "sqrt",
+                     "args": [
+                      {
+                       "var": "locations"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 3.0
+                },
+                {
+                 "call": "floor",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "var": "offers"
+                      },
+                      {
+                       "var": "shifter_fraction"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 0.5
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "offers"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 9.0
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "call": "max",
+           "args": [
+            {
+             "var": "requests"
+            },
+            {
+             "call": "floor",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "var": "offers"
+                  },
+                  {
+                   "var": "shifter_fraction"
+                  }
+                 ]
+                },
+                {
+                 "num": 0.5
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 2.0
+          },
+          {
+           "call": "floor",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "offers"
+                },
+                {
+                 "var": "shifter_fraction"
+                }
+               ]
+              },
+              {
+               "num": 0.5
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "var": "offers"
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 7.0
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 3.75
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "call": "floor",
+                       "args": [
+                        {
+                         "call": "sqrt",
+                         "args": [
+                          {
+                           "var": "locations"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "var": "locations"
+                        },
+                        {
+                         "call": "floor",
+                         "args": [
+                          {
+                           "call": "sqrt",
+                           "args": [
+                            {
+                             "var": "locations"
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "var": "offers"
+                  },
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.0
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "requests"
+                      },
+                      {
+                       "call": "floor",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "var": "offers"
+                            },
+                            {
+                             "var": "shifter_fraction"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 0.5
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 0.715
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 0.6
+                    },
+                    {
+                     "call": "sqrt",
+                     "args": [
+                      {
+                       "var": "locations"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 8.0
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 0.381
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "call": "floor",
+                       "args": [
+                        {
+                         "call": "sqrt",
+                         "args": [
+                          {
+                           "var": "locations"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "var": "locations"
+                        },
+                        {
+                         "call": "floor",
+                         "args": [
+                          {
+                           "call": "sqrt",
+                           "args": [
+                            {
+                             "var": "locations"
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "call": "floor",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "var": "offers"
+                    },
+                    {
+                     "var": "shifter_fraction"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 0.5
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "offers"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 9.0
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "num": 9.0
+              },
+              {
+               "op": "/",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "call": "floor",
+                       "args": [
+                        {
+                         "call": "sqrt",
+                         "args": [
+                          {
+                           "var": "locations"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "var": "locations"
+                        },
+                        {
+                         "call": "floor",
+                         "args": [
+                          {
+                           "call": "sqrt",
+                           "args": [
+                            {
+                             "var": "locations"
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 3.0
+          },
+          {
+           "call": "floor",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "offers"
+                },
+                {
+                 "var": "shifter_fraction"
+                }
+               ]
+              },
+              {
+               "num": 0.5
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0556,
+      "constraints": 0.0565,
+      "nonzeros": 0.0533
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 1138,
+    "constraints": 2848,
+    "median_seconds": 36.47,
+    "seconds": [
+     93.36,
+     13.27,
+     36.47
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 1,
+     "medium": 1
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 1158,
+     "constraints": 2906,
+     "nonzeros": 10223,
+     "integer_variables": 776
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/ridesharing-driver-rider-matching/generator.py",
+    "bundle": "library/milp/ridesharing-driver-rider-matching/ridesharing-driver-rider-matching.zip",
+    "patterns": "library/milp/ridesharing-driver-rider-matching/patterns.json"
    }
   },
   {

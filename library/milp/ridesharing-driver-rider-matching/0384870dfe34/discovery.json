@@ -1,0 +1,65 @@
+{
+  "research_plan": {
+    "queries": [
+      "Vincent Armant ridesharing shifters driver offers rider requests route time windows seat capacity",
+      "CSPLib 060 ridesharing test instance generation road networks driver routes rider time windows shifters"
+    ],
+    "candidate_urls": [
+      "https://www.csplib.org/Problems/prob060/"
+    ],
+    "rationale": "Start with the CSPLib specification named in the task. Check how it counts served riders and uses request rewards, when a shifter can carry passengers, and how time windows and seats constrain each route. Use the first query to locate a defining publication by Armant and the second to find benchmark examples or generation rules. Record the requested grid sizes, seat counts, time-window widths and shifter shares as user-specified parameters unless a source documents them as benchmark settings."
+  },
+  "search_results": [
+    {
+      "query": "Vincent Armant ridesharing shifters driver offers rider requests route time windows seat capacity",
+      "results": []
+    },
+    {
+      "query": "CSPLib 060 ridesharing test instance generation road networks driver routes rider time windows shifters",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Vincent Armant ridesharing shifters driver offers rider requests route time windows seat capacity",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Vincent+Armant+ridesharing+shifters+driver+offers+rider+requests+route+time+windows+seat+capacity&per_page=5&select=d"
+    },
+    {
+      "query": "Vincent Armant ridesharing shifters driver offers rider requests route time windows seat capacity",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Vincent+Armant+ridesharing+shifters+driver+offers+rider+requests+route+time+windows+seat+capacity&limit=5&fields"
+    },
+    {
+      "query": "Vincent Armant ridesharing shifters driver offers rider requests route time windows seat capacity",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Vincent%20Armant%20ridesharing%20shifters%20driver%20offe"
+    },
+    {
+      "query": "CSPLib 060 ridesharing test instance generation road networks driver routes rider time windows shifters",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CSPLib+060+ridesharing+test+instance+generation+road+networks+driver+routes+rider+time+windows+shifters&per_page=5&se"
+    },
+    {
+      "query": "CSPLib 060 ridesharing test instance generation road networks driver routes rider time windows shifters",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CSPLib+060+ridesharing+test+instance+generation+road+networks+driver+routes+rider+time+windows+shifters&limit=5&"
+    },
+    {
+      "query": "CSPLib 060 ridesharing test instance generation road networks driver routes rider time windows shifters",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CSPLib%20060%20ridesharing%20test%20instance%20generation"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved"
+}

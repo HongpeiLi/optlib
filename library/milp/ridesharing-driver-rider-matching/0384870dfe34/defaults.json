@@ -1,0 +1,257 @@
+{
+  "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:06:49+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "shifter_fraction": 0.25
+  },
+  "chosen": {
+    "set": {
+      "shifter_fraction": 0.3
+    },
+    "variables": 1138,
+    "constraints": 2848,
+    "median_seconds": 36.47,
+    "seconds": [
+      93.36,
+      13.27,
+      36.47
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1194,
+          "constraints": 3017,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 10.058513,
+          "objective": 46.0,
+          "dual_bound": 46.0,
+          "gap": 0.0,
+          "nodes": 257
+        },
+        {
+          "seed": 2,
+          "variables": 1078,
+          "constraints": 2669,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 8.084557,
+          "objective": 45.0,
+          "dual_bound": 45.0,
+          "gap": 0.0,
+          "nodes": 565
+        },
+        {
+          "seed": 3,
+          "variables": 1218,
+          "constraints": 3080,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 16.156449,
+          "objective": 49.00000000000001,
+          "dual_bound": 49.00000000000001,
+          "gap": 0.0,
+          "nodes": 733
+        }
+      ],
+      "variables": 1194,
+      "constraints": 3017,
+      "seconds": [
+        10.06,
+        8.08,
+        16.16
+      ],
+      "median_seconds": 10.06,
+      "solved": 3
+    },
+    {
+      "set": {
+        "locations": 50,
+        "offers": 20,
+        "requests": 50,
+        "shifter_fraction": 0.3
+      },
+      "rationale": "Six shifters couple rider assignments to host availability at minimum size, and their full-route requests tend to fit fewer offers than ordinary requests.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1138,
+          "constraints": 2848,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 93.364582,
+          "objective": 44.99999999999999,
+          "dual_bound": 44.99999999999999,
+          "gap": 0.0,
+          "nodes": 45
+        },
+        {
+          "seed": 2,
+          "variables": 1092,
+          "constraints": 2710,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 13.273221,
+          "objective": 45.0,
+          "dual_bound": 45.0,
+          "gap": 0.0,
+          "nodes": 408
+        },
+        {
+          "seed": 3,
+          "variables": 1202,
+          "constraints": 3034,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 36.469399,
+          "objective": 48.0,
+          "dual_bound": 48.0,
+          "gap": 0.0,
+          "nodes": 280
+        }
+      ],
+      "variables": 1138,
+      "constraints": 2848,
+      "seconds": [
+        93.36,
+        13.27,
+        36.47
+      ],
+      "median_seconds": 36.47,
+      "solved": 3
+    },
+    {
+      "set": {
+        "locations": 50,
+        "offers": 20,
+        "requests": 54,
+        "shifter_fraction": 0.3
+      },
+      "rationale": "Four extra ordinary requests compete for the same central seats as in the first setting, while each driver's schedule must accommodate every rider assigned to it.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1190,
+          "constraints": 3008,
+          "build_seconds": 0.05,
+          "status": "time_limit",
+          "seconds": 120.000425,
+          "objective": 48.000000000000014,
+          "dual_bound": 48.99999999999584,
+          "gap": 0.020833333333246433,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1158,
+          "constraints": 2912,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 42.922605,
+          "objective": 47.0,
+          "dual_bound": 47.0,
+          "gap": 0.0,
+          "nodes": 201
+        },
+        {
+          "seed": 3,
+          "variables": 1261,
+          "constraints": 3215,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.00021,
+          "objective": 51.0,
+          "dual_bound": 51.999999999995225,
+          "gap": 0.01960784313716128,
+          "nodes": 1
+        }
+      ],
+      "variables": 1190,
+      "constraints": 3008,
+      "seconds": [
+        120.0,
+        42.92,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    },
+    {
+      "set": {
+        "locations": 50,
+        "offers": 20,
+        "requests": 58,
+        "shifter_fraction": 0.3
+      },
+      "rationale": "A further four requests increase competition for seats, while fractional assignments relax pickup and drop-off bounds that bind when a rider is fully assigned.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1238,
+          "constraints": 3156,
+          "build_seconds": 0.11,
+          "status": "time_limit",
+          "seconds": 120.000101,
+          "objective": 50.00000000000001,
+          "dual_bound": 50.99999999999572,
+          "gap": 0.019999999999914305,
+          "nodes": 1258
+        },
+        {
+          "seed": 2,
+          "variables": 1224,
+          "constraints": 3114,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 11.473435,
+          "objective": 50.0,
+          "dual_bound": 50.0,
+          "gap": 0.0,
+          "nodes": 103
+        },
+        {
+          "seed": 3,
+          "variables": 1315,
+          "constraints": 3381,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000215,
+          "objective": 54.0,
+          "dual_bound": 55.39999999998035,
+          "gap": 0.025925925925562074,
+          "nodes": 408
+        }
+      ],
+      "variables": 1238,
+      "constraints": 3156,
+      "seconds": [
+        120.0,
+        11.47,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    }
+  ]
+}

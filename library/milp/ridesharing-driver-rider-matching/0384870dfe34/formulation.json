@@ -1,0 +1,377 @@
+{
+  "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:00:02+00:00",
+  "title": "Fixed-route ridesharing with seat limits and time windows",
+  "summary": "Choose assignments $x_{r,d}$ to serve as many riders as possible, matching each to at most one driver whose route visits pickup before drop-off. Arrival and departure times $a_{d,k}$ and $b_{d,k}$ must respect travel times $t_{d,k}$, driver windows $[e^{\\mathrm{o}}_d,\\ell^{\\mathrm{o}}_d]$ and rider windows $[e^{\\mathrm{r}}_r,\\ell^{\\mathrm{r}}_r]$, with at most $B_d$ passengers per segment. Each flexible driver either drives ($z_s=1$) or rides with another driver ($z_s=0$).",
+  "formulation_summary": "A request can use another traveler\u2019s offer only if the route visits its pickup before its drop-off. The model assigns each request at most once and maximizes the number served, giving every assignment equal weight. All passengers on an occupied offer share one timetable that respects the driver\u2019s window, each assigned passenger\u2019s window and travel times between stops. Seat limits apply segment by segment, and a traveler assigned as a passenger cannot carry riders on their own offer.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_{(r,d) in C} x[r,d]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "type": "binary",
+      "description": "Equals one if request r rides on offer d. Defined for each candidate pair (r,d) in C."
+    },
+    {
+      "name": "used",
+      "indices": [
+        "d"
+      ],
+      "type": "binary",
+      "description": "Equals one if offer d carries at least one passenger."
+    },
+    {
+      "name": "z",
+      "indices": [
+        "s"
+      ],
+      "type": "binary",
+      "description": "Equals one if shifter s drives and zero if the shifter rides as a passenger. Driving may mean traveling alone."
+    },
+    {
+      "name": "arr",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "type": "continuous",
+      "description": "Arrival time in clock minutes at position k on offer d\u2019s route, bounded from 0 to H inclusive."
+    },
+    {
+      "name": "dep",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "type": "continuous",
+      "description": "Departure time in clock minutes at position k on offer d\u2019s route, bounded from 0 to H inclusive."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "match",
+      "indices": [
+        "r"
+      ],
+      "expression": "sum_{d in D(r)} x[r,d] <= 1 for each r in R with nonempty D(r)",
+      "optional": false
+    },
+    {
+      "name": "role",
+      "indices": [
+        "s"
+      ],
+      "expression": "z[s] + sum_{d in D(r(s))} x[r(s),d] = 1 for each s in S",
+      "optional": false
+    },
+    {
+      "name": "host",
+      "indices": [
+        "s"
+      ],
+      "expression": "used[o(s)] <= z[s] for each s in S",
+      "optional": false
+    },
+    {
+      "name": "activate",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "expression": "x[r,d] <= used[d] for each (r,d) in C",
+      "optional": false
+    },
+    {
+      "name": "occupied",
+      "indices": [
+        "d"
+      ],
+      "expression": "used[d] <= sum_{r in R(d)} x[r,d] for each d in D",
+      "optional": false
+    },
+    {
+      "name": "dwell",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "expression": "arr[d,k] <= dep[d,k] for each d in D and k = 0,...,last(d)",
+      "optional": false
+    },
+    {
+      "name": "travel",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "expression": "arr[d,k+1] >= dep[d,k] + t[d,k] * used[d] for each d in D and k = 0,...,last(d)-1",
+      "optional": false
+    },
+    {
+      "name": "start",
+      "indices": [
+        "d"
+      ],
+      "expression": "dep[d,0] >= E_offer[d] * used[d] for each d in D",
+      "optional": false
+    },
+    {
+      "name": "finish",
+      "indices": [
+        "d"
+      ],
+      "expression": "arr[d,last(d)] <= L_offer[d] + (H - L_offer[d]) * (1 - used[d]) for each d in D",
+      "optional": false
+    },
+    {
+      "name": "pickup",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "expression": "dep[d,p(r,d)] >= E_request[r] * x[r,d] for each (r,d) in C",
+      "optional": false
+    },
+    {
+      "name": "dropoff",
+      "indices": [
+        "r",
+        "d"
+      ],
+      "expression": "arr[d,q(r,d)] <= L_request[r] + (H - L_request[r]) * (1 - x[r,d]) for each (r,d) in C",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "d",
+        "k"
+      ],
+      "expression": "sum_{r in R(d,k)} x[r,d] <= B[d] for each d in D and segment k with nonempty R(d,k)",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. The seed controls all random draws for the synthetic instance. The integer parameters locations (50\u2013400, default 50), offers (20\u2013150, default 20) and requests (50\u2013400, default 50) give the numbers of map locations, driver offers and passenger requests. Number each set from zero. D is the set of offers and R is the set of requests. Both counts include travelers who submit both records. 2. 2. For n = locations, lay out the locations in row-major order on a grid of width w = floor(sqrt(n)), keeping any partial final row. Join every existing horizontal and vertical neighbor in both directions. The directed arc count is twice the number of neighboring pairs. A two-way arterial runs across the first row, then down the rightmost column to the last complete row. Number its stops from 0 to K in travel order. The turn is at A = w - 1, the second leg has B_arc = floor(n/w) - 1 blocks, and K = A + B_arc. Set b to 150/K rounded to the nearest integer with halves rounded up. Every block has distance b/10 kilometers and cost b/10 synthetic units in each direction. Travel time is b/5 minutes on arterial blocks and 2*b/5 minutes elsewhere. 3. 3. Place residential hubs at arterial stops 0, floor((A+2)/4) and floor(A/2). Place workplace hubs at K, K-floor((B_arc+2)/4) and K-floor(B_arc/2). For every group of nine offers, shuffle the nine residential\u2013workplace pairs uniformly and assign one pair per offer in that order. Use the required prefix for the final group. Offer d has user ID d. Compute a minimum-travel-time route between its hubs with Dijkstra\u2019s algorithm, choosing uniformly among tied predecessors at each backtracking step. Number its route positions from 0 to last(d), and let t[d,k] be the map travel time from position k to k+1. 4. 4. For each offer d, draw a reference passage time at the arterial turn uniformly on the continuous interval from minute 461 to minute 479. Subtract the route travel time from the origin to the turn to get reference departure F. Draw the window width W uniformly from the integers 51 through 60 minutes. For route duration T, draw U uniformly from 0.3 to 0.7 and set earliest departure E_offer[d] = F - U * (W - T) and latest arrival L_offer[d] = E_offer[d] + W. Draw passenger capacity B[d] as 2, 3 or 4 seats with respective probabilities 0.7, 0.2 and 0.1. 5. 5. The parameter shifter_fraction ranges from 0.1 to 0.3 and defaults to 0.25. Select floor(offers * shifter_fraction + 0.5) distinct offer users uniformly without replacement. In increasing user-ID order, give each a request with the same user ID, endpoints and time window as their offer. Fill the remaining request slots with ordinary riders, assigning them consecutive user IDs starting at offers. 6. 6. For each ordinary rider, independently choose a residential hub and a workplace hub, each uniformly from its three possibilities. The central district extends from arterial stop a = A-floor(A/3) to stop c = A+floor(B_arc/3). Choose pickup stop i uniformly from the residential hub through a and drop-off stop j uniformly from c through the workplace hub, including the endpoints. With probability 0.2 replace j by a uniformly chosen stop strictly between a and c. With probability 0.2 replace i in the same way. With the remaining probability 0.6 retain both stops. The request endpoints are the map locations at the resulting stops i and j. 7. 7. For each ordinary request r, draw an independent reference passage time P at the turn uniformly on the continuous interval from minute 448 to minute 492. Its reference pickup time is F = P + (i-A)*b/5 and its trip duration is T = (j-i)*b/5 minutes. Draw J uniformly from the integers 2 through 6 and set W = max(15, ceil(T) + J). With a fresh uniform draw U from 0.3 to 0.7, set E_request[r] = F - U * (W - T) and L_request[r] = E_request[r] + W. For shifter requests these two times are the copied offer limits. Draw every request\u2019s recorded reward independently and uniformly from the integers 1 through 3. Each served request contributes one to the objective regardless of its reward. 8. 8. Index the user IDs common to offers and requests in ascending order to form the shifter index set S. For shifter s, o(s) and r(s) denote the corresponding offer and request. Set H to the greatest latest arrival among all offers and requests. Form C from every pair (r,d) with distinct user IDs for which route d visits the request origin at position p(r,d) before its destination at position q(r,d). Candidate membership depends only on user IDs and route order. D(r) contains the candidate offers for r, R(d) contains the candidate requests for d, and R(d,k) contains those requests in R(d) with p(r,d) <= k < q(r,d).",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{(r,d) \\in C} x_{r,d}",
+    "variables": {
+      "x": {
+        "symbol": "x_{r,d}",
+        "domain": "x_{r,d} \\in \\{0,1\\}",
+        "forall": "(r,d) \\in C"
+      },
+      "used": {
+        "symbol": "u_{d}",
+        "domain": "u_{d} \\in \\{0,1\\}",
+        "forall": "d \\in D"
+      },
+      "z": {
+        "symbol": "z_{s}",
+        "domain": "z_{s} \\in \\{0,1\\}",
+        "forall": "s \\in S"
+      },
+      "arr": {
+        "symbol": "a_{d,k}",
+        "domain": "0 \\le a_{d,k} \\le H",
+        "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}\\}"
+      },
+      "dep": {
+        "symbol": "b_{d,k}",
+        "domain": "0 \\le b_{d,k} \\le H",
+        "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}\\}"
+      }
+    },
+    "constraints": {
+      "match": {
+        "rows": [
+          "\\sum_{d \\in D_{r}} x_{r,d} \\le 1"
+        ],
+        "forall": "r \\in R \\text{ with } D_{r} \\ne \\varnothing",
+        "condition": ""
+      },
+      "role": {
+        "rows": [
+          "z_{s} + \\sum_{d \\in D_{i_{s}}} x_{i_{s},d} = 1"
+        ],
+        "forall": "s \\in S",
+        "condition": ""
+      },
+      "host": {
+        "rows": [
+          "u_{o_{s}} \\le z_{s}"
+        ],
+        "forall": "s \\in S",
+        "condition": ""
+      },
+      "activate": {
+        "rows": [
+          "x_{r,d} \\le u_{d}"
+        ],
+        "forall": "(r,d) \\in C",
+        "condition": ""
+      },
+      "occupied": {
+        "rows": [
+          "u_{d} \\le \\sum_{r \\in R_{d}} x_{r,d}"
+        ],
+        "forall": "d \\in D",
+        "condition": ""
+      },
+      "dwell": {
+        "rows": [
+          "a_{d,k} \\le b_{d,k}"
+        ],
+        "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}\\}",
+        "condition": ""
+      },
+      "travel": {
+        "rows": [
+          "a_{d,k+1} \\ge b_{d,k} + t_{d,k} u_{d}"
+        ],
+        "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}-1\\}",
+        "condition": ""
+      },
+      "start": {
+        "rows": [
+          "b_{d,0} \\ge e^{\\mathrm{o}}_{d} u_{d}"
+        ],
+        "forall": "d \\in D",
+        "condition": ""
+      },
+      "finish": {
+        "rows": [
+          "a_{d,n_{d}} \\le \\ell^{\\mathrm{o}}_{d} + (H - \\ell^{\\mathrm{o}}_{d})(1 - u_{d})"
+        ],
+        "forall": "d \\in D",
+        "condition": ""
+      },
+      "pickup": {
+        "rows": [
+          "b_{d,p_{r,d}} \\ge e^{\\mathrm{r}}_{r} x_{r,d}"
+        ],
+        "forall": "(r,d) \\in C",
+        "condition": ""
+      },
+      "dropoff": {
+        "rows": [
+          "a_{d,q_{r,d}} \\le \\ell^{\\mathrm{r}}_{r} + (H - \\ell^{\\mathrm{r}}_{r})(1 - x_{r,d})"
+        ],
+        "forall": "(r,d) \\in C",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{r \\in R_{d,k}} x_{r,d} \\le B_{d}"
+        ],
+        "forall": "d \\in D,\\ k \\in \\{0,\\ldots,n_{d}-1\\} \\text{ with } R_{d,k} \\ne \\varnothing",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "C",
+        "meaning": "Request\u2013offer pairs with distinct user IDs whose route visits pickup before drop-off",
+        "field": ""
+      },
+      {
+        "symbol": "D",
+        "meaning": "Set of driver offers",
+        "field": "driver_offers"
+      },
+      {
+        "symbol": "S",
+        "meaning": "Set of shifters indexed in increasing user ID order",
+        "field": "shifter_user_ids"
+      },
+      {
+        "symbol": "H",
+        "meaning": "Greatest latest arrival among all offers and requests",
+        "field": ""
+      },
+      {
+        "symbol": "n_{d}",
+        "meaning": "Number of stops on the offer route minus one",
+        "field": ""
+      },
+      {
+        "symbol": "D_{r}",
+        "meaning": "Offers paired with the request in the candidate set",
+        "field": ""
+      },
+      {
+        "symbol": "R",
+        "meaning": "Set of rider requests",
+        "field": "rider_requests"
+      },
+      {
+        "symbol": "i_{s}",
+        "meaning": "Request index matched by shifter user ID",
+        "field": ""
+      },
+      {
+        "symbol": "o_{s}",
+        "meaning": "Offer index matched by shifter user ID",
+        "field": ""
+      },
+      {
+        "symbol": "R_{d}",
+        "meaning": "Requests paired with the offer in the candidate set",
+        "field": ""
+      },
+      {
+        "symbol": "t_{d,k}",
+        "meaning": "Map arc travel time in minutes from route position k to the next stop",
+        "field": "map_arcs"
+      },
+      {
+        "symbol": "e^{\\mathrm{o}}_{d}",
+        "meaning": "Earliest departure of the driver offer",
+        "field": "driver_offers"
+      },
+      {
+        "symbol": "\\ell^{\\mathrm{o}}_{d}",
+        "meaning": "Latest arrival of the driver offer",
+        "field": "driver_offers"
+      },
+      {
+        "symbol": "p_{r,d}",
+        "meaning": "Position of the request origin on the offer route",
+        "field": ""
+      },
+      {
+        "symbol": "e^{\\mathrm{r}}_{r}",
+        "meaning": "Earliest pickup of the rider request",
+        "field": "rider_requests"
+      },
+      {
+        "symbol": "q_{r,d}",
+        "meaning": "Position of the request destination on the offer route",
+        "field": ""
+      },
+      {
+        "symbol": "\\ell^{\\mathrm{r}}_{r}",
+        "meaning": "Latest drop-off of the rider request",
+        "field": "rider_requests"
+      },
+      {
+        "symbol": "R_{d,k}",
+        "meaning": "Candidate requests whose pickup is at or before position k and whose drop-off is after it",
+        "field": ""
+      },
+      {
+        "symbol": "B_{d}",
+        "meaning": "Passenger seat capacity of the driver offer",
+        "field": "driver_offers"
+      }
+    ]
+  }
+}

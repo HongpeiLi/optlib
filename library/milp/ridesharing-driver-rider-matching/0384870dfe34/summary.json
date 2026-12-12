@@ -2,7 +2,7 @@
   "success": true,
   "status": "passed",
   "repairable": false,
-  "started_at": "2026-12-04T14:04:23.593538+00:00",
+  "started_at": "2026-12-12T20:55:54.282063+00:00",
   "chunk": null,
   "software": {
     "python": "3.12.10",
@@ -11,7 +11,7 @@
   },
   "trusted_code_sha256": {
     "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-    "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+    "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
     "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
     "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
     "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
@@ -29,28 +29,28 @@
         "origin": "Problem-specific application data; see specification assumptions. The formulation is agent-reviewed and domain semantics are unverified",
         "synthetic_data_permitted": true,
         "exact_reproduction_of_miplib_instance": false,
-        "generator_sha256": "6948c3dcc8d5dde1638ab3c9424f405f42aff0e7296014410b59ee2c7bc7678b",
-        "data_sha256": "cb5ad1568e2b0ac23e642640447befda74ba1c7c7e22ac56e5b8d17626ca9196",
-        "mathematical_data_sha256": "79b1a53df827b1c790fb0f00a3009f0057dc6395acabb23dc09a2ece666c697c",
-        "model_matrix_sha256": "79b1a53df827b1c790fb0f00a3009f0057dc6395acabb23dc09a2ece666c697c",
+        "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+        "data_sha256": "d61ea957a8a4b05f4f4e6370beabbe61e834ada21f55c96fc75fdb6b6fb4c658",
+        "mathematical_data_sha256": "38b60b74ef4fcc9aca40a8f9ffb54fad3764d789e840a8ad5fe78e8f4feb5929",
+        "model_matrix_sha256": "38b60b74ef4fcc9aca40a8f9ffb54fad3764d789e840a8ad5fe78e8f4feb5929",
         "fingerprint_scope": "Exact numeric matrix in stable column order; not general mathematical equivalence",
-        "mps_sha256": "ccd99f97a5fe714bf60603422b8f130679e280b03183edd9f3a96a63e6b51a95",
+        "mps_sha256": "efc46b42f99ab39052d7aade17f290c7aa5f47a473b2df913e144c485ff4c1ca",
         "seed": 20261201,
         "profile": {
-          "drivers": 20,
           "locations": 50,
-          "rider_window": 30,
-          "riders": 50
+          "offers": 20,
+          "requests": 50,
+          "shifter_fraction": 0.25
         },
         "dimensions": {
-          "variables": 922,
-          "constraints": 1655,
-          "nonzeros": 7195,
-          "integer_variables": 502
+          "variables": 1158,
+          "constraints": 2906,
+          "nonzeros": 10223,
+          "integer_variables": 776
         },
         "data_validation": {
           "valid": true,
-          "bytes": 12359,
+          "bytes": 16388,
           "scope": "Plain finite JSON; domain schema is not independently verified"
         },
         "validation": {
@@ -73,16 +73,16 @@
           "errors": [],
           "objective": 0.0,
           "ignored_zero_entries": 0,
-          "omitted_variables": 420,
+          "omitted_variables": 382,
           "omitted_examples": [
-            "a_0_0",
-            "a_0_1",
-            "a_0_2",
-            "a_0_3",
-            "a_0_4",
-            "a_0_5",
-            "a_0_6",
-            "a_0_7"
+            "arr_0_0",
+            "arr_0_1",
+            "arr_0_2",
+            "arr_0_3",
+            "arr_0_4",
+            "arr_0_5",
+            "arr_0_6",
+            "arr_0_7"
           ],
           "max_bound_violation": 0.0,
           "max_integrality_violation": 0.0,
@@ -92,14 +92,14 @@
           "integrality_tolerance": 1e-06,
           "scope": "Feasibility in the recorded linear model; domain semantics are not independently verified",
           "completion": {
-            "fixed_variables": 502,
-            "completed_variables": 420,
+            "fixed_variables": 776,
+            "completed_variables": 382,
             "solver_status": "sollimit",
-            "seconds": 0.010062,
+            "seconds": 0.007979,
             "valid": true,
             "errors": [],
             "objective": 0.0,
-            "max_row_violation": 0.0
+            "max_row_violation": 4.547473508864641e-13
           }
         },
         "feasibility": {
@@ -114,75 +114,75 @@
         "features": {
           "sense": "maximize",
           "sizes": {
-            "variables": 922,
-            "constraints": 1655,
-            "nonzeros": 7195,
-            "density": 0.004715219115150959
+            "variables": 1158,
+            "constraints": 2906,
+            "nonzeros": 10223,
+            "density": 0.0030379050193334737
           },
           "variable_types": {
-            "binary": 502,
+            "binary": 776,
             "integer": 0,
-            "continuous": 420,
+            "continuous": 382,
             "free": 0,
             "unbounded_above": 0
           },
           "constraint_classes": {
             "empty": 0,
             "free": 0,
-            "singleton": 43,
-            "aggregations": 0,
-            "precedence": 212,
-            "variable_bound": 970,
-            "set_partitioning": 2,
-            "set_packing": 43,
+            "singleton": 2,
+            "aggregations": 1,
+            "precedence": 947,
+            "variable_bound": 1546,
+            "set_partitioning": 4,
+            "set_packing": 49,
             "set_covering": 0,
             "cardinality": 0,
-            "invariant_knapsack": 0,
+            "invariant_knapsack": 166,
             "equation_knapsack": 0,
             "binpacking": 0,
             "knapsack": 0,
             "integer_knapsack": 0,
-            "mixed_binary": 190,
-            "general_linear": 195
+            "mixed_binary": 171,
+            "general_linear": 20
           },
-          "equality_rows": 2,
+          "equality_rows": 5,
           "row_length": {
-            "mean": 4.347432024169184,
-            "max": 45
+            "mean": 3.5178940123881626,
+            "max": 51
           },
           "column_degree": {
-            "mean": 7.803687635574837,
-            "max": 25,
+            "mean": 8.828151986183075,
+            "max": 65,
             "unused_variables": 0
           },
           "coefficients": {
-            "min_abs": 1.0,
-            "max_abs": 70.0,
-            "log10_range": 1.845098040014257
+            "min_abs": 0.24738329121396418,
+            "max_abs": 483.74844923288913,
+            "log10_range": 3.291249222674151
           },
           "objective": {
-            "nonzeros": 480,
+            "nonzeros": 751,
             "log10_range": 0.0
           },
           "rhs": {
-            "log10_range": 2.7371926427047373
+            "log10_range": 2.707698577516262
           },
           "classification": "MIPLIB-style rules approximated by OPTLIB; not SCIP's classifier"
         },
         "difficulty": {
-          "tier": "medium",
+          "tier": "trivial",
           "time_limit": 60,
-          "solve_seconds": 14.028603,
-          "nodes": 2348,
-          "root_gap": 4.440892098500626e-15,
+          "solve_seconds": 5.255199,
+          "nodes": 1,
+          "root_gap": null,
           "gap": 0.0,
-          "integrality_gap": 0.030303030303030304,
+          "integrality_gap": 0.07384602199735733,
           "presolve": {
-            "seconds": 0.182302,
-            "variables_after": 490,
-            "constraints_after": 1378,
-            "variables_removed_fraction": 0.4685466377440347,
-            "constraints_removed_fraction": 0.16737160120845918
+            "seconds": 0.260287,
+            "variables_after": 840,
+            "constraints_after": 1470,
+            "variables_removed_fraction": 0.27461139896373055,
+            "constraints_removed_fraction": 0.49415003441156224
           },
           "thresholds": {
             "trivial_seconds": 1.0,
@@ -204,10 +204,10 @@
             "relative_tolerance": 1e-10,
             "absolute_tolerance": 1e-09
           },
-          "variables": 922,
-          "constraints": 1655,
-          "nonzeros": 7195,
-          "integer_variables": 502,
+          "variables": 1158,
+          "constraints": 2906,
+          "nonzeros": 10223,
+          "integer_variables": 776,
           "domain_validation": "not_available",
           "source_alignment": "agent_reviewed",
           "solver": {
@@ -216,40 +216,40 @@
           },
           "solver_status": "optimal",
           "has_incumbent": true,
-          "solve_seconds": 14.028603,
-          "nodes": 2348,
-          "dual_bound": 48.0,
+          "solve_seconds": 5.255199,
+          "nodes": 1,
+          "dual_bound": 45.99999999999999,
           "gap": 0.0,
           "presolve": {
-            "seconds": 0.182302,
-            "variables_after": 490,
-            "constraints_after": 1378,
-            "variables_removed_fraction": 0.4685466377440347,
-            "constraints_removed_fraction": 0.16737160120845918
+            "seconds": 0.260287,
+            "variables_after": 840,
+            "constraints_after": 1470,
+            "variables_removed_fraction": 0.27461139896373055,
+            "constraints_removed_fraction": 0.49415003441156224
           },
-          "root_dual_bound": 47.99999999999979,
-          "root_gap": 4.440892098500626e-15,
-          "first_primal_bound": 2.0,
-          "lp_iterations": 133857.0,
-          "max_depth": 34.0,
-          "cuts_applied": 1667.0,
+          "root_dual_bound": null,
+          "root_gap": null,
+          "first_primal_bound": 0.0,
+          "lp_iterations": 16817.0,
+          "max_depth": 0.0,
+          "cuts_applied": 970.0,
           "optimality_proven": true,
           "lp_relaxation": {
             "status": "optimal",
-            "bound": 49.5,
-            "integrality_gap": 0.030303030303030304
+            "bound": 49.6677670155931,
+            "integrality_gap": 0.07384602199735733
           },
           "incumbent_validation": "passed",
-          "objective": 48.0,
-          "independent_objective": 48.0,
+          "objective": 45.99999999999999,
+          "independent_objective": 46.0,
           "solution_check": {
             "valid": true,
             "errors": [],
-            "objective": 48.0,
+            "objective": 46.0,
             "ignored_zero_entries": 0,
-            "max_bound_violation": 3.774758283725532e-15,
-            "max_integrality_violation": 3.774758283725532e-15,
-            "max_row_violation": 1.1368683772161603e-13,
+            "max_bound_violation": 8.659739592076221e-15,
+            "max_integrality_violation": 8.659739592076221e-15,
+            "max_row_violation": 5.684341886080802e-14,
             "absolute_tolerance": 1e-06,
             "relative_tolerance": 1e-09,
             "integrality_tolerance": 1e-06,
@@ -264,12 +264,12 @@
         },
         "trusted_code_sha256": {
           "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-          "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+          "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
           "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
           "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
           "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
         },
-        "created_at": "2026-12-04T14:04:38.876610+00:00",
+        "created_at": "2026-12-12T20:56:20.617733+00:00",
         "source_evidence": "../../../evidence/index.json",
         "agent_specification": "../../specification.json",
         "source_registry": "../../source_registry.json"
@@ -285,28 +285,28 @@
         "origin": "Problem-specific application data; see specification assumptions. The formulation is agent-reviewed and domain semantics are unverified",
         "synthetic_data_permitted": true,
         "exact_reproduction_of_miplib_instance": false,
-        "generator_sha256": "6948c3dcc8d5dde1638ab3c9424f405f42aff0e7296014410b59ee2c7bc7678b",
-        "data_sha256": "992fbe06939ba234f114a9dcacedb7480cdd010cc68ec5765d11dcfeb815f797",
-        "mathematical_data_sha256": "9c7e3c5299f2e68a2d820e85edacd621b24745acec75191a5ea8db988fd95dcb",
-        "model_matrix_sha256": "9c7e3c5299f2e68a2d820e85edacd621b24745acec75191a5ea8db988fd95dcb",
+        "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+        "data_sha256": "d0acb6f150339a5922fdd5b91140375e3a26a5dd18817dc895f913a22b251370",
+        "mathematical_data_sha256": "88204cd5d1747dcea22507c907e886fd767a8ff018f714f6ce93fe92614cc692",
+        "model_matrix_sha256": "88204cd5d1747dcea22507c907e886fd767a8ff018f714f6ce93fe92614cc692",
         "fingerprint_scope": "Exact numeric matrix in stable column order; not general mathematical equivalence",
-        "mps_sha256": "ed3e4657460c87e9b8e0dafd444ff2a7fe48abee972fc60fb0644f53c0d3ea0e",
+        "mps_sha256": "d200dc9c3803b2fcb6a7069c3220d9c4f69092b790b90a0357298bb2399bed5b",
         "seed": 20261202,
         "profile": {
-          "drivers": 20,
           "locations": 50,
-          "rider_window": 30,
-          "riders": 50
+          "offers": 20,
+          "requests": 50,
+          "shifter_fraction": 0.25
         },
         "dimensions": {
-          "variables": 994,
-          "constraints": 1790,
-          "nonzeros": 8330,
-          "integer_variables": 574
+          "variables": 1113,
+          "constraints": 2765,
+          "nonzeros": 9693,
+          "integer_variables": 727
         },
         "data_validation": {
           "valid": true,
-          "bytes": 13290,
+          "bytes": 15842,
           "scope": "Plain finite JSON; domain schema is not independently verified"
         },
         "validation": {
@@ -329,16 +329,16 @@
           "errors": [],
           "objective": 0.0,
           "ignored_zero_entries": 0,
-          "omitted_variables": 420,
+          "omitted_variables": 386,
           "omitted_examples": [
-            "a_0_0",
-            "a_0_1",
-            "a_0_2",
-            "a_0_3",
-            "a_0_4",
-            "a_0_5",
-            "a_0_6",
-            "a_0_7"
+            "arr_0_0",
+            "arr_0_1",
+            "arr_0_10",
+            "arr_0_2",
+            "arr_0_3",
+            "arr_0_4",
+            "arr_0_5",
+            "arr_0_6"
           ],
           "max_bound_violation": 0.0,
           "max_integrality_violation": 0.0,
@@ -348,10 +348,10 @@
           "integrality_tolerance": 1e-06,
           "scope": "Feasibility in the recorded linear model; domain semantics are not independently verified",
           "completion": {
-            "fixed_variables": 574,
-            "completed_variables": 420,
+            "fixed_variables": 727,
+            "completed_variables": 386,
             "solver_status": "sollimit",
-            "seconds": 0.00703,
+            "seconds": 0.0059819999999999995,
             "valid": true,
             "errors": [],
             "objective": 0.0,
@@ -370,75 +370,75 @@
         "features": {
           "sense": "maximize",
           "sizes": {
-            "variables": 994,
-            "constraints": 1790,
-            "nonzeros": 8330,
-            "density": 0.004681721614603824
+            "variables": 1113,
+            "constraints": 2765,
+            "nonzeros": 9693,
+            "density": 0.0031496907337092944
           },
           "variable_types": {
-            "binary": 574,
+            "binary": 727,
             "integer": 0,
-            "continuous": 420,
+            "continuous": 386,
             "free": 0,
             "unbounded_above": 0
           },
           "constraint_classes": {
             "empty": 0,
             "free": 0,
-            "singleton": 14,
-            "aggregations": 0,
-            "precedence": 215,
-            "variable_bound": 1125,
-            "set_partitioning": 5,
-            "set_packing": 45,
+            "singleton": 4,
+            "aggregations": 1,
+            "precedence": 900,
+            "variable_bound": 1444,
+            "set_partitioning": 4,
+            "set_packing": 48,
             "set_covering": 0,
             "cardinality": 0,
-            "invariant_knapsack": 0,
+            "invariant_knapsack": 171,
             "equation_knapsack": 0,
             "binpacking": 0,
             "knapsack": 0,
             "integer_knapsack": 0,
-            "mixed_binary": 190,
-            "general_linear": 196
+            "mixed_binary": 173,
+            "general_linear": 20
           },
           "equality_rows": 5,
           "row_length": {
-            "mean": 4.653631284916201,
+            "mean": 3.5056057866184447,
             "max": 51
           },
           "column_degree": {
-            "mean": 8.380281690140846,
-            "max": 26,
+            "mean": 8.7088948787062,
+            "max": 65,
             "unused_variables": 0
           },
           "coefficients": {
             "min_abs": 1.0,
-            "max_abs": 71.0,
-            "log10_range": 1.8512583487190752
+            "max_abs": 485.6411507316649,
+            "log10_range": 2.6863154795056197
           },
           "objective": {
-            "nonzeros": 549,
+            "nonzeros": 702,
             "log10_range": 0.0
           },
           "rhs": {
-            "log10_range": 2.74350976472843
+            "log10_range": 2.7113151191333333
           },
           "classification": "MIPLIB-style rules approximated by OPTLIB; not SCIP's classifier"
         },
         "difficulty": {
-          "tier": "trivial",
+          "tier": "medium",
           "time_limit": 60,
-          "solve_seconds": 2.508607,
-          "nodes": 1,
-          "root_gap": null,
+          "solve_seconds": 24.794885,
+          "nodes": 804,
+          "root_gap": 0.010728260014415502,
           "gap": 0.0,
-          "integrality_gap": 0.05699774157712234,
+          "integrality_gap": 0.036546108691535746,
           "presolve": {
-            "seconds": 0.242034,
-            "variables_after": 267,
-            "constraints_after": 819,
-            "variables_removed_fraction": 0.7313883299798793,
-            "constraints_removed_fraction": 0.5424581005586593
+            "seconds": 0.24861999999999998,
+            "variables_after": 867,
+            "constraints_after": 1931,
+            "variables_removed_fraction": 0.22102425876010778,
+            "constraints_removed_fraction": 0.30162748643761306
           },
           "thresholds": {
             "trivial_seconds": 1.0,
@@ -460,10 +460,10 @@
             "relative_tolerance": 1e-10,
             "absolute_tolerance": 1e-09
           },
-          "variables": 994,
-          "constraints": 1790,
-          "nonzeros": 8330,
-          "integer_variables": 574,
+          "variables": 1113,
+          "constraints": 2765,
+          "nonzeros": 9693,
+          "integer_variables": 727,
           "domain_validation": "not_available",
           "source_alignment": "agent_reviewed",
           "solver": {
@@ -472,40 +472,40 @@
           },
           "solver_status": "optimal",
           "has_incumbent": true,
-          "solve_seconds": 2.508607,
-          "nodes": 1,
-          "dual_bound": 46.0,
+          "solve_seconds": 24.794885,
+          "nodes": 804,
+          "dual_bound": 48.0,
           "gap": 0.0,
           "presolve": {
-            "seconds": 0.242034,
-            "variables_after": 267,
-            "constraints_after": 819,
-            "variables_removed_fraction": 0.7313883299798793,
-            "constraints_removed_fraction": 0.5424581005586593
+            "seconds": 0.24861999999999998,
+            "variables_after": 867,
+            "constraints_after": 1931,
+            "variables_removed_fraction": 0.22102425876010778,
+            "constraints_removed_fraction": 0.30162748643761306
           },
-          "root_dual_bound": null,
-          "root_gap": null,
+          "root_dual_bound": 48.52054097967,
+          "root_gap": 0.010728260014415502,
           "first_primal_bound": 0.0,
-          "lp_iterations": 10864.0,
-          "max_depth": 0.0,
-          "cuts_applied": 3.0,
+          "lp_iterations": 72992.0,
+          "max_depth": 30.0,
+          "cuts_applied": 2906.0,
           "optimality_proven": true,
           "lp_relaxation": {
             "status": "optimal",
-            "bound": 48.780370979103076,
-            "integrality_gap": 0.05699774157712234
+            "bound": 49.820754716981135,
+            "integrality_gap": 0.036546108691535746
           },
           "incumbent_validation": "passed",
-          "objective": 46.0,
-          "independent_objective": 46.0,
+          "objective": 48.0,
+          "independent_objective": 48.0,
           "solution_check": {
             "valid": true,
             "errors": [],
-            "objective": 46.0,
+            "objective": 48.0,
             "ignored_zero_entries": 0,
             "max_bound_violation": 0.0,
             "max_integrality_violation": 0.0,
-            "max_row_violation": 0.0,
+            "max_row_violation": 5.684341886080802e-14,
             "absolute_tolerance": 1e-06,
             "relative_tolerance": 1e-09,
             "integrality_tolerance": 1e-06,
@@ -520,12 +520,12 @@
         },
         "trusted_code_sha256": {
           "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-          "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+          "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
           "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
           "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
           "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
         },
-        "created_at": "2026-12-04T14:04:38.918717+00:00",
+        "created_at": "2026-12-12T20:56:20.666813+00:00",
         "source_evidence": "../../../evidence/index.json",
         "agent_specification": "../../specification.json",
         "source_registry": "../../source_registry.json"
@@ -545,16 +545,16 @@
         "errors": [],
         "objective": 0.0,
         "ignored_zero_entries": 0,
-        "omitted_variables": 420,
+        "omitted_variables": 382,
         "omitted_examples": [
-          "a_0_0",
-          "a_0_1",
-          "a_0_2",
-          "a_0_3",
-          "a_0_4",
-          "a_0_5",
-          "a_0_6",
-          "a_0_7"
+          "arr_0_0",
+          "arr_0_1",
+          "arr_0_2",
+          "arr_0_3",
+          "arr_0_4",
+          "arr_0_5",
+          "arr_0_6",
+          "arr_0_7"
         ],
         "max_bound_violation": 0.0,
         "max_integrality_violation": 0.0,
@@ -564,14 +564,14 @@
         "integrality_tolerance": 1e-06,
         "scope": "Feasibility in the recorded linear model; domain semantics are not independently verified",
         "completion": {
-          "fixed_variables": 502,
-          "completed_variables": 420,
+          "fixed_variables": 776,
+          "completed_variables": 382,
           "solver_status": "sollimit",
-          "seconds": 0.010062,
+          "seconds": 0.007979,
           "valid": true,
           "errors": [],
           "objective": 0.0,
-          "max_row_violation": 0.0
+          "max_row_violation": 4.547473508864641e-13
         }
       },
       "audit": {
@@ -584,10 +584,10 @@
           "relative_tolerance": 1e-10,
           "absolute_tolerance": 1e-09
         },
-        "variables": 922,
-        "constraints": 1655,
-        "nonzeros": 7195,
-        "integer_variables": 502,
+        "variables": 1158,
+        "constraints": 2906,
+        "nonzeros": 10223,
+        "integer_variables": 776,
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
         "solver": {
@@ -596,40 +596,40 @@
         },
         "solver_status": "optimal",
         "has_incumbent": true,
-        "solve_seconds": 14.028603,
-        "nodes": 2348,
-        "dual_bound": 48.0,
+        "solve_seconds": 5.255199,
+        "nodes": 1,
+        "dual_bound": 45.99999999999999,
         "gap": 0.0,
         "presolve": {
-          "seconds": 0.182302,
-          "variables_after": 490,
-          "constraints_after": 1378,
-          "variables_removed_fraction": 0.4685466377440347,
-          "constraints_removed_fraction": 0.16737160120845918
+          "seconds": 0.260287,
+          "variables_after": 840,
+          "constraints_after": 1470,
+          "variables_removed_fraction": 0.27461139896373055,
+          "constraints_removed_fraction": 0.49415003441156224
         },
-        "root_dual_bound": 47.99999999999979,
-        "root_gap": 4.440892098500626e-15,
-        "first_primal_bound": 2.0,
-        "lp_iterations": 133857.0,
-        "max_depth": 34.0,
-        "cuts_applied": 1667.0,
+        "root_dual_bound": null,
+        "root_gap": null,
+        "first_primal_bound": 0.0,
+        "lp_iterations": 16817.0,
+        "max_depth": 0.0,
+        "cuts_applied": 970.0,
         "optimality_proven": true,
         "lp_relaxation": {
           "status": "optimal",
-          "bound": 49.5,
-          "integrality_gap": 0.030303030303030304
+          "bound": 49.6677670155931,
+          "integrality_gap": 0.07384602199735733
         },
         "incumbent_validation": "passed",
-        "objective": 48.0,
-        "independent_objective": 48.0,
+        "objective": 45.99999999999999,
+        "independent_objective": 46.0,
         "solution_check": {
           "valid": true,
           "errors": [],
-          "objective": 48.0,
+          "objective": 46.0,
           "ignored_zero_entries": 0,
-          "max_bound_violation": 3.774758283725532e-15,
-          "max_integrality_violation": 3.774758283725532e-15,
-          "max_row_violation": 1.1368683772161603e-13,
+          "max_bound_violation": 8.659739592076221e-15,
+          "max_integrality_violation": 8.659739592076221e-15,
+          "max_row_violation": 5.684341886080802e-14,
           "absolute_tolerance": 1e-06,
           "relative_tolerance": 1e-09,
           "integrality_tolerance": 1e-06,
@@ -650,16 +650,16 @@
         "errors": [],
         "objective": 0.0,
         "ignored_zero_entries": 0,
-        "omitted_variables": 420,
+        "omitted_variables": 386,
         "omitted_examples": [
-          "a_0_0",
-          "a_0_1",
-          "a_0_2",
-          "a_0_3",
-          "a_0_4",
-          "a_0_5",
-          "a_0_6",
-          "a_0_7"
+          "arr_0_0",
+          "arr_0_1",
+          "arr_0_10",
+          "arr_0_2",
+          "arr_0_3",
+          "arr_0_4",
+          "arr_0_5",
+          "arr_0_6"
         ],
         "max_bound_violation": 0.0,
         "max_integrality_violation": 0.0,
@@ -669,10 +669,10 @@
         "integrality_tolerance": 1e-06,
         "scope": "Feasibility in the recorded linear model; domain semantics are not independently verified",
         "completion": {
-          "fixed_variables": 574,
-          "completed_variables": 420,
+          "fixed_variables": 727,
+          "completed_variables": 386,
           "solver_status": "sollimit",
-          "seconds": 0.00703,
+          "seconds": 0.0059819999999999995,
           "valid": true,
           "errors": [],
           "objective": 0.0,
@@ -689,10 +689,10 @@
           "relative_tolerance": 1e-10,
           "absolute_tolerance": 1e-09
         },
-        "variables": 994,
-        "constraints": 1790,
-        "nonzeros": 8330,
-        "integer_variables": 574,
+        "variables": 1113,
+        "constraints": 2765,
+        "nonzeros": 9693,
+        "integer_variables": 727,
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
         "solver": {
@@ -701,40 +701,40 @@
         },
         "solver_status": "optimal",
         "has_incumbent": true,
-        "solve_seconds": 2.508607,
-        "nodes": 1,
-        "dual_bound": 46.0,
+        "solve_seconds": 24.794885,
+        "nodes": 804,
+        "dual_bound": 48.0,
         "gap": 0.0,
         "presolve": {
-          "seconds": 0.242034,
-          "variables_after": 267,
-          "constraints_after": 819,
-          "variables_removed_fraction": 0.7313883299798793,
-          "constraints_removed_fraction": 0.5424581005586593
+          "seconds": 0.24861999999999998,
+          "variables_after": 867,
+          "constraints_after": 1931,
+          "variables_removed_fraction": 0.22102425876010778,
+          "constraints_removed_fraction": 0.30162748643761306
         },
-        "root_dual_bound": null,
-        "root_gap": null,
+        "root_dual_bound": 48.52054097967,
+        "root_gap": 0.010728260014415502,
         "first_primal_bound": 0.0,
-        "lp_iterations": 10864.0,
-        "max_depth": 0.0,
-        "cuts_applied": 3.0,
+        "lp_iterations": 72992.0,
+        "max_depth": 30.0,
+        "cuts_applied": 2906.0,
         "optimality_proven": true,
         "lp_relaxation": {
           "status": "optimal",
-          "bound": 48.780370979103076,
-          "integrality_gap": 0.05699774157712234
+          "bound": 49.820754716981135,
+          "integrality_gap": 0.036546108691535746
         },
         "incumbent_validation": "passed",
-        "objective": 46.0,
-        "independent_objective": 46.0,
+        "objective": 48.0,
+        "independent_objective": 48.0,
         "solution_check": {
           "valid": true,
           "errors": [],
-          "objective": 46.0,
+          "objective": 48.0,
           "ignored_zero_entries": 0,
           "max_bound_violation": 0.0,
           "max_integrality_violation": 0.0,
-          "max_row_violation": 0.0,
+          "max_row_violation": 5.684341886080802e-14,
           "absolute_tolerance": 1e-06,
           "relative_tolerance": 1e-09,
           "integrality_tolerance": 1e-06,
@@ -746,11 +746,11 @@
   ],
   "collection": "milp",
   "synthetic_data_permitted": true,
-  "generator_sha256": "6948c3dcc8d5dde1638ab3c9424f405f42aff0e7296014410b59ee2c7bc7678b",
-  "config_sha256": "63a9325579671bdca10895edde05778e0fb66c301bdccc71ce99f305c4871780",
+  "generator_sha256": "0384870dfe34acdc6575588692a8499430a840b664377ed2678a28849c642847",
+  "config_sha256": "f3055477343d2ab26ae14acc244e5250a3ad5c90c65d48bbe7b77de32577647a",
   "data_fields": {
     "status": "complete",
-    "keys": 7,
+    "keys": 10,
     "undescribed": []
   },
   "families": {
@@ -788,8 +788,8 @@
     "near_duplicate_pairs": [],
     "near_duplicate_threshold": 0.01,
     "objective_cv": 0.0213,
-    "solve_seconds_cv": 0.6966,
-    "nodes_cv": 0.9991,
+    "solve_seconds_cv": 0.6502,
+    "nodes_cv": 0.9975,
     "scope": "Mean relative change of objective, bounds, row sides and sampled coefficients between same-structure instances"
   },
   "profile_checks": [],
@@ -801,9 +801,9 @@
   "objective_check": {
     "data_profile": "default",
     "sense": "maximize",
-    "optimum": 48.0,
+    "optimum": 45.99999999999999,
     "relaxation": {
-      "optimum": 49.5,
+      "optimum": 49.6677670155931,
       "opposite": 0.0
     },
     "time_limit": 20.0,
@@ -822,49 +822,49 @@
     "candidate": {
       "sense": "maximize",
       "status": "optimal",
-      "objective": 48.0,
+      "objective": 45.99999999999999,
       "dimensions": {
-        "variables": 922,
-        "constraints": 1655,
-        "nonzeros": 7195,
-        "integer_variables": 502
+        "variables": 1158,
+        "constraints": 2906,
+        "nonzeros": 10223,
+        "integer_variables": 776
       }
     },
-    "independent_time_limit": 60,
+    "independent_time_limit": 26.275995,
     "waited_for_independents_seconds": 0.0,
     "independents": [
       {
         "module": "attempt_2/independent_build_model.py",
         "sense": "maximize",
         "dimensions": {
-          "variables": 922,
-          "constraints": 1655,
-          "nonzeros": 7195,
-          "integer_variables": 502
+          "variables": 1158,
+          "constraints": 2906,
+          "nonzeros": 10223,
+          "integer_variables": 776
         },
         "basis": "specification",
         "status": "optimal",
-        "objective": 48.0,
-        "dual_bound": 48.0,
-        "seconds": 4.837624,
-        "time_limit": 60,
+        "objective": 45.99999999999999,
+        "dual_bound": 45.99999999999999,
+        "seconds": 5.235016,
+        "time_limit": 26.275995,
         "matches": true
       },
       {
         "module": "attempt_2/independent_build_model_2.py",
         "sense": "maximize",
         "dimensions": {
-          "variables": 922,
-          "constraints": 1312,
-          "nonzeros": 7165,
-          "integer_variables": 502
+          "variables": 1158,
+          "constraints": 2549,
+          "nonzeros": 10747,
+          "integer_variables": 776
         },
         "basis": "task",
         "status": "optimal",
-        "objective": 48.00000000000001,
-        "dual_bound": 48.00000000000001,
-        "seconds": 50.81355,
-        "time_limit": 60,
+        "objective": 46.0,
+        "dual_bound": 46.0,
+        "seconds": 7.468572,
+        "time_limit": 26.275995,
         "matches": true
       }
     ],
@@ -872,25 +872,25 @@
       "module": "attempt_2/independent_build_model.py",
       "sense": "maximize",
       "dimensions": {
-        "variables": 922,
-        "constraints": 1655,
-        "nonzeros": 7195,
-        "integer_variables": 502
+        "variables": 1158,
+        "constraints": 2906,
+        "nonzeros": 10223,
+        "integer_variables": 776
       },
       "basis": "specification",
       "status": "optimal",
-      "objective": 48.0,
-      "dual_bound": 48.0,
-      "seconds": 4.837624,
-      "time_limit": 60,
+      "objective": 45.99999999999999,
+      "dual_bound": 45.99999999999999,
+      "seconds": 5.235016,
+      "time_limit": 26.275995,
       "matches": true
     },
     "comparison": "optimum",
     "status": "agree",
     "compared_objectives": [
-      48.0,
-      48.0,
-      48.00000000000001
+      45.99999999999999,
+      45.99999999999999,
+      46.0
     ],
     "votes": {
       "agree": 2,
@@ -901,7 +901,7 @@
     "mode": "gate",
     "module": "attempt_2/problem_checker.py",
     "data_profile": "default",
-    "waited_for_checker_seconds": 1.0,
+    "waited_for_checker_seconds": 29.0,
     "problem_sense": "maximize",
     "objects": {
       "violations": [],
@@ -909,8 +909,8 @@
     },
     "incumbent": {
       "violations": [],
-      "problem_objective": 48.0,
-      "model_objective": 48.0,
+      "problem_objective": 46.0,
+      "model_objective": 45.99999999999999,
       "solver_status": "optimal"
     },
     "solutions_built": 5,
@@ -919,8 +919,8 @@
       {
         "solution": 0,
         "model_status": "optimal",
-        "model_objective": 42.0,
-        "problem_objective": 42.0
+        "model_objective": 38.0,
+        "problem_objective": 38.0
       },
       {
         "solution": 1,
@@ -931,24 +931,24 @@
       {
         "solution": 2,
         "model_status": "optimal",
-        "model_objective": 39.0,
-        "problem_objective": 39.0
+        "model_objective": 20.0,
+        "problem_objective": 20.0
       },
       {
         "solution": 3,
         "model_status": "optimal",
-        "model_objective": 25.0,
-        "problem_objective": 25.0
+        "model_objective": 12.0,
+        "problem_objective": 12.0
       },
       {
         "solution": 4,
         "model_status": "optimal",
-        "model_objective": 41.0,
-        "problem_objective": 41.0
+        "model_objective": 28.0,
+        "problem_objective": 28.0
       }
     ],
     "checker_rejected_own": 0,
-    "objective_offset": 0.0,
+    "objective_offset": -7.105427357601002e-15,
     "status": "agree"
   },
   "validation": {
@@ -969,7 +969,7 @@
     "crosscheck": "agree",
     "source_alignment": "agent_reviewed"
   },
-  "finished_at": "2026-12-04T14:05:32.197032+00:00",
+  "finished_at": "2026-12-12T20:56:58.934107+00:00",
   "compute_success": true,
   "slurm_success": true,
   "compute_backend": "slurm",
