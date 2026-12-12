@@ -1,0 +1,114 @@
+{
+  "generator_sha256": "57d131c832006338f02314c5d7e48caa62a2d177d9d2852ee0d7171b1f3c973b",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:45:58+00:00",
+  "title": "Elastic membrane over a sinusoidal obstacle",
+  "summary": "Choose membrane heights $v_{i,j}$ on a square grid, fixing boundary heights at zero and requiring $\\ell_{i,j}\\le v_{i,j}\\le U$ at each interior node $(i,j)\\in I$. The objective minimizes elastic energy from squared height differences between neighboring nodes minus the work of the uniform load $C$, calculated using each cell\u2019s mean corner height $m_{i,j}$.",
+  "formulation_summary": "The decisions are the height at each grid node and the mean of the four corner heights in each rectangular cell. Perimeter heights are fixed at zero, and interior heights are bounded below by the obstacle and above by 2000. Each interior node contributes a weighted squared height difference for each of its four neighbors, so an edge between two interior nodes contributes twice. The objective minimizes this energy minus the uniform load times the sum of cell areas weighted by their mean heights.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{(i,j) in I} [w_row * ((v[i+1,j] - v[i,j])^2 + (v[i-1,j] - v[i,j])^2) + w_col * ((v[i,j+1] - v[i,j])^2 + (v[i,j-1] - v[i,j])^2)] - C * A * sum_{(i,j) in K} m[i,j]"
+  },
+  "variables": [
+    {
+      "name": "v",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Membrane height at node (i,j) in N. The height is fixed at zero on the perimeter. At each node in I it ranges from low[i,j] to upper_height, including negative lower bounds where the obstacle dips below zero."
+    },
+    {
+      "name": "m",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Mean corner height of cell (i,j) in K. Every cell mean has lower bound L and upper bound upper_height."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "cellmean",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "4 * m[i,j] = v[i,j] + v[i+1,j] + v[i,j+1] + v[i+1,j+1] for all (i,j) in K",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set the numbers of node columns and rows from the integer parameters px and py, respectively. Each ranges independently from 4 to 600 and defaults to 75. With one-based row index i and column index j, the node set N = {1,...,py} x {1,...,px} has py * px nodes. The interior set I = {2,...,py-1} x {2,...,px-1} has (py-2) * (px-2) nodes. The cell set K = {1,...,py-1} x {1,...,px-1} has (py-1) * (px-1) cells, each indexed by its smallest row and column indices. 2. 2. Set the column spacing hx = 1/(px-1) and the row spacing hy = 1/(py-1). Store the coordinate pair ((i-1) * hy, (j-1) * hx) for each node in grid_nodes. The interior row coordinates form xi1, and the interior column coordinates form xi2. The cell area is A = hx * hy. The weights for differences along rows and columns are w_row = hy/(4 * hx) and w_col = hx/(4 * hy), respectively. 3. 3. Fix obstacle_frequency_1 = 3.2 along the rows and obstacle_frequency_2 = 3.3 along the columns, in radians per unit coordinate. At each interior node with coordinates (a,b), set low[i,j] = sin(3.2 * a) * sin(3.3 * b), which lies in [-1,1]. Set upper_height = 2000 and derive the common cell-mean lower bound L = min(0, min_{(i,j) in I} low[i,j]). 4. 4. Set the uniform load C = force_constant. Seed zero gives the reference load C = 1. For each integer seed s from 1 through 2^31 - 1, compute k = (65537 * s + 2^30) modulo 2^31 and take the first uniform draw u in [0,1) from the local pseudorandom generator initialized with s. Set C = 0.75 + (k + 0.25 + u/2)/2^32. Each positive seed selects a distinct synthetic load strictly between 0.75 and 1.25.",
+  "changes": [
+    "The model adds one bounded mean-height variable and one equality per cell. It computes load work from the cell means. Each interior node belongs to four cells and every perimeter height is zero, so this gives the same load work as the specified sum over interior heights."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{(i,j) \\in I} \\left[\\frac{a}{4b}\\left((v_{i+1,j}-v_{i,j})^{2}+(v_{i-1,j}-v_{i,j})^{2}\\right)+\\frac{b}{4a}\\left((v_{i,j+1}-v_{i,j})^{2}+(v_{i,j-1}-v_{i,j})^{2}\\right)\\right]-C a b \\sum_{(i,j) \\in K} m_{i,j}",
+    "variables": {
+      "v": {
+        "symbol": "v_{i,j}",
+        "domain": "\\begin{cases}\\ell_{i,j} \\le v_{i,j} \\le U & (i,j) \\in I \\\\ v_{i,j}=0 & (i,j) \\in N \\setminus I\\end{cases}",
+        "forall": "(i,j) \\in N"
+      },
+      "m": {
+        "symbol": "m_{i,j}",
+        "domain": "\\min\\left\\{0,\\min_{(p,q) \\in I} \\ell_{p,q}\\right\\} \\le m_{i,j} \\le U",
+        "forall": "(i,j) \\in K"
+      }
+    },
+    "constraints": {
+      "cellmean": {
+        "rows": [
+          "4m_{i,j}=v_{i,j}+v_{i+1,j}+v_{i,j+1}+v_{i+1,j+1}"
+        ],
+        "forall": "(i,j) \\in K",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Interior node indices derived from py and px by excluding perimeter nodes",
+        "field": ""
+      },
+      {
+        "symbol": "a",
+        "meaning": "Spacing between adjacent rows",
+        "field": "hy"
+      },
+      {
+        "symbol": "b",
+        "meaning": "Spacing between adjacent columns",
+        "field": "hx"
+      },
+      {
+        "symbol": "C",
+        "meaning": "Uniform load",
+        "field": "force_constant"
+      },
+      {
+        "symbol": "K",
+        "meaning": "Cell indices derived from py and px, each given by the cell's smallest row and column indices",
+        "field": ""
+      },
+      {
+        "symbol": "\\ell_{i,j}",
+        "meaning": "Obstacle height at interior node (i,j)",
+        "field": "low"
+      },
+      {
+        "symbol": "U",
+        "meaning": "Common upper bound on interior heights and cell means",
+        "field": "upper_height"
+      },
+      {
+        "symbol": "N",
+        "meaning": "All node indices derived from py rows and px columns",
+        "field": ""
+      }
+    ]
+  }
+}

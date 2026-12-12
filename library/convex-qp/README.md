@@ -36,7 +36,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [l2-controlled-tabular-adjustment](l2-controlled-tabular-adjustment/54b7da79977f/README.md) | Least squares controlled tabular adjustment | Statistics, finance and machine learning | Synthetic | 2 | 369,920 | – | – |
 | [lasso-regression](lasso-regression/f398bb316803/README.md) | Lasso regression | Statistics, finance and machine learning | Synthetic | 5 | 1,536 | – | – |
 | [mean-variance-portfolio](mean-variance-portfolio/79f888e43444/README.md) | Mean-variance portfolio optimization with a factor risk model | Statistics, finance and machine learning | Synthetic | 1 | 22,624 | – | – |
-| [membrane-obstacle-problem](membrane-obstacle-problem/e3616c78fdbc/README.md) | Elastic membrane over a sinusoidal obstacle | Optimal control and PDE-constrained optimization | withdrawn | 2 | 16,429 | – | – |
+| [membrane-obstacle-problem](membrane-obstacle-problem/57d131c83200/README.md) | Elastic membrane over a sinusoidal obstacle | Optimal control and PDE-constrained optimization | Synthetic | 2 | 11,101 | – | – |
 | [min-effort-vehicle-control](min-effort-vehicle-control/d772e4e5b921/README.md) | Minimum control effort to bring a vehicle to rest at the origin | Optimal control and PDE-constrained optimization | Synthetic | 1 | 18,009 | – | – |
 | [multiperiod-dc-opf-storage](multiperiod-dc-opf-storage/6eee965d3c62/README.md) | Multi-period optimal power flow with storage and generator ramping | Energy and utilities | Synthetic | 2 | 6,768 | – | – |
 | [optimal-knot-placement](optimal-knot-placement/b533f2b1dc1c/README.md) | Optimal knot placement for boundary value collocation | Statistics, finance and machine learning | withdrawn | 1 | 159,999 | – | – |

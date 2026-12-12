@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 10
+   "count": 11
   },
   {
    "id": "nonconvex-qp",
@@ -85404,6 +85404,587 @@
     "generator": "library/convex-qp/mean-variance-portfolio/generator.py",
     "bundle": "library/convex-qp/mean-variance-portfolio/mean-variance-portfolio.zip",
     "patterns": "library/convex-qp/mean-variance-portfolio/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "membrane-obstacle-problem",
+   "version": "57d131c83200",
+   "title": "Elastic membrane over a sinusoidal obstacle",
+   "summary": "Choose membrane heights $v_{i,j}$ on a square grid, fixing boundary heights at zero and requiring $\\ell_{i,j}\\le v_{i,j}\\le U$ at each interior node $(i,j)\\in I$. The objective minimizes elastic energy from squared height differences between neighboring nodes minus the work of the uniform load $C$, calculated using each cell\u2019s mean corner height $m_{i,j}$.",
+   "problem": "The decisions are the height at each grid node and the mean of the four corner heights in each rectangular cell. Perimeter heights are fixed at zero, and interior heights are bounded below by the obstacle and above by 2000. Each interior node contributes a weighted squared height difference for each of its four neighbors, so an edge between two interior nodes contributes twice. The objective minimizes this energy minus the uniform load times the sum of cell areas weighted by their mean heights.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{(i,j) in I} [w_row * ((v[i+1,j] - v[i,j])^2 + (v[i-1,j] - v[i,j])^2) + w_col * ((v[i,j+1] - v[i,j])^2 + (v[i,j-1] - v[i,j])^2)] - C * A * sum_{(i,j) in K} m[i,j]",
+     "latex": "\\sum_{(i,j) \\in I} \\left[\\frac{a}{4b}\\left((v_{i+1,j}-v_{i,j})^{2}+(v_{i-1,j}-v_{i,j})^{2}\\right)+\\frac{b}{4a}\\left((v_{i,j+1}-v_{i,j})^{2}+(v_{i,j-1}-v_{i,j})^{2}\\right)\\right]-C a b \\sum_{(i,j) \\in K} m_{i,j}"
+    },
+    "variables": [
+     {
+      "name": "v",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Membrane height at node (i,j) in N. The height is fixed at zero on the perimeter. At each node in I it ranges from low[i,j] to upper_height, including negative lower bounds where the obstacle dips below zero.",
+      "symbol": "v_{i,j}",
+      "domain": "\\begin{cases}\\ell_{i,j} \\le v_{i,j} \\le U & (i,j) \\in I \\\\ v_{i,j}=0 & (i,j) \\in N \\setminus I\\end{cases}",
+      "forall": "(i,j) \\in N"
+     },
+     {
+      "name": "m",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Mean corner height of cell (i,j) in K. Every cell mean has lower bound L and upper bound upper_height.",
+      "symbol": "m_{i,j}",
+      "domain": "\\min\\left\\{0,\\min_{(p,q) \\in I} \\ell_{p,q}\\right\\} \\le m_{i,j} \\le U",
+      "forall": "(i,j) \\in K"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "cellmean",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "4 * m[i,j] = v[i,j] + v[i+1,j] + v[i,j+1] + v[i+1,j+1] for all (i,j) in K",
+      "optional": false,
+      "rows": [
+       "4m_{i,j}=v_{i,j}+v_{i+1,j}+v_{i,j+1}+v_{i+1,j+1}"
+      ],
+      "forall": "(i,j) \\in K",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "I",
+      "meaning": "Interior node indices derived from py and px by excluding perimeter nodes",
+      "field": ""
+     },
+     {
+      "symbol": "a",
+      "meaning": "Spacing between adjacent rows",
+      "field": "hy"
+     },
+     {
+      "symbol": "b",
+      "meaning": "Spacing between adjacent columns",
+      "field": "hx"
+     },
+     {
+      "symbol": "C",
+      "meaning": "Uniform load",
+      "field": "force_constant"
+     },
+     {
+      "symbol": "K",
+      "meaning": "Cell indices derived from py and px, each given by the cell's smallest row and column indices",
+      "field": ""
+     },
+     {
+      "symbol": "\\ell_{i,j}",
+      "meaning": "Obstacle height at interior node (i,j)",
+      "field": "low"
+     },
+     {
+      "symbol": "U",
+      "meaning": "Common upper bound on interior heights and cell means",
+      "field": "upper_height"
+     },
+     {
+      "symbol": "N",
+      "meaning": "All node indices derived from py rows and px columns",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set the numbers of node columns and rows from the integer parameters px and py, respectively. Each ranges independently from 4 to 600 and defaults to 75. With one-based row index i and column index j, the node set N = {1,...,py} x {1,...,px} has py * px nodes. The interior set I = {2,...,py-1} x {2,...,px-1} has (py-2) * (px-2) nodes. The cell set K = {1,...,py-1} x {1,...,px-1} has (py-1) * (px-1) cells, each indexed by its smallest row and column indices. 2. 2. Set the column spacing hx = 1/(px-1) and the row spacing hy = 1/(py-1). Store the coordinate pair ((i-1) * hy, (j-1) * hx) for each node in grid_nodes. The interior row coordinates form xi1, and the interior column coordinates form xi2. The cell area is A = hx * hy. The weights for differences along rows and columns are w_row = hy/(4 * hx) and w_col = hx/(4 * hy), respectively. 3. 3. Fix obstacle_frequency_1 = 3.2 along the rows and obstacle_frequency_2 = 3.3 along the columns, in radians per unit coordinate. At each interior node with coordinates (a,b), set low[i,j] = sin(3.2 * a) * sin(3.3 * b), which lies in [-1,1]. Set upper_height = 2000 and derive the common cell-mean lower bound L = min(0, min_{(i,j) in I} low[i,j]). 4. 4. Set the uniform load C = force_constant. Seed zero gives the reference load C = 1. For each integer seed s from 1 through 2^31 - 1, compute k = (65537 * s + 2^30) modulo 2^31 and take the first uniform draw u in [0,1) from the local pseudorandom generator initialized with s. Set C = 0.75 + (k + 0.25 + u/2)/2^32. Each positive seed selects a distinct synthetic load strictly between 0.75 and 1.25.",
+    "data_rules": [
+     {
+      "field": "px, py",
+      "rule": "Convert profile parameters px and py to integers, in that order. px counts node columns and py counts node rows, including both boundary columns and both boundary rows.",
+      "basis": "parameter",
+      "evidence": "Each field takes its value directly from the profile parameter of the same name."
+     },
+     {
+      "field": "hx, hy",
+      "rule": "Set hx = 1/(px \u2212 1), the spacing between columns. Then set hy = 1/(py \u2212 1), the spacing between rows.",
+      "basis": "source",
+      "evidence": "The OBSTCLAE SIF file defines both spacings. \"IA PX-1      PX        -1\n RI RPX-1     PX-1\n RD HX        RPX-1     1.0\n IA PY-1      PY        -1\n RI RPY-1     PY-1\n RD HY        RPY-1     1.0\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+     },
+     {
+      "field": "grid_nodes",
+      "rule": "Form the row coordinates r \u00d7 hy for r = 0, \u2026, py \u2212 1, then the column coordinates c \u00d7 hx for c = 0, \u2026, px \u2212 1. For each row in order, pair its coordinate with each column coordinate in order. Thus grid_nodes[r][c] holds [r \u00d7 hy, c \u00d7 hx], including on the perimeter.",
+      "basis": "parameter",
+      "evidence": "py and hy determine the first coordinate of each pair. px and hx determine the second."
+     },
+     {
+      "field": "xi1, xi2",
+      "rule": "Take the row coordinate list without its first and last entries for xi1. Apply the same slice to the column coordinate list for xi2. In one-based grid indices, xi1[i \u2212 2] = (i \u2212 1) \u00d7 hy for i = 2, \u2026, py \u2212 1, and xi2[j \u2212 2] = (j \u2212 1) \u00d7 hx for j = 2, \u2026, px \u2212 1.",
+      "basis": "source",
+      "evidence": "The OBSTCLAE SIF file assigns the first coordinate by interior row and the second by interior column. \"DO I 2 PY-1 IA I-1 I -1 RI RI-1 I-1 R* XI1 RI-1 HY RM 3XI1 XI1 3.2 R( SXI1 SIN 3XI1 DO J 2 PX-1 IA J-1 J -1 RI RJ-1 J-1 R* XI2 RJ-1 HX\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+     },
+     {
+      "field": "obstacle_frequency_1",
+      "rule": "Set the angular frequency along xi1 to 3.2 radians per unit coordinate.",
+      "basis": "source",
+      "evidence": "The OBSTCLAE SIF file gives the first sine multiplier. \"RM 3XI1      XI1       3.2\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+     },
+     {
+      "field": "obstacle_frequency_2",
+      "rule": "Set the angular frequency along xi2 to 3.3 radians per unit coordinate.",
+      "basis": "source",
+      "evidence": "The OBSTCLAE SIF file gives the second sine multiplier. \"RM 3XI2      XI2       3.3\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+     },
+     {
+      "field": "low",
+      "rule": "First compute sin(obstacle_frequency_1 \u00d7 a) for every a in xi1. Then compute sin(obstacle_frequency_2 \u00d7 b) for every b in xi2. Multiply each row sine by each column sine in column order to form one row of low. Each product, with its sign preserved, is the lower bound at that interior node.",
+      "basis": "source",
+      "evidence": "The OBSTCLAE SIF file multiplies the two sine values to obtain the obstacle height. \"RM 3XI2      XI2       3.3\n R( SXI2      SIN                      3XI2\n R* LOW       SXI1                     SXI2\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+     },
+     {
+      "field": "force_constant",
+      "rule": "Start with a spatially uniform load of 1.0. Seed 0 keeps this value and consumes no draw. For every nonzero integer seed, including negative seeds, compute k = (65537 \u00d7 seed + 2\u00b3\u2070) mod 2\u00b3\u00b9. Initialize Python\u2019s random.Random with the seed and take its first random() draw u, uniform on the 53-bit grid {j/2\u2075\u00b3 | j = 0, \u2026, 2\u2075\u00b3 \u2212 1}. Set the load to 0.75 + (k + 0.25 + u/2)/2\u00b3\u00b2.",
+      "basis": "assumed",
+      "evidence": "The problem statement allows force variants and requires distinct models for seeds from 0 through 2\u00b3\u00b9 \u2212 1. The modular map, load range and within-interval draw are synthetic choices. On that seed range, the odd multiplier assigns each seed a distinct residue k. The offset 0.25 + u/2 keeps each draw inside its assigned interval, and the zero-seed branch preserves the reference load. The OBSTCLAE SIF file specifies that load. \"RE C                   1.0            $-PARAMETER  the force constant\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+     },
+     {
+      "field": "upper_height",
+      "rule": "Set the common upper bound at every interior node to 2000.0. The perimeter has its own fixed height of zero.",
+      "basis": "assumed",
+      "evidence": "The problem statement explicitly requires the interior ceiling of 2000. The available OBSTCLAE SIF passages omit the upper-bound declaration."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Plant a feasible deflection by assigning every node its lower bound. At zero-based row r and column c, use 0.0 on the perimeter and low[r \u2212 1][c \u2212 1] in the interior. Store each height as a float under v_i_j, where i = r + 1 and j = c + 1. Then visit each cell in row order and store its mean under m_i_j, using the one-based indices of its first corner. Add the heights at (r,c), (r+1,c), (r,c+1) and (r+1,c+1) in that order and multiply by 0.25.",
+      "basis": "parameter",
+      "evidence": "px and py locate the perimeter and enumerate the cells. low supplies every interior witness height. Each sine product lies in [\u22121, 1], so it satisfies upper_height. The four assigned corner heights determine each cell mean and satisfy its defining equality."
+     }
+    ],
+    "sources": [
+     "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "px",
+     "description": "Number of node columns across the unit square, including both endpoints."
+    },
+    {
+     "name": "py",
+     "description": "Number of node rows across the unit square, including both endpoints."
+    },
+    {
+     "name": "hx",
+     "description": "Spacing between adjacent columns in unit-square coordinates."
+    },
+    {
+     "name": "hy",
+     "description": "Spacing between adjacent rows in unit-square coordinates."
+    },
+    {
+     "name": "grid_nodes",
+     "description": "Entry [i-1][j-1] holds [xi_1, xi_2] in unit-square coordinates at one-based row i and column j, with xi_1 along rows and xi_2 along columns."
+    },
+    {
+     "name": "xi1",
+     "description": "Entry [i-2] is the first SIF coordinate of one-based interior row i in unit-square coordinates."
+    },
+    {
+     "name": "xi2",
+     "description": "Entry [j-2] is the second SIF coordinate of one-based interior column j in unit-square coordinates."
+    },
+    {
+     "name": "force_constant",
+     "description": "Spatially uniform membrane load C in normalized load units."
+    },
+    {
+     "name": "obstacle_frequency_1",
+     "description": "Obstacle angular frequency along xi_1 in radians per unit coordinate."
+    },
+    {
+     "name": "obstacle_frequency_2",
+     "description": "Obstacle angular frequency along xi_2 in radians per unit coordinate."
+    },
+    {
+     "name": "low",
+     "description": "Entry [i-2][j-2] is the obstacle height at one-based interior row i and column j in normalized deflection units."
+    },
+    {
+     "name": "upper_height",
+     "description": "Common interior ceiling in normalized deflection units."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "deflection",
+     "description": "Entry [i-1][j-1] is the membrane height in normalized deflection units at one-based row i and column j, including the perimeter."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The membrane spans a regular grid on the unit square, with its boundary fixed at zero and each interior node bounded below by the product of two sine waves evaluated at its row and column coordinates. Seed zero gives a uniform load of one, and each other seed draws a uniform load from its own interval between 0.75 and 1.25."
+   },
+   "reference": {
+    "citation": "Toint (1989)",
+    "authors": [
+     "Toint"
+    ],
+    "year": 1989,
+    "title": "OBSTCLAE",
+    "venue": "",
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+   },
+   "definition": {
+    "title": "OBSTCLAE",
+    "authors": [
+     "Ph. Toint"
+    ],
+    "year": 1989,
+    "relation": "submitter",
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
+    "citation": "Toint (1989)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "px",
+     "role": "size",
+     "type": "integer",
+     "default": 75,
+     "minimum": 4,
+     "maximum": 600,
+     "description": "Number of node columns spanning the unit square.",
+     "adjustable": true
+    },
+    {
+     "name": "py",
+     "role": "size",
+     "type": "integer",
+     "default": 75,
+     "minimum": 4,
+     "maximum": 600,
+     "description": "Number of node rows spanning the unit square.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "px",
+     "py"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "px": 9,
+       "py": 9
+      },
+      "variables": 145,
+      "constraints": 64,
+      "nonzeros": 320,
+      "pattern": true,
+      "quadratic_nonzeros": 189
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "px": 19,
+       "py": 19
+      },
+      "variables": 685,
+      "constraints": 324,
+      "nonzeros": 1620,
+      "pattern": true,
+      "quadratic_nonzeros": 969
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "px": 38,
+       "py": 38
+      },
+      "variables": 2813,
+      "constraints": 1369,
+      "nonzeros": 6845,
+      "pattern": true,
+      "quadratic_nonzeros": 4104
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "px": 56,
+       "py": 56
+      },
+      "variables": 6161,
+      "constraints": 3025,
+      "nonzeros": 15125,
+      "pattern": true,
+      "quadratic_nonzeros": 9072
+     },
+     {
+      "factor": 1,
+      "set": {
+       "px": 75,
+       "py": 75
+      },
+      "variables": 11101,
+      "constraints": 5476,
+      "nonzeros": 27380,
+      "pattern": true,
+      "quadratic_nonzeros": 16425
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "px": 112,
+       "py": 112
+      },
+      "variables": 24865,
+      "constraints": 12321,
+      "nonzeros": 61605,
+      "pattern": true,
+      "quadratic_nonzeros": 36960
+     },
+     {
+      "factor": 2,
+      "set": {
+       "px": 150,
+       "py": 150
+      },
+      "variables": 44701,
+      "constraints": 22201,
+      "nonzeros": 111005,
+      "pattern": true,
+      "quadratic_nonzeros": 66600
+     },
+     {
+      "factor": 3,
+      "set": {
+       "px": 225,
+       "py": 225
+      },
+      "variables": 100801,
+      "constraints": 50176,
+      "nonzeros": 250880,
+      "pattern": true,
+      "quadratic_nonzeros": 150525
+     },
+     {
+      "factor": 4,
+      "set": {
+       "px": 300,
+       "py": 300
+      },
+      "variables": 179401,
+      "constraints": 89401,
+      "nonzeros": 447005,
+      "pattern": true,
+      "quadratic_nonzeros": 268200
+     },
+     {
+      "factor": 6,
+      "set": {
+       "px": 450,
+       "py": 450
+      },
+      "variables": 404101,
+      "constraints": 201601,
+      "nonzeros": 1008010,
+      "pattern": true,
+      "quadratic_nonzeros": 604800
+     },
+     {
+      "factor": 8,
+      "set": {
+       "px": 600,
+       "py": 600
+      },
+      "variables": 718801,
+      "constraints": 358801,
+      "nonzeros": 1794010,
+      "pattern": true,
+      "quadratic_nonzeros": 1076400
+     },
+     {
+      "factor": 12,
+      "set": {
+       "px": 900,
+       "py": 900
+      },
+      "variables": 1618201,
+      "constraints": 808201,
+      "nonzeros": 4041025,
+      "pattern": true,
+      "quadratic_nonzeros": 2424600
+     }
+    ],
+    "formula": {
+     "variables": "px * py + (px - 1) * (py - 1)",
+     "constraints": "(px - 1) * (py - 1)",
+     "nonzeros": "5 * (px - 1) * (py - 1)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "px"
+          },
+          {
+           "var": "py"
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "px"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "py"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "px"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        },
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "py"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 5.0
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "px"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "py"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 11101,
+    "constraints": 5476,
+    "median_seconds": 0.61,
+    "seconds": [
+     0.6,
+     0.61,
+     0.61
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 11101,
+     "constraints": 5476,
+     "nonzeros": 27380,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 16425
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "57d131c832006338f02314c5d7e48caa62a2d177d9d2852ee0d7171b1f3c973b",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/convex-qp/membrane-obstacle-problem/generator.py",
+    "bundle": "library/convex-qp/membrane-obstacle-problem/membrane-obstacle-problem.zip",
+    "patterns": "library/convex-qp/membrane-obstacle-problem/patterns.json"
    }
   },
   {

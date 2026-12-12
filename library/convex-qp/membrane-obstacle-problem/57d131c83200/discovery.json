@@ -1,0 +1,376 @@
+{
+  "research_plan": {
+    "queries": [
+      "On the minimization of quadratic functions subject to box constraints Dembo",
+      "Moré 1989 problem A membrane deflection obstacle bound constraints",
+      "CUTEst OBSTCLAE test instance generation PX PY grid sizes objective values Toint"
+    ],
+    "candidate_urls": [],
+    "rationale": "The first query targets the cited 1983 Yale working paper for the original quadratic problem. The second targets Moré’s problem A to check the membrane interpretation and boundary conditions. The third targets benchmark documentation for the grid construction, parameter values, and recorded optima. These details distinguish the published instances from any seed-dependent synthetic variants. The supplied URL points to a model file, and no separate document URL is known exactly."
+  },
+  "search_results": [
+    {
+      "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+      "results": [
+        {
+          "title": "New algorithms for maximization of concave functions with box constraints",
+          "year": 1992,
+          "doi": "https://doi.org/10.1051/ro/1992260302091",
+          "urls": [
+            "https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf",
+            "https://doi.org/10.1051/ro/1992260302091",
+            "http://americanae.aecid.es/americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "A method for global minimization of nonconvex quadratic functions",
+          "year": "2026",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2608.30611v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "On Exact and Inexact RLT and SDP-RLT Relaxations of Quadratic Programs with Box Constraints",
+          "year": "2023",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2303.06761v1"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "Moré 1989 problem A membrane deflection obstacle bound constraints",
+      "results": []
+    },
+    {
+      "query": "CUTEst OBSTCLAE test instance generation PX PY grid sizes objective values Toint",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=On+the+minimization+of+quadratic+functions+subject+to+box+constraints+Dembo&limit=5&fields=title%2Cyear%2Cextern"
+    },
+    {
+      "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/On%20the%20minimization%20of%20quadratic%20functions%20su"
+    },
+    {
+      "query": "Moré 1989 problem A membrane deflection obstacle bound constraints",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mor%C3%A9+1989+problem+A+membrane+deflection+obstacle+bound+constraints&limit=5&fields=title%2Cyear%2CexternalId"
+    },
+    {
+      "query": "Moré 1989 problem A membrane deflection obstacle bound constraints",
+      "index": "arxiv",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?search_query=all%3AMor+AND+all%3A1989+AND+all%3Aproblem+AND+all%3Amembrane+AND+all%3Adeflection+AND+all%3Aobstacle&start=0&m"
+    },
+    {
+      "query": "Moré 1989 problem A membrane deflection obstacle bound constraints",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Mor%C3%A9%201989%20problem%20A%20membrane%20deflection%20"
+    },
+    {
+      "query": "CUTEst OBSTCLAE test instance generation PX PY grid sizes objective values Toint",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CUTEst+OBSTCLAE+test+instance+generation+PX+PY+grid+sizes+objective+values+Toint&limit=5&fields=title%2Cyear%2Ce"
+    },
+    {
+      "query": "CUTEst OBSTCLAE test instance generation PX PY grid sizes objective values Toint",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CUTEst%20OBSTCLAE%20test%20instance%20generation%20PX%20P"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+    },
+    {
+      "url": "https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 6,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "On the minimization of quadratic functions subject to box constraints Dembo",
+          "On the Solution of Large Quadratic Programming Problems with Bound Constraints Moré"
+        ],
+        "candidate_urls": [
+          "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF",
+          "https://epubs.siam.org/doi/10.1137/0801008"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+          "results": [
+            {
+              "title": "New algorithms for maximization of concave functions with box constraints",
+              "year": 1992,
+              "doi": "https://doi.org/10.1051/ro/1992260302091",
+              "urls": [
+                "https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf",
+                "https://doi.org/10.1051/ro/1992260302091",
+                "http://americanae.aecid.es/americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A method for global minimization of nonconvex quadratic functions",
+              "year": "2026",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2608.30611v1"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "On Exact and Inexact RLT and SDP-RLT Relaxations of Quadratic Programs with Box Constraints",
+              "year": "2023",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2303.06761v1"
+              ],
+              "index": "arxiv"
+            }
+          ]
+        },
+        {
+          "query": "On the Solution of Large Quadratic Programming Problems with Bound Constraints Moré",
+          "results": [
+            {
+              "title": "Bi-affine scaling iterative method for convex quadratic programming with bound constraints",
+              "year": 2024,
+              "doi": "https://doi.org/10.1016/j.matcom.2024.07.013",
+              "urls": [],
+              "index": "openalex"
+            },
+            {
+              "title": "Fix and bound: an efficient approach for solving large-scale quadratic programming problems with box constraints",
+              "year": 2024,
+              "doi": "https://doi.org/10.1007/s12532-024-00270-y",
+              "urls": [
+                "https://arxiv.org/pdf/2211.08911",
+                "http://arxiv.org/abs/2211.08911",
+                "https://iris.uniroma1.it/bitstream/11573/1724966/4/Locatelli_Fix-and-bound_preprint_2024.pdf",
+                "https://hdl.handle.net/11573/1724966"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Linear pencils and quadratic programming problems with a quadratic constraint",
+              "year": 2023,
+              "doi": "https://doi.org/10.1016/j.laa.2023.01.029",
+              "urls": [
+                "https://arxiv.org/pdf/2201.02439",
+                "http://arxiv.org/abs/2201.02439",
+                "http://hdl.handle.net/11336/224651"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "An Implementation of the QSPLINE Method for Solving Convex Quadratic Programming Problems With Simple Bound Constraints",
+              "year": 2003,
+              "doi": "https://doi.org/10.1023/a:1024029423064",
+              "urls": [],
+              "index": "openalex"
+            },
+            {
+              "title": "Algorithms for the solution of the quadratic programming problem",
+              "year": 2004,
+              "doi": null,
+              "urls": [
+                "https://dspacecris-nc1.mandela.ac.za/bitstreams/8c124293-df07-4d07-b6b2-c2a5101816ca/download",
+                "https://hdl.handle.net/10948/14093"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A Global Solution Algorithm for AC Optimal Power Flow through Linear Constrained Quadratic Programming",
+              "year": "2024",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2406.11899v1"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "Totally Asynchronous Large-Scale Quadratic Programming: Regularization, Convergence Rates, and Parameter Selection",
+              "year": "2020",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2006.09144v1"
+              ],
+              "index": "arxiv"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=On+the+minimization+of+quadratic+functions+subject+to+box+constraints+Dembo&limit=5&fields=title%2Cyear%2Cextern"
+        },
+        {
+          "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/On%20the%20minimization%20of%20quadratic%20functions%20su"
+        },
+        {
+          "query": "On the Solution of Large Quadratic Programming Problems with Bound Constraints Moré",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=On+the+Solution+of+Large+Quadratic+Programming+Problems+with+Bound+Constraints+Mor%C3%A9&limit=5&fields=title%2C"
+        },
+        {
+          "query": "On the Solution of Large Quadratic Programming Problems with Bound Constraints Moré",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/On%20the%20Solution%20of%20Large%20Quadratic%20Programmin"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+        },
+        {
+          "url": "https://epubs.siam.org/doi/10.1137/0801008",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://epubs.siam.org/doi/10.1137/0801008"
+        },
+        {
+          "url": "https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf"
+        },
+        {
+          "url": "http://americanae.aecid.es/americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760",
+          "error": "ConnectTimeout",
+          "reason": "HTTPConnectionPool(host='americanae.aecid.es', port=80): Max retries exceeded with url: /americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760 (Caused by ConnectTimeoutError(<HTTPConnection(host='americanae.aecid.es', port=80) at 0x7f8844548320>, 'Connection to americanae.aecid.es timed"
+        }
+      ],
+      "duplicate_documents": [
+        {
+          "url": "https://iris.uniroma1.it/bitstream/11573/1724966/4/Locatelli_Fix-and-bound_preprint_2024.pdf",
+          "resolved_url": "https://iris.uniroma1.it/bitstream/11573/1724966/4/Locatelli_Fix-and-bound_preprint_2024.pdf",
+          "sha256": "d0be0641c39ba52fbb7e8416d35a9fed453cbc15bbd7a351e476e575221bae5b"
+        }
+      ],
+      "retrieved": [
+        "https://arxiv.org/pdf/2303.06761v1",
+        "https://arxiv.org/pdf/2211.08911",
+        "https://arxiv.org/pdf/2201.02439",
+        "https://arxiv.org/pdf/2406.11899v1"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "On the minimization of quadratic functions subject to box constraints Dembo"
+        ],
+        "candidate_urls": [
+          "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
+          "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+          "results": [
+            {
+              "title": "New algorithms for maximization of concave functions with box constraints",
+              "year": 1992,
+              "doi": "https://doi.org/10.1051/ro/1992260302091",
+              "urls": [
+                "https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf",
+                "https://doi.org/10.1051/ro/1992260302091",
+                "http://americanae.aecid.es/americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A method for global minimization of nonconvex quadratic functions",
+              "year": "2026",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2608.30611v1"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "On Exact and Inexact RLT and SDP-RLT Relaxations of Quadratic Programs with Box Constraints",
+              "year": "2023",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2303.06761v1"
+              ],
+              "index": "arxiv"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=On+the+minimization+of+quadratic+functions+subject+to+box+constraints+Dembo&limit=5&fields=title%2Cyear%2Cextern"
+        },
+        {
+          "query": "On the minimization of quadratic functions subject to box constraints Dembo",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/On%20the%20minimization%20of%20quadratic%20functions%20su"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+        },
+        {
+          "url": "https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.rairo-ro.org/articles/ro/pdf/1992/03/ro1992260302091.pdf"
+        },
+        {
+          "url": "http://americanae.aecid.es/americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760",
+          "error": "ConnectTimeout",
+          "reason": "HTTPConnectionPool(host='americanae.aecid.es', port=80): Max retries exceeded with url: /americanae/es/registros/registro.do?tipoRegistro=MTD&idBib=2835760 (Caused by ConnectTimeoutError(<HTTPConnection(host='americanae.aecid.es', port=80) at 0x7f88441e4dd0>, 'Connection to americanae.aecid.es timed"
+        }
+      ],
+      "retrieved": [
+        "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+      ]
+    }
+  ]
+}

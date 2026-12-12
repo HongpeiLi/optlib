@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://arxiv.org/pdf/2608.30611v1",
+    "resolved_url": "https://arxiv.org/pdf/2608.30611v1",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "acadc74a40ee00559da2d1a083bb7dac8dca2db6231da1f06797043ba773f8c1",
+    "bytes": 168086,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://arxiv.org/pdf/2303.06761v1",
+    "resolved_url": "https://arxiv.org/pdf/2303.06761v1",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "08201b11d596f4d7bb4374695863e221b563d7698bb541ab56f04d427cb885d1",
+    "bytes": 810939,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://arxiv.org/pdf/2211.08911",
+    "resolved_url": "https://arxiv.org/pdf/2211.08911",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "d0be0641c39ba52fbb7e8416d35a9fed453cbc15bbd7a351e476e575221bae5b",
+    "bytes": 589212,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://arxiv.org/pdf/2201.02439",
+    "resolved_url": "https://arxiv.org/pdf/2201.02439",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "d6771bfdff83b020c97fe9b25e6183501767ff1f038ec8c5b3c3d153dc239ad9",
+    "bytes": 262363,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://arxiv.org/pdf/2406.11899v1",
+    "resolved_url": "https://arxiv.org/pdf/2406.11899v1",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "b8c45b63d45e0852f6c6bc9b98b220fb1cfa646ead369845d5dd0b254bae5d44",
+    "bytes": 3735755,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
+    "resolved_url": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
+    "kind": "html",
+    "title": "***************************",
+    "sha256": "adec81340ce3e1d368844c8e35829063e4e757201133907cc6be4d3f1c32a3a4",
+    "bytes": 5871,
+    "snapshot_included": false
+  }
+]

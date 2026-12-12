@@ -1,0 +1,522 @@
+{
+  "generator_sha256": "57d131c832006338f02314c5d7e48caa62a2d177d9d2852ee0d7171b1f3c973b",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:48:46+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 11101,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 11101,
+    "constraints": 5476,
+    "median_seconds": 0.61,
+    "seconds": [
+      0.6,
+      0.61,
+      0.61
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 11101,
+          "constraints": 5476,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.5969979763031006,
+          "objective": 1.862989613316154,
+          "dual_bound": 1.862989613316154,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 2,
+          "variables": 11101,
+          "constraints": 5476,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.6055660247802734,
+          "objective": 1.862983607281689,
+          "dual_bound": 1.862983607281689,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 11101,
+          "constraints": 5476,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.6084158420562744,
+          "objective": 1.8629776013175718,
+          "dual_bound": 1.8629776013175718,
+          "gap": null,
+          "nodes": 23
+        }
+      ],
+      "variables": 11101,
+      "constraints": 5476,
+      "seconds": [
+        0.6,
+        0.61,
+        0.61
+      ],
+      "median_seconds": 0.61,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 256,
+        "py": 4
+      },
+      "rationale": "With 1,789 variables and only two interior rows, this grid tests whether a 7,225-to-1 ratio between the row and column energy weights can slow a small solve.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1789,
+          "constraints": 765,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.009875059127807617,
+          "objective": 3827.322888552251,
+          "dual_bound": 3827.322888552251,
+          "gap": null,
+          "nodes": 12
+        },
+        {
+          "seed": 2,
+          "variables": 1789,
+          "constraints": 765,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.009359121322631836,
+          "objective": 3827.3228832454865,
+          "dual_bound": 3827.3228832454865,
+          "gap": null,
+          "nodes": 12
+        },
+        {
+          "seed": 3,
+          "variables": 1789,
+          "constraints": 765,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.013998031616210938,
+          "objective": 3827.322877938785,
+          "dual_bound": 3827.322877938785,
+          "gap": null,
+          "nodes": 12
+        }
+      ],
+      "variables": 1789,
+      "constraints": 765,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 600,
+        "py": 4
+      },
+      "rationale": "At 4,197 variables, this grid reaches the largest directional weight ratio allowed by the parameter ranges, about 39,867 to 1.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4197,
+          "constraints": 1797,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 0.021207094192504883,
+          "objective": 21120.3284287958,
+          "dual_bound": 21120.3284287958,
+          "gap": null,
+          "nodes": 13
+        },
+        {
+          "seed": 2,
+          "variables": 4197,
+          "constraints": 1797,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 0.021405935287475586,
+          "objective": 21120.328423489016,
+          "dual_bound": 21120.328423489016,
+          "gap": null,
+          "nodes": 13
+        },
+        {
+          "seed": 3,
+          "variables": 4197,
+          "constraints": 1797,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 0.021432876586914062,
+          "objective": 21120.328418182296,
+          "dual_bound": 21120.328418182296,
+          "gap": null,
+          "nodes": 13
+        }
+      ],
+      "variables": 4197,
+      "constraints": 1797,
+      "seconds": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 600,
+        "py": 9
+      },
+      "rationale": "Seven coupled interior rows give the solver a wider system while retaining a directional weight ratio above 5,600 to 1 at 10,192 variables.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10192,
+          "constraints": 4792,
+          "build_seconds": 0.24,
+          "status": "optimal",
+          "seconds": 0.24320006370544434,
+          "objective": 4664.687202793494,
+          "dual_bound": 4664.687202793494,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 10192,
+          "constraints": 4792,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 0.24567604064941406,
+          "objective": 4664.687196813369,
+          "dual_bound": 4664.687196813369,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 10192,
+          "constraints": 4792,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 0.24367904663085938,
+          "objective": 4664.687190833362,
+          "dual_bound": 4664.687190833362,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 10192,
+      "constraints": 4792,
+      "seconds": [
+        0.24,
+        0.25,
+        0.24
+      ],
+      "median_seconds": 0.24,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 28,
+        "py": 202
+      },
+      "rationale": "At 11,083 variables, this grid combines a wider 26-node interior cross section with enough resolution to sample both sine factors on either side of their zero crossings, testing sparse factorization cost alongside changes in obstacle contact.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 11083,
+          "constraints": 5427,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.5932011604309082,
+          "objective": 58.15123067167954,
+          "dual_bound": 58.15123067167954,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 11083,
+          "constraints": 5427,
+          "build_seconds": 0.3,
+          "status": "optimal",
+          "seconds": 0.5634000301361084,
+          "objective": 58.15122462828213,
+          "dual_bound": 58.15122462828213,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 11083,
+          "constraints": 5427,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.5709030628204346,
+          "objective": 58.151218584955515,
+          "dual_bound": 58.151218584955515,
+          "gap": null,
+          "nodes": 19
+        }
+      ],
+      "variables": 11083,
+      "constraints": 5427,
+      "seconds": [
+        0.59,
+        0.56,
+        0.57
+      ],
+      "median_seconds": 0.57,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 64,
+        "py": 56
+      },
+      "rationale": "At 7,049 variables, this grid places an interior row and column close to their respective obstacle zero crossings while retaining 54 coupled interior rows.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7049,
+          "constraints": 3465,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 0.30765318870544434,
+          "objective": 1.9150363599698856,
+          "dual_bound": 1.9150363599698856,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 7049,
+          "constraints": 3465,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 0.3063220977783203,
+          "objective": 1.915030343317985,
+          "dual_bound": 1.915030343317985,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 7049,
+          "constraints": 3465,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 0.3158268928527832,
+          "objective": 1.91502432673623,
+          "dual_bound": 1.91502432673623,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 7049,
+      "constraints": 3465,
+      "seconds": [
+        0.31,
+        0.31,
+        0.32
+      ],
+      "median_seconds": 0.31,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 70,
+        "py": 70
+      },
+      "rationale": "At 9,661 variables, the square grid gives sparse factorization a wide cross section, testing whether the cost seen at 75 by 75 persists on a smaller mesh.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9661,
+          "constraints": 4761,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 0.4932668209075928,
+          "objective": 1.8564322775789412,
+          "dual_bound": 1.8564322775789412,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 2,
+          "variables": 9661,
+          "constraints": 4761,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 0.497542142868042,
+          "objective": 1.8564262651629235,
+          "dual_bound": 1.8564262651629235,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 9661,
+          "constraints": 4761,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 0.50223708152771,
+          "objective": 1.8564202528167753,
+          "dual_bound": 1.8564202528167753,
+          "gap": null,
+          "nodes": 23
+        }
+      ],
+      "variables": 9661,
+      "constraints": 4761,
+      "seconds": [
+        0.49,
+        0.5,
+        0.5
+      ],
+      "median_seconds": 0.5,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 105,
+        "py": 53
+      },
+      "rationale": "At 10,973 variables, this grid combines a 4-to-1 ratio between directional energy weights with 51 coupled interior rows and a column close to the obstacle sign change.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10973,
+          "constraints": 5408,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.549354076385498,
+          "objective": 4.26614316476237,
+          "dual_bound": 4.26614316476237,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 10973,
+          "constraints": 5408,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.5534689426422119,
+          "objective": 4.266137227297044,
+          "dual_bound": 4.266137227297044,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 10973,
+          "constraints": 5408,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.5624179840087891,
+          "objective": 4.266131289901468,
+          "dual_bound": 4.266131289901468,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 10973,
+      "constraints": 5408,
+      "seconds": [
+        0.55,
+        0.55,
+        0.56
+      ],
+      "median_seconds": 0.55,
+      "solved": 3
+    },
+    {
+      "set": {
+        "px": 74,
+        "py": 76
+      },
+      "rationale": "At 11,099 variables, this nearly square grid keeps both interior dimensions wide and tests whether unequal spacing changes solve time at almost the same size as the measured default.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 11099,
+          "constraints": 5475,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.6287369728088379,
+          "objective": 1.8670781238853662,
+          "dual_bound": 1.8670781238853662,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 2,
+          "variables": 11099,
+          "constraints": 5475,
+          "build_seconds": 0.3,
+          "status": "optimal",
+          "seconds": 0.6200690269470215,
+          "objective": 1.8670721160895185,
+          "dual_bound": 1.8670721160895185,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 11099,
+          "constraints": 5475,
+          "build_seconds": 0.3,
+          "status": "optimal",
+          "seconds": 0.5927829742431641,
+          "objective": 1.8670661083637994,
+          "dual_bound": 1.8670661083637994,
+          "gap": null,
+          "nodes": 22
+        }
+      ],
+      "variables": 11099,
+      "constraints": 5475,
+      "seconds": [
+        0.63,
+        0.62,
+        0.59
+      ],
+      "median_seconds": 0.62,
+      "solved": 3
+    }
+  ]
+}

@@ -1591,19 +1591,19 @@
       }
     },
     {
-      "id": "membrane-obstacle-problem/e3616c78fdbc",
+      "id": "membrane-obstacle-problem/57d131c83200",
       "family_id": "membrane-obstacle-problem",
-      "version": "e3616c78fdbc",
+      "version": "57d131c83200",
       "collection": "convex-qp",
       "title": "Elastic membrane over an obstacle, the Dembo-Tulowitzki quadratic (CUTEst OBSTCLAE)",
       "miplib_instance": null,
       "description": "The obstacle problem on the unit square: find the deflection v of a membrane, fixed at 0 on the boundary, pushed by a constant force and kept above an obstacle. The CUTEst SIF file OBSTCLAE (a quadratic obstacle problem by Dembo and Tulowitzki, On the minimization of quadratic functions subject to box constraints, Yale WP 71, 1983; see also More 1989, problem A; SIF input by Ph. Toint) discretizes the square into a PX x PY grid of nodes with steps h_x and h_y, one variable per node: the boundary nodes are fixed at 0, every interior node is bounded below by the obstacle sin(3.2 xi_1) sin(3.3 xi_2) at its coordinates and above by 2000, and the objective sums over interior nodes the linear term -C h_x h_y v_ij (force constant C = 1) and the squared differences with the four neighbors, (h_y / (4 h_x)) ((v_i+1,j - v_ij)^2 + (v_i-1,j - v_ij)^2) + (h_x / (4 h_y)) ((v_i,j+1 - v_ij)^2 + (v_i,j-1 - v_ij)^2): a discretized Dirichlet energy minus the work of the force, a convex QP with bound constraints. Data: The SIF size parameters PX = PY = 4, 10, 23, 32, 75 (the original value, 5625 variables), 100 and 125 (15,625 variables), with the recorded optimal values 0.753659753 (PX = 4), 1.397897560 (10), 1.678027027 (23) and 1.748270031 (32); variants change the force constant, the obstacle frequencies or the grid.",
-      "formulation_summary": "Choose one deflection at each node of a unit-square grid. The energy sums the squared differences to all four neighbors of each interior node and subtracts the work of the uniform load. An interior-to-interior edge contributes twice, an interior-to-boundary edge once, and a boundary-to-boundary edge zero times. Every squared difference has a positive weight, so the Hessian is positive semidefinite. Fixing the boundary makes the energy strictly convex in the interior deflections.",
+      "formulation_summary": "Minimize discrete elastic energy minus the work of a spatially uniform load on a unit-square membrane. The grid has py rows and px columns. Let I contain the interior nodes (i,j) with 2 \u2264 i \u2264 py\u22121 and 2 \u2264 j \u2264 px\u22121. Each interior node contributes four squared height differences. An interior-to-interior edge therefore contributes twice, an interior-to-boundary edge once, and a boundary-to-boundary edge zero times. The positive weights on these squares give a positive semidefinite Hessian. Seed 0 reproduces the reference load at every grid size.",
       "problem_class": "control",
       "tags": [],
-      "created_utc": "2026-12-04T04:16:14.400202+00:00",
+      "created_utc": "2026-12-12T14:42:27.000999+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "e3616c78fdbcd2f8f5fddf5946781f731bdde17280eba2125c101c216abaf306",
+      "generator_sha256": "57d131c832006338f02314c5d7e48caa62a2d177d9d2852ee0d7171b1f3c973b",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -1611,7 +1611,7 @@
           "name": "px",
           "type": "integer",
           "role": "size",
-          "description": "Number of grid nodes along the horizontal axis, including both endpoints.",
+          "description": "Number of node columns spanning the unit square.",
           "default": 75,
           "minimum": 4,
           "maximum": 600,
@@ -1621,7 +1621,7 @@
           "name": "py",
           "type": "integer",
           "role": "size",
-          "description": "Number of grid nodes along the vertical axis, including both endpoints.",
+          "description": "Number of node rows spanning the unit square.",
           "default": 75,
           "minimum": 4,
           "maximum": 600,
@@ -1646,17 +1646,17 @@
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 16429,
-            "constraints": 10804,
-            "nonzeros": 32412,
+            "variables": 11101,
+            "constraints": 5476,
+            "nonzeros": 27380,
             "integer_variables": 0,
-            "quadratic_nonzeros": 10804
+            "quadratic_nonzeros": 16425
           }
         ]
       },
       "difficulty_curve": null,
       "definition": {
-        "url": "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF",
+        "url": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
         "relation": "submitter",
         "title": "OBSTCLAE",
         "authors": [
@@ -1667,84 +1667,71 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "px",
-          "rule": "Read px from profile and convert it to an integer. Use it as the number of grid columns, including both endpoints.",
+          "field": "px, py",
+          "rule": "Convert profile parameters px and py to integers, in that order. px counts node columns and py counts node rows, including both boundary columns and both boundary rows.",
           "basis": "parameter",
-          "evidence": "The input is the required profile parameter px."
+          "evidence": "Each field takes its value directly from the profile parameter of the same name."
         },
         {
-          "field": "py",
-          "rule": "Read py from profile and convert it to an integer. Use it as the number of grid rows, including both endpoints.",
+          "field": "hx, hy",
+          "rule": "Set hx = 1/(px \u2212 1), the spacing between columns. Then set hy = 1/(py \u2212 1), the spacing between rows.",
+          "basis": "source",
+          "evidence": "The OBSTCLAE SIF file defines both spacings. \"IA PX-1      PX        -1\n RI RPX-1     PX-1\n RD HX        RPX-1     1.0\n IA PY-1      PY        -1\n RI RPY-1     PY-1\n RD HY        RPY-1     1.0\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+        },
+        {
+          "field": "grid_nodes",
+          "rule": "Form the row coordinates r \u00d7 hy for r = 0, \u2026, py \u2212 1, then the column coordinates c \u00d7 hx for c = 0, \u2026, px \u2212 1. For each row in order, pair its coordinate with each column coordinate in order. Thus grid_nodes[r][c] holds [r \u00d7 hy, c \u00d7 hx], including on the perimeter.",
           "basis": "parameter",
-          "evidence": "The input is the required profile parameter py."
+          "evidence": "py and hy determine the first coordinate of each pair. px and hx determine the second."
         },
         {
-          "field": "hx",
-          "rule": "Compute the horizontal spacing as hx = 1.0 / (px \u2212 1).",
+          "field": "xi1, xi2",
+          "rule": "Take the row coordinate list without its first and last entries for xi1. Apply the same slice to the column coordinate list for xi2. In one-based grid indices, xi1[i \u2212 2] = (i \u2212 1) \u00d7 hy for i = 2, \u2026, py \u2212 1, and xi2[j \u2212 2] = (j \u2212 1) \u00d7 hx for j = 2, \u2026, px \u2212 1.",
           "basis": "source",
-          "evidence": "\"IA PX-1      PX        -1\n RI RPX-1     PX-1\n RD HX        RPX-1     1.0\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
-        },
-        {
-          "field": "hy",
-          "rule": "Compute the vertical spacing as hy = 1.0 / (py \u2212 1).",
-          "basis": "source",
-          "evidence": "\"IA PY-1      PY        -1\n RI RPY-1     PY-1\n RD HY        RPY-1     1.0\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+          "evidence": "The OBSTCLAE SIF file assigns the first coordinate by interior row and the second by interior column. \"DO I 2 PY-1 IA I-1 I -1 RI RI-1 I-1 R* XI1 RI-1 HY RM 3XI1 XI1 3.2 R( SXI1 SIN 3XI1 DO J 2 PX-1 IA J-1 J -1 RI RJ-1 J-1 R* XI2 RJ-1 HX\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
         },
         {
           "field": "obstacle_frequency_1",
-          "rule": "Set the multiplier for the row coordinate to 3.2.",
+          "rule": "Set the angular frequency along xi1 to 3.2 radians per unit coordinate.",
           "basis": "source",
-          "evidence": "\"RM 3XI1      XI1       3.2\n R( SXI1      SIN                      3XI1\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+          "evidence": "The OBSTCLAE SIF file gives the first sine multiplier. \"RM 3XI1      XI1       3.2\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
         },
         {
           "field": "obstacle_frequency_2",
-          "rule": "Set the multiplier for the column coordinate to 3.3.",
+          "rule": "Set the angular frequency along xi2 to 3.3 radians per unit coordinate.",
           "basis": "source",
-          "evidence": "\"RM 3XI2      XI2       3.3\n R( SXI2      SIN                      3XI2\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+          "evidence": "The OBSTCLAE SIF file gives the second sine multiplier. \"RM 3XI2      XI2       3.3\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
         },
         {
-          "field": "boundary_height",
-          "rule": "Set boundary_height to the scalar 0.0. The witness uses it on every perimeter node, and the model uses it as both the lower and upper bound there.",
+          "field": "low",
+          "rule": "First compute sin(obstacle_frequency_1 \u00d7 a) for every a in xi1. Then compute sin(obstacle_frequency_2 \u00d7 b) for every b in xi2. Multiply each row sine by each column sine in column order to form one row of low. Each product, with its sign preserved, is the lower bound at that interior node.",
           "basis": "source",
-          "evidence": "\"DO J         1                        PX\n XX OBSTCLAE  X(1,J)    0.0\n XX OBSTCLAE  X(PY,J)   0.0\n ND\n\n*   Fix the variables on the left and right edges of the unit square\n\n DO I         2                        PY-1\n XX OBSTCLAE  X(I,PX)   0.0\n XX OBSTCLAE  X(I,1)    0.0\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
-        },
-        {
-          "field": "discretized_point",
-          "rule": "Visit zero-based rows i from 0 through py \u2212 1 and, within each row, columns j from 0 through px \u2212 1. At each discretized_point[i][j], store the pair [y, x] = [i \u00d7 hy, j \u00d7 hx]. The SIF supplies these coordinate formulas for interior nodes. The generator extends them to every perimeter node as an inferred data-generation choice.",
-          "basis": "assumed",
-          "evidence": "The SIF evaluates the coordinates in one-based loops over interior rows and columns. Storing the same coordinates on all four edges, including the corners, accounts for the assumed part of the full array. \"DO I         2                        PY-1\n IA I-1       I         -1\n RI RI-1      I-1\n R* XI1       RI-1                     HY\n RM 3XI1      XI1       3.2\n R( SXI1      SIN                      3XI1\n DO J         2                        PX-1\n IA J-1       J         -1\n RI RJ-1      J-1\n R* XI2       RJ-1                     HX\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
-        },
-        {
-          "field": "obstacle_height",
-          "rule": "Take discretized_point without its first and last rows. Within each retained row, omit its first and last columns. For each remaining pair [y, x] at original zero-based indices i, j, store sin(obstacle_frequency_1 \u00d7 y) \u00d7 sin(obstacle_frequency_2 \u00d7 x) at obstacle_height[i \u2212 1][j \u2212 1]. Evaluate both sines in radians and keep the signed product, including any negative value.",
-          "basis": "source",
-          "evidence": "\"DO I         2                        PY-1\n IA I-1       I         -1\n RI RI-1      I-1\n R* XI1       RI-1                     HY\n RM 3XI1      XI1       3.2\n R( SXI1      SIN                      3XI1\n DO J         2                        PX-1\n IA J-1       J         -1\n RI RJ-1      J-1\n R* XI2       RJ-1                     HX\n RM 3XI2      XI2       3.3\n R( SXI2      SIN                      3XI2\n R* LOW       SXI1                     SXI2\n ZL OBSTCLAE  X(I,J)                   LOW\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
-        },
-        {
-          "field": "feasibility_witness",
-          "rule": "Visit every zero-based row i and, within it, every column j. Form the key v_<row>_<column> using row = i + 1 and column = j + 1. Assign boundary_height if i is 0 or py \u2212 1, or j is 0 or px \u2212 1. Assign 1.0 otherwise. This plants a feasible deflection at every node. Each perimeter value equals its fixed bound, and each interior value satisfies obstacle_height[i \u2212 1][j \u2212 1] \u2264 1.0 \u2264 upper_height.",
-          "basis": "source",
-          "evidence": "\"*   All variables not on the boundary are set to 1.0\n*   (Starting point E)\n\n XV OBSTCLAE  'DEFAULT' 1.0\n\n*   Start from the boundary values on the lower and upper edges\n\n DO J         1                        PX\n X  OBSTCLAE  X(1,J)    0.0\n X  OBSTCLAE  X(PY,J)   0.0\n ND\n\n*   Start from the boundary values on the left and right edges\n\n DO I         2                        PY-1\n X  OBSTCLAE  X(I,PX)   0.0\n X  OBSTCLAE  X(I,1)    0.0\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+          "evidence": "The OBSTCLAE SIF file multiplies the two sine values to obtain the obstacle height. \"RM 3XI2      XI2       3.3\n R( SXI2      SIN                      3XI2\n R* LOW       SXI1                     SXI2\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
         },
         {
           "field": "force_constant",
-          "rule": "Insert the scalar 1.0 into the return dictionary as the uniform force constant.",
-          "basis": "source",
-          "evidence": "\"RE C                   1.0            $-PARAMETER  the force constant\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+          "rule": "Start with a spatially uniform load of 1.0. Seed 0 keeps this value and consumes no draw. For every nonzero integer seed, including negative seeds, compute k = (65537 \u00d7 seed + 2\u00b3\u2070) mod 2\u00b3\u00b9. Initialize Python\u2019s random.Random with the seed and take its first random() draw u, uniform on the 53-bit grid {j/2\u2075\u00b3 | j = 0, \u2026, 2\u2075\u00b3 \u2212 1}. Set the load to 0.75 + (k + 0.25 + u/2)/2\u00b3\u00b2.",
+          "basis": "assumed",
+          "evidence": "The problem statement allows force variants and requires distinct models for seeds from 0 through 2\u00b3\u00b9 \u2212 1. The modular map, load range and within-interval draw are synthetic choices. On that seed range, the odd multiplier assigns each seed a distinct residue k. The offset 0.25 + u/2 keeps each draw inside its assigned interval, and the zero-seed branch preserves the reference load. The OBSTCLAE SIF file specifies that load. \"RE C                   1.0            $-PARAMETER  the force constant\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
         },
         {
           "field": "upper_height",
-          "rule": "Insert the scalar 2000.0 into the return dictionary. The model uses this upper bound at every interior node.",
-          "basis": "source",
-          "evidence": "\"XU OBSTCLAE  'DEFAULT' 2000.0\" https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+          "rule": "Set the common upper bound at every interior node to 2000.0. The perimeter has its own fixed height of zero.",
+          "basis": "assumed",
+          "evidence": "The problem statement explicitly requires the interior ceiling of 2000. The available OBSTCLAE SIF passages omit the upper-bound declaration."
+        },
+        {
+          "field": "feasibility_witness",
+          "rule": "Plant a feasible deflection by assigning every node its lower bound. At zero-based row r and column c, use 0.0 on the perimeter and low[r \u2212 1][c \u2212 1] in the interior. Store each height as a float under v_i_j, where i = r + 1 and j = c + 1. Then visit each cell in row order and store its mean under m_i_j, using the one-based indices of its first corner. Add the heights at (r,c), (r+1,c), (r,c+1) and (r+1,c+1) in that order and multiply by 0.25.",
+          "basis": "parameter",
+          "evidence": "px and py locate the perimeter and enumerate the cells. low supplies every interior witness height. Each sine product lies in [\u22121, 1], so it satisfies upper_height. The four assigned corner heights determine each cell mean and satisfy its defining equality."
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 2,
-        "reason": "The row and column counts set a uniform grid on the unit square, its neighboring nodes and the energy weight of each neighboring pair. A fixed sine formula gives the obstacle height at each interior node, the boundary is held at zero, and nothing is random."
-      },
-      "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "The membrane spans a regular grid on the unit square, with its boundary fixed at zero and each interior node bounded below by the product of two sine waves evaluated at its row and column coordinates. Seed zero gives a uniform load of one, and each other seed draws a uniform load from its own interval between 0.75 and 1.25."
+      }
     },
     {
       "id": "min-effort-vehicle-control/d772e4e5b921",

@@ -1,0 +1,140 @@
+{
+  "ready": true,
+  "source": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
+  "citation": {
+    "title": "OBSTCLAE",
+    "authors": [
+      "Ph. Toint"
+    ],
+    "year": 1989
+  },
+  "relation": "submitter",
+  "problem": "Find the deflection at every node of a unit-square membrane that minimizes discrete elastic energy minus the work of a constant force, with the boundary fixed at zero and the interior confined between a sinusoidal obstacle and a ceiling.",
+  "data": {
+    "px": "Number of grid nodes along the x direction, including both endpoints. This integer counts columns indexed by j.",
+    "py": "Number of grid nodes along the y direction, including both endpoints. This integer counts rows indexed by i.",
+    "hx": "SIF HX, written h_x in the objective, is the spacing between consecutive columns in unit-square coordinates, equal to 1/(px-1).",
+    "hy": "SIF HY, written h_y in the objective, is the spacing between consecutive rows in unit-square coordinates, equal to 1/(py-1).",
+    "grid_nodes": "The py by px array indexed by [i,j] with one-based indices. Each entry holds the SIF coordinate pair (xi_1,xi_2)=((i-1)h_y,(j-1)h_x) in unit-square coordinates.",
+    "xi1": "SIF XI1 is the first obstacle coordinate in unit-square coordinates, indexed by interior row i from 2 through py-1.",
+    "xi2": "SIF XI2 is the second obstacle coordinate in unit-square coordinates, indexed by interior column j from 2 through px-1.",
+    "force_constant": "Spatially uniform load C in the model's normalized units. The reference value is 1.",
+    "obstacle_frequency_1": "Angular frequency along xi_1, in radians per unit coordinate. The reference value is 3.2.",
+    "obstacle_frequency_2": "Angular frequency along xi_2, in radians per unit coordinate. The reference value is 3.3.",
+    "low": "SIF LOW is the obstacle height in normalized deflection units at interior node [i,j], denoted obstacle_heights[i,j] in the lower-bound requirement.",
+    "upper_height": "Common interior ceiling in normalized height units, equal to 2000."
+  },
+  "solution": {
+    "deflection": "Real-valued membrane height v[i,j] in normalized height units, one value per grid node, indexed by row i and column j."
+  },
+  "requirements": [
+    {
+      "statement": "At every node with i=1, i=py, j=1, or j=px, deflection must be at least 0 and at most 0.",
+      "quote": "Fix the variables on the lower and upper edges of the unit square...Fix the variables on the left and right edges of the unit square",
+      "source": ""
+    },
+    {
+      "statement": "At every interior node [i,j], deflection must be at least obstacle_heights[i,j], equal to sin(3.2 xi_1) sin(3.3 xi_2) for the reference obstacle.",
+      "quote": "Decribe the lower obstacle...ZL OBSTCLAE  X(I,J)                   LOW",
+      "source": ""
+    },
+    {
+      "statement": "At every interior node, deflection must be at most 2000.",
+      "quote": "Describe the upper osbtacle (problem A)...XU OBSTCLAE  'DEFAULT' 2000.0",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Sum the following expression over i=2,...,py-1 and j=2,...,px-1: -C h_x h_y v[i,j] + (h_y/(4 h_x)) ((v[i+1,j]-v[i,j])² + (v[i-1,j]-v[i,j])²) + (h_x/(4 h_y)) ((v[i,j+1]-v[i,j])² + (v[i,j-1]-v[i,j])²). Each interior endpoint contributes its own term, so an interior-to-interior edge contributes twice and an interior-to-boundary edge contributes once.",
+    "quote": "Define a group per interior node...Each node has four elements...Difference squared",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "grid node",
+      "field": "grid_nodes",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each node is a corner of a grid cell in the unit square. The grid has px columns and py rows, including the boundary.",
+          "quote": "The rectangle is discretized into (px-1)(py-1) little rectangles. The...heights of the considered surface above the corners of these little...rectangles are the problem variables,  There are px*py of them....Define one variable per discretized point in the unit square",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The SIF credits Ph. Toint for the December 1989 input and S. Gratton and Ph. Toint for the May 2024 correction. It specifies the reference load and obstacle but gives no sampling rule for seeded variants or solver timings for choosing a default grid.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "hx",
+        "hy"
+      ],
+      "rule": "Set hx=1/(px-1) and hy=1/(py-1).",
+      "quote": "IA PX-1      PX        -1\n RI RPX-1     PX-1\n RD HX        RPX-1     1.0\n IA PY-1      PY        -1\n RI RPY-1     PY-1\n RD HY        RPY-1     1.0",
+      "source": ""
+    },
+    {
+      "fields": [
+        "xi1",
+        "xi2"
+      ],
+      "rule": "For each interior row i from 2 through py-1, set xi1[i]=(i-1)hy. For each interior column j from 2 through px-1, set xi2[j]=(j-1)hx.",
+      "quote": "DO I 2 PY-1 IA I-1 I -1 RI RI-1 I-1 R* XI1 RI-1 HY RM 3XI1 XI1 3.2 R( SXI1 SIN 3XI1 DO J 2 PX-1 IA J-1 J -1 RI RJ-1 J-1 R* XI2 RJ-1 HX",
+      "source": ""
+    },
+    {
+      "fields": [
+        "low"
+      ],
+      "rule": "At each interior node multiply the sine of 3.2 times its first SIF coordinate by the sine of 3.3 times its second SIF coordinate.",
+      "quote": "RM 3XI1      XI1       3.2\n R( SXI1      SIN                      3XI1...RM 3XI2      XI2       3.3\n R( SXI2      SIN                      3XI2\n R* LOW       SXI1                     SXI2",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "px": {
+        "type": "integer",
+        "minimum": 3,
+        "default": 1025,
+        "description": "Number of columns, including the two boundary columns."
+      },
+      "py": {
+        "type": "integer",
+        "minimum": 3,
+        "default": 1025,
+        "description": "Number of rows, including the two boundary rows."
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 0,
+        "description": "Selects the spatially uniform load for the synthetic variant. Seed 0 gives the reference load."
+      }
+    },
+    "description": "The synthetic default has 1,050,625 nodes. It was chosen to target a solve longer than a few seconds. Runtime is unmeasured. The minimum of three nodes per axis ensures at least one interior node receives the load."
+  },
+  "synthetic_generation": {
+    "fields": [
+      "force_constant"
+    ],
+    "rule": "Set k=(1103515245 × seed) mod 2147483648 using integer arithmetic, then set C=1+k/8589934592. Preserve the reference obstacle, ceiling, boundary values, and energy coefficients.",
+    "assumption": "The interval 1 ≤ C < 1.25 is a synthetic choice that keeps the load positive and within 25 percent of the reference. The odd multiplier permutes all 31-bit seeds, and every resulting C is exactly representable in binary64. At fixed grid size, the distinct loads give distinct interior linear coefficients. Preserve binary64 precision when serializing those coefficients."
+  },
+  "reference_values": {
+    "source": "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF",
+    "description": "The SIF lists square grids of side 4, 10, 23, 32, 75, 100, and 125. It marks 75 as the original size and selects 100 in the active input. The following are its recorded objective values for the reference load and obstacle.",
+    "recorded_objective_by_grid_side": {
+      "4": 0.753659753,
+      "10": 1.39789756,
+      "23": 1.678027027,
+      "32": 1.748270031
+    }
+  }
+}

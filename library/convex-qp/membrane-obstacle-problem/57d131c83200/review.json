@@ -1,0 +1,81 @@
+{
+  "semantic_checks": [
+    "The feasible deflections are exactly the specified nodal heights. Every feasible deflection determines one feasible set of cell means, and every feasible model assignment projects to a deflection satisfying all nodal bounds.",
+    "The objective minimizes the specified four-neighbor elastic energy minus the work of the load. The cell means reproduce the interior load sum exactly, including on rectangular grids.",
+    "All decision variables are continuous and finitely bounded. The quadratic part is a sum of squares with positive weights, so its Hessian is positive semidefinite.",
+    "The solution mappings preserve row and column order at every node. L0113–L0117 return only deflection, and L0120–L0130 reconstruct each nodal variable and its implied cell means."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Fix the first row, last row, first column, and last column to zero, including all four corners.",
+      "executable_code": "L0037–L0038: `if r == 0 or c == 0 or r == data['py'] - 1 or c == data['px'] - 1:` followed by `return 0.0, 0.0`. L0088–L0089 pass both bounds to `model.addVar(name=_name('v', r, c), vtype='C', lb=lower, ub=upper)`.",
+      "reason": "The loops at L0085 and L0087 visit every row and column. Each of the four edge tests independently fixes both bounds, including at the last spatial indices. The membrane is static and has no temporal initial or final condition."
+    },
+    {
+      "requirement": "Confine each interior height between its sinusoidal obstacle and 2000.",
+      "executable_code": "L0039: `return data['low'][r - 1][c - 1], data['upper_height']`. L0054–L0060 form the sine product from interior row and column coordinates. L0073 stores `'upper_height': 2000.0`, and L0088–L0089 apply the returned bounds.",
+      "reason": "For one-based node (i,j), the code uses r=i−1 and c=j−1, so the lower bound is low[i−2][j−2]. It preserves negative obstacle heights. Every interior node has the specified finite upper bound."
+    },
+    {
+      "requirement": "Subtract C·hx·hy times the sum of interior deflections without restricting those deflections through auxiliary variables.",
+      "executable_code": "L0043: `return grid[r][c] + grid[r + 1][c] + grid[r][c + 1] + grid[r + 1][c + 1]`. L0095–L0099 visit every cell and impose `4 * mean == _corner_sum(v, r, c)`. L0108: `force_work = data['force_constant'] * hx * hy * quicksum(cell_means)`.",
+      "reason": "Each interior node belongs to four cells and contributes four quarters of its height. Edge and corner heights are fixed to zero. The mean bounds at L0093 and L0097 contain every corner height and therefore every four-corner average. The equality uniquely determines each mean."
+    },
+    {
+      "requirement": "Minimize the stated directional squared differences with one contribution per interior endpoint.",
+      "executable_code": "L0101–L0102: `row_weight = hy / (4 * hx)` and `column_weight = hx / (4 * hy)`. L0104–L0105 use both row neighbors and both column neighbors. L0106: `for r in range(1, py - 1) for c in range(1, px - 1)`. L0109: `set_nonlinear_objective(model, elastic_energy - force_work, 'minimize')`.",
+      "reason": "Only interior nodes serve as centers. An interior-to-interior edge contributes twice, an interior-to-boundary edge once, and a boundary-to-boundary edge zero times. Each direction retains its specified weight when hx and hy differ."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "Seed zero uses the reference load of 1. Positive seeds vary only the uniform load under the specification’s documented synthetic rule at L0063–L0067.",
+    "The specification permits independent row and column counts. The review uses its explicit directional weights for rectangular grids."
+  ],
+  "notes": "The cell means are an exact linear reformulation. For example, increasing any interior height by one increases each of its four incident means by one quarter, including when that node is adjacent to two boundary edges. The resulting change in force work is exactly C·hx·hy.",
+  "source_alignment": "The retrieved OBSTCLAE.SIF excerpt supports one height per node, the fixed perimeter, the 2000 ceiling, the reference load, and the mesh-dependent coefficients. The supplied problem definition gives the full obstacle formula and assigns each squared difference its direction and multiplicity. The implementation follows those requirements.",
+  "harness_checked_notes": [
+    "L0075–L0076 construct the witness from the nodal lower bounds, and L0127–L0129 compute its cell means using the same four corners as the model.",
+    "This review inspected the supplied code. Solver runtime, QPS round-trip behavior, and the reported reference optima were not independently measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "CUTEst OBSTCLAE minimizes discrete membrane energy minus constant-force work over a unit-square grid, with zero boundary deflection and each interior height bounded between a sinusoidal obstacle and 2000.",
+    "checks": [
+      {
+        "requirement": "Generate every grid node and its prescribed coordinates.",
+        "executable_code": "L0047–L0055 compute hx=1/(px−1) and hy=1/(py−1), then form every pair [r·hy, c·hx] for 0≤r<py and 0≤c<px. Slicing off both endpoints gives the interior row and column coordinates.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate the prescribed obstacle and a spatially uniform force.",
+        "executable_code": "L0056–L0060 form low[r−1][c−1]=sin(3.2·r·hy)·sin(3.3·c·hx) at every interior node. L0063–L0073 set C=1 for seed zero and choose one synthetic scalar C per positive seed. Multiplication by 65537 permutes residues modulo 2³¹, so positive seeds occupy disjoint load intervals. The residue 2³⁰ corresponding to the reference load is reserved by seed zero.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Use one continuous deflection per node and enforce all boundary and interior bounds.",
+        "executable_code": "L0085–L0090 create a continuous variable for every row and column pair. L0036–L0039 give both bounds the value zero on the first or last row or column, including all corners. Every other node receives its own obstacle height as its lower bound and the ceiling of 2000 from L0073 as its upper bound.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Preserve every feasible deflection when introducing cell means.",
+        "executable_code": "L0042–L0043 and L0093–L0099 impose 4m equal to the sum of the four corner heights for each of the (py−1)(px−1) cells. Every corner lies between min(0,min(low)) and 2000, so its cell average lies within the bounds on m. Each feasible deflection therefore has exactly one feasible assignment of cell means. L0113–L0129 recover the deflections and reconstruct those means.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Compute the four squared neighbor differences with the specified directional weights and edge multiplicities.",
+        "executable_code": "L0101–L0107 visit every interior center and add its two row-neighbor squared differences with weight hy/(4hx) and its two column-neighbor squared differences with weight hx/(4hy). An edge with two interior endpoints is counted at both centers. An interior-to-boundary edge is counted at its sole interior center. The squares are evaluated directly and involve no binary linearization.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Subtract C·hx·hy times the sum of all interior deflections and minimize the resulting nonconstant objective.",
+        "executable_code": "L0095–L0099 and L0108–L0109 subtract C·hx·hy times the sum of all cell means. Each interior height appears in four means with coefficient 1/4, giving it total coefficient one. Every boundary contribution vanishes. For example, on the seed-zero 4-by-4 grid, setting every interior height to t is feasible for t=1 and t=2, and the minimized expression evaluates to 2t²−4t/9, giving different values at those two feasible deflections.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

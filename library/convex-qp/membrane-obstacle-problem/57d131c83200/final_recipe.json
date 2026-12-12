@@ -1,0 +1,143 @@
+{
+  "problem": {
+    "title": "Elastic membrane over an obstacle, the Dembo-Tulowitzki quadratic (CUTEst OBSTCLAE)",
+    "description": "The obstacle problem on the unit square: find the deflection v of a membrane, fixed at 0 on the boundary, pushed by a constant force and kept above an obstacle. The CUTEst SIF file OBSTCLAE (a quadratic obstacle problem by Dembo and Tulowitzki, On the minimization of quadratic functions subject to box constraints, Yale WP 71, 1983; see also More 1989, problem A; SIF input by Ph. Toint) discretizes the square into a PX x PY grid of nodes with steps h_x and h_y, one variable per node: the boundary nodes are fixed at 0, every interior node is bounded below by the obstacle sin(3.2 xi_1) sin(3.3 xi_2) at its coordinates and above by 2000, and the objective sums over interior nodes the linear term -C h_x h_y v_ij (force constant C = 1) and the squared differences with the four neighbors, (h_y / (4 h_x)) ((v_i+1,j - v_ij)^2 + (v_i-1,j - v_ij)^2) + (h_x / (4 h_y)) ((v_i,j+1 - v_ij)^2 + (v_i,j-1 - v_ij)^2): a discretized Dirichlet energy minus the work of the force, a convex QP with bound constraints. Data: The SIF size parameters PX = PY = 4, 10, 23, 32, 75 (the original value, 5625 variables), 100 and 125 (15,625 variables), with the recorded optimal values 0.753659753 (PX = 4), 1.397897560 (10), 1.678027027 (23) and 1.748270031 (32); variants change the force constant, the obstacle frequencies or the grid.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://bitbucket.org/optrove/sif/raw/master/OBSTCLAE.SIF"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Box-constrained convex quadratic membrane obstacle problem",
+    "title": "Elastic membrane over an obstacle, CUTEst OBSTCLAE",
+    "formulation_summary": "Minimize discrete elastic energy minus the work of a spatially uniform load on a unit-square membrane. The grid has py rows and px columns. Let I contain the interior nodes (i,j) with 2 ≤ i ≤ py−1 and 2 ≤ j ≤ px−1. Each interior node contributes four squared height differences. An interior-to-interior edge therefore contributes twice, an interior-to-boundary edge once, and a boundary-to-boundary edge zero times. The positive weights on these squares give a positive semidefinite Hessian. Seed 0 reproduces the reference load at every grid size.",
+    "variables": [
+      {
+        "name": "v",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Normalized membrane deflection at node (i,j), for 1 ≤ i ≤ py and 1 ≤ j ≤ px. Both bounds are zero on the boundary. At each interior node the lower bound is its stored low value, including when negative, and the upper bound is upper_height. The variable name is v_i_j with one-based indices."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "Σ_{(i,j)∈I} [−force_constant·hx·hy·v[i,j] + hy/(4·hx)·((v[i+1,j]−v[i,j])² + (v[i−1,j]−v[i,j])²) + hx/(4·hy)·((v[i,j+1]−v[i,j])² + (v[i,j−1]−v[i,j])²)]."
+    },
+    "constraints": [],
+    "data_schema": {
+      "px": "Integer number of grid columns, including both endpoints.",
+      "py": "Integer number of grid rows, including both endpoints.",
+      "hx": "Spacing between consecutive columns in unit-square coordinates.",
+      "hy": "Spacing between consecutive rows in unit-square coordinates.",
+      "grid_nodes": "Dense py by px array of coordinate pairs. For one-based node (i,j), JSON entry [i−1][j−1] holds [first SIF coordinate along the row index, second SIF coordinate along the column index], both in unit-square coordinates.",
+      "xi1": "Dense list of py−2 first SIF coordinates in unit-square coordinates. Entry [i−2] belongs to interior row i.",
+      "xi2": "Dense list of px−2 second SIF coordinates in unit-square coordinates. Entry [j−2] belongs to interior column j.",
+      "force_constant": "Spatially uniform load C in normalized units.",
+      "obstacle_frequency_1": "Angular frequency along xi1, in radians per unit coordinate.",
+      "obstacle_frequency_2": "Angular frequency along xi2, in radians per unit coordinate.",
+      "low": "Dense (py−2) by (px−2) array of obstacle heights in normalized deflection units. Entry [i−2][j−2] belongs to interior node (i,j).",
+      "upper_height": "Common interior ceiling in normalized deflection units.",
+      "feasibility_witness": "Flat mapping from each exact variable name v_i_j to a feasible normalized deflection."
+    },
+    "parameter_schema": [
+      {
+        "name": "px",
+        "type": "integer",
+        "default": 75,
+        "minimum": 4,
+        "maximum": 600,
+        "role": "size",
+        "description": "Number of node columns spanning the unit square."
+      },
+      {
+        "name": "py",
+        "type": "integer",
+        "default": 75,
+        "minimum": 4,
+        "maximum": 600,
+        "role": "size",
+        "description": "Number of node rows spanning the unit square."
+      }
+    ],
+    "data_recipe": [
+      "1. Take the number of columns, including endpoints, from px. [parameter: px]",
+      "2. Take the number of rows, including endpoints, from py. [parameter: py]",
+      "3. Set hx = 1/(px−1) and hy = 1/(py−1). [source: \"IA PX-1      PX        -1\\n RI RPX-1     PX-1\\n RD HX        RPX-1     1.0\\n IA PY-1      PY        -1\\n RI RPY-1     PY-1\\n RD HY        RPY-1     1.0\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF]",
+      "4. Construct every grid node at ((i−1)hy,(j−1)hx). Consecutive rows and columns delimit the rectangular cells. [source: \"The rectangle is discretized into (px-1)(py-1) little rectangles.\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF]",
+      "5. Extract xi1 from the interior row coordinates and xi2 from the interior column coordinates, in increasing index order. [source: \"R* XI1 RI-1 HY\" and \"R* XI2 RJ-1 HX\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF]",
+      "6. Set obstacle_frequency_1 = 3.2 and obstacle_frequency_2 = 3.3. At every interior node set low to sin(3.2·xi1[i−2])·sin(3.3·xi2[j−2]). [source: \"RM 3XI1 XI1 3.2\" and \"RM 3XI2 XI2 3.3 R( SXI2 SIN 3XI2 R* LOW SXI1 SXI2\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF]",
+      "7. Set upper_height = 2000. [source: \"XU OBSTCLAE  'DEFAULT' 2000.0\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF]",
+      "8. For seed 0 set force_constant = 1. [source: \"RE C                   1.0            $-PARAMETER  the force constant\" https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF]",
+      "9. For each positive seed s, set k = (65537·s + 2^30) modulo 2^31. Draw one uniform u in [0,1) from the local Random(s) generator and store force_constant = 0.75 + (k + 0.25 + u/2)/2^32. The odd multiplier assigns each seed a distinct interval, and seed 0 owns the interval beginning at C = 1. The gaps between sampled loads exceed floating-point rounding error even after multiplication by hx·hy. [assumed: the task permits load variants and requires distinct models for all seeds. A range within 25 percent of the reference preserves the load direction and scale]",
+      "10. Set the witness to zero at boundary nodes and to the stored low value at each interior node. Since every sine product lies in [−1,1], all witness values satisfy their bounds. [assumed: contact with the obstacle gives a feasible witness directly from the generated heights]"
+    ],
+    "boundary_conditions": [
+      "Fix v[i,j] = 0 on the entire perimeter, including all four corners. Apply the obstacle and ceiling only to interior nodes.",
+      "The model is static. It has no initial or final state, conservation rows, or indicator variables."
+    ],
+    "assumptions": {
+      "source_supported": "The SIF excerpts and generation rules supplied in the problem definition support the rectangular mesh, nodal heights, fixed perimeter, sinusoidal obstacle, ceiling of 2000, and reference load of 1. The SIF identifies 75 by 75 as the original size.",
+      "user_specified": "Use the stated four-neighbor objective, including its directional weights on rectangular grids. The sole solution field is deflection, a dense py by px array in normalized height units. In both solution mappings, deflection[i−1][j−1] corresponds directly to v_i_j at every node, including the boundary.",
+      "synthetic_data": "Positive seeds vary the physical load only. Geometry, obstacle frequencies, ceiling, and elastic weights retain their specified values or generation rules.",
+      "inferred_model": "The two size parameters may vary independently over the declared ranges. The default uses the original 5,625-node mesh. The seed-to-load rule is a generator choice for the requested variants."
+    },
+    "evidence_links": [
+      "https://raw.githubusercontent.com/ralna/SIF/master/OBSTCLAE.SIF"
+    ],
+    "limitations": [
+      "Default solver runtime has not been measured.",
+      "The task reports reference optimal values of 0.753659753, 1.397897560, 1.678027027, and 1.748270031 for square grids of side 4, 10, 23, and 32 respectively. These are comparison values for the unit-load case and have not been independently recomputed here."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "px",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of node columns spanning the unit square.",
+      "default": 75,
+      "minimum": 4,
+      "maximum": 600,
+      "adjustable": true
+    },
+    {
+      "name": "py",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of node rows spanning the unit square.",
+      "default": 75,
+      "minimum": 4,
+      "maximum": 600,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "57d131c832006338f02314c5d7e48caa62a2d177d9d2852ee0d7171b1f3c973b",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/convex-qp/elastic-membrane-over-an-obstacle-the-dembo-tulowitzki-quadr/57d131c83200/config.json --generator library/convex-qp/elastic-membrane-over-an-obstacle-the-dembo-tulowitzki-quadr/57d131c83200/generator.py --run-dir NEW_RUN_DIRECTORY"
+}
