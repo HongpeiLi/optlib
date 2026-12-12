@@ -2413,19 +2413,19 @@
       }
     },
     {
-      "id": "pde-augmented-system-qp/68f81f6d1ee9",
+      "id": "pde-augmented-system-qp/14d70c4897df",
       "family_id": "pde-augmented-system-qp",
-      "version": "68f81f6d1ee9",
+      "version": "14d70c4897df",
       "collection": "convex-qp",
       "title": "AUG3DQP: expanded-system QP from a 3-D Laplace discretization",
       "miplib_instance": null,
       "description": "A discretization of Laplace's equation on a 3-D box, -M v = b with M = sum a_i a_i', is written as the equality-constrained QP minimize 0.5 x'Dx subject to A x = b, where D is a 0-1 diagonal (boundary conditions); the QP variant adds lower bounds x >= 0. NX = NY = NZ = 20: 27543 variables (22743 in the objective and bounded), 8000 equality constraints. The benchmark instance QPLIB_8495 of Hans Mittelmann's Convex Continuous QPLIB benchmark is an instance of this problem; its data: Deterministic from the SIF file: grid sizes NX, NY, NZ.",
-      "formulation_summary": "Choose one continuous value per SIF column to satisfy a unit balance at every grid node. Minimize half the sum of squares of the two-node column values. At nx = ny = nz = 20, the construction gives 8,000 equations, 22,743 two-node columns, 4,800 one-node columns and 50,286 matrix entries. Of the 27,543 variables, 2,166 have lower bound 1, 20,577 have lower bound 0 and 4,800 are free under the benchmark interpretation below.",
-      "problem_class": "control",
+      "formulation_summary": "Let u denote directional values in SIF coordinates, A their signed node-incidence matrix, b the node targets, and d the zero-one objective diagonal. Model x = u \u2212 d. This gives the requested pure quadratic objective while preserving the SIF balance targets and lower bounds through the same change of coordinates. At 20 \u00d7 20 \u00d7 20 the construction gives 8,000 equalities, 22,743 two-node columns, 4,800 exterior columns and 50,286 incidence nonzeros. The dimensions determine the entire instance.",
+      "problem_class": "networks",
       "tags": [],
-      "created_utc": "2026-11-26T15:29:11.163498+00:00",
+      "created_utc": "2026-12-12T15:14:20.400989+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "68f81f6d1ee95f74b3372fe589518a7525a50da076226e2d730b3e5c93f55543",
+      "generator_sha256": "14d70c4897df5c887cedba80afdc79e99788b38498140a7cc7d3bc8ab3a7636c",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -2433,9 +2433,9 @@
           "name": "nx",
           "type": "integer",
           "role": "size",
-          "description": "Number of nodes along the x-axis.",
-          "default": 53,
-          "minimum": 3,
+          "description": "Number of nodes along the x axis.",
+          "default": 22,
+          "minimum": 4,
           "maximum": 160,
           "adjustable": true
         },
@@ -2443,9 +2443,9 @@
           "name": "ny",
           "type": "integer",
           "role": "size",
-          "description": "Number of nodes along the y-axis.",
-          "default": 47,
-          "minimum": 3,
+          "description": "Number of nodes along the y axis.",
+          "default": 20,
+          "minimum": 4,
           "maximum": 160,
           "adjustable": true
         },
@@ -2453,9 +2453,9 @@
           "name": "nz",
           "type": "integer",
           "role": "size",
-          "description": "Number of nodes along the z-axis.",
-          "default": 43,
-          "minimum": 3,
+          "description": "Number of nodes along the z axis.",
+          "default": 18,
+          "minimum": 4,
           "maximum": 160,
           "adjustable": true
         }
@@ -2466,30 +2466,30 @@
           20261202
         ],
         "profile": {
-          "nx": 60,
-          "ny": 60,
-          "nz": 60
+          "nx": 20,
+          "ny": 20,
+          "nz": 20
         },
-        "usefulness": "passed",
+        "usefulness": "flagged",
         "tiers": {
-          "medium": 2
+          "trivial": 2
         },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 680223,
-            "constraints": 216000,
-            "nonzeros": 1317246,
+            "variables": 27543,
+            "constraints": 8000,
+            "nonzeros": 50286,
             "integer_variables": 0,
-            "quadratic_nonzeros": 637023
+            "quadratic_nonzeros": 22743
           }
         ]
       },
       "difficulty_curve": null,
       "definition": {
-        "url": "https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF",
+        "url": "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF",
         "relation": "submitter",
         "title": "AUG3DQP",
         "authors": [
@@ -2500,64 +2500,65 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": [
-            "nx",
-            "ny",
-            "nz"
-          ],
-          "rule": "Read nx, ny and nz from profile in that order. Apply integer conversion to each value and return it under the same name. All subsequent grid ranges use these converted values.",
+          "field": "nx, ny, nz",
+          "rule": "Convert the profile values nx, ny and nz to integers and return them as the numbers of grid nodes along the x, y and z axes, respectively.",
           "basis": "parameter",
-          "evidence": "The inputs are profile['nx'], profile['ny'] and profile['nz']. generate_data accesses each key directly and performs no clipping or default substitution."
+          "evidence": "Each field takes its value directly from the profile parameter of the same name."
         },
         {
-          "field": "nodes",
-          "rule": "Append one coordinate list [i,j,k] for each grid node. Loop over k from 1 through nz, then j from 1 through ny, then i from 1 through nx, all inclusive. The zero-based position of [i,j,k] is r = (i\u22121) + nx\u00b7((j\u22121) + ny\u00b7(k\u22121)).",
+          "field": "grid_nodes",
+          "rule": "List every one-based coordinate triple [i,j,k] with 1 \u2264 i \u2264 nx, 1 \u2264 j \u2264 ny and 1 \u2264 k \u2264 nz. Visit k in increasing order, then j, then i, so i varies fastest. The zero-based row index is r = (k\u22121)nx\u00b7ny + (j\u22121)nx + i\u22121.",
           "basis": "source",
-          "evidence": "\" DO K         1                        NZ\n DO J         1                        NY\n DO I         1                        NX\n\n XE V(I,J,K)\" https://bitbucket.org/optrove/sif/raw/master/AUG3D.SIF"
+          "evidence": "The AUG3D SIF file defines the node order. \"DO K         1                        NZ\n DO J         1                        NY\n DO I         1                        NX\n\n XE V(I,J,K)\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF"
         },
         {
-          "field": "constants",
-          "rule": "After creating nodes and initializing one empty coefficient list per node, create constants with one integer 1 per node. This fixes the right-hand side of every equality before the witness is constructed.",
+          "field": "balance_rhs",
+          "rule": "Assign 1 to every node in grid_nodes before constructing any columns. This is the required balance in the original coordinates and remains fixed during witness construction.",
           "basis": "source",
-          "evidence": "\"CONSTANTS\n\n X  AUG3DQP   'DEFAULT' 1.0\" https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+          "evidence": "The AUG3DQP SIF file supplies the common constant for the node equalities. \"CONSTANTS\n\n X  AUG3DQP   'DEFAULT' 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
         },
         {
-          "field": "columns",
-          "rule": "Start with an empty list. Each appended label has the form [axis,i,j,k], with axis equal to 'X', 'Y' or 'Z'. Its zero-based column number c is the list length immediately before the append. First generate four blocks of two-node columns. In the first block, each coordinate ranges from 1 through its axis size minus 1. At each point append X, Y, Z in that order. In the next three blocks fix i=nx, then j=ny, then k=nz, respectively. Keep both other coordinates in their size-minus-1 ranges. Append Y,Z at each point of the i=nx block, X,Z at each point of the j=ny block, and X,Y at each point of the k=nz block. Every block traverses k outermost, j next and i innermost. After computing the witness residuals, append the one-node columns in three further blocks, with normal axis X, Y, Z in that order. For each block, traverse the two tangential coordinates over their full inclusive grid ranges in the same loop order, with the normal coordinate initially fixed at 1. For each tangential pair visit the low face first and the high face second. In the label, replace the normal coordinate by 0 on the low face or by the normal axis size plus 1 on the high face. At each face append both tangential axis labels in X,Y,Z order with the normal axis skipped. Keep every such column, including separate columns incident on the same edge or corner node.",
+          "field": "grid_columns",
+          "rule": "Store each column as [direction,i,j,k]. Its zero-based index is its position in the list. First visit all starts with 1 \u2264 i < nx, 1 \u2264 j < ny and 1 \u2264 k < nz, appending X, Y and Z at each start. Next visit i = nx and append Y and Z, then j = ny and append X and Z, then k = nz and append X and Y. In each of these three blocks, the other two coordinates range from 1 to one below their respective maxima. Each column in these first four blocks joins its start to the next node in its direction. Finally, visit the exterior x faces, then the exterior y faces, then the exterior z faces. For each pair of tangential coordinates, include both endpoints of each coordinate range. Append the two low-face columns before the two high-face columns. Their directions are Y then Z on the x faces, X then Z on the y faces, and X then Y on the z faces. Use 0 for the exterior normal coordinate on the low side and nx + 1, ny + 1 or nz + 1 on the corresponding high side. In every block, traverse the varying coordinates in increasing order, with k outermost, then j, then i. Each incident face contributes its own pair of exterior columns at an edge or corner.",
           "basis": "source",
-          "evidence": "\"* constraints : central constraints\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,K)  V(I,J,K)  1.0            V(I+,J,K) -1.0\n X  Y(I,J,K)  V(I,J,K)  1.0            V(I,J+,K) -1.0\n X  Z(I,J,K)  V(I,J,K)  1.0            V(I,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n X  Y(NX,J,K) V(NX,J,K) 1.0            V(NX,J+,K) -1.0\n X  Z(NX,J,K) V(NX,J,K) 1.0            V(NX,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,NY,K) V(I,NY,K) 1.0            V(I+,NY,K) -1.0\n X  Z(I,NY,K) V(I,NY,K) 1.0            V(I,NY,K+) -1.0\n\n ND\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,NZ) V(I,J,NZ) 1.0            V(I+,J,NZ) -1.0\n X  Y(I,J,NZ) V(I,J,NZ) 1.0            V(I,J+,NZ) -1.0\n\n ND\n\n*  edge constraints\n\n DO K         1                        NZ\n DO J         1                        NY\n\n X  Y(0,J,K)  V(1,J,K)  1.0\n X  Z(0,J,K)  V(1,J,K)  1.0\n X  Y(X+,J,K) V(NX,J,K) 1.0\n X  Z(X+,J,K) V(NX,J,K) 1.0\n\n ND\n\n DO K         1                        NZ\n DO I         1                        NX\n\n X  X(I,0,K)  V(I,1,K)  1.0\n X  Z(I,0,K)  V(I,1,K)  1.0\n X  X(I,Y+,K) V(I,NY,K) 1.0\n X  Z(I,Y+,K) V(I,NY,K) 1.0\n\n ND\n\n DO J         1                        NY\n DO I         1                        NX\n\n X  X(I,J,0)  V(I,J,1)  1.0\n X  Y(I,J,0)  V(I,J,1)  1.0\n X  X(I,J,Z+) V(I,J,NZ) 1.0\n X  Y(I,J,Z+) V(I,J,NZ) 1.0\" https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+          "evidence": "The generator uses zero-based list indices. The AUG3DQP SIF file gives the traversal and direction order for all four two-node blocks and all three exterior blocks. \"* constraints : central constraints\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,K)  V(I,J,K)  1.0            V(I+,J,K) -1.0\n X  Y(I,J,K)  V(I,J,K)  1.0            V(I,J+,K) -1.0\n X  Z(I,J,K)  V(I,J,K)  1.0            V(I,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n X  Y(NX,J,K) V(NX,J,K) 1.0            V(NX,J+,K) -1.0\n X  Z(NX,J,K) V(NX,J,K) 1.0            V(NX,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,NY,K) V(I,NY,K) 1.0            V(I+,NY,K) -1.0\n X  Z(I,NY,K) V(I,NY,K) 1.0            V(I,NY,K+) -1.0\n\n ND\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,NZ) V(I,J,NZ) 1.0            V(I+,J,NZ) -1.0\n X  Y(I,J,NZ) V(I,J,NZ) 1.0            V(I,J+,NZ) -1.0\n\n ND\n\n*  edge constraints\n\n DO K         1                        NZ\n DO J         1                        NY\n\n X  Y(0,J,K)  V(1,J,K)  1.0\n X  Z(0,J,K)  V(1,J,K)  1.0\n X  Y(X+,J,K) V(NX,J,K) 1.0\n X  Z(X+,J,K) V(NX,J,K) 1.0\n\n ND\n\n DO K         1                        NZ\n DO I         1                        NX\n\n X  X(I,0,K)  V(I,1,K)  1.0\n X  Z(I,0,K)  V(I,1,K)  1.0\n X  X(I,Y+,K) V(I,NY,K) 1.0\n X  Z(I,Y+,K) V(I,NY,K) 1.0\n\n ND\n\n DO J         1                        NY\n DO I         1                        NX\n\n X  X(I,J,0)  V(I,J,1)  1.0\n X  Y(I,J,0)  V(I,J,1)  1.0\n X  X(I,J,Z+) V(I,J,NZ) 1.0\n X  Y(I,J,Z+) V(I,J,NZ) 1.0\n\n ND\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
         },
         {
-          "field": "a",
-          "rule": "Start with one empty list a[r] per node. As each two-node column c is appended, compute the row r of its labeled starting point using the nodes formula. Append [c,1] to a[r], then [c,\u22121] to a[r+h], where h is 1 for X, nx for Y and nx\u00b7ny for Z. As each one-node column c is appended, compute r using the actual face coordinate, 1 or the normal axis size, and the label's two tangential coordinates. Append only [c,1] to a[r]. Entries in each row stay in column generation order, and every omitted coefficient is zero.",
+          "field": "balance_coefficients",
+          "rule": "Start with an empty list for each node. For each two-node column c starting at row r, append [c,1] to row r and [c,\u22121] to row r+s, where s is 1 for X, nx for Y and nx\u00b7ny for Z. For each exterior column c, append only [c,1] to the row of its adjacent face node. Entries remain in column insertion order.",
           "basis": "source",
-          "evidence": "\" X  X(I,J,K)  V(I,J,K)  1.0            V(I+,J,K) -1.0\n X  Y(I,J,K)  V(I,J,K)  1.0            V(I,J+,K) -1.0\n X  Z(I,J,K)  V(I,J,K)  1.0            V(I,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n X  Y(NX,J,K) V(NX,J,K) 1.0            V(NX,J+,K) -1.0\n X  Z(NX,J,K) V(NX,J,K) 1.0            V(NX,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,NY,K) V(I,NY,K) 1.0            V(I+,NY,K) -1.0\n X  Z(I,NY,K) V(I,NY,K) 1.0            V(I,NY,K+) -1.0\n\n ND\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,NZ) V(I,J,NZ) 1.0            V(I+,J,NZ) -1.0\n X  Y(I,J,NZ) V(I,J,NZ) 1.0            V(I,J+,NZ) -1.0\n\n ND\n\n*  edge constraints\n\n DO K         1                        NZ\n DO J         1                        NY\n\n X  Y(0,J,K)  V(1,J,K)  1.0\n X  Z(0,J,K)  V(1,J,K)  1.0\n X  Y(X+,J,K) V(NX,J,K) 1.0\n X  Z(X+,J,K) V(NX,J,K) 1.0\n\n ND\n\n DO K         1                        NZ\n DO I         1                        NX\n\n X  X(I,0,K)  V(I,1,K)  1.0\n X  Z(I,0,K)  V(I,1,K)  1.0\n X  X(I,Y+,K) V(I,NY,K) 1.0\n X  Z(I,Y+,K) V(I,NY,K) 1.0\n\n ND\n\n DO J         1                        NY\n DO I         1                        NX\n\n X  X(I,J,0)  V(I,J,1)  1.0\n X  Y(I,J,0)  V(I,J,1)  1.0\n X  X(I,J,Z+) V(I,J,NZ) 1.0\n X  Y(I,J,Z+) V(I,J,NZ) 1.0\" https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
-        },
-        {
-          "field": "d",
-          "rule": "Start with an empty diagonal. After inserting the coefficient entries for column c, append the integer 1 for each two-node column. These columns have matching square objective groups OX, OY or OZ in the first block and in the three high-face blocks. Each square contributes 0.5\u00b7x[c]\u00b2 and has second derivative 1. For each subsequent one-node column append the integer 0. Its exterior-coordinate label occurs in none of the square groups.",
-          "basis": "source",
-          "evidence": "\"GROUP USES\n\n DO K         1                        Z-\n DO J         1                        Y-\n DO I         1                        X-\n\n XT OX(I,J,K) SQUARE\n XT OY(I,J,K) SQUARE\n XT OZ(I,J,K) SQUARE\n\n ND\n\n DO K         1                        Z-\n DO J         1                        Y-\n\n XT OY(M,J,K) SQUARE\n XT OZ(M,J,K) SQUARE\n\n ND\n\n DO K         1                        Z-\n DO I         1                        X-\n\n XT OX(I,N,K) SQUARE\n XT OZ(I,N,K) SQUARE\n\n ND\n\n DO J         1                        Y-\n DO I         1                        X-\n\n XT OX(I,J,P) SQUARE\n XT OY(I,J,P) SQUARE\n\n ND\n\nENDATA\n\n***********************\n* SET UP THE FUNCTION *\n* AND RANGE ROUTINES  *\n***********************\n\nGROUPS        AUG3D\n\nINDIVIDUALS\n\n T  SQUARE\n F                      5.0D-1 * ALPHA * ALPHA\n G                      ALPHA\n H                      1.0D+0\" https://bitbucket.org/optrove/sif/raw/master/AUG3D.SIF"
+          "evidence": "The AUG3DQP SIF file gives both endpoint signs and the single positive exterior incidence. \"X  X(I,J,NZ) V(I,J,NZ) 1.0            V(I+,J,NZ) -1.0\n X  Y(I,J,NZ) V(I,J,NZ) 1.0            V(I,J+,NZ) -1.0\n\n ND\n\n*  edge constraints\n\n DO K         1                        NZ\n DO J         1                        NY\n\n X  Y(0,J,K)  V(1,J,K)  1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
         },
         {
           "field": "lower_bounds",
-          "rule": "Start with an empty list. At the start of each two-node block, convert the condition 'a high-face normal is fixed' to an integer. After appending d[c], append that integer to lower_bounds. For the first block this gives 0 for X, Y and Z, an assumed lower bound consistent with the problem statement's nonnegativity requirement. For the next three blocks the source specifies 1 for Y and Z at i=nx, X and Z at j=ny, and X and Y at k=nz. In each such block the two tangential starting coordinates range from 1 through their respective axis sizes minus 1. For each subsequent one-node column append null after d[c]. This unrestricted lower side is an assumed assignment for that column.",
+          "rule": "In column order, assign lower bound 0 to each two-node column whose start lies below all three coordinate maxima. Assign 1 to each tangential two-node column whose start lies on exactly one maximum face. Assign 0 to every exterior column, including those attached to a maximum face. These bounds apply in the original coordinates.",
           "basis": "source",
-          "evidence": "\"BOUNDS\n\n DO K         1                        Z-\n DO J         1                        Y-\n\n XL AUG3DQP   Y(NX,J,K) 1.0\n XL AUG3DQP   Z(NX,J,K) 1.0\n\n ND\n\n DO K         1                        Z-\n DO I         1                        X-\n\n XL AUG3DQP   X(I,NY,K) 1.0\n XL AUG3DQP   Z(I,NY,K) 1.0\n\n ND\n\n DO J         1                        Y-\n DO I         1                        X-\n\n XL AUG3DQP   X(I,J,NZ) 1.0\n XL AUG3DQP   Y(I,J,NZ) 1.0\n\n ND\" https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+          "evidence": "The problem statement gives the nonnegative lower bound. The AUG3DQP SIF file raises it to 1 for the listed tangential columns. \"XL AUG3DQP   Y(NX,J,K) 1.0\n XL AUG3DQP   Z(NX,J,K) 1.0\n\n ND\n\n DO K         1                        Z-\n DO I         1                        X-\n\n XL AUG3DQP   X(I,NY,K) 1.0\n XL AUG3DQP   Z(I,NY,K) 1.0\n\n ND\n\n DO J         1                        Y-\n DO I         1                        X-\n\n XL AUG3DQP   X(I,J,NZ) 1.0\n XL AUG3DQP   Y(I,J,NZ) 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+        },
+        {
+          "field": "objective_diagonal",
+          "rule": "Count the two-node columns immediately before appending the exterior columns. Once all columns exist, assign weight 1 to that initial block and weight 0 to every exterior column. The unit weights cover X, Y and Z at starts below all coordinate maxima and the two tangential directions at starts on exactly one maximum face.",
+          "basis": "source",
+          "evidence": "The AUG3D SIF file assigns square objective groups to the corresponding directions. \"XT OX(I,J,K) SQUARE\n XT OY(I,J,K) SQUARE\n XT OZ(I,J,K) SQUARE\n\n ND\n\n DO K         1                        Z-\n DO J         1                        Y-\n\n XT OY(M,J,K) SQUARE\n XT OZ(M,J,K) SQUARE\n\n ND\n\n DO K         1                        Z-\n DO I         1                        X-\n\n XT OX(I,N,K) SQUARE\n XT OZ(I,N,K) SQUARE\n\n ND\n\n DO J         1                        Y-\n DO I         1                        X-\n\n XT OX(I,J,P) SQUARE\n XT OY(I,J,P) SQUARE\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF"
         },
         {
           "field": "feasibility_witness",
-          "rule": "Start with an empty mapping and use the key 'x_' followed by the zero-based decimal column number c. Immediately after appending each two-node lower bound, assign the starting coordinate i to every X column in the first block. Assign the block's lower bound to every other two-node column, giving 0 to first-block Y and Z columns and 1 to all two-node high-face columns. Once all two-node columns have been assigned, compute R[r] = constants[r] \u2212 \u03a3 s\u00b7witness['x_c'] over the [c,s] entries then present in a[r], using the key for the actual c in each term. During one-node generation, immediately after appending each null lower bound, assign the current R[r] to that column's key and reset R[r] to 0. Thus the first one-node column encountered at a boundary node receives its entire signed residual. Every later column at that node receives 0, including columns generated for another face at an edge or corner. Interior rows already balance because the outgoing and incoming X values differ by 1. The resulting witness satisfies the generated balances and lower bounds.",
+          "rule": "Build an integer numerator t[c] as each column is appended. For a two-node column starting below all coordinate maxima, use its starting coordinate along its direction: i for X, j for Y or k for Z. For a two-node column on a maximum face, use 3. Before appending each pair of exterior columns at row r, compute R = 3\u00b7balance_rhs[r] \u2212 \u03a3 sign\u00b7t[c] over the entries already in balance_coefficients[r]. Give the first tangential column numerator R, reset R to 0 and give the second column numerator 0. At an edge or corner, each later face calculation includes all earlier contributions to that row. The resulting original-coordinate values t[c]/3 satisfy the prescribed balances and lower bounds. After constructing objective_diagonal, return each centered value (t[c] \u2212 3\u00b7objective_diagonal[c])/3 under the key formed by x_ followed by the decimal column index. The construction uses no draws, rejection, clipping or fallback.",
           "basis": "assumed",
-          "evidence": "The SIF specifies the instance data. The choice of an X-coordinate ramp and the assignment of each boundary residual to the first incident one-node column are deterministic witness-construction choices in generate_data."
+          "evidence": "The problem statement and the SIF files specify the model. The coordinate numerators, denominator 3 and allocation of the full residual to the first exterior column are deterministic choices for constructing a feasible point."
+        },
+        {
+          "field": "objective_group_constant",
+          "rule": "Return one target value of 1 per square objective group, in the order of the initial two-node columns. The list ends at the last two-node column.",
+          "basis": "source",
+          "evidence": "The AUG3DQP SIF file sets the common group constant. \"CONSTANTS\n\n X  AUG3DQP   'DEFAULT' 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 2,
-        "reason": "The three box dimensions decide which neighboring grid nodes are joined and which one-node columns each boundary face adds. Every node has a unit balance, only two-node columns carry a quadratic cost, and a column's location fixes its lower bound. Nothing is random."
-      },
-      "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "The box dimensions fix the grid, its directional links and the exterior columns on each face, so every seed gives the same model at a given size. Each node has a balance target of one, and the quadratic objective gives unit weight to links between neighboring nodes and zero weight to exterior columns."
+      }
     },
     {
       "id": "quadratic-grid-network-flow/05184382a0b8",

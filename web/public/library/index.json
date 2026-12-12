@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 12
+   "count": 13
   },
   {
    "id": "nonconvex-qp",
@@ -88449,6 +88449,703 @@
     "generator": "library/convex-qp/parabolic-boundary-control-2d/generator.py",
     "bundle": "library/convex-qp/parabolic-boundary-control-2d/parabolic-boundary-control-2d.zip",
     "patterns": "library/convex-qp/parabolic-boundary-control-2d/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "pde-augmented-system-qp",
+   "version": "14d70c4897df",
+   "title": "Minimum energy flow on a three-dimensional Laplace grid",
+   "summary": "Choose a directional value $x_{c}+d_{c}$ for each link $c\\in C$ joining neighboring grid nodes or connecting a boundary node to the exterior. The objective minimizes the sum of squared deviations from one on links between nodes. Each link value satisfies $x_{c}+d_{c}\\ge\\ell_{c}$, and the signed sum of incident values equals $b_{i,j,k}=1$ at every node $(i,j,k)\\in R$.",
+   "problem": "This convex quadratic program uses one continuous variable per grid column. A two-node column contributes its directional value positively at its start and negatively at its end. An exterior column contributes only to its adjacent face node and carries no objective cost. Centering each two-node value at one turns its squared deviation into a pure quadratic term and shifts the corresponding lower bound and node balances.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "0.5 * sum_{c in C} d[c] * x[c]^2",
+     "latex": "\\frac{1}{2}\\sum_{c \\in C} d_{c} x_{c}^{2}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "c"
+      ],
+      "type": "continuous",
+      "description": "For each column c in C, x[c] is the directional value minus d[c]. Its lower bound is L[c] - d[c], and it has no finite upper bound. The reported directional value is x[c] + d[c].",
+      "symbol": "x_{c}",
+      "domain": "x_{c} \\in \\mathbb{R},\\quad x_{c} \\ge \\ell_{c} - d_{c}",
+      "forall": "c \\in C"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "balance",
+      "indices": [
+       "i",
+       "j",
+       "k"
+      ],
+      "expression": "sum_{c in C} A[r,c] * x[c] = b[r] - sum_{c in C} A[r,c] * d[c] for every node r = (i,j,k) in R",
+      "optional": false,
+      "rows": [
+       "\\sum_{c \\in C} a_{i,j,k,c} x_{c} = b_{i,j,k} - \\sum_{c \\in C} a_{i,j,k,c} d_{c}"
+      ],
+      "forall": "(i,j,k) \\in R",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "C",
+      "meaning": "Set of grid column indices",
+      "field": "grid_columns"
+     },
+     {
+      "symbol": "d_{c}",
+      "meaning": "Quadratic weight and coordinate shift for column c",
+      "field": "objective_diagonal"
+     },
+     {
+      "symbol": "\\ell_{c}",
+      "meaning": "Uncentered lower bound for column c",
+      "field": "lower_bounds"
+     },
+     {
+      "symbol": "a_{i,j,k,c}",
+      "meaning": "Signed incidence coefficient of column c at node (i, j, k)",
+      "field": "balance_coefficients"
+     },
+     {
+      "symbol": "b_{i,j,k}",
+      "meaning": "Uncentered balance target at node (i, j, k)",
+      "field": "balance_rhs"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Set of grid node coordinate triples",
+      "field": "grid_nodes"
+     }
+    ],
+    "data": "1. 1. Use nx, ny and nz as the node counts along the three axes. Each is an integer from 4 through 160 and defaults to 20. The node set R contains all nx * ny * nz triples with coordinates from 1 through the corresponding axis count. Enumerate them with i varying fastest, then j, then k. All model data are deterministic for these dimensions and independent of the seed. 2. 2. Build the two-node columns in four blocks, visiting starting nodes in node order within each block. First, at every node with all three coordinates below their maxima, add one column in each of the positive x, y and z directions, in that order. Then process the faces at maximum x, maximum y and maximum z, in that order. At nodes with exactly that one coordinate at its maximum, add columns in the two tangential directions in axis order. Each column ends one grid step from its start. With p = nx - 1, q = ny - 1 and t = nz - 1, these blocks contain 3*p*q*t + 2*(q*t + p*t + p*q) columns in total. 3. 3. Append the exterior columns, processing faces normal to x, then y, then z. For each pair of tangential coordinates over their full inclusive ranges, in node order, visit the low face and then the high face. On each face add two distinct columns, one for each tangential direction in axis order, both incident to the same face node. Label their normal coordinate 0 on the low face and one above the axis maximum on the high face. Keep all face contributions at edges and corners. This adds 4*(ny*nz + nx*nz + nx*ny) columns. Let C index all columns from zero in construction order. 4. 4. Set A[r,c] to +1 at the start and -1 at the end of each two-node column. For an exterior column, set A[r,c] to +1 at its sole incident node on either face. All other entries are zero. Set the uncentered balance target b[r] to one at every node. 5. 5. Set the quadratic weight and coordinate shift d[c] to one for every two-node column and zero for every exterior column. Set the uncentered lower bound L[c] to one in the three maximum-face two-node blocks and zero elsewhere. Subtracting d[c] gives a model lower bound of -1 in the first block and zero in every other block. At the default dimensions there are 22,743 two-node columns, 4,800 exterior columns and 8,000 node balances.",
+    "data_rules": [
+     {
+      "field": "nx, ny, nz",
+      "rule": "Convert the profile values nx, ny and nz to integers and return them as the numbers of grid nodes along the x, y and z axes, respectively.",
+      "basis": "parameter",
+      "evidence": "Each field takes its value directly from the profile parameter of the same name."
+     },
+     {
+      "field": "grid_nodes",
+      "rule": "List every one-based coordinate triple [i,j,k] with 1 \u2264 i \u2264 nx, 1 \u2264 j \u2264 ny and 1 \u2264 k \u2264 nz. Visit k in increasing order, then j, then i, so i varies fastest. The zero-based row index is r = (k\u22121)nx\u00b7ny + (j\u22121)nx + i\u22121.",
+      "basis": "source",
+      "evidence": "The AUG3D SIF file defines the node order. \"DO K         1                        NZ\n DO J         1                        NY\n DO I         1                        NX\n\n XE V(I,J,K)\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF"
+     },
+     {
+      "field": "balance_rhs",
+      "rule": "Assign 1 to every node in grid_nodes before constructing any columns. This is the required balance in the original coordinates and remains fixed during witness construction.",
+      "basis": "source",
+      "evidence": "The AUG3DQP SIF file supplies the common constant for the node equalities. \"CONSTANTS\n\n X  AUG3DQP   'DEFAULT' 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+     },
+     {
+      "field": "grid_columns",
+      "rule": "Store each column as [direction,i,j,k]. Its zero-based index is its position in the list. First visit all starts with 1 \u2264 i < nx, 1 \u2264 j < ny and 1 \u2264 k < nz, appending X, Y and Z at each start. Next visit i = nx and append Y and Z, then j = ny and append X and Z, then k = nz and append X and Y. In each of these three blocks, the other two coordinates range from 1 to one below their respective maxima. Each column in these first four blocks joins its start to the next node in its direction. Finally, visit the exterior x faces, then the exterior y faces, then the exterior z faces. For each pair of tangential coordinates, include both endpoints of each coordinate range. Append the two low-face columns before the two high-face columns. Their directions are Y then Z on the x faces, X then Z on the y faces, and X then Y on the z faces. Use 0 for the exterior normal coordinate on the low side and nx + 1, ny + 1 or nz + 1 on the corresponding high side. In every block, traverse the varying coordinates in increasing order, with k outermost, then j, then i. Each incident face contributes its own pair of exterior columns at an edge or corner.",
+      "basis": "source",
+      "evidence": "The generator uses zero-based list indices. The AUG3DQP SIF file gives the traversal and direction order for all four two-node blocks and all three exterior blocks. \"* constraints : central constraints\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,K)  V(I,J,K)  1.0            V(I+,J,K) -1.0\n X  Y(I,J,K)  V(I,J,K)  1.0            V(I,J+,K) -1.0\n X  Z(I,J,K)  V(I,J,K)  1.0            V(I,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO J         1                        Y-\n IA J+        J         1\n\n X  Y(NX,J,K) V(NX,J,K) 1.0            V(NX,J+,K) -1.0\n X  Z(NX,J,K) V(NX,J,K) 1.0            V(NX,J,K+) -1.0\n\n ND\n\n DO K         1                        Z-\n IA K+        K         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,NY,K) V(I,NY,K) 1.0            V(I+,NY,K) -1.0\n X  Z(I,NY,K) V(I,NY,K) 1.0            V(I,NY,K+) -1.0\n\n ND\n\n DO J         1                        Y-\n IA J+        J         1\n\n DO I         1                        X-\n IA I+        I         1\n\n X  X(I,J,NZ) V(I,J,NZ) 1.0            V(I+,J,NZ) -1.0\n X  Y(I,J,NZ) V(I,J,NZ) 1.0            V(I,J+,NZ) -1.0\n\n ND\n\n*  edge constraints\n\n DO K         1                        NZ\n DO J         1                        NY\n\n X  Y(0,J,K)  V(1,J,K)  1.0\n X  Z(0,J,K)  V(1,J,K)  1.0\n X  Y(X+,J,K) V(NX,J,K) 1.0\n X  Z(X+,J,K) V(NX,J,K) 1.0\n\n ND\n\n DO K         1                        NZ\n DO I         1                        NX\n\n X  X(I,0,K)  V(I,1,K)  1.0\n X  Z(I,0,K)  V(I,1,K)  1.0\n X  X(I,Y+,K) V(I,NY,K) 1.0\n X  Z(I,Y+,K) V(I,NY,K) 1.0\n\n ND\n\n DO J         1                        NY\n DO I         1                        NX\n\n X  X(I,J,0)  V(I,J,1)  1.0\n X  Y(I,J,0)  V(I,J,1)  1.0\n X  X(I,J,Z+) V(I,J,NZ) 1.0\n X  Y(I,J,Z+) V(I,J,NZ) 1.0\n\n ND\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+     },
+     {
+      "field": "balance_coefficients",
+      "rule": "Start with an empty list for each node. For each two-node column c starting at row r, append [c,1] to row r and [c,\u22121] to row r+s, where s is 1 for X, nx for Y and nx\u00b7ny for Z. For each exterior column c, append only [c,1] to the row of its adjacent face node. Entries remain in column insertion order.",
+      "basis": "source",
+      "evidence": "The AUG3DQP SIF file gives both endpoint signs and the single positive exterior incidence. \"X  X(I,J,NZ) V(I,J,NZ) 1.0            V(I+,J,NZ) -1.0\n X  Y(I,J,NZ) V(I,J,NZ) 1.0            V(I,J+,NZ) -1.0\n\n ND\n\n*  edge constraints\n\n DO K         1                        NZ\n DO J         1                        NY\n\n X  Y(0,J,K)  V(1,J,K)  1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+     },
+     {
+      "field": "lower_bounds",
+      "rule": "In column order, assign lower bound 0 to each two-node column whose start lies below all three coordinate maxima. Assign 1 to each tangential two-node column whose start lies on exactly one maximum face. Assign 0 to every exterior column, including those attached to a maximum face. These bounds apply in the original coordinates.",
+      "basis": "source",
+      "evidence": "The problem statement gives the nonnegative lower bound. The AUG3DQP SIF file raises it to 1 for the listed tangential columns. \"XL AUG3DQP   Y(NX,J,K) 1.0\n XL AUG3DQP   Z(NX,J,K) 1.0\n\n ND\n\n DO K         1                        Z-\n DO I         1                        X-\n\n XL AUG3DQP   X(I,NY,K) 1.0\n XL AUG3DQP   Z(I,NY,K) 1.0\n\n ND\n\n DO J         1                        Y-\n DO I         1                        X-\n\n XL AUG3DQP   X(I,J,NZ) 1.0\n XL AUG3DQP   Y(I,J,NZ) 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+     },
+     {
+      "field": "objective_diagonal",
+      "rule": "Count the two-node columns immediately before appending the exterior columns. Once all columns exist, assign weight 1 to that initial block and weight 0 to every exterior column. The unit weights cover X, Y and Z at starts below all coordinate maxima and the two tangential directions at starts on exactly one maximum face.",
+      "basis": "source",
+      "evidence": "The AUG3D SIF file assigns square objective groups to the corresponding directions. \"XT OX(I,J,K) SQUARE\n XT OY(I,J,K) SQUARE\n XT OZ(I,J,K) SQUARE\n\n ND\n\n DO K         1                        Z-\n DO J         1                        Y-\n\n XT OY(M,J,K) SQUARE\n XT OZ(M,J,K) SQUARE\n\n ND\n\n DO K         1                        Z-\n DO I         1                        X-\n\n XT OX(I,N,K) SQUARE\n XT OZ(I,N,K) SQUARE\n\n ND\n\n DO J         1                        Y-\n DO I         1                        X-\n\n XT OX(I,J,P) SQUARE\n XT OY(I,J,P) SQUARE\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Build an integer numerator t[c] as each column is appended. For a two-node column starting below all coordinate maxima, use its starting coordinate along its direction: i for X, j for Y or k for Z. For a two-node column on a maximum face, use 3. Before appending each pair of exterior columns at row r, compute R = 3\u00b7balance_rhs[r] \u2212 \u03a3 sign\u00b7t[c] over the entries already in balance_coefficients[r]. Give the first tangential column numerator R, reset R to 0 and give the second column numerator 0. At an edge or corner, each later face calculation includes all earlier contributions to that row. The resulting original-coordinate values t[c]/3 satisfy the prescribed balances and lower bounds. After constructing objective_diagonal, return each centered value (t[c] \u2212 3\u00b7objective_diagonal[c])/3 under the key formed by x_ followed by the decimal column index. The construction uses no draws, rejection, clipping or fallback.",
+      "basis": "assumed",
+      "evidence": "The problem statement and the SIF files specify the model. The coordinate numerators, denominator 3 and allocation of the full residual to the first exterior column are deterministic choices for constructing a feasible point."
+     },
+     {
+      "field": "objective_group_constant",
+      "rule": "Return one target value of 1 per square objective group, in the order of the initial two-node columns. The list ends at the last two-node column.",
+      "basis": "source",
+      "evidence": "The AUG3DQP SIF file sets the common group constant. \"CONSTANTS\n\n X  AUG3DQP   'DEFAULT' 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+     }
+    ],
+    "sources": [
+     "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF",
+     "https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF",
+     "https://qplib.zib.de/QPLIB_8495.html",
+     "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "nx",
+     "description": "Number of grid nodes along the x axis, indexed by i."
+    },
+    {
+     "name": "ny",
+     "description": "Number of grid nodes along the y axis, indexed by j."
+    },
+    {
+     "name": "nz",
+     "description": "Number of grid nodes along the z axis, indexed by k."
+    },
+    {
+     "name": "grid_nodes",
+     "description": "grid_nodes[r] is the one-based lattice position [i,j,k] of node r, with i varying fastest, then j, then k."
+    },
+    {
+     "name": "grid_columns",
+     "description": "grid_columns[c] is [direction,i,j,k] in SIF column order. The lattice position is the start of a two-node column or the position just outside a face for an exterior column."
+    },
+    {
+     "name": "balance_coefficients",
+     "description": "balance_coefficients[r] lists [c,sign] for node r and zero-based column c. Signs are dimensionless, positive at a start or exterior incidence and negative at an endpoint."
+    },
+    {
+     "name": "balance_rhs",
+     "description": "balance_rhs[r] is the required net directional balance at node r in model units, before centering."
+    },
+    {
+     "name": "objective_diagonal",
+     "description": "objective_diagonal[c] is the dimensionless quadratic weight of column c, one for a two-node column and zero for an exterior column."
+    },
+    {
+     "name": "objective_group_constant",
+     "description": "objective_group_constant[c] is the target in model units for square group c, in the order of the initial two-node columns."
+    },
+    {
+     "name": "lower_bounds",
+     "description": "lower_bounds[c] is the minimum directional value of column c in model units, before centering."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "directional_values",
+     "description": "directional_values[c] is the continuous nonnegative value in model units at grid_columns[c], in the original SIF coordinates."
+    }
+   ],
+   "checker": true,
+   "problem_class": "networks",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The box dimensions fix the grid, its directional links and the exterior columns on each face, so every seed gives the same model at a given size. Each node has a balance target of one, and the quadratic objective gives unit weight to links between neighboring nodes and zero weight to exterior columns."
+   },
+   "reference": {
+    "citation": "Gould (1994)",
+    "authors": [
+     "Gould"
+    ],
+    "year": 1994,
+    "title": "AUG3DQP",
+    "venue": "",
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF"
+   },
+   "definition": {
+    "title": "AUG3DQP",
+    "authors": [
+     "Nick Gould"
+    ],
+    "year": 1994,
+    "relation": "submitter",
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF",
+    "citation": "Gould (1994)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "nx",
+     "role": "size",
+     "type": "integer",
+     "default": 22,
+     "minimum": 4,
+     "maximum": 160,
+     "description": "Number of nodes along the x axis.",
+     "adjustable": true
+    },
+    {
+     "name": "ny",
+     "role": "size",
+     "type": "integer",
+     "default": 20,
+     "minimum": 4,
+     "maximum": 160,
+     "description": "Number of nodes along the y axis.",
+     "adjustable": true
+    },
+    {
+     "name": "nz",
+     "role": "size",
+     "type": "integer",
+     "default": 18,
+     "minimum": 4,
+     "maximum": 160,
+     "description": "Number of nodes along the z axis.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "nx",
+     "ny",
+     "nz"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "nx": 4,
+       "ny": 4,
+       "nz": 4
+      },
+      "variables": 327,
+      "constraints": 64,
+      "nonzeros": 462,
+      "pattern": true,
+      "quadratic_nonzeros": 135
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "nx": 6,
+       "ny": 5,
+       "nz": 4
+      },
+      "variables": 570,
+      "constraints": 120,
+      "nonzeros": 844,
+      "pattern": true,
+      "quadratic_nonzeros": 274
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "nx": 11,
+       "ny": 10,
+       "nz": 9
+      },
+      "variables": 3840,
+      "constraints": 990,
+      "nonzeros": 6484,
+      "pattern": true,
+      "quadratic_nonzeros": 2644
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "nx": 16,
+       "ny": 15,
+       "nz": 14
+      },
+      "variables": 12060,
+      "constraints": 3360,
+      "nonzeros": 21424,
+      "pattern": true,
+      "quadratic_nonzeros": 9364
+     },
+     {
+      "factor": 1,
+      "set": {
+       "nx": 22,
+       "ny": 20,
+       "nz": 18
+      },
+      "variables": 27291,
+      "constraints": 7920,
+      "nonzeros": 49798,
+      "pattern": true,
+      "quadratic_nonzeros": 22507
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "nx": 33,
+       "ny": 30,
+       "nz": 27
+      },
+      "variables": 88176,
+      "constraints": 26730,
+      "nonzeros": 165588,
+      "pattern": true,
+      "quadratic_nonzeros": 77412
+     },
+     {
+      "factor": 2,
+      "set": {
+       "nx": 44,
+       "ny": 40,
+       "nz": 36
+      },
+      "variables": 204315,
+      "constraints": 63360,
+      "nonzeros": 389494,
+      "pattern": true,
+      "quadratic_nonzeros": 185179
+     },
+     {
+      "factor": 3,
+      "set": {
+       "nx": 66,
+       "ny": 60,
+       "nz": 54
+      },
+      "variables": 673635,
+      "constraints": 213840,
+      "nonzeros": 1304438,
+      "pattern": true,
+      "quadratic_nonzeros": 630579
+     },
+     {
+      "factor": 4,
+      "set": {
+       "nx": 88,
+       "ny": 80,
+       "nz": 72
+      },
+      "variables": 1577811,
+      "constraints": 506880,
+      "nonzeros": 3079077,
+      "pattern": true,
+      "quadratic_nonzeros": 1501267
+     },
+     {
+      "factor": 6,
+      "set": {
+       "nx": 132,
+       "ny": 120,
+       "nz": 108
+      },
+      "variables": 5260971,
+      "constraints": 1710720,
+      "nonzeros": 10362816,
+      "pattern": true,
+      "quadratic_nonzeros": 5088747
+     }
+    ],
+    "formula": {
+     "variables": "3*nx*ny*nz + 3*(nx*ny + nx*nz + ny*nz) - (nx + ny + nz) + 3",
+     "constraints": "nx*ny*nz",
+     "nonzeros": "6*nx*ny*nz + 2*(nx*ny + nx*nz + ny*nz) - 2*(nx + ny + nz) + 6",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 3.0
+                  },
+                  {
+                   "var": "nx"
+                  }
+                 ]
+                },
+                {
+                 "var": "ny"
+                }
+               ]
+              },
+              {
+               "var": "nz"
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 3.0
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "var": "nx"
+                    },
+                    {
+                     "var": "ny"
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "var": "nx"
+                    },
+                    {
+                     "var": "nz"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "var": "ny"
+                  },
+                  {
+                   "var": "nz"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "nx"
+              },
+              {
+               "var": "ny"
+              }
+             ]
+            },
+            {
+             "var": "nz"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 3.0
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "nx"
+          },
+          {
+           "var": "ny"
+          }
+         ]
+        },
+        {
+         "var": "nz"
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 6.0
+                  },
+                  {
+                   "var": "nx"
+                  }
+                 ]
+                },
+                {
+                 "var": "ny"
+                }
+               ]
+              },
+              {
+               "var": "nz"
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 2.0
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "var": "nx"
+                    },
+                    {
+                     "var": "ny"
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "var": "nx"
+                    },
+                    {
+                     "var": "nz"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "var": "ny"
+                  },
+                  {
+                   "var": "nz"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "nx"
+                },
+                {
+                 "var": "ny"
+                }
+               ]
+              },
+              {
+               "var": "nz"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 6.0
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0013
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 27291,
+    "constraints": 7920,
+    "median_seconds": 0.84,
+    "seconds": [
+     0.84,
+     0.84,
+     0.82
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 27543,
+     "constraints": 8000,
+     "nonzeros": 50286,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 22743
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "14d70c4897df5c887cedba80afdc79e99788b38498140a7cc7d3bc8ab3a7636c",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/convex-qp/pde-augmented-system-qp/generator.py",
+    "bundle": "library/convex-qp/pde-augmented-system-qp/pde-augmented-system-qp.zip",
+    "patterns": "library/convex-qp/pde-augmented-system-qp/patterns.json"
    }
   },
   {

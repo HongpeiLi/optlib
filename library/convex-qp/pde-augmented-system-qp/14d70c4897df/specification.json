@@ -1,0 +1,106 @@
+{
+  "ready": true,
+  "family": "Convex continuous quadratic program with diagonal Hessian and grid-node balance equalities",
+  "title": "AUG3DQP: expanded-system QP from a 3-D Laplace discretization",
+  "formulation_summary": "Let u denote directional values in SIF coordinates, A their signed node-incidence matrix, b the node targets, and d the zero-one objective diagonal. Model x = u − d. This gives the requested pure quadratic objective while preserving the SIF balance targets and lower bounds through the same change of coordinates. At 20 × 20 × 20 the construction gives 8,000 equalities, 22,743 two-node columns, 4,800 exterior columns and 50,286 incidence nonzeros. The dimensions determine the entire instance.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "c"
+      ],
+      "type": "continuous",
+      "description": "One centered directional value for each zero-based position c in grid_columns, with lower bound lower_bounds[c] − d[c] and no finite upper bound. The sole solution field is directional_values, a list in grid-column order giving u[c] = x[c] + d[c] in model units. The inverse map assigns x_c = directional_values[c] − d[c] for every column."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "0.5 Σ_c d[c] x[c]². Its value equals 0.5 Σ_{c:d[c]=1} (u[c] − 1)², including the SIF group constants."
+  },
+  "constraints": [
+    {
+      "name": "balance",
+      "indices": [
+        "i",
+        "j",
+        "k"
+      ],
+      "expression": "For every grid node r = (i,j,k), Σ_c A[r,c] x[c] = b[r] − Σ_c A[r,c] d[c], summing over its incident columns. Equivalently, in solution coordinates, outgoing two-node values minus incoming two-node values plus incident exterior values equal 1.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "nx": "Number of grid nodes along the x axis.",
+    "ny": "Number of grid nodes along the y axis.",
+    "nz": "Number of grid nodes along the z axis.",
+    "grid_nodes": "One-based integer triples [i,j,k] in balance-row order, with i varying fastest.",
+    "grid_columns": "Ordered identifiers [direction,i,j,k] in SIF variable order. The direction is X, Y or Z. Coordinates identify the starting node of a two-node column or the exterior position adjacent to a face node.",
+    "balance_coefficients": "Dimensionless sparse matrix A in grid_nodes order. Each row lists [c,coefficient] pairs with zero-based grid-column positions.",
+    "balance_rhs": "Required balance b in model units for each grid node in row order, before centering.",
+    "objective_diagonal": "Dimensionless d[c] in grid-column order. A value of 1 identifies a square objective group and 0 identifies an exterior column.",
+    "objective_group_constant": "Constant in model units subtracted from u in each square, ordered by the two-node columns. These columns occupy the initial block of grid_columns.",
+    "lower_bounds": "Lower bounds on u in model units, one per grid column in order, before centering.",
+    "feasibility_witness": "Flat mapping from every model variable name x_c, with c replaced by its integer position, to the centered value of the deterministic feasible construction."
+  },
+  "parameter_schema": [
+    {
+      "name": "nx",
+      "type": "integer",
+      "default": 20,
+      "minimum": 4,
+      "maximum": 160,
+      "role": "size",
+      "description": "Number of nodes along the x axis."
+    },
+    {
+      "name": "ny",
+      "type": "integer",
+      "default": 20,
+      "minimum": 4,
+      "maximum": 160,
+      "role": "size",
+      "description": "Number of nodes along the y axis."
+    },
+    {
+      "name": "nz",
+      "type": "integer",
+      "default": 20,
+      "minimum": 4,
+      "maximum": 160,
+      "role": "size",
+      "description": "Number of nodes along the z axis."
+    }
+  ],
+  "data_recipe": [
+    "1. Take the three grid dimensions directly from the profile. [parameter: nx, ny, nz]",
+    "2. Enumerate every node in the inclusive box from (1,1,1) to (nx,ny,nz), with k outermost, then j, then i. [source: \"DO K         1                        NZ\\n DO J         1                        NY\\n DO I         1                        NX\\n\\n XE V(I,J,K)\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF]",
+    "3. Generate the two-node columns in four blocks. First visit nodes with all coordinates below their maxima and emit X,Y,Z. Next visit nodes with exactly one high coordinate, in face order x,y,z, and emit Y,Z on high x, X,Z on high y, and X,Y on high z. Within each block retain node order. Each column has +1 at its start and −1 one step forward in its named direction. This exhausts the two-node columns, including those ending at intersections of high faces. [source: \"X  X(I,J,K)  V(I,J,K)  1.0            V(I+,J,K) -1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF]",
+    "4. Append exterior columns in normal-axis order x,y,z. For each tangential coordinate pair in node order, include both tangential directions on the low face, then both on the high face, in the direction orders of step 3. Use the full inclusive tangential ranges. Replace the normal coordinate by 0 or its maximum plus 1 in the identifier. Put a single +1 at the adjacent node on either face. Retain distinct columns incident at the same edge or corner node. [source: \"X  Y(0,J,K)  V(1,J,K)  1.0\\n X  Z(0,J,K)  V(1,J,K)  1.0\\n X  Y(X+,J,K) V(NX,J,K) 1.0\\n X  Z(X+,J,K) V(NX,J,K) 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF]",
+    "5. Assemble the sparse balance coefficients from these incidences. Set every balance_rhs and every objective_group_constant to 1. [source: \"X  AUG3DQP   'DEFAULT' 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF]",
+    "6. Set objective_diagonal to 1 throughout the four two-node blocks assigned square groups and 0 throughout the exterior blocks. Each square has the factor one half. [source: \"XT OX(I,J,K) SQUARE\\n XT OY(I,J,K) SQUARE\\n XT OZ(I,J,K) SQUARE\" and \"5.0D-1 * ALPHA * ALPHA\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF]",
+    "7. Set lower_bounds to 1 on the three high-face two-node blocks and 0 everywhere else, including every exterior column. [source: \"XL AUG3DQP   Y(NX,J,K) 1.0\" and \"XL AUG3DQP   Z(I,NY,K) 1.0\" and \"XL AUG3DQP   Y(I,J,NZ) 1.0\" https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF]",
+    "8. Construct the witness in u coordinates. In the first two-node block assign i/3, j/3 and k/3 to X, Y and Z respectively. Assign 1 throughout the three high-face two-node blocks. With exterior values initially zero, compute each node's residual 1 − (Au)[r]. Nodes below all three maxima have residual zero because each direction contributes 1/3. At a node with exactly one high coordinate, the incoming normal value is at least 1 and the net outgoing tangential contribution is at most 2. At nodes with multiple high coordinates there are no outgoing two-node columns. Thus every high-face residual is nonnegative. Assign it to the first incident exterior column at that node, leaving the others zero. Store x = u − d. [assumed: this deterministic certificate works for every declared dimension and changes no problem datum]"
+  ],
+  "boundary_conditions": [
+    "All six faces have one-node exterior columns with positive incidence. Summing the node equalities cancels every two-node contribution and gives Σ_exterior u[c] = nx·ny·nz.",
+    "Only generated tangential two-node columns starting on a high face have lower bound 1 in SIF coordinates. In centered coordinates their lower bound is 0, the other two-node lower bounds are −1, and exterior lower bounds are 0.",
+    "The grid is spatial. There are no initial states, final states or decision indicators."
+  ],
+  "assumptions": {
+    "source_supported": "The AUG3DQP variable loops, equality groups, default constant, square groups and explicit face bounds determine the formulation. QPLIB independently reports the reference dimensions, convexity, diagonal square count and Jacobian nonzero count.",
+    "user_specified": "The problem definition fixes all data from the dimensions and requires nonnegative directional_values. Its explicit determinism rule takes precedence over the conflicting request for distinct models at fixed dimensions across seeds.",
+    "synthetic_data": "None. Every supported seed yields identical data for a given dimension triple.",
+    "inferred_model": "Centering is the exact coordinate transformation in the problem definition. The parameter ranges and witness construction are engineering choices. The minimum of four nodes per axis makes the witness valid on rectangular grids."
+  },
+  "evidence_links": [
+    "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF",
+    "https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF",
+    "https://qplib.zib.de/QPLIB_8495.html",
+    "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+  ],
+  "limitations": [
+    "Seed uniqueness at fixed dimensions is incompatible with the deterministic generation rules. Distinct dimension triples provide instance variation.",
+    "QPLIB reports 22,743 singly bounded variables. The supplied problem definition gives all 27,543 directional values a finite lower bound. The specification follows that explicit domain, so the published solution-point objective is not a verified reference value for this domain.",
+    "The defaults reproduce the reference grid dimensions. Solver runtime at those defaults has not been measured."
+  ]
+}

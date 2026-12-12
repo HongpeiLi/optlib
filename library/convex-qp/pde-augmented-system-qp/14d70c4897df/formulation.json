@@ -1,0 +1,88 @@
+{
+  "generator_sha256": "14d70c4897df5c887cedba80afdc79e99788b38498140a7cc7d3bc8ab3a7636c",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:18:26+00:00",
+  "title": "Minimum energy flow on a three-dimensional Laplace grid",
+  "summary": "Choose a directional value $x_{c}+d_{c}$ for each link $c\\in C$ joining neighboring grid nodes or connecting a boundary node to the exterior. The objective minimizes the sum of squared deviations from one on links between nodes. Each link value satisfies $x_{c}+d_{c}\\ge\\ell_{c}$, and the signed sum of incident values equals $b_{i,j,k}=1$ at every node $(i,j,k)\\in R$.",
+  "formulation_summary": "This convex quadratic program uses one continuous variable per grid column. A two-node column contributes its directional value positively at its start and negatively at its end. An exterior column contributes only to its adjacent face node and carries no objective cost. Centering each two-node value at one turns its squared deviation into a pure quadratic term and shifts the corresponding lower bound and node balances.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "0.5 * sum_{c in C} d[c] * x[c]^2"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "c"
+      ],
+      "type": "continuous",
+      "description": "For each column c in C, x[c] is the directional value minus d[c]. Its lower bound is L[c] - d[c], and it has no finite upper bound. The reported directional value is x[c] + d[c]."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "balance",
+      "indices": [
+        "i",
+        "j",
+        "k"
+      ],
+      "expression": "sum_{c in C} A[r,c] * x[c] = b[r] - sum_{c in C} A[r,c] * d[c] for every node r = (i,j,k) in R",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Use nx, ny and nz as the node counts along the three axes. Each is an integer from 4 through 160 and defaults to 20. The node set R contains all nx * ny * nz triples with coordinates from 1 through the corresponding axis count. Enumerate them with i varying fastest, then j, then k. All model data are deterministic for these dimensions and independent of the seed. 2. 2. Build the two-node columns in four blocks, visiting starting nodes in node order within each block. First, at every node with all three coordinates below their maxima, add one column in each of the positive x, y and z directions, in that order. Then process the faces at maximum x, maximum y and maximum z, in that order. At nodes with exactly that one coordinate at its maximum, add columns in the two tangential directions in axis order. Each column ends one grid step from its start. With p = nx - 1, q = ny - 1 and t = nz - 1, these blocks contain 3*p*q*t + 2*(q*t + p*t + p*q) columns in total. 3. 3. Append the exterior columns, processing faces normal to x, then y, then z. For each pair of tangential coordinates over their full inclusive ranges, in node order, visit the low face and then the high face. On each face add two distinct columns, one for each tangential direction in axis order, both incident to the same face node. Label their normal coordinate 0 on the low face and one above the axis maximum on the high face. Keep all face contributions at edges and corners. This adds 4*(ny*nz + nx*nz + nx*ny) columns. Let C index all columns from zero in construction order. 4. 4. Set A[r,c] to +1 at the start and -1 at the end of each two-node column. For an exterior column, set A[r,c] to +1 at its sole incident node on either face. All other entries are zero. Set the uncentered balance target b[r] to one at every node. 5. 5. Set the quadratic weight and coordinate shift d[c] to one for every two-node column and zero for every exterior column. Set the uncentered lower bound L[c] to one in the three maximum-face two-node blocks and zero elsewhere. Subtracting d[c] gives a model lower bound of -1 in the first block and zero in every other block. At the default dimensions there are 22,743 two-node columns, 4,800 exterior columns and 8,000 node balances.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{1}{2}\\sum_{c \\in C} d_{c} x_{c}^{2}",
+    "variables": {
+      "x": {
+        "symbol": "x_{c}",
+        "domain": "x_{c} \\in \\mathbb{R},\\quad x_{c} \\ge \\ell_{c} - d_{c}",
+        "forall": "c \\in C"
+      }
+    },
+    "constraints": {
+      "balance": {
+        "rows": [
+          "\\sum_{c \\in C} a_{i,j,k,c} x_{c} = b_{i,j,k} - \\sum_{c \\in C} a_{i,j,k,c} d_{c}"
+        ],
+        "forall": "(i,j,k) \\in R",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "C",
+        "meaning": "Set of grid column indices",
+        "field": "grid_columns"
+      },
+      {
+        "symbol": "d_{c}",
+        "meaning": "Quadratic weight and coordinate shift for column c",
+        "field": "objective_diagonal"
+      },
+      {
+        "symbol": "\\ell_{c}",
+        "meaning": "Uncentered lower bound for column c",
+        "field": "lower_bounds"
+      },
+      {
+        "symbol": "a_{i,j,k,c}",
+        "meaning": "Signed incidence coefficient of column c at node (i, j, k)",
+        "field": "balance_coefficients"
+      },
+      {
+        "symbol": "b_{i,j,k}",
+        "meaning": "Uncentered balance target at node (i, j, k)",
+        "field": "balance_rhs"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Set of grid node coordinate triples",
+        "field": "grid_nodes"
+      }
+    ]
+  }
+}

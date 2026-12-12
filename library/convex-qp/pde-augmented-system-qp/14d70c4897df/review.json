@@ -1,0 +1,90 @@
+{
+  "semantic_checks": [
+    "The map u = x + d preserves feasibility in both directions. It converts every modeled equality to Au = 1 and every variable bound to the required lower bound on u.",
+    "The objective minimizes exactly one half of the sum of (u[c] − 1)² over two-node columns. Its diagonal Hessian is positive semidefinite, and exterior columns contribute zero.",
+    "Summing all node equalities cancels each two-node value once with each sign. The sum of exterior values therefore equals nx·ny·nz.",
+    "All decisions are continuous. The grid has spatial boundary conditions on six faces and no temporal initial or final conditions. The formulation requires no indicators, capacities or big-M bounds."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "One equality with uncentered target 1 at every grid node, including edges and corners.",
+      "executable_code": "L0024–L0027 iterate k, j, i. L0032 returns `(k - 1) * nx * ny + (j - 1) * nx + i - 1`. L0041–L0044 use `full = [range(1, n + 1) for n in sizes]` and `rhs = [1] * len(nodes)`. L0103–L0108 use `target = data['balance_rhs'][r] - sum(sign * d[c] for c, sign in row)` and `model.addCons(quicksum(terms) == target, name=f'balance_{i}_{j}_{k}')`.",
+      "reason": "The row index matches the node order. Every strictly interior node has outgoing columns, and every boundary node has exterior incidence. Thus `if terms:` retains every equality. Substituting x = u − d gives the required balance."
+    },
+    {
+      "requirement": "Each two-node column contributes +1 at its start and −1 at the immediate forward neighbor in its named direction.",
+      "executable_code": "L0040 sets `strides = [1, nx, nx * ny]`. L0049–L0057 use `for normal in (None, 0, 1, 2):`, `ranges = [range(1, n) for n in sizes]`, `ranges[normal] = [sizes[normal]]` for a face, and `if axis == normal: continue`. L0060–L0061 append `rows[r].append([c, 1])` and `rows[r + strides[axis]].append([c, -1])`.",
+      "reason": "Every emitted direction starts below its own axis maximum, so adding its stride reaches the correct neighbor even on rectangular grids. The face blocks emit Y/Z on high x, X/Z on high y and X/Y on high z."
+    },
+    {
+      "requirement": "Both tangential exterior columns on each low and high face have one positive incidence at the adjacent node.",
+      "executable_code": "L0066–L0075 iterate the three normals and `for face, outside in ((1, 0), (n, n + 1)):`. They compute `r = _row(face_point, nx, ny)` before `exterior[normal] = outside`. L0077–L0083 skip the normal direction and execute `columns.append([direction, *exterior])`, `rows[r].append([c, 1])` and `bounds.append(0)`.",
+      "reason": "The full tangential ranges include edges and corners. Each incident face adds its own two columns, identified outside the box and attached to the correct in-box row."
+    },
+    {
+      "requirement": "High-face tangential two-node values have lower bound 1. Other directional values have lower bound 0. All are continuous with no finite upper bound.",
+      "executable_code": "L0062 uses `bounds.append(int(normal is not None))` in the two-node blocks. L0083 uses `bounds.append(0)` for exterior columns. L0101–L0102 create `model.addVar(name=f'x_{c}', vtype='C', lb=bound - d[c], ub=None)` for every bound.",
+      "reason": "In centered coordinates the lower bounds are −1 for the first two-node block, 0 for all three high-face blocks and 0 for exterior columns. Adding d recovers the specified bounds on u."
+    },
+    {
+      "requirement": "Minimize the specified square groups and return directional values in SIF column order.",
+      "executable_code": "L0065 records `square_count = len(columns)` before exterior columns are appended. L0087 sets `diagonal = [1] * square_count + [0] * (len(columns) - square_count)`. L0093 stores `'objective_group_constant': [1] * square_count`. L0109–L0110 use `objective = 0.5 * quicksum(x[c] * x[c] for c, weight in enumerate(d) if weight)` and `set_nonlinear_objective(model, objective, 'minimize')`. L0115–L0116 add each shift, and L0120–L0121 subtract it.",
+      "reason": "The solution maps are inverses at every column position. Each selected x[c] equals u[c] − 1, so centering accounts for the full group constant."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The governing problem definition makes the dimensions determine every datum. Fixed dimensions therefore produce the same model for every seed, as the specification explicitly requires.",
+    "No synthetic coefficients or additional model assumptions are used. The deterministic feasibility witness is an engineering construction."
+  ],
+  "notes": "At (nx,ny,nz), a two-node column could enter only from a start already on two high faces, which the two-node loops exclude. The six exterior columns supply that corner's entire balance, and L0108 forces their sum to 1. Redistributing that unit among them is permitted by the problem.",
+  "source_alignment": "At 20³, the loop limits give 3·19³ + 6·19² = 22,743 two-node columns and 12·20² = 4,800 exterior columns. This yields 27,543 variables, 8,000 balance rows and 50,286 incidence nonzeros, matching the retrieved QPLIB and SIF excerpts. QPLIB reports 22,743 singly bounded variables. The governing problem definition explicitly requires nonnegativity for every directional value, which L0101 enforces after centering.",
+  "harness_checked_notes": [
+    "This was a static semantic audit. Witness validation, solver execution and QPS roundtrip results were not supplied."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "AUG3DQP minimizes one half of the sum of (u_c − 1)² over the two-node directional columns of a rectangular 3-D grid, subject to unit signed balance at every node, nonnegativity on every column, and a lower bound of 1 on the specified high-face tangential columns.",
+    "checks": [
+      {
+        "requirement": "Generate every grid node in SIF row order and give it a unit balance target.",
+        "executable_code": "L0023–L0032 and L0039–L0044 enumerate every one-based triple with k outermost and i innermost. The row index is (k − 1)nx·ny + (j − 1)nx + i − 1, and every entry of rhs is 1.",
+        "verdict": "Pass. The node order, row indices, and targets agree."
+      },
+      {
+        "requirement": "Generate the specified two-node directional columns with the correct endpoints and signs.",
+        "executable_code": "L0049–L0062 generate X, Y, and Z at each start with all three coordinates below their maxima. Each subsequent pass fixes one coordinate at its maximum, keeps the other two below theirs, and skips the normal direction. Each column contributes +1 at its start and −1 at the row offset by 1, nx, or nx·ny according to its axis. At size 20³ the count is 3·19³ + 6·19² = 22,743.",
+        "verdict": "Pass. The loops reproduce the SIF column families, including their high-face limits."
+      },
+      {
+        "requirement": "Generate two one-node exterior columns at every node of each face.",
+        "executable_code": "L0066–L0085 traverse both faces perpendicular to each axis over the full ranges of the other two coordinates. Each pass places the identifier at normal coordinate 0 or n + 1 and appends one +1 incidence at the adjacent face node for each tangential direction. At size 20³ this gives 4,800 exterior columns, 27,543 total columns, and 2·22,743 + 4,800 = 50,286 balance coefficients.",
+        "verdict": "Pass. Edge and corner nodes receive the distinct exterior columns of every incident face."
+      },
+      {
+        "requirement": "Enforce the original continuous variable bounds and recover the original directional values.",
+        "executable_code": "L0062, L0083, and L0087 assign (bound, d) = (0, 1) to the first two-node family, (1, 1) to high-face tangential columns, and (0, 0) to exterior columns. L0100–L0102 create continuous x with lower bounds −1, 0, and 0 respectively and no finite upper bound. L0114–L0121 implement u = x + d and its inverse.",
+        "verdict": "Pass. In the reported coordinates the three lower bounds are exactly 0, 1, and 0."
+      },
+      {
+        "requirement": "Enforce the full signed balance equation at every node.",
+        "executable_code": "L0103–L0108 iterate over all generated nodes and impose Σ sign·x_c = 1 − Σ sign·d_c using every incidence in the row. Every face node has an exterior incidence, and every strictly interior node has two-node incidences, so the terms guard skips no node. Substituting u = x + d gives Σ sign·u_c = 1 at each node.",
+        "verdict": "Pass. At size 20³ the model imposes all 8,000 required balance equalities."
+      },
+      {
+        "requirement": "Minimize the shifted square groups with unit weights and targets.",
+        "executable_code": "L0065, L0087, and L0093 set d to 1 for the initial two-node columns and 0 for the exterior columns, and set every square-group constant to 1. L0109–L0110 minimize 0.5·Σ x_c² over exactly the indices with d_c = 1. Since x_c = u_c − 1 there, each term is 0.5·(u_c − 1)². Exterior columns contribute zero.",
+        "verdict": "Pass. The objective has the specified value in SIF coordinates. Each product is a direct square of a continuous variable, so no binary cases or product linearizations arise."
+      },
+      {
+        "requirement": "For fixed dimensions, follow the problem definition's deterministic data recipe.",
+        "executable_code": "L0035–L0095 construct the nodes, columns, coefficients, targets, weights, and bounds from nx, ny, and nz. The seed is unused, so seeds 0 and 1 give identical model data at the same dimensions.",
+        "verdict": "Pass under the explicit deterministic rule governing this review. The task's separate request for distinct models across seeds conflicts with that rule at fixed dimensions."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

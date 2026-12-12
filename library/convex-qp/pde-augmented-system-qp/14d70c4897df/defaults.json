@@ -1,0 +1,536 @@
+{
+  "generator_sha256": "14d70c4897df5c887cedba80afdc79e99788b38498140a7cc7d3bc8ab3a7636c",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:21:48+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 27543,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "nx": 20,
+    "nz": 20
+  },
+  "chosen": {
+    "set": {
+      "nx": 22,
+      "nz": 18
+    },
+    "variables": 27291,
+    "constraints": 7920,
+    "median_seconds": 0.84,
+    "seconds": [
+      0.84,
+      0.84,
+      0.82
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 27543,
+          "constraints": 8000,
+          "build_seconds": 0.55,
+          "status": "optimal",
+          "seconds": 0.11306190490722656,
+          "objective": 54228.996388668835,
+          "dual_bound": 54228.996388668835,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 2,
+          "variables": 27543,
+          "constraints": 8000,
+          "build_seconds": 0.55,
+          "status": "optimal",
+          "seconds": 0.1182558536529541,
+          "objective": 54228.996388668835,
+          "dual_bound": 54228.996388668835,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 27543,
+          "constraints": 8000,
+          "build_seconds": 0.55,
+          "status": "optimal",
+          "seconds": 0.1135561466217041,
+          "objective": 54228.996388668835,
+          "dual_bound": 54228.996388668835,
+          "gap": null,
+          "nodes": 22
+        }
+      ],
+      "variables": 27543,
+      "constraints": 8000,
+      "seconds": [
+        0.11,
+        0.12,
+        0.11
+      ],
+      "median_seconds": 0.11,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 4,
+        "ny": 4,
+        "nz": 64
+      },
+      "rationale": "At 4,587 directional variables, this narrow grid tests whether 64 coupled balance layers and interchangeable zero-cost exterior flows can slow the solve at small size.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4587,
+          "constraints": 1024,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.01606607437133789,
+          "objective": 80.94174775836153,
+          "dual_bound": 80.94174775836153,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 4587,
+          "constraints": 1024,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.017081022262573242,
+          "objective": 80.94174775836153,
+          "dual_bound": 80.94174775836153,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 4587,
+          "constraints": 1024,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.024837970733642578,
+          "objective": 80.94174775836153,
+          "dual_bound": 80.94174775836153,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 4587,
+      "constraints": 1024,
+      "seconds": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 36,
+        "ny": 36,
+        "nz": 4
+      },
+      "rationale": "At 20,231 directional variables, this slab couples broad grid planes while placing half the nodes on the two z faces, where pairs of exterior flows have identical balance coefficients and zero cost.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 20231,
+          "constraints": 5184,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.17812085151672363,
+          "objective": 1094.6568364063064,
+          "dual_bound": 1094.6568364063064,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 20231,
+          "constraints": 5184,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.17988181114196777,
+          "objective": 1094.6568364063064,
+          "dual_bound": 1094.6568364063064,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 20231,
+          "constraints": 5184,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 0.17626118659973145,
+          "objective": 1094.6568364063064,
+          "dual_bound": 1094.6568364063064,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 20231,
+      "constraints": 5184,
+      "seconds": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "median_seconds": 0.18,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 13,
+        "ny": 13,
+        "nz": 42
+      },
+      "rationale": "At 25,012 directional variables, this grid combines 42 coupled layers with an 11-by-11 interior in each intermediate layer, where every balance must be met through quadratic-cost links.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 25012,
+          "constraints": 7098,
+          "build_seconds": 0.37,
+          "status": "optimal",
+          "seconds": 0.2864391803741455,
+          "objective": 24218.561953050874,
+          "dual_bound": 24218.561953050874,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 25012,
+          "constraints": 7098,
+          "build_seconds": 0.37,
+          "status": "optimal",
+          "seconds": 0.2838571071624756,
+          "objective": 24218.561953050874,
+          "dual_bound": 24218.561953050874,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 25012,
+          "constraints": 7098,
+          "build_seconds": 0.38,
+          "status": "optimal",
+          "seconds": 0.28710293769836426,
+          "objective": 24218.561953050874,
+          "dual_bound": 24218.561953050874,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 25012,
+      "constraints": 7098,
+      "seconds": [
+        0.29,
+        0.28,
+        0.29
+      ],
+      "median_seconds": 0.29,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 21,
+        "ny": 20,
+        "nz": 19
+      },
+      "rationale": "At 27,480 directional variables, this near-cube retains broad three-dimensional coupling, which can increase fill during sparse factorization, while giving each axis a distinct length.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 27480,
+          "constraints": 7980,
+          "build_seconds": 0.47,
+          "status": "optimal",
+          "seconds": 0.7510309219360352,
+          "objective": 53732.796446109896,
+          "dual_bound": 53732.796446109896,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 27480,
+          "constraints": 7980,
+          "build_seconds": 0.46,
+          "status": "optimal",
+          "seconds": 0.7455441951751709,
+          "objective": 53732.796446109896,
+          "dual_bound": 53732.796446109896,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 27480,
+          "constraints": 7980,
+          "build_seconds": 0.47,
+          "status": "optimal",
+          "seconds": 0.719202995300293,
+          "objective": 53732.796446109896,
+          "dual_bound": 53732.796446109896,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 27480,
+      "constraints": 7980,
+      "seconds": [
+        0.75,
+        0.75,
+        0.72
+      ],
+      "median_seconds": 0.75,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 15,
+        "ny": 14,
+        "nz": 13
+      },
+      "rationale": "At 9,912 directional variables, this tests whether the unequal axis lengths of the slowest measured grid still matter at a smaller size, with 13 by 12 by 11 interior nodes coupled in three dimensions.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9912,
+          "constraints": 2730,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 0.1954488754272461,
+          "objective": 5939.726973453918,
+          "dual_bound": 5939.726973453918,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 9912,
+          "constraints": 2730,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 0.18992304801940918,
+          "objective": 5939.726973453918,
+          "dual_bound": 5939.726973453918,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 9912,
+          "constraints": 2730,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 0.19147706031799316,
+          "objective": 5939.726973453918,
+          "dual_bound": 5939.726973453918,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 9912,
+      "constraints": 2730,
+      "seconds": [
+        0.2,
+        0.19,
+        0.19
+      ],
+      "median_seconds": 0.19,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 13,
+        "ny": 17,
+        "nz": 24
+      },
+      "rationale": "At 18,684 directional variables, 24 coupled layers give the grid a longer flow direction while each intermediate layer retains 11 by 15 interior balances that must be met entirely through quadratic-cost links.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 18684,
+          "constraints": 5304,
+          "build_seconds": 0.35,
+          "status": "optimal",
+          "seconds": 0.47124195098876953,
+          "objective": 20263.3496567834,
+          "dual_bound": 20263.3496567834,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 18684,
+          "constraints": 5304,
+          "build_seconds": 0.35,
+          "status": "optimal",
+          "seconds": 0.4784538745880127,
+          "objective": 20263.3496567834,
+          "dual_bound": 20263.3496567834,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 18684,
+          "constraints": 5304,
+          "build_seconds": 0.37,
+          "status": "optimal",
+          "seconds": 0.4776601791381836,
+          "objective": 20263.3496567834,
+          "dual_bound": 20263.3496567834,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 18684,
+      "constraints": 5304,
+      "seconds": [
+        0.47,
+        0.48,
+        0.48
+      ],
+      "median_seconds": 0.48,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 31,
+        "ny": 23,
+        "nz": 10
+      },
+      "rationale": "At 25,088 directional variables, this slab couples broad 31-by-23 planes across ten layers, testing whether greater depth makes sparse factorization more expensive than in the measured four-layer slab.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 25088,
+          "constraints": 7130,
+          "build_seconds": 0.46,
+          "status": "optimal",
+          "seconds": 0.6504950523376465,
+          "objective": 22919.915637890186,
+          "dual_bound": 22919.915637890186,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 25088,
+          "constraints": 7130,
+          "build_seconds": 0.46,
+          "status": "optimal",
+          "seconds": 0.6468970775604248,
+          "objective": 22919.915637890186,
+          "dual_bound": 22919.915637890186,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 25088,
+          "constraints": 7130,
+          "build_seconds": 0.46,
+          "status": "optimal",
+          "seconds": 0.6499428749084473,
+          "objective": 22919.915637890186,
+          "dual_bound": 22919.915637890186,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 25088,
+      "constraints": 7130,
+      "seconds": [
+        0.65,
+        0.65,
+        0.65
+      ],
+      "median_seconds": 0.65,
+      "solved": 3
+    },
+    {
+      "set": {
+        "nx": 22,
+        "ny": 20,
+        "nz": 18
+      },
+      "rationale": "At 27,291 directional variables, this near-cube retains broad cross-sections in all three directions and tests a slightly larger difference between axis lengths than the measured 21-by-20-by-19 grid.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 27291,
+          "constraints": 7920,
+          "build_seconds": 0.57,
+          "status": "optimal",
+          "seconds": 0.8354959487915039,
+          "objective": 52260.44501072473,
+          "dual_bound": 52260.44501072473,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 27291,
+          "constraints": 7920,
+          "build_seconds": 0.56,
+          "status": "optimal",
+          "seconds": 0.8373219966888428,
+          "objective": 52260.44501072473,
+          "dual_bound": 52260.44501072473,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 27291,
+          "constraints": 7920,
+          "build_seconds": 0.56,
+          "status": "optimal",
+          "seconds": 0.8241579532623291,
+          "objective": 52260.44501072473,
+          "dual_bound": 52260.44501072473,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 27291,
+      "constraints": 7920,
+      "seconds": [
+        0.84,
+        0.84,
+        0.82
+      ],
+      "median_seconds": 0.84,
+      "solved": 3
+    }
+  ]
+}

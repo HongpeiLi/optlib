@@ -1,0 +1,149 @@
+{
+  "research_plan": {
+    "queries": [
+      "AUG3DQP expanded system 3-D Laplace box equality constrained quadratic programming lower bounds",
+      "AUG3DQP CUTEst test instance generation grid dimensions NX NY NZ boundary conditions right hand side"
+    ],
+    "candidate_urls": [
+      "https://qplib.zib.de/QPLIB_8495.html"
+    ],
+    "rationale": "The first query targets the expanded-system formulation and the lower bounds that distinguish AUG3DQP from AUG3D. The second targets documentation of how the grid determines the coefficients, boundary terms and right-hand side. The user-supplied QPLIB page provides an instance-specific reference for checking the reported 27,543 variables and 8,000 equalities. The task describes the benchmark as deterministic, so any seed-dependent variation should be identified as a synthetic extension unless a defining source documents it."
+  },
+  "search_results": [
+    {
+      "query": "AUG3DQP expanded system 3-D Laplace box equality constrained quadratic programming lower bounds",
+      "results": []
+    },
+    {
+      "query": "AUG3DQP CUTEst test instance generation grid dimensions NX NY NZ boundary conditions right hand side",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "AUG3DQP expanded system 3-D Laplace box equality constrained quadratic programming lower bounds",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=AUG3DQP+expanded+system+3-D+Laplace+box+equality+constrained+quadratic+programming+lower+bounds&limit=5&fields=t"
+    },
+    {
+      "query": "AUG3DQP expanded system 3-D Laplace box equality constrained quadratic programming lower bounds",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/AUG3DQP%20expanded%20system%203-D%20Laplace%20box%20equal"
+    },
+    {
+      "query": "AUG3DQP CUTEst test instance generation grid dimensions NX NY NZ boundary conditions right hand side",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=AUG3DQP+CUTEst+test+instance+generation+grid+dimensions+NX+NY+NZ+boundary+conditions+right+hand+side&limit=5&fie"
+    },
+    {
+      "query": "AUG3DQP CUTEst test instance generation grid dimensions NX NY NZ boundary conditions right hand side",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/AUG3DQP%20CUTEst%20test%20instance%20generation%20grid%20"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/AUG3D.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/AUG3D.SIF"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 5,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "AUG3DQP Gould"
+        ],
+        "candidate_urls": [
+          "https://raw.githubusercontent.com/optimizers/maros-meszaros-mirror/master/AUG3DQP.SIF",
+          "https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "AUG3DQP Gould",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "AUG3DQP Gould",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=AUG3DQP+Gould&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+        },
+        {
+          "query": "AUG3DQP Gould",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/AUG3DQP%20Gould/rows/5 (Caused by NewConnectionError(\"HTT"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+        }
+      ],
+      "retrieved": [
+        "https://raw.githubusercontent.com/optimizers/maros-meszaros-mirror/master/AUG3DQP.SIF"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "AUG3DQP Gould"
+        ],
+        "candidate_urls": [
+          "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF",
+          "https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF",
+          "https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "AUG3DQP Gould",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "AUG3DQP Gould",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=AUG3DQP+Gould&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+        },
+        {
+          "query": "AUG3DQP Gould",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/AUG3DQP%20Gould/rows/5 (Caused by NewConnectionError(\"HTT"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/AUG3DQP.SIF"
+        }
+      ],
+      "retrieved": [
+        "https://raw.githubusercontent.com/ralna/SIF/master/AUG3DQP.SIF",
+        "https://raw.githubusercontent.com/ralna/SIF/master/AUG3D.SIF"
+      ]
+    }
+  ]
+}
