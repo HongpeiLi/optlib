@@ -1,0 +1,81 @@
+{
+  "semantic_checks": [
+    "The feasible allocations are exactly the binary matrices with one occupant per grid position and the prescribed total for each element and void. Every such matrix can be encoded by L0188–L0189 and recovered by L0183–L0185.",
+    "L0139 and L0158 enumerate grid triples in the same order, with the last coordinate varying fastest. L0164 computes the flattened componentwise displacement from p to q modulo g, so interactions across each cell face use the correct periodic coefficient.",
+    "L0089–L0118 implement the specified Ewald kernel. The reciprocal sum excludes the zero vector and includes indices from −10 through 10. The real-space sum includes image indices from −3 through 3, omits zero separation, and applies the self correction only at zero displacement.",
+    "L0096–L0097 cover every image that can be within 12 Å of a centered displacement. L0112–L0113 retain exactly the distances within that cutoff, including nonzero images of the same site. L0123–L0125 combine the Buckingham and Coulomb energies with the ordered-sum factor of one half.",
+    "The model is static. Its spatial boundary condition is periodic. It has no initial or terminal state, interperiod flow, indicator implication, or big-M bound to enforce."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Retain all g³ P1 sites as separate allocation decisions with finite binary bounds.",
+      "executable_code": "L0139: positions = [[i/g, j/g, h/g] for i, j, h in product(range(g), repeat=3)]\nL0174: x = [[model.addVar(name=f'x_{p}_{u}', vtype='B', lb=0, ub=1) for u in range(len(counts))] for p in range(len(data['positions']))]",
+      "reason": "Each site has its own binary variable for every occupant, including void. The displacement cache shares energy coefficients without identifying any decisions."
+    },
+    {
+      "requirement": "Select exactly one element or void at every position.",
+      "executable_code": "L0175: for p, row in enumerate(x):\nL0176:     model.addCons(quicksum(row) == 1, name=f'occupancy_{p}')",
+      "reason": "A row of binary variables summing to one selects exactly one occupant. This holds for every row, including the last grid position."
+    },
+    {
+      "requirement": "Allocate exactly ion_counts[t] ions of each element and exactly void_count empty sites.",
+      "executable_code": "L0140: voids = len(positions) - total\nL0173: counts = data['ion_counts'] + [data['void_count']]\nL0177: for u, count in enumerate(counts):\nL0178:     model.addCons(quicksum(row[u] for row in x) == count, name=f'stoichiometry_{u}')",
+      "reason": "The loop enforces an equality for every elemental column and the final void column. With the generated neutral formulas and formal charges, the elemental equalities also fix total charge at zero."
+    },
+    {
+      "requirement": "Minimize the ordered pair energy per cell, including same-site diagonal energies and zero void interactions.",
+      "executable_code": "L0156: species = range(len(data['elements']))\nL0161: yield energy[0][t][t] * x[p][t]\nL0162: for q in range(p + 1, len(grid)):\nL0168: yield (2 * block[t][s]) * x[p][t] * x[q][s]\nL0179: set_nonlinear_objective(model, quicksum(_objective_terms(data, x)), 'minimize')",
+      "reason": "L0101 gives opposite displacements the same cache key, and L0125 makes each species block symmetric. Thus the two ordered contributions for distinct sites are equal and doubling counts both exactly. At a single site, binary squaring preserves the diagonal term and exclusivity makes cross-species products zero. The species range excludes void."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user permits synthetic inputs. With the default empty benchmark table, L0074–L0085 generate a neutral MgO-augmented composition and scale the cell to preserve the parent reference volume per ion. L0041–L0055 supply synthetic Buckingham parameters for these compositions.",
+    "Formal ionic charges, conducting Ewald boundaries, numerical truncations, the 12 Å short-range cutoff, and the same-site energy convention are specified modeling choices. The supplied excerpts establish the physical interaction types without fixing all these numerical choices."
+  ],
+  "notes": "The fixed lexicographic grid makes reconstruction of the position indices in L0158 equivalent to reading the generated coordinates. The exact row and column equalities admit every allocation with the required margins, and the objective agrees with the ordered energy for each such allocation.",
+  "source_alignment": "Section 3, Eq. (1) supports minimizing the sum of independently tabulated ion-pair contributions. Section 5.1 and Algorithm 1, line 23 confirm unit row sums and stoichiometric column sums including void. Section 6.1 supports retaining all g³ sites under P1 and attributes the benchmark force fields to Gusev et al. (2023). The supplied excerpts do not contain those numerical tables, so they do not establish benchmark energy reproduction.",
+  "harness_checked_notes": [
+    "This was a static semantic review. Witness completion, solver runtime, and QPS roundtrip were not executed."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Allocate the prescribed counts of each ionic species to distinct sites of a periodic cubic P1 grid, assign void to every remaining site, and minimize the total pairwise interaction energy per cell.",
+    "checks": [
+      {
+        "requirement": "Generate all g³ fractional grid positions and derive the void count.",
+        "executable_code": "L0136–L0140 multiply each formula subscript by Z, choose g, enumerate the full Cartesian product of range(g) three times, divide each coordinate by g, and subtract the total ion count from the number of positions. The condition g³ ≥ 2 × total selects the generated grid size. Every site of that grid remains available for allocation.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Respect the benchmark force-field and supercell rules and distinguish synthetic compositions.",
+        "executable_code": "L0030–L0037 and L0060–L0071 use the selected catalog formula and its supplied table when the benchmark branch applies. Each table triple maps to one unordered species pair, including like pairs. For SrTiO3 the edge is 3.9 × Z^(1/3) Å, giving 3.9, 7.8 and 11.7 Å at Z = 1, 8 and 27. With the default empty tables, L0074–L0085 add one neutral MgO unit per base formula and scale the cell volume by ion count. These are synthetic compositions with the seed-dependent Buckingham parameters computed at L0041–L0055. L0144 assigns formal charges in the resulting element order.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Compute each periodic pair coefficient independently of the allocation.",
+        "executable_code": "L0088–L0118 evaluate real-space and reciprocal-space Ewald sums for each grid displacement, omit the singular origin, and apply the self correction at zero displacement. L0112–L0113 and L0120–L0125 sum A exp(−r/ρ) − C/r⁶ over nonzero image separations through 12 Å, add the charge-weighted electrostatic term, and store half the result. The image bound at L0096 covers the cutoff because each reduced displacement component is at most half a cell. Folding signs and sorting axes at L0100–L0103 reuse equivalent cubic displacements while retaining a table entry for every displacement at L0127.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce one occupant per site and exact totals for every element and void.",
+        "executable_code": "L0173–L0176 create one binary variable for every site and every element-or-void column and set each site's full row sum to one. L0177–L0178 sum each column over all sites and equate it to its prescribed count. Every allocation satisfying those totals can be represented directly. The shuffled witness at L0141–L0143 fixes no variable in build_model.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the complete ordered energy sum with the correct multiplicities and binary products.",
+        "executable_code": "L0159–L0161 include each same-site, same-species coefficient once because a binary variable equals its square. Different species at the same site have product zero by the row equality. L0162–L0168 visit every p < q and every ordered species pair, compute the componentwise displacement modulo g, and double the half-weighted coefficient. Reversing both sites and species gives the same coefficient by L0101 and L0125. For inputs (1,1), the direct product contributes the full pair energy. For (1,0), (0,1), and (0,0), it contributes zero. Void contributes zero because the species loops exclude it. L0179 minimizes the resulting sum.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "The objective must distinguish allocations, and the solution field must recover the site assignments.",
+        "executable_code": "For example, a synthetic Z = 1 instance has g = 4 and at least two cations. Let each of two cations choose between the endpoints of opposite edges of a grid square, with the unused endpoints void. Across the four feasible choices, the mixed energy difference cancels every interaction with the fixed ions. It retains twice the difference between the cation-pair energies at edge and diagonal separation. Those Ewald energies differ, and L0044–L0054 give synthetic cation pairs zero Buckingham interaction. L0183–L0189 map the binary site assignments to and from the full position-by-occupant matrix.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

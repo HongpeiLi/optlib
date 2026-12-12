@@ -1,0 +1,467 @@
+{
+  "generator_sha256": "072137297bbfd5cb295b3e8702ced4749e388b06e08ff98747e142744d5b85c0",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:56:14+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 256,
+    "constraints": 68,
+    "median_seconds": 120.0,
+    "seconds": [
+      120.0,
+      120.0,
+      120.0
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.01610684394836,
+          "objective": -217.16338638332783,
+          "dual_bound": -694.3411158003124,
+          "gap": 0.6872381867621066,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 320,
+          "constraints": 69,
+          "build_seconds": 0.16,
+          "status": "time_limit",
+          "seconds": 120.0202419757843,
+          "objective": -60.479293980098745,
+          "dual_bound": -3501.6971255219705,
+          "gap": 0.9827285765124294,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.01258087158203,
+          "objective": -226.81392269613457,
+          "dual_bound": -1181.4951676063351,
+          "gap": 0.8080280572322178,
+          "nodes": 1
+        }
+      ],
+      "variables": 256,
+      "constraints": 68,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 1,
+        "minimum_grid_resolution": 4
+      },
+      "rationale": "Every chemistry fits on 64 sites, and even a single formula unit has many equal-energy placements because translating the entire allocation preserves every pair interaction.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.06071090698242,
+          "objective": -116.22992954697088,
+          "dual_bound": -391.61684833659257,
+          "gap": 0.7032049820107028,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 320,
+          "constraints": 69,
+          "build_seconds": 0.17,
+          "status": "time_limit",
+          "seconds": 120.12503290176392,
+          "objective": -90.39607412078652,
+          "dual_bound": -1526.1258750333523,
+          "gap": 0.9407676158306332,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.00715589523315,
+          "objective": -114.0731911356121,
+          "dual_bound": -406.2375646037908,
+          "gap": 0.7191958571165883,
+          "nodes": 1
+        }
+      ],
+      "variables": 256,
+      "constraints": 68,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 3,
+        "minimum_grid_resolution": 4
+      },
+      "rationale": "For the 7- and 9-ion synthetic formulas, three units still fit on 64 sites, increasing the number of interacting ions without adding allocation variables.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.01631307601929,
+          "objective": -327.906180937025,
+          "dual_bound": -2004.5084412463264,
+          "gap": 0.8364156647137162,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 320,
+          "constraints": 69,
+          "build_seconds": 0.18,
+          "status": "time_limit",
+          "seconds": 120.02406096458435,
+          "objective": -227.8758736773208,
+          "dual_bound": -5275.30311567467,
+          "gap": 0.9568032644417671,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.0118260383606,
+          "objective": -396.0430299417946,
+          "dual_bound": -2046.1191093142288,
+          "gap": 0.8064418497735788,
+          "nodes": 1
+        }
+      ],
+      "variables": 256,
+      "constraints": 68,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 4,
+        "minimum_grid_resolution": 4
+      },
+      "rationale": "A 7-ion formula now places 28 ions on 64 sites, making more pair interactions active at the same model size, while larger formulas trigger the generator\u2019s minimum required grid expansion.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.02256989479065,
+          "objective": -447.3181836850167,
+          "dual_bound": -3104.8109675984438,
+          "gap": 0.8559274015863789,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 320,
+          "constraints": 69,
+          "build_seconds": 0.17,
+          "status": "time_limit",
+          "seconds": 120.03064203262329,
+          "objective": -147.08639209774242,
+          "dual_bound": -6752.029283506463,
+          "gap": 0.9782159724252029,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 256,
+          "constraints": 68,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.01429486274719,
+          "objective": -486.7748223304131,
+          "dual_bound": -3116.603767729144,
+          "gap": 0.8438124129314352,
+          "nodes": 1
+        }
+      ],
+      "variables": 256,
+      "constraints": 68,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 1,
+        "minimum_grid_resolution": 5
+      },
+      "rationale": "A single formula unit fits on 125 sites for every synthetic chemistry, and translating any allocation preserves its energy because every pair coefficient depends only on periodic displacement.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.34,
+          "status": "time_limit",
+          "seconds": 122.14352989196777,
+          "objective": -92.96327466286546,
+          "dual_bound": -2838.714862060207,
+          "gap": 0.9672516335101733,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 625,
+          "constraints": 130,
+          "build_seconds": 0.57,
+          "status": "time_limit",
+          "seconds": 120.8005940914154,
+          "objective": null,
+          "dual_bound": null,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.33,
+          "status": "time_limit",
+          "seconds": 121.2526969909668,
+          "objective": -135.58741969610367,
+          "dual_bound": -2839.00516440371,
+          "gap": 0.9522412211868654,
+          "nodes": 1
+        }
+      ],
+      "variables": 500,
+      "constraints": 129,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 2,
+        "minimum_grid_resolution": 5
+      },
+      "rationale": "Doubling each species count keeps every chemistry on 125 sites while increasing the number of occupied pairs whose interaction energies must be optimized together.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.33,
+          "status": "time_limit",
+          "seconds": 158.02104902267456,
+          "objective": -78.12661110273824,
+          "dual_bound": -5016.780472870328,
+          "gap": 0.9844269424334531,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 625,
+          "constraints": 130,
+          "build_seconds": 0.6,
+          "status": "time_limit",
+          "seconds": 239.8448281288147,
+          "objective": 49.605848666989246,
+          "dual_bound": -8257.306436597855,
+          "gap": 1.0060075097185601,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.35,
+          "status": "time_limit",
+          "seconds": 166.45506691932678,
+          "objective": -101.03183669105805,
+          "dual_bound": -5101.98135601876,
+          "gap": 0.9801975292261953,
+          "nodes": 1
+        }
+      ],
+      "variables": 500,
+      "constraints": 129,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 3,
+        "minimum_grid_resolution": 5
+      },
+      "rationale": "Three formula units keep four of the five chemistries on 125 sites, where the solver must choose which sites carry each ionic charge while satisfying exact species counts.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.34,
+          "status": "time_limit",
+          "seconds": 120.94060492515564,
+          "objective": -305.670867742729,
+          "dual_bound": -7122.93162614215,
+          "gap": 0.9570863678347166,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 625,
+          "constraints": 130,
+          "build_seconds": 0.59,
+          "status": "time_limit",
+          "seconds": 148.22676610946655,
+          "objective": null,
+          "dual_bound": null,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.35,
+          "status": "time_limit",
+          "seconds": 122.03126788139343,
+          "objective": -331.140237568587,
+          "dual_bound": -7318.797278385505,
+          "gap": 0.9547548285636305,
+          "nodes": 1
+        }
+      ],
+      "variables": 500,
+      "constraints": 129,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "formula_units": 5,
+        "minimum_grid_resolution": 4
+      },
+      "rationale": "Five units put 35 to 45 ions on 125 sites for the two 7-ion formulas and the 9-ion formula, creating many interacting occupied pairs while retaining translation and cubic symmetry.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.36,
+          "status": "time_limit",
+          "seconds": 122.18748307228088,
+          "objective": -484.2219569478028,
+          "dual_bound": -11348.151766042698,
+          "gap": 0.9573303241857631,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 625,
+          "constraints": 130,
+          "build_seconds": 0.56,
+          "status": "time_limit",
+          "seconds": 122.09933304786682,
+          "objective": null,
+          "dual_bound": null,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 500,
+          "constraints": 129,
+          "build_seconds": 0.31,
+          "status": "time_limit",
+          "seconds": 130.836895942688,
+          "objective": -375.9451884165734,
+          "dual_bound": -11482.150782215767,
+          "gap": 0.9672582954581245,
+          "nodes": 1
+        }
+      ],
+      "variables": 500,
+      "constraints": 129,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    }
+  ]
+}

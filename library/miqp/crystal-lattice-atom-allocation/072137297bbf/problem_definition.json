@@ -1,0 +1,117 @@
+{
+  "ready": true,
+  "source": "https://arxiv.org/pdf/2604.23921",
+  "citation": {
+    "title": "Crystal Structure Prediction Using Graph Neural Combinatorial Optimization",
+    "authors": [
+      "Stavros Gerolymatos",
+      "J. Kyle Brubaker",
+      "Martin J. A. Schuetz",
+      "Vladimir V. Gusev"
+    ],
+    "year": 2026
+  },
+  "relation": "other",
+  "problem": "Allocate the prescribed number of ions of each element to distinct points of a uniform grid in a periodic cubic unit cell with space group P1, leaving unused points void, to minimize the total pairwise interaction energy per cell.",
+  "data": {
+    "grid_resolution": "Integer g giving the number of candidate positions along each edge of the cubic cell.",
+    "cell_parameter": "Edge length of the cubic unit cell in ångströms, used to convert fractional displacements to physical distances.",
+    "positions": "The n = g³ candidate positions, indexed by p, each stored as a dimensionless fractional coordinate triple in x, y, z order.",
+    "elements": "Ordered list of the k chemical elements present, indexed by t. The allocation matrix has one additional column for void.",
+    "ion_counts": "Required number of ions per unit cell for each element, indexed in elements order.",
+    "void_count": "Number of empty positions per cell, derived as g³ minus the sum of ion_counts.",
+    "ion_charges": "Point charge of each ionic species in units of the elementary charge, indexed in elements order.",
+    "pair_potentials": "Short-range two-body potential for each unordered pair of ionic species, including like pairs, evaluated at a separation in ångströms and returning an energy in eV.",
+    "pair_energy": "Precomputed coefficient α in eV for the ordered index tuple (position p1, position p2, element t1, element t2), normalized for the ordered sum in Eq. (1). Void has zero interaction energy."
+  },
+  "solution": {
+    "allocation": "Binary matrix indexed by position and then by element or void. An entry of 1 selects that column's occupant for the position."
+  },
+  "requirements": [
+    {
+      "statement": "At each position, select at least 1 and at most 1 column among the elements and void, so at most 1 ion occupies the position.",
+      "quote": "each node can be assigned to either an atom of a specific chemical element or void (the position remains unoccupied)",
+      "source": ""
+    },
+    {
+      "statement": "For each element t, allocate at least ion_counts[t] ions and at most ion_counts[t] ions to the cell.",
+      "quote": "stoichiometry guarantees that the number of allocated atoms for each chemical element corresponds to the element’s specified stoichiometry value.",
+      "source": ""
+    },
+    {
+      "statement": "Assign void to at least void_count positions and at most void_count positions. This column total follows from the position and element totals.",
+      "quote": "that corresponds to the number of empty positions and is included as the (k+ 1)-th value of the updated stoichiometry vector c.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the interaction energy per cell in eV, E = Σ_{p1,p2,t1,t2} pair_energy[p1,p2,t1,t2] × allocation[p1,t1] × allocation[p2,t2], summing over all ordered grid positions and chemical elements. The coefficients combine Ewald-summed electrostatics with the short-range two-body potential.",
+    "quote": "CSP aims to find the allocation of a given number of atoms belonging inT to positions P so that the total interaction energy is minimized. ... By representing the repulsion term using two-body potentials (such as Buckingham or Lennard-Jones), the total potential energy can be formulated as the sum of pairwise contributions.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "candidate lattice position",
+      "field": "positions",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each position has fractional coordinates (i/g, j/g, k/g), where each integer index ranges from 0 through g − 1.",
+          "quote": "These positions constitute a lattice and are described by their fractional coordinates as ( i g , j g , k g ), with integers i, j, k∈(0,1, . . . , g−1).",
+          "source": ""
+        },
+        {
+          "statement": "All g³ positions are distinct allocation candidates under the identity operation of P1.",
+          "quote": "using the simplest symmetry group P1(1) containing only identity operation. Therefore, all g3 lattice positions are unique",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The paper gives the benchmark compositions, cell lengths and grid resolutions in Table 1 and refers to Gusev et al. (2023) for the numerical force-field parameters. It gives no sampling ranges for seed-dependent synthetic force fields.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "positions"
+      ],
+      "rule": "Enumerate all g³ triples (i/g, j/g, k/g) with i, j and k independently ranging from 0 through g − 1, retaining every position under P1.",
+      "quote": "These positions constitute a lattice and are described by their fractional coordinates as ( i g , j g , k g ), with integers i, j, k∈(0,1, . . . , g−1). ... Therefore, all g3 lattice positions are unique, where g defines the number of lattice positions per side of the unit cell.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "void_count"
+      ],
+      "rule": "Subtract the sum of the prescribed elemental ion counts from the number of grid positions.",
+      "quote": "To mathematically encode the\nvoid possibility for each position, we introduce an additional column toXwhich becomes X∈ Rn×(k+1) and comes\nwith a stoichiometry value of n− Pk i=1 ci that corresponds to the number of empty positions and is included as the (k+ 1)-th value of the updated stoichiometry vector c.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "cell_parameter"
+      ],
+      "rule": "For the SrTiO3 supercell series, vary the number of formula units Z to control how much the unit cell expands in each dimension.",
+      "quote": "We investigate different supercells of SrTiO3 by varying the number of formula units (Z), which controls how much the unit cell is expanded in each dimension.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "pair_potentials"
+      ],
+      "rule": "For the published benchmark compositions, use the classical pairwise force-field parameters provided in Gusev et al. (2023).",
+      "quote": "By representing the repulsion term using two-body potentials (such as Buckingham or Lennard-Jones), the\ntotal potential energy can be formulated as the sum of pairwise contributions. ... These compositions were modeled using classical pairwise force-fields, with their parameters\nprovided in Gusev et al. [2023].",
+      "source": ""
+    },
+    {
+      "fields": [
+        "pair_energy"
+      ],
+      "rule": "Compute and tabulate each ion-pair placement's contribution independently of the other ions, using Ewald summation for electrostatics and a two-body potential for repulsion.",
+      "quote": "Since the electrostatic interaction is long-range, it can be computed using the Ewald summation method ... By representing the repulsion term using two-body potentials (such as Buckingham or Lennard-Jones), the total potential energy can be formulated as the sum of pairwise contributions. ... Importantly, the contribution of each possible ion pair allocation can be computed independently and stored in a table.",
+      "source": ""
+    }
+  ],
+  "deterministic": false
+}

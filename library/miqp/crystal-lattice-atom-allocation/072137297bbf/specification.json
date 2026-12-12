@@ -1,0 +1,161 @@
+{
+  "ready": true,
+  "family": "Periodic lattice atom allocation with a binary quadratic interaction energy",
+  "title": "Periodic P1 crystal structure prediction on a cubic grid",
+  "formulation_summary": "Let P contain the g³ grid positions, T the ordered ionic species, and U the columns T followed by void. Choose one occupant per position and prescribe every column total. Minimize the energy per periodic cell over these binary allocations. Section 5.1 and Algorithm 1 confirm the row and column sums. Section 6.1 confirms that all grid points remain distinct under P1. The energy includes every ionic placement pair, including long-range interactions.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "p",
+        "u"
+      ],
+      "type": "binary",
+      "description": "Bounded in [0,1]. One means position p contains occupant u. Column u=k denotes void, using zero-based indices."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "E = Σ_{p,q∈P} Σ_{t,s∈T} α(p,q,t,s) x[p,t] x[q,s] eV per cell. The coefficients include the ordered-sum factor 1/2. Equivalently, accumulate twice each coefficient for p<q and once each same-site diagonal coefficient. Since x is binary, x[p,t]² = x[p,t]."
+  },
+  "constraints": [
+    {
+      "name": "occupancy",
+      "indices": [
+        "p"
+      ],
+      "expression": "Σ_{u∈U} x[p,u] = 1 for each p∈P.",
+      "optional": false
+    },
+    {
+      "name": "stoichiometry",
+      "indices": [
+        "u"
+      ],
+      "expression": "Σ_{p∈P} x[p,u] = c[u] for each u∈U, with c equal to ion_counts followed by void_count.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "grid_resolution": "Integer g, the number of candidate positions along each edge.",
+    "cell_parameter": "Cubic edge length L in ångströms.",
+    "positions": "positions[p] gives the dimensionless fractional coordinates [i/g,j/g,h/g], with p=(i·g+j)·g+h.",
+    "elements": "Chemical symbols in ionic column order. Void follows the final element in the allocation.",
+    "ion_counts": "ion_counts[t] is the prescribed number of ions of element t per cell.",
+    "void_count": "Number of unoccupied positions per cell.",
+    "ion_charges": "ion_charges[t] is the signed point charge in elementary-charge units.",
+    "pair_potentials": "Records [t,s,A,rho,C] for every 0≤t≤s<k. The short-range energy at separation r in ångströms is A exp(−r/rho) − C/r⁶ in eV through 12 Å and zero beyond. A is in eV, rho in Å, and C in eV Å⁶.",
+    "pair_energy": "Translation-compressed ordered coefficients in eV. pair_energy[d][t][s] represents α(p,q,t,s), where d flattens the componentwise grid-index difference (q−p) modulo g in the same order as positions. Void coefficients are implicitly zero.",
+    "feasibility_witness": "Flat dictionary giving every binary x_p_u by its exact model name.",
+    "solution_fields": {
+      "allocation": "Binary matrix in position order, with elements followed by void. Decoding reads x_p_u into its matching entry. Encoding fixes every x_p_u to that entry."
+    }
+  },
+  "parameter_schema": [
+    {
+      "name": "benchmark_tables",
+      "type": "string",
+      "default": {},
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "formula_units",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of complete formula units per cell.",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 32,
+      "adjustable": true
+    },
+    {
+      "name": "minimum_grid_resolution",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Minimum number of grid positions along each cell edge.",
+      "default": 4,
+      "minimum": 4,
+      "maximum": 8,
+      "adjustable": true
+    }
+  ],
+  "data_recipe": [
+    "Read formula_units Z, minimum_grid_resolution b and benchmark_tables from the profile. The supplied problem identifies Gusev et al. (2023) as the force-field reference.",
+    "Use the supplied catalog order and reference geometries. The entries (formula, reference Z, reference edge in angstroms) are (SrTiO3,1,3.9), (Y2O3,16,10.7), (Y2Ti2O7,8,10.2), (MgAl2O4,8,8.2) and (Ca3Al2Si3O12,8,11.9).",
+    "Reserve seeds 0 through 4 for the corresponding catalog entries. Emit that composition if its complete published table is supplied and its cell contains at most 256 ions. Copy the table in upper-triangular element order and set the edge to L_ref times (Z/Z_ref)^(1/3). This reservation is an inferred sampling rule required to reconcile fixed benchmark inputs with distinct seeded QPs.",
+    "For every remaining instance, choose uniformly with the seeded local generator among parent entries for which adding one MgO per formula unit gives at most 256 ions per cell. Add one to the oxygen subscript and one to the magnesium subscript, inserting Mg immediately before O when necessary. These synthetic compositions are charge neutral. For their inferred cubic geometries, preserve the parent's reference volume per ion, giving edge L_ref times [(Z/Z_ref) times (augmented formula ion count)/(parent formula ion count)]^(1/3).",
+    "Multiply the selected formula's subscripts by Z. Choose the smallest g at least b satisfying g^3 >= 2 times the total ion count. Enumerate every fractional triple [i/g,j/g,h/g] in lexicographic order under P1.",
+    "Subtract the total ion count from g^3 to obtain void_count. Shuffle the complete multiset of occupants, including void, and record its one-hot allocation as the flat binary witness.",
+    "Use formal charges Sr +2, Ti +4, O −2, Y +3, Mg +2, Al +3, Ca +2 and Si +4.",
+    "For synthetic compositions only, use cation–oxygen reference amplitudes in eV of Sr 1800, Ti 4500, Y 1800, Mg 1400, Al 1500, Ca 2200 and Si 1300, with rho=0.32 angstroms and C=0. For oxygen–oxygen use A=22000 eV and rho=0.15 angstroms. For cation–cation use A=C=0 and rho=0.32 angstroms. Let h=(1103515245 times seed + 12345) modulo 2^31, a=h modulo 32768 and j=floor(h/32768). Scale the first cation–oxygen amplitude by 0.9+0.2a/32767 and use oxygen–oxygen C=24+8j/65535 eV angstrom^6.",
+    "Tabulate half the sum of the periodic Coulomb and short-range kernels under the specified boundary conditions. Share coefficients for cubic reflections and axis permutations while retaining all P1 allocation decisions and every ordered-pair lookup."
+  ],
+  "boundary_conditions": [
+    "The cell repeats by Lm for every integer vector m in three dimensions. Use conducting Ewald boundary conditions for the neutral cell. There are no time indices or initial or terminal states.",
+    "For centered physical displacement r, use η=5/L, K=2πh/L and G(r)=Σ_m′ erfc(η|r+Lm|)/|r+Lm| + (4π/L³)Σ_{h≠0} exp(−|K|²/(4η²))cos(K·r)/|K|² − π/(η²L³). At r=0 additionally subtract 2η/√π. The prime omits only the zero-distance term. Use symmetric integer cubes with |m|∞≤3 and |h|∞≤10 for numerical evaluation.",
+    "For distinct sites, α=½[14.39964548 q_t q_s G(r) + Σ_m V_ts(|r+Lm|)], summing all short-range images within 12 Å. At the same site and species retain the regularized electrostatics and nonzero short-range images, with the same half factor. Set same-site cross-species entries to zero because occupancy excludes their simultaneous selection.",
+    "Every feasible allocation preserves the elemental counts, total charge zero, and exactly g³ occupants including void. Each void interaction has zero energy."
+  ],
+  "assumptions": {
+    "source_supported": "P1 grid, binary allocation, explicit void, exact margins, ordered pairwise energy, Ewald electrostatics, two-body repulsion and Table 1 benchmark geometries.",
+    "user_specified": "Generate a bounded mixed-integer QP with linear assignment constraints and distinct seeded instances. Synthetic physical inputs are permitted when original data are unavailable.",
+    "synthetic_data": "Composition sampling, intermediate cell sizes, formal charges, Buckingham parameter values and their seeded variation.",
+    "inferred_model": "Constant volume per formula unit between tabulated sizes, grid occupancy ceiling, conducting electrostatic boundary, numerical Ewald truncation, short-range image cutoff and explicit diagonal energy convention."
+  },
+  "evidence_links": [
+    "https://arxiv.org/pdf/2604.23921"
+  ],
+  "limitations": [
+    "The retrieved excerpts identify Gusev et al. (2023) as the parameter source but do not supply the numerical force-field table or all summation conventions. The synthetic series preserves the allocation problem and benchmark geometries. Its absolute energies cannot be used to reproduce the published ground-truth values.",
+    "The default solver runtime has not been measured. The largest grid has 512 sites, and the number of pairwise objective terms grows quadratically with the number of sites."
+  ],
+  "amendments": [
+    {
+      "attempt": 1,
+      "reason": "source_conflict",
+      "parameter_schema": [
+        {
+          "name": "benchmark_tables",
+          "type": "string",
+          "default": {},
+          "role": "other",
+          "adjustable": false,
+          "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+        },
+        {
+          "name": "formula_units",
+          "type": "integer",
+          "role": "size",
+          "description": "Number of complete formula units per cell.",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 32,
+          "adjustable": true
+        },
+        {
+          "name": "minimum_grid_resolution",
+          "type": "integer",
+          "role": "difficulty",
+          "description": "Minimum number of grid positions along each cell edge.",
+          "default": 4,
+          "minimum": 4,
+          "maximum": 8,
+          "adjustable": true
+        }
+      ],
+      "data_recipe": [
+        "Read formula_units Z, minimum_grid_resolution b and benchmark_tables from the profile. The supplied problem identifies Gusev et al. (2023) as the force-field reference.",
+        "Use the supplied catalog order and reference geometries. The entries (formula, reference Z, reference edge in angstroms) are (SrTiO3,1,3.9), (Y2O3,16,10.7), (Y2Ti2O7,8,10.2), (MgAl2O4,8,8.2) and (Ca3Al2Si3O12,8,11.9).",
+        "Reserve seeds 0 through 4 for the corresponding catalog entries. Emit that composition if its complete published table is supplied and its cell contains at most 256 ions. Copy the table in upper-triangular element order and set the edge to L_ref times (Z/Z_ref)^(1/3). This reservation is an inferred sampling rule required to reconcile fixed benchmark inputs with distinct seeded QPs.",
+        "For every remaining instance, choose uniformly with the seeded local generator among parent entries for which adding one MgO per formula unit gives at most 256 ions per cell. Add one to the oxygen subscript and one to the magnesium subscript, inserting Mg immediately before O when necessary. These synthetic compositions are charge neutral. For their inferred cubic geometries, preserve the parent's reference volume per ion, giving edge L_ref times [(Z/Z_ref) times (augmented formula ion count)/(parent formula ion count)]^(1/3).",
+        "Multiply the selected formula's subscripts by Z. Choose the smallest g at least b satisfying g^3 >= 2 times the total ion count. Enumerate every fractional triple [i/g,j/g,h/g] in lexicographic order under P1.",
+        "Subtract the total ion count from g^3 to obtain void_count. Shuffle the complete multiset of occupants, including void, and record its one-hot allocation as the flat binary witness.",
+        "Use formal charges Sr +2, Ti +4, O −2, Y +3, Mg +2, Al +3, Ca +2 and Si +4.",
+        "For synthetic compositions only, use cation–oxygen reference amplitudes in eV of Sr 1800, Ti 4500, Y 1800, Mg 1400, Al 1500, Ca 2200 and Si 1300, with rho=0.32 angstroms and C=0. For oxygen–oxygen use A=22000 eV and rho=0.15 angstroms. For cation–cation use A=C=0 and rho=0.32 angstroms. Let h=(1103515245 times seed + 12345) modulo 2^31, a=h modulo 32768 and j=floor(h/32768). Scale the first cation–oxygen amplitude by 0.9+0.2a/32767 and use oxygen–oxygen C=24+8j/65535 eV angstrom^6.",
+        "Tabulate half the sum of the periodic Coulomb and short-range kernels under the specified boundary conditions. Share coefficients for cubic reflections and axis permutations while retaining all P1 allocation decisions and every ordered-pair lookup."
+      ]
+    }
+  ]
+}

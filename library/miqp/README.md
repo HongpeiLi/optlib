@@ -30,7 +30,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [bipartite-crossing-minimization](bipartite-crossing-minimization/4950e0c8464e/README.md) | Two-layer bipartite crossing minimization | Graph problems | Synthetic | 2 | – | – | – |
 | [cardinality-bqp](cardinality-bqp/d5811ce91c75/README.md) | Cardinality-constrained binary quadratic programming | Mathematical problem classes | Synthetic | 4 | 28 | – | – |
 | [crossdock-door-assignment](crossdock-door-assignment/a51cc6e554cf/README.md) | Capacitated cross-dock door assignment | Location and layout | Synthetic | 2 | 156 | – | – |
-| [crystal-lattice-atom-allocation](crystal-lattice-atom-allocation/ed3f8995827b/README.md) | Ion placement on a periodic lattice for crystal structure prediction | Engineering and physical sciences | withdrawn | 1 | 192 | – | – |
+| [crystal-lattice-atom-allocation](crystal-lattice-atom-allocation/072137297bbf/README.md) | Ion placement on a periodic lattice for crystal structure prediction | Engineering and physical sciences | Synthetic | 3 | – | – | – |
 | [ev-charging-fixed-profile-scheduling](ev-charging-fixed-profile-scheduling/cb7f95619f47/README.md) | Electric vehicle charging with fixed profiles | Energy and utilities | Synthetic | 2 | 339 | – | – |
 | [exam-timetabling-proximity](exam-timetabling-proximity/c9b9b627e6a2/README.md) | Uncapacitated examination timetabling with proximity costs | Scheduling and timetabling | Scenario | 2 | 700 | – | – |
 | [gnss-integer-least-squares](gnss-integer-least-squares/db418e630610/README.md) | Integer least squares for satellite carrier phase ambiguities | Engineering and physical sciences | Synthetic | 3 | – | – | – |

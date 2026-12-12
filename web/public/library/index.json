@@ -161,7 +161,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 24
+   "count": 25
   },
   {
    "id": "qubo",
@@ -102271,6 +102271,808 @@
     "generator": "library/miqp/crossdock-door-assignment/generator.py",
     "bundle": "library/miqp/crossdock-door-assignment/crossdock-door-assignment.zip",
     "patterns": "library/miqp/crossdock-door-assignment/patterns.json"
+   }
+  },
+  {
+   "collection": "miqp",
+   "family": "crystal-lattice-atom-allocation",
+   "version": "072137297bbf",
+   "title": "Ion placement on a periodic lattice for crystal structure prediction",
+   "summary": "Choose binary assignments $x_{p,u}$ so that each site $p\\in P$ on a periodic cubic grid holds either one ion or a vacancy, with exactly $c_{u}$ sites assigned to each occupant type $u\\in U$. The objective minimizes the interaction energy per cell, including electrostatic and short-range interactions between ions and with their periodic images.",
+   "problem": "A binary variable selects one occupant for each grid site from the ionic species and a vacancy. Column totals fix the number of ions of each species and the number of vacancies. The objective adds a linear periodic self-image energy for each ion and a quadratic interaction energy for each pair of ions at distinct sites. The coefficients combine Ewald electrostatics with a Buckingham potential, and all sites remain distinct allocation choices.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{p in P, t in T} E[0,t,t] * x[p,t] + sum_{p,q in P with p<q, t,s in T} 2 * E[d(p,q),t,s] * x[p,t] * x[q,s]",
+     "latex": "\\sum_{p \\in P}\\sum_{t \\in T} E_{0,t,t} x_{p,t} + \\sum_{p \\in P}\\sum_{\\substack{q \\in P \\\\ p < q}}\\sum_{t \\in T}\\sum_{s \\in T} 2 E_{d_{p,q},t,s} x_{p,t} x_{q,s}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "p",
+       "u"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if site p has occupant u and 0 otherwise. The final occupant column represents a vacancy.",
+      "symbol": "x_{p,u}",
+      "domain": "x_{p,u} \\in \\{0,1\\}",
+      "forall": "p \\in P,\\ u \\in U"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "occupancy",
+      "indices": [
+       "p"
+      ],
+      "expression": "sum_{u in U} x[p,u] = 1 for each p in P",
+      "optional": false,
+      "rows": [
+       "\\sum_{u \\in U} x_{p,u} = 1"
+      ],
+      "forall": "p \\in P",
+      "condition": ""
+     },
+     {
+      "name": "stoichiometry",
+      "indices": [
+       "u"
+      ],
+      "expression": "sum_{p in P} x[p,u] = c[u] for each u in U",
+      "optional": false,
+      "rows": [
+       "\\sum_{p \\in P} x_{p,u} = c_{u}"
+      ],
+      "forall": "u \\in U",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "P",
+      "meaning": "Ordered grid site indices",
+      "field": "positions"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Ionic species indices in formula order",
+      "field": "elements"
+     },
+     {
+      "symbol": "E_{k,t,s}",
+      "meaning": "Half-weighted pair energy in eV for species t and s at displacement index k",
+      "field": "pair_energy"
+     },
+     {
+      "symbol": "d_{p,q}",
+      "meaning": "Table index of the periodic displacement from site p to site q, derived from positions and grid_resolution",
+      "field": ""
+     },
+     {
+      "symbol": "U",
+      "meaning": "Occupant indices formed by appending a vacancy to the species in elements",
+      "field": ""
+     },
+     {
+      "symbol": "c_{u}",
+      "meaning": "Required occupant counts formed by appending void_count to ion_counts",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set Z to formula_units, an integer from 1 to 32 with default 2, and b to minimum_grid_resolution, an integer from 4 to 8 with default 4. The reference catalog lists each formula, its reference number of formula units Z_ref and its cubic edge L_ref in angstroms. In order, the entries are (SrTiO3, 1, 3.9), (Y2O3, 16, 10.7), (Y2Ti2O7, 8, 10.2), (MgAl2O4, 8, 8.2) and (Ca3Al2Si3O12, 8, 11.9). 2. 2. Seeds 0 through 4 select the corresponding catalog entry directly if benchmark_tables contains its formula and Z copies of the formula contain at most 256 ions. In this case, retain the formula and its element order, and set the cell edge L = L_ref * (Z/Z_ref)^(1/3). Take the supplied Buckingham triples (A, rho, C) in upper-triangular element order, including like pairs. The units are eV, angstroms and eV angstroms^6, respectively. The default benchmark_tables is empty. 3. 3. In every other case, use the seed to choose uniformly among catalog entries for which Z copies of the formula augmented by one MgO contain at most 256 ions. Add one oxygen and one magnesium per formula unit, inserting Mg immediately before O if it is absent. Let n_parent and n_aug be the numbers of ions in the original and augmented formulas. The synthetic cell preserves the parent volume per ion by taking L = L_ref * ((Z/Z_ref) * n_aug/n_parent)^(1/3). 4. 4. Let T index the resulting ionic species in formula order, starting at zero. Set c[t] to Z times the subscript of species t and N to the sum of the ionic counts. Choose the smallest integer g from b through 8 with g^3 >= 2*N. The site set P has g^3 members. Grid index (i,j,k), with each component from 0 through g-1, gives site p = (i*g+j)*g+k at fractional coordinates (i/g,j/g,k/g). Append a vacancy to T to form the occupant set U and set c[vacancy] = g^3-N. 5. 5. Assign formal charges Q in elementary-charge units. Sr, Mg and Ca have charge +2, Y and Al have +3, Ti and Si have +4, and O has -2. For synthetic formulas, set h = (1103515245*seed+12345) mod 2^31, low = h mod 32768 and high = floor(h/32768). Cation pairs have (A,rho,C) = (0,0.32,0). Cation\u2013oxygen pairs have rho = 0.32 and C = 0, with base A values of 1800 for Sr, 4500 for Ti, 1800 for Y, 1400 for Mg, 1500 for Al, 2200 for Ca and 1300 for Si. Multiply only the first cation's oxygen amplitude by 0.9+0.2*low/32767. The oxygen pair has A = 22000, rho = 0.15 and C = 24+8*high/65535. 6. 6. For sites p and q, take the grid-index difference q minus p componentwise modulo g to get (v1,v2,v3). Its table index is d(p,q) = (v1*g+v2)*g+v3. Reflect each component v to min(v,g-v), sort the three components in ascending order and divide by g to obtain the fractional displacement f. Reflections and axis permutations share energy coefficients. 7. 7. Compute the dimensionless Ewald kernel K(f). For integer image vectors n with components from -3 through 3, sum erfc(5*r)/r with r = |f+n|, skipping r = 0. Add the sum of exp(-pi^2*|m|^2/25) * cos(2*pi*m dot f)/(pi*|m|^2) over nonzero integer vectors m with components from -10 through 10. Subtract pi/25 for every displacement and a further 10/sqrt(pi) when f is zero. 8. 8. For each unordered species pair (t,s), compute B(f,t,s) by summing A*exp(-R/rho)-C/R^6 over image distances R = L*|f+n| with 0 < R <= 12 angstroms. Each integer component of n ranges from -H through H, where H = max(3,ceil(12/L+0.5)). Set E[d,t,s] = E[d,s,t] = (14.39964548*Q[t]*Q[s]*K(f)/L + B(f,t,s))/2 in eV, except that distinct species at zero displacement have coefficient zero. A vacancy contributes zero energy. The objective uses the half-weighted diagonal once per ion and doubles the half-weighted coefficient for each distinct site pair counted once.",
+    "data_rules": [
+     {
+      "field": "elements",
+      "rule": "Read formula_units as an integer Z and initialize a Python Random generator with seed. The ordered catalog contains SrTiO3 (Sr, Ti, O), Y2O3 (Y, O), Y2Ti2O7 (Y, Ti, O), MgAl2O4 (Mg, Al, O) and Ca3Al2Si3O12 (Ca, Al, Si, O). Each formula gives its subscripts in that order, with an omitted subscript equal to 1. If seed is less than the catalog length, look up the entry at Python list index seed before checking benchmark_tables. Indices \u22125 through \u22121 count from the end, and an index below \u22125 raises IndexError before any fallback draw. For a successful lookup, use the indexed elements and subscripts unchanged if benchmark_tables contains the compound name and Z times its number of ions per formula unit is at most 256. If either test fails, or if seed is at least the catalog length, retain all catalog entries satisfying Z \u00d7 (ions per formula unit + 2) \u2264 256 and draw one uniformly with the seeded generator. Add one MgO unit to its formula by increasing the final O subscript by 1, then increasing the Mg subscript by 1 if Mg is present or inserting Mg with subscript 1 immediately before O otherwise. Return the resulting symbols in order. Void occupies the next allocation column and has no entry in elements.",
+      "basis": "assumed",
+      "evidence": "The paper lists the five parent compounds in Table 1. The seed-indexed selection, table-availability test, ion limit, uniform fallback draw and addition of MgO define the synthetic chemistry. Adding MgO preserves charge neutrality under the assigned formal charges."
+     },
+     {
+      "field": "cell_parameter",
+      "rule": "Use the selected parent compound's reference formula-unit count Z\u2080 and cubic edge L\u2080 in angstroms. The pairs (Z\u2080, L\u2080) are (1, 3.9) for SrTiO3, (16, 10.7) for Y2O3, (8, 10.2) for Y2Ti2O7, (8, 8.2) for MgAl2O4 and (8, 11.9) for Ca3Al2Si3O12. Set Z to the integer value of formula_units. For an unchanged catalog formula selected with a supplied table, return L\u2080(Z/Z\u2080)^(1/3). For an MgO-enriched formula, first compute the volume ratio (Z/Z\u2080) \u00d7 (ions per enriched formula unit)/(ions per parent formula unit), then return L\u2080 times its cube root.",
+      "basis": "assumed",
+      "evidence": "The reference values are fitted to Table 1 of the paper. The reference cells contain 5 ions at 3.9 \u00c5 for SrTiO3, 80 at 10.7 \u00c5 for Y2O3, 88 at 10.2 \u00c5 for Y2Ti2O7, 56 at 8.2 \u00c5 for MgAl2O4 and 160 at 11.9 \u00c5 for Ca3Al2Si3O12. Dividing each ion count by the number of ions in its parent formula gives Z\u2080. The general scaling rule assumes a constant volume per formula unit for unchanged compositions. The enrichment rule assumes that each added MgO unit occupies the parent compound's average volume per ion times two. https://arxiv.org/pdf/2604.23921"
+     },
+     {
+      "field": "pair_potentials",
+      "rule": "Visit each unordered pair of zero-based element indices (t,s) in increasing t, then increasing s from t onward, including like pairs. For the unchanged catalog formula selected with benchmark_tables, require exactly one triple per pair in that order. A length mismatch raises an error. Unpack each triple as (A, \u03c1, C), convert each value to a float and return [t,s,A,\u03c1,C]. For the synthetic branch, first compute v = (1103515245 \u00d7 seed + 12345) mod 2\u00b3\u00b9, H = floor(v/32768) and L = v mod 32768. Start each pair at (A,\u03c1,C) = (0,0.32,0). For O\u2013O, set A = 22000, \u03c1 = 0.15 and C = 24 + 8H/65535. For a cation\u2013O pair, set A from the cation's amplitude: Sr 1800, Ti 4500, Y 1800, Mg 1400, Al 1500, Ca 2200 or Si 1300. Multiply this amplitude by 0.9 + 0.2L/32767 only for the cation at index t = 0. Cation\u2013cation pairs retain the initial triple. Return each record in the same format. A, \u03c1 and C have units of eV, \u00c5 and eV \u00c5\u2076, respectively.",
+      "basis": "assumed",
+      "evidence": "The paper identifies the intended benchmark force fields. The benchmark branch copies the numerical triples from benchmark_tables. The synthetic amplitudes, decay lengths, dispersion coefficients and deterministic seed scaling are assumptions. The paper states, \"These compositions were modeled using classical pairwise force-fields, with their parameters\nprovided in Gusev et al. [2023].\" https://arxiv.org/pdf/2604.23921"
+     },
+     {
+      "field": "ion_counts",
+      "rule": "Multiply each subscript of the selected formula, including any MgO addition, by the integer value of formula_units. Return the counts in elements order.",
+      "basis": "parameter",
+      "evidence": "formula_units gives the number of complete formula units. The formula selected when constructing elements gives the number of ions of each species per unit."
+     },
+     {
+      "field": "grid_resolution",
+      "rule": "Let N be the sum of ion_counts. Starting at the integer value of minimum_grid_resolution, inspect successive integer edge resolutions through 8 inclusive. Return the first g satisfying g\u00b3 \u2265 2N.",
+      "basis": "parameter",
+      "evidence": "minimum_grid_resolution sets the lower bound and ion_counts determines N. The factor of 2 reserves at least half the sites for voids. The chemistry filter N \u2264 256 ensures that a qualifying resolution exists within the declared parameter range."
+     },
+     {
+      "field": "positions",
+      "rule": "For g = grid_resolution, enumerate every integer triple (i,j,h) with each index running from 0 through g\u22121. Advance h fastest, then j, then i. At index p = (i \u00d7 g + j) \u00d7 g + h, store the fractional coordinates [i/g,j/g,h/g]. Retain all g\u00b3 sites under P1.",
+      "basis": "source",
+      "evidence": "\"These positions constitute a lattice and are described by their fractional coordinates as ( i g , j g , k g ), with integers i, j, k\u2208(0,1, . . . , g\u22121).\" https://arxiv.org/pdf/2604.23921"
+     },
+     {
+      "field": "void_count",
+      "rule": "Subtract the sum of ion_counts from the number of entries in positions. The result is the prescribed count for the final allocation column.",
+      "basis": "source",
+      "evidence": "\"with a stoichiometry value of n\u2212 Pk i=1 ci that corresponds to the number of empty positions and is included as the (k+ 1)-th value of the updated stoichiometry vector c.\" https://arxiv.org/pdf/2604.23921"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Build an occupant list in column order by repeating each element index according to ion_counts and then repeating the void index according to void_count. Shuffle the entire list uniformly with the same seeded generator, continuing from its state after chemistry selection. The synthetic branch has already drawn the parent compound. The benchmark branch reaches the shuffle with the initial generator state. Assign the shuffled list to positions in order. For every position p and every occupant column u, store the integer 1 under the key x_p_u if the occupant at p equals u, and 0 otherwise, substituting the decimal indices for p and u. This plants one feasible allocation with one occupant per row and exactly the prescribed column totals.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies exclusivity and stoichiometry. Shuffling a multiset with the required multiplicities is a synthetic choice that satisfies both constraints directly. The counts determine the witness, and the shuffled arrangement has no effect on the geometry, interactions or model constraints."
+     },
+     {
+      "field": "ion_charges",
+      "rule": "Look up each symbol in elements and return its signed formal charge in elementary-charge units, preserving element order. Assign +2 to Sr, Mg and Ca, +4 to Ti and Si, +3 to Y and Al, and \u22122 to O.",
+      "basis": "assumed",
+      "evidence": "The problem statement calls for synthetic formal ionic charges. These oxidation states give charge-neutral catalog formulas and a neutral MgO addition."
+     },
+     {
+      "field": "pair_energy",
+      "rule": "Let g = grid_resolution and \u2113 = cell_parameter in angstroms. Enumerate integer reciprocal vectors k in [\u221210,10]\u00b3, omit k = 0 and store the weight w(k) = exp(\u2212\u03c0\u00b2\u2016k\u2016\u00b2/25)/(\u03c0\u2016k\u2016\u00b2). Tabulate c_m = cos(2\u03c0m/g) for m from 0 through g\u22121. Set B = max(3, ceil(12/\u2113 + 0.5)). Visit each displacement \u0394 in {0,\u2026,g\u22121}\u00b3 in positions order. Fold each component v to min(v,g\u2212v) and sort the three components in ascending order to obtain a = (a\u2081,a\u2082,a\u2083). Use (a\u2081g+a\u2082)g+a\u2083 as the cache key. For a new key, enumerate integer image shifts n in [\u2212B,B]\u00b3. Skip \u2016a+gn\u2016\u00b2 = 0. For each remaining image, compute R = \u221a(\u2016a+gn\u2016\u00b2)/g. Include erfc(5R)/R in the real-space sum if max\u1d62|n\u1d62| \u2264 3. Independently retain the physical distance r = \u2113R for the Buckingham sum if r \u2264 12 \u00c5, counting each qualifying image. Compute the reciprocal sum of w(k)c_m with m = (k\u00b7a) mod g. Add the real-space and reciprocal sums, subtract \u03c0/25, and at the zero key also subtract 10/\u221a\u03c0. Multiply by 14.39964548/\u2113 to obtain the Coulomb coefficient K. Initialize a square block of zeros over the ionic species. For each [t,s,A,\u03c1,C] in pair_potentials, skip unlike species at the zero key. Otherwise sum A exp(\u2212r/\u03c1) \u2212 C/r\u2076 over the retained distances and write half of this sum plus half of ion_charges[t] \u00d7 ion_charges[s] \u00d7 K into both symmetric entries. The real-space, reciprocal and Buckingham sums each use math.fsum. Cache the block and append it for every displacement with that key. The output indexes displacements by the componentwise grid difference (q\u2212p) mod g in positions order. Void contributes zero energy and has no stored row or column.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies Ewald electrostatics and a two-body potential. The numerical prescription assumes the stated Ewald bounds and damping constant, the 12 \u00c5 Buckingham cutoff and the half weight for stored entries. The paper supports independent tabulation. \"Importantly, the contribution of each possible ion pair allocation can be computed independently and stored in a table.\" https://arxiv.org/pdf/2604.23921"
+     }
+    ],
+    "sources": [
+     "https://arxiv.org/pdf/2604.23921"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "grid_resolution",
+     "description": "Number g of candidate positions along each cubic cell edge."
+    },
+    {
+     "name": "cell_parameter",
+     "description": "Periodic cubic cell edge length in angstroms."
+    },
+    {
+     "name": "positions",
+     "description": "positions[p] gives dimensionless fractional coordinates [i/g,j/g,h/g] at p=(i*g+j)*g+h."
+    },
+    {
+     "name": "elements",
+     "description": "elements[t] is the chemical symbol of ionic column t in formula order. Void follows the final element."
+    },
+    {
+     "name": "ion_counts",
+     "description": "ion_counts[t] is the prescribed number of ions of element t per cell."
+    },
+    {
+     "name": "void_count",
+     "description": "Number of empty grid positions per cell."
+    },
+    {
+     "name": "ion_charges",
+     "description": "ion_charges[t] is the signed charge of species t in elementary-charge units."
+    },
+    {
+     "name": "pair_potentials",
+     "description": "Records [t,s,A,rho,C] give the Buckingham potential for each unordered element pair t<=s. V(r)=A exp(-r/rho)-C/r^6 in eV through 12 angstroms, and zero beyond. A is in eV, rho in angstroms and C in eV angstrom^6."
+    },
+    {
+     "name": "pair_energy",
+     "description": "pair_energy[d][t][s] is the half-weighted ordered energy in eV for t at p and s at q. Flatten the componentwise grid-index difference (q-p) modulo g in positions order to obtain d. Void has zero energy."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "allocation",
+     "description": "allocation[p][u] is 1 if grid position p contains occupant u and 0 otherwise. Columns follow elements order with void last."
+    }
+   ],
+   "checker": true,
+   "problem_class": "engineering",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Each cell uses a catalog oxide or a randomly selected oxide enriched with MgO. The ion count determines how fine the regular cubic grid must be, and the grid separations, formal charges and supplied or seed-dependent Buckingham parameters determine the periodic pair energies."
+   },
+   "reference": {
+    "citation": "Gerolymatos et al. (2026)",
+    "authors": [
+     "Gerolymatos",
+     "Brubaker",
+     "Schuetz",
+     "Gusev"
+    ],
+    "year": 2026,
+    "title": "Crystal Structure Prediction Using Graph Neural Combinatorial Optimization",
+    "venue": "",
+    "url": "https://arxiv.org/pdf/2604.23921"
+   },
+   "definition": {
+    "title": "Crystal Structure Prediction Using Graph Neural Combinatorial Optimization",
+    "authors": [
+     "Stavros Gerolymatos",
+     "J. Kyle Brubaker",
+     "Martin J. A. Schuetz",
+     "Vladimir V. Gusev"
+    ],
+    "year": 2026,
+    "relation": "other",
+    "url": "https://arxiv.org/pdf/2604.23921",
+    "citation": "Gerolymatos et al. (2026)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "benchmark_tables",
+     "role": "other",
+     "type": "string",
+     "default": {},
+     "minimum": null,
+     "maximum": null,
+     "description": "Task parameter fixed at its supplied value (no validated range was declared)",
+     "adjustable": false
+    },
+    {
+     "name": "formula_units",
+     "role": "size",
+     "type": "integer",
+     "default": 2,
+     "minimum": 1,
+     "maximum": 32,
+     "description": "Number of complete formula units per cell.",
+     "adjustable": true
+    },
+    {
+     "name": "minimum_grid_resolution",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 4,
+     "minimum": 4,
+     "maximum": 8,
+     "description": "Minimum number of grid positions along each cell edge.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "formula_units"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "formula_units": 1
+      },
+      "variables": 288,
+      "constraints": 68,
+      "nonzeros": 512,
+      "pattern": true,
+      "quadratic_nonzeros": 18144
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "formula_units": 2
+      },
+      "variables": 288,
+      "constraints": 68,
+      "nonzeros": 512,
+      "pattern": true,
+      "quadratic_nonzeros": 18144
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "formula_units": 3
+      },
+      "variables": 288,
+      "constraints": 68,
+      "nonzeros": 512,
+      "pattern": true,
+      "quadratic_nonzeros": 18144
+     },
+     {
+      "factor": 2,
+      "set": {
+       "formula_units": 4
+      },
+      "variables": 288,
+      "constraints": 68,
+      "nonzeros": 512,
+      "pattern": true,
+      "quadratic_nonzeros": 18144
+     },
+     {
+      "factor": 3,
+      "set": {
+       "formula_units": 6
+      },
+      "variables": 562,
+      "constraints": 129,
+      "nonzeros": 1000,
+      "pattern": true,
+      "quadratic_nonzeros": 69750
+     },
+     {
+      "factor": 4,
+      "set": {
+       "formula_units": 8
+      },
+      "variables": 562,
+      "constraints": 129,
+      "nonzeros": 1000,
+      "pattern": true,
+      "quadratic_nonzeros": 69750
+     },
+     {
+      "factor": 6,
+      "set": {
+       "formula_units": 12
+      },
+      "variables": 972,
+      "constraints": 220,
+      "nonzeros": 1728,
+      "pattern": true,
+      "quadratic_nonzeros": 208980
+     },
+     {
+      "factor": 8,
+      "set": {
+       "formula_units": 16
+      },
+      "variables": 1543,
+      "constraints": 347,
+      "nonzeros": 2744,
+      "pattern": true,
+      "quadratic_nonzeros": 527877
+     },
+     {
+      "factor": 12,
+      "set": {
+       "formula_units": 24
+      },
+      "variables": 1715,
+      "constraints": 348,
+      "nonzeros": 3430,
+      "pattern": true,
+      "quadratic_nonzeros": 938448
+     },
+     {
+      "factor": 16,
+      "set": {
+       "formula_units": 32
+      },
+      "variables": 2560,
+      "constraints": 517,
+      "nonzeros": 5120,
+      "pattern": true,
+      "quadratic_nonzeros": 2093056
+     }
+    ],
+    "formula": {
+     "variables": "floor(max(minimum_grid_resolution, ceil(((10 if formula_units > 36 else 14) * formula_units) ** (1 / 3))) ** 3 * (3.5 if formula_units > 36 else 4.5 if 13 * formula_units <= 256 else 5))",
+     "constraints": "max(minimum_grid_resolution, ceil(((10 if formula_units > 36 else 14) * formula_units) ** (1 / 3))) ** 3 + (3 if formula_units > 36 else 4 if 13 * formula_units <= 256 else 5)",
+     "nonzeros": "2 * max(minimum_grid_resolution, ceil(((10 if formula_units > 36 else 14) * formula_units) ** (1 / 3))) ** 3 * (3.5 if formula_units > 36 else 4 if 13 * formula_units <= 256 else 5)",
+     "trees": {
+      "variables": {
+       "call": "floor",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "**",
+           "args": [
+            {
+             "call": "max",
+             "args": [
+              {
+               "var": "minimum_grid_resolution"
+              },
+              {
+               "call": "ceil",
+               "args": [
+                {
+                 "op": "**",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "if": [
+                      {
+                       "op": ">",
+                       "args": [
+                        {
+                         "var": "formula_units"
+                        },
+                        {
+                         "num": 36.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 10.0
+                      },
+                      {
+                       "num": 14.0
+                      }
+                     ]
+                    },
+                    {
+                     "var": "formula_units"
+                    }
+                   ]
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 3.0
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": ">",
+             "args": [
+              {
+               "var": "formula_units"
+              },
+              {
+               "num": 36.0
+              }
+             ]
+            },
+            {
+             "num": 3.5
+            },
+            {
+             "if": [
+              {
+               "op": "<=",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 13.0
+                  },
+                  {
+                   "var": "formula_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 256.0
+                }
+               ]
+              },
+              {
+               "num": 4.5
+              },
+              {
+               "num": 5.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "**",
+         "args": [
+          {
+           "call": "max",
+           "args": [
+            {
+             "var": "minimum_grid_resolution"
+            },
+            {
+             "call": "ceil",
+             "args": [
+              {
+               "op": "**",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "if": [
+                    {
+                     "op": ">",
+                     "args": [
+                      {
+                       "var": "formula_units"
+                      },
+                      {
+                       "num": 36.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 10.0
+                    },
+                    {
+                     "num": 14.0
+                    }
+                   ]
+                  },
+                  {
+                   "var": "formula_units"
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 3.0
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": ">",
+           "args": [
+            {
+             "var": "formula_units"
+            },
+            {
+             "num": 36.0
+            }
+           ]
+          },
+          {
+           "num": 3.0
+          },
+          {
+           "if": [
+            {
+             "op": "<=",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 13.0
+                },
+                {
+                 "var": "formula_units"
+                }
+               ]
+              },
+              {
+               "num": 256.0
+              }
+             ]
+            },
+            {
+             "num": 4.0
+            },
+            {
+             "num": 5.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 2.0
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "call": "max",
+             "args": [
+              {
+               "var": "minimum_grid_resolution"
+              },
+              {
+               "call": "ceil",
+               "args": [
+                {
+                 "op": "**",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "if": [
+                      {
+                       "op": ">",
+                       "args": [
+                        {
+                         "var": "formula_units"
+                        },
+                        {
+                         "num": 36.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 10.0
+                      },
+                      {
+                       "num": 14.0
+                      }
+                     ]
+                    },
+                    {
+                     "var": "formula_units"
+                    }
+                   ]
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 3.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": ">",
+           "args": [
+            {
+             "var": "formula_units"
+            },
+            {
+             "num": 36.0
+            }
+           ]
+          },
+          {
+           "num": 3.5
+          },
+          {
+           "if": [
+            {
+             "op": "<=",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 13.0
+                },
+                {
+                 "var": "formula_units"
+                }
+               ]
+              },
+              {
+               "num": 256.0
+              }
+             ]
+            },
+            {
+             "num": 4.0
+            },
+            {
+             "num": 5.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 256,
+    "constraints": 68,
+    "median_seconds": 120.0,
+    "seconds": [
+     120.0,
+     120.0,
+     120.0
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "inconclusive",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 256,
+     "constraints": 68,
+     "nonzeros": 512,
+     "integer_variables": 256,
+     "quadratic_nonzeros": 18144
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "072137297bbfd5cb295b3e8702ced4749e388b06e08ff98747e142744d5b85c0",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/miqp/crystal-lattice-atom-allocation/generator.py",
+    "bundle": "library/miqp/crystal-lattice-atom-allocation/crystal-lattice-atom-allocation.zip",
+    "patterns": "library/miqp/crystal-lattice-atom-allocation/patterns.json"
    }
   },
   {

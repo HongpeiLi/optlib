@@ -1,0 +1,30 @@
+[
+  {
+    "name": "benchmark_tables",
+    "type": "string",
+    "default": {},
+    "role": "other",
+    "adjustable": false,
+    "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+  },
+  {
+    "name": "formula_units",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of complete formula units per cell.",
+    "default": 2,
+    "minimum": 1,
+    "maximum": 32,
+    "adjustable": true
+  },
+  {
+    "name": "minimum_grid_resolution",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Minimum number of grid positions along each cell edge.",
+    "default": 4,
+    "minimum": 4,
+    "maximum": 8,
+    "adjustable": true
+  }
+]

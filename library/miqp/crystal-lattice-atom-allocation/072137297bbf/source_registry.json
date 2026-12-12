@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "url": "https://arxiv.org/pdf/2604.23921",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "ccf930e4ecd45f8ff0939e0a56e6837974130a0a2f296ba8c0240cdce8b574f5"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

@@ -1,0 +1,104 @@
+{
+  "generator_sha256": "072137297bbfd5cb295b3e8702ced4749e388b06e08ff98747e142744d5b85c0",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:37:20+00:00",
+  "title": "Ion placement on a periodic lattice for crystal structure prediction",
+  "summary": "Choose binary assignments $x_{p,u}$ so that each site $p\\in P$ on a periodic cubic grid holds either one ion or a vacancy, with exactly $c_{u}$ sites assigned to each occupant type $u\\in U$. The objective minimizes the interaction energy per cell, including electrostatic and short-range interactions between ions and with their periodic images.",
+  "formulation_summary": "A binary variable selects one occupant for each grid site from the ionic species and a vacancy. Column totals fix the number of ions of each species and the number of vacancies. The objective adds a linear periodic self-image energy for each ion and a quadratic interaction energy for each pair of ions at distinct sites. The coefficients combine Ewald electrostatics with a Buckingham potential, and all sites remain distinct allocation choices.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{p in P, t in T} E[0,t,t] * x[p,t] + sum_{p,q in P with p<q, t,s in T} 2 * E[d(p,q),t,s] * x[p,t] * x[q,s]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "p",
+        "u"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if site p has occupant u and 0 otherwise. The final occupant column represents a vacancy."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "occupancy",
+      "indices": [
+        "p"
+      ],
+      "expression": "sum_{u in U} x[p,u] = 1 for each p in P",
+      "optional": false
+    },
+    {
+      "name": "stoichiometry",
+      "indices": [
+        "u"
+      ],
+      "expression": "sum_{p in P} x[p,u] = c[u] for each u in U",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set Z to formula_units, an integer from 1 to 32 with default 2, and b to minimum_grid_resolution, an integer from 4 to 8 with default 4. The reference catalog lists each formula, its reference number of formula units Z_ref and its cubic edge L_ref in angstroms. In order, the entries are (SrTiO3, 1, 3.9), (Y2O3, 16, 10.7), (Y2Ti2O7, 8, 10.2), (MgAl2O4, 8, 8.2) and (Ca3Al2Si3O12, 8, 11.9). 2. 2. Seeds 0 through 4 select the corresponding catalog entry directly if benchmark_tables contains its formula and Z copies of the formula contain at most 256 ions. In this case, retain the formula and its element order, and set the cell edge L = L_ref * (Z/Z_ref)^(1/3). Take the supplied Buckingham triples (A, rho, C) in upper-triangular element order, including like pairs. The units are eV, angstroms and eV angstroms^6, respectively. The default benchmark_tables is empty. 3. 3. In every other case, use the seed to choose uniformly among catalog entries for which Z copies of the formula augmented by one MgO contain at most 256 ions. Add one oxygen and one magnesium per formula unit, inserting Mg immediately before O if it is absent. Let n_parent and n_aug be the numbers of ions in the original and augmented formulas. The synthetic cell preserves the parent volume per ion by taking L = L_ref * ((Z/Z_ref) * n_aug/n_parent)^(1/3). 4. 4. Let T index the resulting ionic species in formula order, starting at zero. Set c[t] to Z times the subscript of species t and N to the sum of the ionic counts. Choose the smallest integer g from b through 8 with g^3 >= 2*N. The site set P has g^3 members. Grid index (i,j,k), with each component from 0 through g-1, gives site p = (i*g+j)*g+k at fractional coordinates (i/g,j/g,k/g). Append a vacancy to T to form the occupant set U and set c[vacancy] = g^3-N. 5. 5. Assign formal charges Q in elementary-charge units. Sr, Mg and Ca have charge +2, Y and Al have +3, Ti and Si have +4, and O has -2. For synthetic formulas, set h = (1103515245*seed+12345) mod 2^31, low = h mod 32768 and high = floor(h/32768). Cation pairs have (A,rho,C) = (0,0.32,0). Cation\u2013oxygen pairs have rho = 0.32 and C = 0, with base A values of 1800 for Sr, 4500 for Ti, 1800 for Y, 1400 for Mg, 1500 for Al, 2200 for Ca and 1300 for Si. Multiply only the first cation's oxygen amplitude by 0.9+0.2*low/32767. The oxygen pair has A = 22000, rho = 0.15 and C = 24+8*high/65535. 6. 6. For sites p and q, take the grid-index difference q minus p componentwise modulo g to get (v1,v2,v3). Its table index is d(p,q) = (v1*g+v2)*g+v3. Reflect each component v to min(v,g-v), sort the three components in ascending order and divide by g to obtain the fractional displacement f. Reflections and axis permutations share energy coefficients. 7. 7. Compute the dimensionless Ewald kernel K(f). For integer image vectors n with components from -3 through 3, sum erfc(5*r)/r with r = |f+n|, skipping r = 0. Add the sum of exp(-pi^2*|m|^2/25) * cos(2*pi*m dot f)/(pi*|m|^2) over nonzero integer vectors m with components from -10 through 10. Subtract pi/25 for every displacement and a further 10/sqrt(pi) when f is zero. 8. 8. For each unordered species pair (t,s), compute B(f,t,s) by summing A*exp(-R/rho)-C/R^6 over image distances R = L*|f+n| with 0 < R <= 12 angstroms. Each integer component of n ranges from -H through H, where H = max(3,ceil(12/L+0.5)). Set E[d,t,s] = E[d,s,t] = (14.39964548*Q[t]*Q[s]*K(f)/L + B(f,t,s))/2 in eV, except that distinct species at zero displacement have coefficient zero. A vacancy contributes zero energy. The objective uses the half-weighted diagonal once per ion and doubles the half-weighted coefficient for each distinct site pair counted once.",
+  "changes": [
+    "The amended parameter schema labels benchmark_tables as a string. The generator declares it as an object keyed by formula. The composition sampling rules and allocation formulation follow the specification."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{p \\in P}\\sum_{t \\in T} E_{0,t,t} x_{p,t} + \\sum_{p \\in P}\\sum_{\\substack{q \\in P \\\\ p < q}}\\sum_{t \\in T}\\sum_{s \\in T} 2 E_{d_{p,q},t,s} x_{p,t} x_{q,s}",
+    "variables": {
+      "x": {
+        "symbol": "x_{p,u}",
+        "domain": "x_{p,u} \\in \\{0,1\\}",
+        "forall": "p \\in P,\\ u \\in U"
+      }
+    },
+    "constraints": {
+      "occupancy": {
+        "rows": [
+          "\\sum_{u \\in U} x_{p,u} = 1"
+        ],
+        "forall": "p \\in P",
+        "condition": ""
+      },
+      "stoichiometry": {
+        "rows": [
+          "\\sum_{p \\in P} x_{p,u} = c_{u}"
+        ],
+        "forall": "u \\in U",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "P",
+        "meaning": "Ordered grid site indices",
+        "field": "positions"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Ionic species indices in formula order",
+        "field": "elements"
+      },
+      {
+        "symbol": "E_{k,t,s}",
+        "meaning": "Half-weighted pair energy in eV for species t and s at displacement index k",
+        "field": "pair_energy"
+      },
+      {
+        "symbol": "d_{p,q}",
+        "meaning": "Table index of the periodic displacement from site p to site q, derived from positions and grid_resolution",
+        "field": ""
+      },
+      {
+        "symbol": "U",
+        "meaning": "Occupant indices formed by appending a vacancy to the species in elements",
+        "field": ""
+      },
+      {
+        "symbol": "c_{u}",
+        "meaning": "Required occupant counts formed by appending void_count to ion_counts",
+        "field": ""
+      }
+    ]
+  }
+}
