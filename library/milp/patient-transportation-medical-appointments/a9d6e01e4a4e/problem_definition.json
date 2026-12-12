@@ -1,0 +1,160 @@
+{
+  "ready": true,
+  "source": "https://www.csplib.org/Problems/prob082/",
+  "citation": {
+    "title": "082: Patient Transportation Problem",
+    "authors": [
+      "Charles Thomas",
+      "Quentin Cappart",
+      "Pierre Schaus",
+      "Louis-Martin Rousseau"
+    ],
+    "year": null
+  },
+  "relation": "submitter",
+  "problem": "Choose which patient requests to satisfy and route the fleet to perform their requested trips within the patient and vehicle time windows, respecting vehicle eligibility, capacity, depots, service durations and any same-vehicle requirement, so as to maximize the number of satisfied requests.",
+  "data": {
+    "num_places": "Number of distinct physical locations, equal to the number of entries in places.",
+    "num_vehicles": "Number of vehicles in the fleet, equal to the number of entries in vehicles.",
+    "num_requests": "Number of patient requests, equal to the number of entries in patients. A round trip counts as one request.",
+    "num_patient_categories": "Number of distinct patient category labels represented in patient_category or vehicle_can_take.",
+    "places": "Ordered list of location IDs. Each ID is its zero-based position in the list and indexes both axes of the travel-time matrix.",
+    "vehicles": "Ordered list of vehicle IDs. Per-vehicle fields follow this order.",
+    "patients": "Ordered list of patient request IDs. Per-request fields follow this order.",
+    "coord_type": "Coordinate system for all places, Geo for geographical coordinates or Eucl for Euclidean coordinates.",
+    "place_coordinates": "Coordinate pair in latitude, longitude order for each place. The source gives no unit for Euclidean coordinates.",
+    "place_category": "Location type for each place, coded 0 for medical centre, 1 for vehicle depot and 2 for patient location.",
+    "vehicle_can_take": "Set of eligible patient category labels for each vehicle.",
+    "vehicle_start_depot": "Starting depot place ID for each vehicle, or -1 when it has no starting depot.",
+    "vehicle_end_depot": "Ending depot place ID for each vehicle, or -1 when it has no ending depot.",
+    "vehicle_capacity": "Maximum number of occupied passenger places for each vehicle.",
+    "vehicle_availability": "List of availability windows for each vehicle, each given as a start and end in minutes from midnight, converted from the source's HHhMM:HHhMM encoding.",
+    "patient_category": "Patient category label for each request, used to test vehicle eligibility.",
+    "patient_load": "Number of passenger places occupied throughout each trip of a request, including any accompanying passengers.",
+    "patient_start": "Forward pickup place ID for each request, or -1 when no forward trip is requested.",
+    "patient_destination": "Medical centre place ID for each request, used for the forward drop-off and the backward pickup as applicable.",
+    "patient_end": "Backward drop-off place ID for each request, or -1 when no backward trip is requested.",
+    "appointment_time": "Appointment start for each request, in minutes from midnight, converted from HHhMM.",
+    "appointment_duration": "Appointment length for each request, in minutes, converted from HHhMM.",
+    "service_duration": "Time needed at each embarkation and each disembarkation for the request, in minutes, converted from HHhMM.",
+    "max_wait_time": "Instance-wide duration in minutes of each transport window, converted from HHhMM. It sets the earliest forward pickup and latest backward drop-off.",
+    "same_vehicle_backward": "Instance-wide Boolean flag requiring the same vehicle on both trips of a round-trip request when true.",
+    "travel_time": "Travel time in minutes indexed first by origin place ID and then by destination place ID."
+  },
+  "solution": {
+    "request_satisfied": "Binary for each request, equal to one when all trips it requests are performed.",
+    "trip_vehicle": "Vehicle ID for each performed trip, indexed by request and direction. Each assignment covers both pickup and drop-off.",
+    "vehicle_route": "Ordered sequence of pickup and drop-off visits for each vehicle, with its specified depot endpoints when present.",
+    "visit_service_start": "Nonnegative time in minutes from midnight at which service starts at each scheduled pickup or drop-off visit."
+  },
+  "requirements": [
+    {
+      "statement": "Count a request as satisfied only when its full itinerary is performed. A forward-only request requires one forward trip, a backward-only request requires one backward trip, and a round-trip request requires both. On each trip, the assigned vehicle picks up the patient at the trip origin and subsequently drops the patient at the trip destination.",
+      "quote": "Each request consists of a forward travel where the patient must be brought to their destination on time for their appointment, a backward travel that must be done after the end of the appointment or both. For back and forth requests, both travels must be done for the request to be satisfied.",
+      "source": ""
+    },
+    {
+      "statement": "When same_vehicle_backward is true, use at most one distinct vehicle across the two trips of each satisfied round-trip request.",
+      "quote": "The “sameVehicleBackWard” field indicates if the same vehicle has to be used for the two trips of a back and forth request.",
+      "source": ""
+    },
+    {
+      "statement": "For each performed forward trip, the pickup time at patient_start must be at least appointment_time minus max_wait_time, and the drop-off time at patient_destination must be at most appointment_time.",
+      "quote": "the patient must be picked up at its starting location for its forward trip at or after rdvTime - maxWaitTime. They must be dropped at their destination before or at rdvTime.",
+      "source": ""
+    },
+    {
+      "statement": "For each performed backward trip, the pickup time at patient_destination must be at least appointment_time plus appointment_duration, and the drop-off time at patient_end must be at most appointment_time plus appointment_duration plus max_wait_time.",
+      "quote": "They must be picked up for their backward trip at the medical center after or at rdvTime + rdvDuration and must be dropped at their end location before or at rdvTime + rdvDuration + maxWaitTime.",
+      "source": ""
+    },
+    {
+      "statement": "Assign each performed trip to a vehicle whose vehicle_can_take set contains the request's patient_category.",
+      "quote": "Patients are associated with categories restricting the vehicles that can take them and might be accompanied.",
+      "source": ""
+    },
+    {
+      "statement": "At every point on each vehicle route, the sum of patient_load over the requests on board must be at most that vehicle's vehicle_capacity.",
+      "quote": "The vehicles have a limited capacity which must never be exceeded ... “load” which indicates the number of places required in the vehicle during the transport.",
+      "source": ""
+    },
+    {
+      "statement": "Allow at least service_duration minutes at each pickup and at least service_duration minutes at each drop-off for that request.",
+      "quote": "“srvDuration” indicates the time needed for the patient to embark/disembark the vehicle.",
+      "source": ""
+    },
+    {
+      "statement": "Between departure from one route location and arrival at the next, allow at least travel_time minutes for that ordered pair of places, including travel to or from a specified depot.",
+      "quote": "The “distMatrix” field contains the distance (in minutes) matrix between the locations. it follows the ids and order of the locations (distMatrix[2][3] is the distance from location 2 to location 3).",
+      "source": ""
+    },
+    {
+      "statement": "Start each used vehicle at its specified starting depot when present and finish it at its specified ending depot when present.",
+      "quote": "“start” and “end” which are the ids of the starting and ending depots of the vehicle. A -1 value indicates that the vehicle has no depot.",
+      "source": ""
+    },
+    {
+      "statement": "Schedule vehicle travel and service only during that vehicle's availability windows. Activity within a window must start at least at the window's opening time and finish at most at its closing time.",
+      "quote": "“availability” which is a set of time windows when the vehicle is available.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "statement": "Maximize the sum of request_satisfied over patients, giving one unit to each satisfied request regardless of its load or number of trips.",
+    "quote": "The main objective is to satisfy as much patient requests as possible.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "place",
+      "field": "places",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each place is a distinct location whose ID is its position in the ordered list of places.",
+          "quote": "The “places” field contains all the distinct locations of the problem. ... “id” is the id of the location. It corresponds to its position in the list of locations.",
+          "source": ""
+        },
+        {
+          "statement": "Each place has one of three location types, coded 0 for a medical centre, 1 for a vehicle depot and 2 for a patient location.",
+          "quote": "Its value can be 0 for a medical center, 1 for a vehicle depot and 2 for a patient location.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "vehicle",
+      "field": "vehicles",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each specified vehicle endpoint identifies a depot. A missing depot is encoded as -1.",
+          "quote": "“start” and “end” which are the ids of the starting and ending depots of the vehicle. A -1 value indicates that the vehicle has no depot.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "patient request",
+      "field": "patients",
+      "made_of": "Forward and backward trips encoded by patient_start, patient_destination and patient_end.",
+      "conditions": [
+        {
+          "statement": "Each request has at least one and at most two trips, with at most one forward trip and at most one backward trip.",
+          "quote": "Each request consists of a forward travel where the patient must be brought to their destination on time for their appointment, a backward travel that must be done after the end of the appointment or both.",
+          "source": ""
+        },
+        {
+          "statement": "The forward trip runs from the starting location to the medical centre. The backward trip runs from that centre to the return location. A single-trip request uses -1 for the unused starting or return location.",
+          "quote": "“start”, “destination” and “end” which indicate the ids of respectfully the starting location, medical center and return location for the patient. “start” or “end” can have a -1 value in case of single trip.",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "CSPLib lists three difficulty sets but gives no synthetic generation rules. It specifies pickup and drop-off bounds and service durations without defining whether a drop-off deadline applies to the start or completion of disembarkation, or where a vehicle waits between disjoint availability windows.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false
+}

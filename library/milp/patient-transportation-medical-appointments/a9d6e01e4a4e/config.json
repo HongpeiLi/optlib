@@ -22,7 +22,7 @@
   "problem": {
     "title": "Transporting patients to medical appointments with a vehicle fleet (CSPLib 082)",
     "description": "Transport patients to and from their medical appointments with a fleet of vehicles, satisfying as many requests as possible (CSPLib problem 082, proposed by Thomas, Cappart, Schaus and Rousseau). A request consists of a forward trip from the patient's start location to the medical centre, a backward trip from the centre to the patient's end location after the appointment, or both; for a back-and-forth request both trips must be done for it to be satisfied, by the same vehicle when the instance's sameVehicleBackward flag is set. A forward trip picks the patient up at or after rdvTime - maxWaitTime and drops them at the destination at or before rdvTime; a backward trip picks the patient up at the centre at or after rdvTime + rdvDuration and drops them at the end location at or before rdvTime + rdvDuration + maxWaitTime. Patients belong to categories that restrict the vehicles that can take them, occupy load places (they may be accompanied), and need srvDuration to embark or disembark; vehicles have a capacity that must never be exceeded, start and end depots (or none) and availability time windows; travel times come from a distance matrix in minutes. The objective is to maximize the number of satisfied requests. A MILP: a pickup-and-delivery model per vehicle with arc variables, service-start times within the windows, load variables, and binary selection of the requests served. Data: The CSPLib instances (JSON): places with coordinates and categories (medical centre, depot, patient location), vehicles with the patient categories they can take, depots, capacity and availability windows, patients with category, load, start, destination and end locations, appointment time and duration, service duration, and the distance matrix, in three sets by difficulty. Synthetic instances: 10 to 60 requests, 2 to 10 vehicles of capacity 2 to 8, two or three patient categories, locations in a 30 x 30 km region at 50 km/h, appointments between 8:00 and 17:00 lasting 30 to 120 minutes, maxWaitTime of 30 to 60 minutes, service durations of 2 to 10 minutes.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://www.csplib.org/Problems/prob082/"
     ],
@@ -32,10 +32,9 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "max_wait_time": 45,
-    "requests": 10,
-    "same_vehicle_backward": true,
-    "vehicles": 2
+    "max_wait_time": 35,
+    "num_requests": 12,
+    "num_vehicles": 2
   },
   "collection": "milp",
   "parameter_schema": [
@@ -43,42 +42,43 @@
       "name": "max_wait_time",
       "type": "integer",
       "role": "difficulty",
-      "description": "Minutes available for each direction. Smaller values tighten appointment windows.",
-      "default": 45,
+      "description": "Transport-window minutes. Shorter windows reduce opportunities to combine trips.",
+      "default": 35,
       "minimum": 30,
       "maximum": 60,
       "adjustable": true
     },
     {
-      "name": "requests",
+      "name": "num_requests",
       "type": "integer",
       "role": "size",
-      "description": "Number of patients requesting transport.",
-      "default": 10,
+      "description": "Number of patient itineraries.",
+      "default": 12,
       "minimum": 10,
       "maximum": 60,
       "adjustable": true
     },
     {
-      "name": "same_vehicle_backward",
-      "type": "boolean",
-      "role": "difficulty",
-      "description": "Couple the two vehicle assignments for each round trip.",
-      "default": true,
-      "adjustable": true
-    },
-    {
-      "name": "vehicles",
+      "name": "num_vehicles",
       "type": "integer",
       "role": "size",
-      "description": "Number of available vehicles.",
+      "description": "Fleet size.",
       "default": 2,
       "minimum": 2,
       "maximum": 10,
       "adjustable": true
     }
   ],
-  "validation_profiles": [],
+  "validation_profiles": [
+    {
+      "name": "small",
+      "profile": {
+        "max_wait_time": 35,
+        "num_requests": 10,
+        "num_vehicles": 2
+      }
+    }
+  ],
   "families": {
     "sense": "maximize",
     "variables": [
@@ -87,11 +87,11 @@
         "type": "binary"
       },
       {
-        "name": "x",
+        "name": "z",
         "type": "binary"
       },
       {
-        "name": "b",
+        "name": "x",
         "type": "binary"
       },
       {
@@ -113,14 +113,6 @@
         "optional": false
       },
       {
-        "name": "balance",
-        "optional": false
-      },
-      {
-        "name": "dispatch",
-        "optional": false
-      },
-      {
         "name": "pair",
         "optional": false
       },
@@ -129,19 +121,27 @@
         "optional": true
       },
       {
+        "name": "degree",
+        "optional": false
+      },
+      {
+        "name": "dispatch",
+        "optional": false
+      },
+      {
+        "name": "sequence",
+        "optional": false
+      },
+      {
         "name": "precedence",
         "optional": false
       },
       {
-        "name": "order",
+        "name": "appointment",
         "optional": false
       },
       {
-        "name": "assign",
-        "optional": false
-      },
-      {
-        "name": "service",
+        "name": "availability",
         "optional": false
       },
       {
@@ -153,7 +153,7 @@
         "optional": false
       },
       {
-        "name": "load",
+        "name": "balance",
         "optional": false
       }
     ]

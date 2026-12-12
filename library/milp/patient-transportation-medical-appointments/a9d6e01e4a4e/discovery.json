@@ -1,0 +1,83 @@
+{
+  "research_plan": {
+    "queries": [
+      "CSPLib 082 patient transportation problem Thomas Cappart Schaus Rousseau",
+      "patient transportation maximize served appointments pickup delivery time windows same vehicle return trip",
+      "CSPLib 082 patient transportation benchmark instance generation difficulty sets"
+    ],
+    "candidate_urls": [
+      "https://www.csplib.org/Problems/prob082/",
+      "https://www.csplib.org/Problems/prob082/data/"
+    ],
+    "rationale": "Use the named CSPLib specification to establish what counts as a satisfied request, when both trips require the same vehicle, and how appointment windows, service times, vehicle eligibility and capacity constrain a route. Follow its references to identify the defining publication. Use the benchmark data page and the generation query to distinguish documented instance-generation rules from properties observed in the JSON files. Attribute the proposed synthetic ranges and SCIP root-node requirement to the user unless a source independently documents them."
+  },
+  "search_results": [
+    {
+      "query": "CSPLib 082 patient transportation problem Thomas Cappart Schaus Rousseau",
+      "results": []
+    },
+    {
+      "query": "patient transportation maximize served appointments pickup delivery time windows same vehicle return trip",
+      "results": []
+    },
+    {
+      "query": "CSPLib 082 patient transportation benchmark instance generation difficulty sets",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "CSPLib 082 patient transportation problem Thomas Cappart Schaus Rousseau",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CSPLib+082+patient+transportation+problem+Thomas+Cappart+Schaus+Rousseau&per_page=5&select=display_name%2Cdoi%2Cpubli"
+    },
+    {
+      "query": "CSPLib 082 patient transportation problem Thomas Cappart Schaus Rousseau",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CSPLib+082+patient+transportation+problem+Thomas+Cappart+Schaus+Rousseau&limit=5&fields=title%2Cyear%2CexternalI"
+    },
+    {
+      "query": "CSPLib 082 patient transportation problem Thomas Cappart Schaus Rousseau",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CSPLib%20082%20patient%20transportation%20problem%20Thoma"
+    },
+    {
+      "query": "patient transportation maximize served appointments pickup delivery time windows same vehicle return trip",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=patient+transportation+maximize+served+appointments+pickup+delivery+time+windows+same+vehicle+return+trip&per_page=5&"
+    },
+    {
+      "query": "patient transportation maximize served appointments pickup delivery time windows same vehicle return trip",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=patient+transportation+maximize+served+appointments+pickup+delivery+time+windows+same+vehicle+return+trip&limit="
+    },
+    {
+      "query": "patient transportation maximize served appointments pickup delivery time windows same vehicle return trip",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/patient%20transportation%20maximize%20served%20appointmen"
+    },
+    {
+      "query": "CSPLib 082 patient transportation benchmark instance generation difficulty sets",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CSPLib+082+patient+transportation+benchmark+instance+generation+difficulty+sets&per_page=5&select=display_name%2Cdoi%"
+    },
+    {
+      "query": "CSPLib 082 patient transportation benchmark instance generation difficulty sets",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CSPLib%20082%20patient%20transportation%20benchmark%20ins"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 2,
+  "grounding_status": "documents_retrieved"
+}

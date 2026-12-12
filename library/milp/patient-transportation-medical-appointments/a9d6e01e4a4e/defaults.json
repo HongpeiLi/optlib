@@ -1,0 +1,530 @@
+{
+  "generator_sha256": "a9d6e01e4a4eb76f726b99fed8e3e5d9f19a52c5756bba29a525ab2895bfa265",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:07:08+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 1140,
+    "constraints": 6030,
+    "median_seconds": 120.0,
+    "seconds": [
+      120.0,
+      120.0,
+      120.0
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2434,
+          "constraints": 13636,
+          "build_seconds": 0.22,
+          "status": "time_limit",
+          "seconds": 120.000293,
+          "objective": 0.0,
+          "dual_bound": 12.0,
+          "gap": null,
+          "nodes": 3051
+        },
+        {
+          "seed": 2,
+          "variables": 1020,
+          "constraints": 5310,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000157,
+          "objective": 1.0,
+          "dual_bound": 12.0,
+          "gap": 11.0,
+          "nodes": 19811
+        },
+        {
+          "seed": 3,
+          "variables": 1140,
+          "constraints": 6030,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000112,
+          "objective": 4.0,
+          "dual_bound": 12.0,
+          "gap": 2.0,
+          "nodes": 404
+        }
+      ],
+      "variables": 1140,
+      "constraints": 6030,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 10,
+        "num_vehicles": 2,
+        "max_wait_time": 30
+      },
+      "rationale": "At the minimum window, clustered appointments compete for vehicle time, while fractional route arcs can relax the travel-time constraints that rule out serving every request.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1528,
+          "constraints": 8350,
+          "build_seconds": 0.13,
+          "status": "time_limit",
+          "seconds": 120.00265,
+          "objective": 0.0,
+          "dual_bound": 10.0,
+          "gap": null,
+          "nodes": 26964
+        },
+        {
+          "seed": 2,
+          "variables": 4684,
+          "constraints": 27000,
+          "build_seconds": 0.49,
+          "status": "time_limit",
+          "seconds": 120.000133,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 3974
+        },
+        {
+          "seed": 3,
+          "variables": 1120,
+          "constraints": 5932,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000172,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 16956
+        }
+      ],
+      "variables": 1528,
+      "constraints": 8350,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 10,
+        "num_vehicles": 2,
+        "max_wait_time": 40
+      },
+      "rationale": "Ten extra minutes can make alternative pickup orders feasible while leaving too little time to complete both legs of every round trip.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1528,
+          "constraints": 8350,
+          "build_seconds": 0.13,
+          "status": "time_limit",
+          "seconds": 120.000282,
+          "objective": 0.0,
+          "dual_bound": 10.0,
+          "gap": null,
+          "nodes": 16741
+        },
+        {
+          "seed": 2,
+          "variables": 4684,
+          "constraints": 27000,
+          "build_seconds": 0.41,
+          "status": "time_limit",
+          "seconds": 120.000664,
+          "objective": 2.0,
+          "dual_bound": 10.0,
+          "gap": 4.0,
+          "nodes": 4110
+        },
+        {
+          "seed": 3,
+          "variables": 1120,
+          "constraints": 5932,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000137,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 1528
+        }
+      ],
+      "variables": 1528,
+      "constraints": 8350,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 10,
+        "num_vehicles": 2,
+        "max_wait_time": 50
+      },
+      "rationale": "A wider window admits more pickup and drop-off sequences, while capacity and category eligibility still restrict which patients can share a ride.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1528,
+          "constraints": 8350,
+          "build_seconds": 0.13,
+          "status": "time_limit",
+          "seconds": 120.000144,
+          "objective": 0.0,
+          "dual_bound": 10.0,
+          "gap": null,
+          "nodes": 255
+        },
+        {
+          "seed": 2,
+          "variables": 4684,
+          "constraints": 27000,
+          "build_seconds": 0.49,
+          "status": "time_limit",
+          "seconds": 120.00068,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 7
+        },
+        {
+          "seed": 3,
+          "variables": 1120,
+          "constraints": 5932,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000102,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 19526
+        }
+      ],
+      "variables": 1528,
+      "constraints": 8350,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 11,
+        "num_vehicles": 2,
+        "max_wait_time": 35
+      },
+      "rationale": "One request below the measured baseline, the 35-minute window preserves peak-time competition and the requirement to fit both legs before a round trip earns credit.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4219,
+          "constraints": 24194,
+          "build_seconds": 0.39,
+          "status": "time_limit",
+          "seconds": 120.000262,
+          "objective": 0.0,
+          "dual_bound": 11.0,
+          "gap": null,
+          "nodes": 3549
+        },
+        {
+          "seed": 2,
+          "variables": 2691,
+          "constraints": 15152,
+          "build_seconds": 0.23,
+          "status": "time_limit",
+          "seconds": 120.002793,
+          "objective": 0.0,
+          "dual_bound": 11.0,
+          "gap": null,
+          "nodes": 16739
+        },
+        {
+          "seed": 3,
+          "variables": 871,
+          "constraints": 4503,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000169,
+          "objective": 6.0,
+          "dual_bound": 11.0,
+          "gap": 0.8333333333333334,
+          "nodes": 25107
+        }
+      ],
+      "variables": 2691,
+      "constraints": 15152,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 12,
+        "num_vehicles": 2,
+        "max_wait_time": 45
+      },
+      "rationale": "A 45-minute window permits more pickup orders around the appointment peak, while each round trip still needs two feasible legs to earn one point.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2434,
+          "constraints": 13636,
+          "build_seconds": 0.19,
+          "status": "time_limit",
+          "seconds": 120.000219,
+          "objective": 0.0,
+          "dual_bound": 12.0,
+          "gap": null,
+          "nodes": 1140
+        },
+        {
+          "seed": 2,
+          "variables": 1020,
+          "constraints": 5310,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.00013,
+          "objective": 1.0,
+          "dual_bound": 12.0,
+          "gap": 11.0,
+          "nodes": 21572
+        },
+        {
+          "seed": 3,
+          "variables": 1140,
+          "constraints": 6030,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000218,
+          "objective": 4.0,
+          "dual_bound": 12.0,
+          "gap": 2.0,
+          "nodes": 2113
+        }
+      ],
+      "variables": 1140,
+      "constraints": 6030,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 12,
+        "num_vehicles": 2,
+        "max_wait_time": 53
+      },
+      "rationale": "A 53-minute window gives the two vehicles more ways to combine trips, but overlapping pickups can still exceed the eligible vehicle's capacity.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2434,
+          "constraints": 13636,
+          "build_seconds": 0.24,
+          "status": "time_limit",
+          "seconds": 120.000272,
+          "objective": 0.0,
+          "dual_bound": 12.0,
+          "gap": null,
+          "nodes": 12713
+        },
+        {
+          "seed": 2,
+          "variables": 1020,
+          "constraints": 5310,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000249,
+          "objective": 1.0,
+          "dual_bound": 12.0,
+          "gap": 11.0,
+          "nodes": 1681
+        },
+        {
+          "seed": 3,
+          "variables": 1140,
+          "constraints": 6030,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000247,
+          "objective": 4.0,
+          "dual_bound": 12.0,
+          "gap": 2.0,
+          "nodes": 14096
+        }
+      ],
+      "variables": 1140,
+      "constraints": 6030,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 12,
+        "num_vehicles": 2,
+        "max_wait_time": 60
+      },
+      "rationale": "The widest window gives SCIP the best opportunity to find a route serving every request, while fractional arcs can still weaken the timing bound when some requests must be dropped.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2434,
+          "constraints": 13636,
+          "build_seconds": 0.2,
+          "status": "time_limit",
+          "seconds": 120.000267,
+          "objective": 2.0,
+          "dual_bound": 12.0,
+          "gap": 5.0,
+          "nodes": 700
+        },
+        {
+          "seed": 2,
+          "variables": 1020,
+          "constraints": 5310,
+          "build_seconds": 0.11,
+          "status": "time_limit",
+          "seconds": 120.000247,
+          "objective": 2.0,
+          "dual_bound": 12.0,
+          "gap": 5.0,
+          "nodes": 18033
+        },
+        {
+          "seed": 3,
+          "variables": 1140,
+          "constraints": 6030,
+          "build_seconds": 0.11,
+          "status": "time_limit",
+          "seconds": 120.00013,
+          "objective": 4.0,
+          "dual_bound": 12.0,
+          "gap": 2.0,
+          "nodes": 7703
+        }
+      ],
+      "variables": 1140,
+      "constraints": 6030,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_requests": 10,
+        "num_vehicles": 2,
+        "max_wait_time": 60
+      },
+      "rationale": "These ten-request draws produce a larger routing model than the twelve-request draws, and the extra ten minutes beyond the tested 50-minute window allow more visit orders to compete for the same two vehicles.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1528,
+          "constraints": 8350,
+          "build_seconds": 0.15,
+          "status": "time_limit",
+          "seconds": 120.000297,
+          "objective": 0.0,
+          "dual_bound": 10.0,
+          "gap": null,
+          "nodes": 7476
+        },
+        {
+          "seed": 2,
+          "variables": 4684,
+          "constraints": 27000,
+          "build_seconds": 0.55,
+          "status": "time_limit",
+          "seconds": 120.108683,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1120,
+          "constraints": 5932,
+          "build_seconds": 0.11,
+          "status": "time_limit",
+          "seconds": 120.000131,
+          "objective": 1.0,
+          "dual_bound": 10.0,
+          "gap": 9.0,
+          "nodes": 14465
+        }
+      ],
+      "variables": 1528,
+      "constraints": 8350,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    }
+  ]
+}

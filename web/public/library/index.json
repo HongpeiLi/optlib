@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 80
+   "count": 81
   },
   {
    "id": "convex-qp",
@@ -56256,6 +56256,2917 @@
     "generator": "library/milp/partial-latin-square-extension/generator.py",
     "bundle": "library/milp/partial-latin-square-extension/partial-latin-square-extension.zip",
     "patterns": "library/milp/partial-latin-square-extension/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "patient-transportation-medical-appointments",
+   "version": "a9d6e01e4a4e",
+   "title": "Patient transport to and from medical appointments",
+   "summary": "Choose routes $x_{v,i,j,k}$ for eligible vehicles to maximize the number of completed patient requests $\\sum_{r \\in R} y_{r}$. A round trip counts once, only when both directions are served. Travel and service times $g_{v,i,j}$ and $s_i$ must fit vehicle availability windows $[a_{v,k},h_{v,k}]$, pickups and drop-offs must meet appointment limits $L_{r,b}$ and $U_{r,b}$, and passenger loads $q_i$ must stay within vehicle capacities $c_v$.",
+   "problem": "A pickup-and-delivery model chooses which requests to serve and orders the pickups and drop-offs on each vehicle route. Each complete request earns one unit, so a patient who books both directions counts once and only if both trips are served. Each trip stays on one eligible vehicle, and an instance-wide flag can require the same vehicle for both directions. Service and travel must fit vehicle availability windows, pickup and drop-off start times must meet appointment limits, and the load after each visit must fit the vehicle.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "sum_{r in R} y_r",
+     "latex": "\\sum_{r \\in R} y_{r}"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "r"
+      ],
+      "type": "binary",
+      "description": "One if the vehicle fleet serves every direction requested by patient r.",
+      "symbol": "y_{r}",
+      "domain": "y_{r} \\in \\{0,1\\}",
+      "forall": "r \\in R"
+     },
+     {
+      "name": "z",
+      "indices": [
+       "v",
+       "i",
+       "k"
+      ],
+      "type": "binary",
+      "description": "One if eligible vehicle v performs the full service at event i in its availability window k.",
+      "symbol": "z_{v,i,k}",
+      "domain": "z_{v,i,k} \\in \\{0,1\\}",
+      "forall": "v \\in V,\\ i \\in I_{v},\\ k \\in W_{v}"
+     },
+     {
+      "name": "x",
+      "indices": [
+       "v",
+       "i",
+       "j",
+       "k"
+      ],
+      "type": "binary",
+      "description": "One if vehicle v travels directly from i to j in window k. The endpoints may include the vehicle's route source or sink.",
+      "symbol": "x_{v,i,j,k}",
+      "domain": "x_{v,i,j,k} \\in \\{0,1\\}",
+      "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v}"
+     },
+     {
+      "name": "t",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Service-start time at event i, in minutes from midnight, bounded by 0 and H.",
+      "symbol": "t_{i}",
+      "domain": "0 \\le t_{i} \\le H",
+      "forall": "i \\in I"
+     },
+     {
+      "name": "q",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Passenger places occupied immediately after event i, bounded by 0 and C.",
+      "symbol": "q_{i}",
+      "domain": "0 \\le q_{i} \\le C",
+      "forall": "i \\in I"
+     },
+     {
+      "name": "u",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Visit order at event i, bounded by 1 and m. Values increase along each vehicle's route.",
+      "symbol": "u_{i}",
+      "domain": "1 \\le u_{i} \\le m",
+      "forall": "i \\in I"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "cover",
+      "indices": [
+       "r",
+       "b"
+      ],
+      "expression": "For each requested direction b of r with pickup p, sum_{v in V} Z_vp = y_r.",
+      "optional": false,
+      "rows": [
+       "\\sum_{\\substack{v \\in V \\\\ p_{r,b} \\in I_{v}}} \\sum_{k \\in W_{v}} z_{v,p_{r,b},k} = y_{r}"
+      ],
+      "forall": "r \\in R,\\ b \\in B_{r}",
+      "condition": ""
+     },
+     {
+      "name": "pair",
+      "indices": [
+       "r",
+       "b",
+       "v"
+      ],
+      "expression": "For each requested direction b of r with pickup p and drop-off d, Z_vp = Z_vd for every eligible vehicle v.",
+      "optional": false,
+      "rows": [
+       "\\sum_{k \\in W_{v}} z_{v,p_{r,b},k} = \\sum_{k \\in W_{v}} z_{v,d_{r,b},k}"
+      ],
+      "forall": "r \\in R,\\ b \\in B_{r},\\ v \\in V \\text{ with } p_{r,b} \\in I_{v}",
+      "condition": ""
+     },
+     {
+      "name": "continuity",
+      "indices": [
+       "r",
+       "v"
+      ],
+      "expression": "For each round trip r and eligible vehicle v, Z_{v,p(r,1)} = Z_{v,p(r,0)}. This family is empty when same_vehicle_backward is false or there are no round trips.",
+      "optional": true,
+      "rows": [
+       "\\sum_{k \\in W_{v}} z_{v,p_{r,1},k} = \\sum_{k \\in W_{v}} z_{v,p_{r,0},k}"
+      ],
+      "forall": "r \\in R \\text{ with } B_{r} = \\{0,1\\},\\ v \\in V \\text{ with } p_{r,0} \\in I_{v}",
+      "condition": "When same_vehicle_backward is true."
+     },
+     {
+      "name": "degree",
+      "indices": [
+       "v",
+       "i",
+       "side"
+      ],
+      "expression": "For each v and eligible event i, the in row is sum_{(j,i,k) in arcs_v} x_vjik = Z_vi and the out row is sum_{(i,j,k) in arcs_v} x_vijk = Z_vi. Both sums run over all windows.",
+      "optional": false,
+      "rows": [
+       "\\sum_{(j,i,k) \\in \\mathcal{A}_{v}} x_{v,j,i,k} = \\sum_{k \\in W_{v}} z_{v,i,k}",
+       "\\sum_{(i,j,k) \\in \\mathcal{A}_{v}} x_{v,i,j,k} = \\sum_{k \\in W_{v}} z_{v,i,k}"
+      ],
+      "forall": "v \\in V,\\ i \\in I_{v}",
+      "condition": ""
+     },
+     {
+      "name": "dispatch",
+      "indices": [
+       "v"
+      ],
+      "expression": "For each vehicle v with an arc leaving its source S, sum_{(S,j,k) in arcs_v} x_vSjk <= 1.",
+      "optional": false,
+      "rows": [
+       "\\sum_{(S_{v},j,k) \\in \\mathcal{A}_{v}} x_{v,S_{v},j,k} \\le 1"
+      ],
+      "forall": "v \\in V \\text{ with } \\exists\\, j,k \\colon (S_{v},j,k) \\in \\mathcal{A}_{v}",
+      "condition": ""
+     },
+     {
+      "name": "sequence",
+      "indices": [
+       "v",
+       "i",
+       "j",
+       "k"
+      ],
+      "expression": "For each (i,j,k) in arcs_v with i and j both patient events, u_j >= u_i + 1 - (m + 1) * (1 - x_vijk).",
+      "optional": false,
+      "rows": [
+       "u_{j} \\ge u_{i} + 1 - (m+1)(1-x_{v,i,j,k})"
+      ],
+      "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v} \\text{ with } i,j \\in I",
+      "condition": ""
+     },
+     {
+      "name": "precedence",
+      "indices": [
+       "r",
+       "b"
+      ],
+      "expression": "For each requested direction b of r with pickup p and drop-off d, u_d >= u_p + 1 - (m + 1) * (1 - y_r).",
+      "optional": false,
+      "rows": [
+       "u_{d_{r,b}} \\ge u_{p_{r,b}} + 1 - (m+1)(1-y_{r})"
+      ],
+      "forall": "r \\in R,\\ b \\in B_{r}",
+      "condition": ""
+     },
+     {
+      "name": "appointment",
+      "indices": [
+       "r",
+       "b",
+       "side"
+      ],
+      "expression": "For each requested direction with pickup p and drop-off d, the pickup row is t_p >= L_rb - M * (1 - y_r) and the dropoff row is t_d <= U_rb + M * (1 - y_r).",
+      "optional": false,
+      "rows": [
+       "t_{p_{r,b}} \\ge L_{r,b} - M(1-y_{r})",
+       "t_{d_{r,b}} \\le U_{r,b} + M(1-y_{r})"
+      ],
+      "forall": "r \\in R,\\ b \\in B_{r}",
+      "condition": ""
+     },
+     {
+      "name": "availability",
+      "indices": [
+       "v",
+       "i",
+       "k",
+       "side"
+      ],
+      "expression": "For each eligible event i and window k of v, the open row is t_i >= a_vk - M * (1 - z_vik) and the close row is t_i + s_i <= h_vk + M * (1 - z_vik).",
+      "optional": false,
+      "rows": [
+       "t_{i} \\ge a_{v,k} - M(1-z_{v,i,k})",
+       "t_{i} + s_{i} \\le h_{v,k} + M(1-z_{v,i,k})"
+      ],
+      "forall": "v \\in V,\\ i \\in I_{v},\\ k \\in W_{v}",
+      "condition": ""
+     },
+     {
+      "name": "travel",
+      "indices": [
+       "v",
+       "i",
+       "j",
+       "k",
+       "side"
+      ],
+      "expression": "For each (i,j,k) in arcs_v, let e = M * (1 - x_vijk), F_i = t_i + s_i at an event and F_S = 0, and J_j = t_j at an event and J_D = H. The order row is J_j >= F_i + g_vij - e, the close row is F_i + g_vij <= h_vk + e, and the open row is J_j >= a_vk + g_vij - e.",
+      "optional": false,
+      "rows": [
+       "J_{j} \\ge F_{i} + g_{v,i,j} - M(1-x_{v,i,j,k})",
+       "F_{i} + g_{v,i,j} \\le h_{v,k} + M(1-x_{v,i,j,k})",
+       "J_{j} \\ge a_{v,k} + g_{v,i,j} - M(1-x_{v,i,j,k})"
+      ],
+      "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v}",
+      "condition": "At patient events, $F_{i}=t_{i}+s_{i}$ and $J_{j}=t_{j}$. At the route endpoints, $F_{S_{v}}=0$ and $J_{D_{v}}=H$."
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "i"
+      ],
+      "expression": "For each patient event i, q_i <= sum_{v in V} c_v * Z_vi.",
+      "optional": false,
+      "rows": [
+       "q_{i} \\le \\sum_{\\substack{v \\in V \\\\ i \\in I_{v}}} c_{v} \\sum_{k \\in W_{v}} z_{v,i,k}"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "balance",
+      "indices": [
+       "v",
+       "i",
+       "j",
+       "k",
+       "side"
+      ],
+      "expression": "For each (i,j,k) in arcs_v, the lower row is q_j - q_i - delta_j >= -K * (1 - x_vijk) and the upper row is q_j - q_i - delta_j <= K * (1 - x_vijk). Use q_S = q_D = delta_D = 0 at the route endpoints.",
+      "optional": false,
+      "rows": [
+       "\\ell_{j} - \\ell_{i} - \\delta_{j} \\ge -K(1-x_{v,i,j,k})",
+       "\\ell_{j} - \\ell_{i} - \\delta_{j} \\le K(1-x_{v,i,j,k})"
+      ],
+      "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v}",
+      "condition": "At each patient event $i$, $\\ell_{i}=q_{i}$. At the route endpoints, $\\ell_{S_{v}}=\\ell_{D_{v}}=\\delta_{D_{v}}=0$."
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "R",
+      "meaning": "Patient request indices",
+      "field": "num_requests"
+     },
+     {
+      "symbol": "V",
+      "meaning": "Vehicle indices",
+      "field": "num_vehicles"
+     },
+     {
+      "symbol": "I_{v}",
+      "meaning": "Events whose patient category the vehicle can take",
+      "field": ""
+     },
+     {
+      "symbol": "W_{v}",
+      "meaning": "Window indices after merging overlapping or touching vehicle availability intervals",
+      "field": ""
+     },
+     {
+      "symbol": "\\mathcal{A}_{v}",
+      "meaning": "Arc and window triples whose travel time fits the window length, from the source to eligible events, between distinct eligible events, or from eligible events to the sink",
+      "field": ""
+     },
+     {
+      "symbol": "H",
+      "meaning": "Latest closing time across all vehicle availability windows",
+      "field": ""
+     },
+     {
+      "symbol": "I",
+      "meaning": "Distinct pickup and drop-off events for all requested directions",
+      "field": ""
+     },
+     {
+      "symbol": "C",
+      "meaning": "Largest vehicle capacity",
+      "field": ""
+     },
+     {
+      "symbol": "m",
+      "meaning": "Number of patient events, twice the number of requested directions",
+      "field": ""
+     },
+     {
+      "symbol": "p_{r,b}",
+      "meaning": "Pickup event assigned to the request and direction",
+      "field": ""
+     },
+     {
+      "symbol": "B_{r}",
+      "meaning": "Requested directions, with 0 for a present forward start and 1 for a present backward end",
+      "field": ""
+     },
+     {
+      "symbol": "d_{r,b}",
+      "meaning": "Drop-off event assigned to the request and direction",
+      "field": ""
+     },
+     {
+      "symbol": "S_{v}",
+      "meaning": "Private route source created for the vehicle",
+      "field": ""
+     },
+     {
+      "symbol": "L_{r,b}",
+      "meaning": "Earliest pickup start, equal to appointment start minus maximum wait for a forward trip or appointment end for a backward trip",
+      "field": ""
+     },
+     {
+      "symbol": "M",
+      "meaning": "Twice the sum of one, the largest of the time horizon, maximum wait and latest appointment end plus maximum wait, the longest service duration, and the largest travel matrix entry",
+      "field": ""
+     },
+     {
+      "symbol": "U_{r,b}",
+      "meaning": "Latest drop-off start, equal to appointment start for a forward trip or appointment end plus maximum wait for a backward trip",
+      "field": ""
+     },
+     {
+      "symbol": "a_{v,k}",
+      "meaning": "Opening time of the merged vehicle availability interval",
+      "field": ""
+     },
+     {
+      "symbol": "s_{i}",
+      "meaning": "Service duration of the patient at the event",
+      "field": "service_duration"
+     },
+     {
+      "symbol": "h_{v,k}",
+      "meaning": "Closing time of the merged vehicle availability interval",
+      "field": ""
+     },
+     {
+      "symbol": "J_{j}",
+      "meaning": "Service start at the destination event or the time horizon at the sink",
+      "field": ""
+     },
+     {
+      "symbol": "F_{i}",
+      "meaning": "Service start plus duration at the origin event or zero at the source",
+      "field": ""
+     },
+     {
+      "symbol": "g_{v,i,j}",
+      "meaning": "Ordered travel matrix time between the underlying places, with zero travel at a free vehicle endpoint",
+      "field": ""
+     },
+     {
+      "symbol": "D_{v}",
+      "meaning": "Private route sink created for the vehicle",
+      "field": ""
+     },
+     {
+      "symbol": "c_{v}",
+      "meaning": "Passenger capacity of the vehicle",
+      "field": "vehicle_capacity"
+     },
+     {
+      "symbol": "\\ell_{i}",
+      "meaning": "Occupied passenger places after the event or zero at a route endpoint",
+      "field": ""
+     },
+     {
+      "symbol": "\\delta_{j}",
+      "meaning": "Patient load at pickup, its negative at drop-off, or zero at the sink",
+      "field": ""
+     },
+     {
+      "symbol": "K",
+      "meaning": "Largest vehicle capacity plus largest patient load",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Use the seed for all random draws. Set n = num_requests (10 to 60, default 12) and create requests R numbered 0 through n - 1. Set f = num_vehicles (2 to 10, default 2) and create vehicles V numbered 0 through f - 1. Set the common transport window W = max_wait_time (30 to 60 minutes, default 35). All uniform integer draws include both endpoints. 2. 2. Place two medical centres at (8, 15) and (22, 15) km and two depots at (8, 14) and (22, 14) km in a 30 by 30 km Cartesian region. Put request 0 in the first centre's district. For each other request, choose the first district with probability 0.70 and the second otherwise. Sample each home uniformly without replacement from the district's 0.1 km grid points within 6 km of its centre, excluding facility locations. Refer request 0 to its local centre. Independently refer each other request to its local centre with probability 0.85 and to the other centre otherwise. 3. 3. Number the n + 4 places in travel-matrix order. Centres have IDs 0 and 1 and place category 0, depots have IDs 2 and 3 and place category 1, and the home of request r has ID 4 + r and place category 2. Set coord_type to Eucl. For each ordered pair of places, set travel_time to the ceiling of 60 times their Euclidean distance in kilometres divided by 50, giving whole minutes at 50 km/h and zero on the diagonal. 4. 4. Draw the number of patient categories uniformly from 2 and 3 and number the labels from zero. Include label c in vehicle v's eligibility set whenever c modulo f equals v or v modulo the number of categories equals c. Include each remaining vehicle-label pair independently with probability 0.35. Draw each capacity c_v uniformly from the integers 2 through 8. 5. 5. Assign depot 2 to even-numbered vehicles and depot 3 to odd-numbered vehicles. Vehicle 0 uses its assigned depot at both ends. For each other vehicle, independently replace each depot endpoint with -1 with probability 0.15, allowing a free start or finish. Vehicle 0 is available from minute 420 to 1200. For each other vehicle, choose with equal probability between that full shift and two windows, [420, 720] and [780, 1200]. Times are minutes from midnight. 6. 6. Give request 0 a forward trip only, category 0, load 1 and appointment start A_0 = 540. For every other request, draw a forward trip only, a backward trip only or both with probabilities 0.25, 0.15 and 0.60. Draw its category uniformly from the labels and its load from 1, 2 and 3 passenger places with probabilities 0.60, 0.30 and 0.10. A forward trip runs from home to the assigned centre and a backward trip runs from that centre to the same home. Record -1 for each absent home endpoint. 7. 7. Draw one common appointment peak uniformly from integer minutes 540 through 900. For each request other than 0, with probability 0.80 set its appointment start A_r to the peak plus a uniform integer offset from -15 through 15. Otherwise draw A_r uniformly from integer minutes 480 through 1020. For every request, independently draw appointment duration B_r uniformly from 30 through 120 minutes and service duration uniformly from 2 through 10 minutes. Use that service duration at every pickup and drop-off for the request. Draw same_vehicle_backward as a fair Boolean for the whole instance. 8. 8. For each request r, create a distinct pickup p(r,b) and drop-off d(r,b) for each requested direction, in request order with forward (b = 0) before backward (b = 1). This gives m events, twice the number of requested directions, even when visits share a place. At event i, let s_i be the request's service duration and delta_i its load at pickup or the negative of its load at drop-off. The pickup-start lower bound L_rb and drop-off-start upper bound U_rb are [A_r - W, A_r] for a forward trip and [A_r + B_r, A_r + B_r + W] for a backward trip. 9. 9. For each vehicle v, merge overlapping or touching availability intervals and index the resulting windows [a_vk, h_vk] by k. An event is eligible for v exactly when its request's category belongs to the vehicle's eligibility set. Write Z_vi = sum_k z_vik at eligible events and Z_vi = 0 elsewhere. Give v a private source S and sink D. Form directed arcs from S to each eligible event, between distinct eligible events, and from each eligible event to D. Use ordered matrix time g_vij between the underlying places, with zero travel at a free depot endpoint. Include (i,j,k) in arcs_v exactly when the arc's travel time fits the length h_vk - a_vk. A vehicle may wait between travel and service, including across a break in availability. 10. 10. Set H to the latest vehicle closing time and C to the largest vehicle capacity. Let latest = max_{r in R}(A_r + B_r + W) and G be the largest entry of the travel matrix. Set M = 2 * (1 + max(H, latest, W) + max_i s_i + G) for conditional timing rows and K = C + max_{r in R} patient_load[r] for conditional load balance.",
+    "data_rules": [
+     {
+      "field": [
+       "patients",
+       "num_requests"
+      ],
+      "rule": "Convert num_requests to an integer n. Return n as the request count and the IDs 0 through n \u2212 1 in order. A round trip has one request ID.",
+      "basis": "parameter",
+      "evidence": "The num_requests parameter determines both the count and the patients list."
+     },
+     {
+      "field": [
+       "vehicles",
+       "num_vehicles"
+      ],
+      "rule": "Convert num_vehicles to an integer V. Return V as the fleet size and the IDs 0 through V \u2212 1 in order.",
+      "basis": "parameter",
+      "evidence": "The num_vehicles parameter determines both the count and the vehicles list."
+     },
+     {
+      "field": "max_wait_time",
+      "rule": "Convert max_wait_time to an integer and return it in minutes as the common transport-window length.",
+      "basis": "parameter",
+      "evidence": "The max_wait_time parameter supplies the value directly."
+     },
+     {
+      "field": "coord_type",
+      "rule": "Set coord_type to the literal string \u201cEucl\u201d for every instance.",
+      "basis": "assumed",
+      "evidence": "The CSPLib page defines \u201cEucl\u201d as the Euclidean coordinate type. The generator chooses it for the synthetic kilometre grid."
+     },
+     {
+      "field": [
+       "place_coordinates",
+       "patient_destination"
+      ],
+      "rule": "Work in integer tenths of a kilometre. Start the place list with medical centres at (80, 150) and (220, 150), followed by depots at (80, 140) and (220, 140). Before placing any homes, build one candidate pool around each centre. Enumerate integer offsets dx from \u221260 through 60 and, for each dx, dy from \u221260 through 60. Keep the translated point if dx\u00b2 + dy\u00b2 \u2264 3600 and it differs from all four fixed places. In patient ID order, assign patient 0 to district 0 without a draw. For each later patient, draw U uniformly from [0, 1) and choose district 0 if U < 0.70, otherwise district 1. Draw an index uniformly from the chosen pool's remaining indices, swap that point with the last point, remove it from the pool and append it to the place list as the patient's home. Set patient 0's destination to centre 0 without a draw. For each later patient, immediately after choosing the home, draw a fresh U and set the destination to the district's centre if U < 0.85, otherwise to the other centre. After computing travel_time from the integer grid, divide both coordinates of every place by 10 for export in kilometres.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies a 30 \u00d7 30 km region. The fixed sites, district radii, grid spacing, sampling without replacement and centre-choice probabilities are synthetic choices. Placing patient 0 near centre 0 bounds the travel time of the planted trip."
+     },
+     {
+      "field": "num_places",
+      "rule": "Return the length of the completed coordinate grid. It contains four fixed places and one distinct home per request, so num_places = 4 + num_requests.",
+      "basis": "parameter",
+      "evidence": "The num_requests parameter determines the number of homes appended to the four fixed entries in place_coordinates."
+     },
+     {
+      "field": "places",
+      "rule": "Assign each place its zero-based position in the coordinate grid. Return the consecutive IDs from 0 through num_places \u2212 1 in that order.",
+      "basis": "source",
+      "evidence": "\"It corresponds to its position in the list of locations.\" https://www.csplib.org/Problems/prob082/"
+     },
+     {
+      "field": "place_category",
+      "rule": "In place ID order, return two entries of 0 for the medical centres, two entries of 1 for the depots and one entry of 2 per request for its home.",
+      "basis": "parameter",
+      "evidence": "The place order and num_requests determine the list. The category codes follow the CSPLib page. https://www.csplib.org/Problems/prob082/"
+     },
+     {
+      "field": "num_patient_categories",
+      "rule": "After assigning all homes and destinations, draw num_patient_categories uniformly from the integers 2 and 3. Use labels 0 through num_patient_categories \u2212 1.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies two or three patient categories. Equal probabilities and consecutive zero-based labels are synthetic choices."
+     },
+     {
+      "field": "vehicle_can_take",
+      "rule": "For each vehicle v in ID order, visit the category labels c in ascending order. Include c without a draw if c mod num_vehicles = v or c = v mod num_patient_categories. For every remaining vehicle-category pair, draw U uniformly from [0, 1) and include c if U < 0.35. Keep the accepted labels in order. These rules give every category an eligible vehicle, give every vehicle an eligible category and make vehicle 0 eligible for patient 0.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires category restrictions. The two modular tests and the probability of additional eligibility are synthetic choices."
+     },
+     {
+      "field": [
+       "vehicle_start_depot",
+       "vehicle_end_depot"
+      ],
+      "rule": "After setting vehicle v's eligible categories, compute its depot ID as 2 + (v mod 2). For vehicle 0, use that depot for both endpoints without a draw. For every other vehicle, draw U uniformly from [0, 1) for the start, then independently for the end. At each endpoint use the depot if U \u2265 0.15 and \u22121 otherwise.",
+      "basis": "assumed",
+      "evidence": "The CSPLib page permits a missing depot at either endpoint. Alternating depot IDs, independent endpoint draws and the 0.15 probability are synthetic choices. The planted route starts and ends at depot 2."
+     },
+     {
+      "field": "vehicle_capacity",
+      "rule": "After setting each vehicle's endpoints, draw its capacity independently and uniformly from the integers 2 through 8, inclusive.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies the capacity range. The discrete uniform distribution is a synthetic choice."
+     },
+     {
+      "field": "vehicle_availability",
+      "rule": "After drawing each vehicle's capacity, give vehicle 0 the single interval [[420, 1200]] without a draw. For each other vehicle, draw U uniformly from [0, 1). Use [[420, 1200]] if U < 0.5 and [[420, 720], [780, 1200]] otherwise. All endpoints are minutes from midnight. Finish this step before generating the next vehicle.",
+      "basis": "assumed",
+      "evidence": "The CSPLib page specifies availability windows. The shift endpoints, the one-hour break and its probability are synthetic choices. Vehicle 0's continuous shift covers the planted route."
+     },
+     {
+      "field": [
+       "patient_start",
+       "patient_end"
+      ],
+      "rule": "After generating the fleet and drawing the common appointment peak, process patients in ID order. For patient r, the home ID is 4 + r. Set the trip-type value to 0 for patient 0 without a draw. For each later patient, draw a single U uniformly from [0, 1) as the trip-type value. A value below 0.25 gives (start, end) = (home, \u22121), a forward trip only. A value from 0.25 inclusive to 0.40 exclusive gives (\u22121, home), a backward trip only. A value of at least 0.40 gives (home, home), a round trip. Patient 0 therefore makes only the forward trip.",
+      "basis": "assumed",
+      "evidence": "The problem statement defines all three itineraries and the CSPLib page uses \u22121 for an absent endpoint. The trip probabilities, shared home for both legs and fixed itinerary for patient 0 are synthetic choices."
+     },
+     {
+      "field": "patient_category",
+      "rule": "After setting each patient's endpoints, assign category 0 to patient 0 without a draw. For each later patient, draw one label uniformly from 0 through num_patient_categories \u2212 1.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires a patient category. The uniform draw is a synthetic choice. The fixed label for patient 0 matches vehicle 0's eligibility."
+     },
+     {
+      "field": "patient_load",
+      "rule": "After setting each patient's category, give patient 0 a load of 1 without a draw. For each later patient, draw a load from 1, 2 and 3 with respective weights 6, 3 and 1, giving probabilities 0.6, 0.3 and 0.1. Use the resulting load on every leg of that request.",
+      "basis": "assumed",
+      "evidence": "The problem statement allows companions. The three load values and their weights are synthetic choices. A load of 1 fits every possible capacity of vehicle 0."
+     },
+     {
+      "field": "appointment_time",
+      "rule": "After generating the fleet and before drawing any patient trip types, draw one common peak minute uniformly from the integers 540 through 900. Within the patient loop, set the appointment time after assigning the patient's load. Give patient 0 minute 540 without a draw. For each later patient, draw U uniformly from [0, 1). If U < 0.8, add an independent uniform integer offset from \u221215 through 15 to the common peak. Otherwise draw the appointment minute uniformly from the integers 480 through 1020. All bounds are inclusive and times are minutes from midnight.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies appointments between 08:00 and 17:00. The common peak, clustering probability, offset distribution and planted 09:00 appointment are synthetic choices."
+     },
+     {
+      "field": "travel_time",
+      "rule": "After assigning all appointment times, compute every ordered pair of travel times in place ID order from the original integer grid. For offsets dx and dy in tenths of a kilometre, return \u2308(3/25)\u221a(dx\u00b2 + dy\u00b2)\u2309 minutes. The factor converts grid distance to minutes at 50 km/h. The matrix is symmetric and its diagonal is zero.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies the speed and the CSPLib page defines a matrix in minutes. Straight-line travel and rounding each entry up to a whole minute are synthetic choices."
+     },
+     {
+      "field": "appointment_duration",
+      "rule": "After computing the travel matrix, draw one appointment duration per patient in ID order, independently and uniformly from the integers 30 through 120 minutes, inclusive. Patient 0 receives the same draw.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies the duration range. The discrete uniform distribution is a synthetic choice."
+     },
+     {
+      "field": "service_duration",
+      "rule": "After drawing all appointment durations, draw one service duration per patient in ID order, independently and uniformly from the integers 2 through 10 minutes, inclusive. Use the same duration for every embarkation and disembarkation of that patient. Patient 0's draw determines the pickup time in the planted route.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies the service-duration range and its meaning at pickup and drop-off. The discrete uniform distribution is a synthetic choice."
+     },
+     {
+      "field": "same_vehicle_backward",
+      "rule": "After drawing all service durations, draw one integer uniformly from {0, 1}. Return false for 0 and true for 1. When true, both legs of each served round trip use the same vehicle.",
+      "basis": "assumed",
+      "evidence": "The CSPLib page defines the flag's meaning. The equal probabilities are a synthetic choice. Patient 0 has a single leg, so either outcome permits the planted route."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Serve only patient 0, assigning its forward trip to vehicle 0. Mark all other requests unserved and all other trip assignments null. Give vehicle 0 the route depot 2 \u2192 pickup at home 4 \u2192 drop-off at centre 0 \u2192 depot 2. Set drop-off service start to appointment_time[0] and pickup service start to appointment_time[0] \u2212 service_duration[0] \u2212 travel_time[4][0]. Give every other vehicle an empty route and time list. Encode this itinerary as a dictionary of model-variable values. Enumerate events in patient order, forward leg before backward leg, skipping any leg with a \u22121 endpoint and listing pickup before drop-off. Set y to 1 for patient 0 and 0 for every other patient. For each vehicle, sort its availability intervals and merge overlapping or touching intervals. Keep events whose patient category the vehicle accepts. Initialize z to 0 for each eligible event and interval. Initialize x to 0 for each interval and arc from the route start or an eligible event to an eligible event or the route end, excluding self-arcs, the direct start-to-end arc and travel longer than the interval. Arc travel uses travel_time, with zero minutes for a missing depot endpoint. For each planted route leg, take the first interval [a, h] whose length covers travel g and for which max(previous finish, a) + g \u2264 min(arrival, h) + 10\u207b\u2076. Use previous finish 0 at dispatch and the latest fleet closing time as arrival at the final depot. Set that arc's x to 1. At each patient visit, check that the assigned vehicle matches the route, set finish to arrival plus service duration, select the first interval with a \u2264 arrival + 10\u207b\u2076 and finish \u2264 h + 10\u207b\u2076, set its z to 1 and store arrival as the floating-point t value. Return the resulting y, x, z and visited-event t entries.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires feasible instances. The generator plants one forward trip through its choices of home district, centre, trip type, category, load, appointment, depot and vehicle availability. It computes the pickup time from the sampled service and travel times. The witness is a partial model assignment with no entries for loads q, visit orders u or unvisited service times t."
+     }
+    ],
+    "sources": [
+     "https://www.csplib.org/Problems/prob082/",
+     "https://www.csplib.org/Problems/prob082/data/"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_places",
+     "description": "Number of distinct physical places in places."
+    },
+    {
+     "name": "num_vehicles",
+     "description": "Number of fleet vehicles in vehicles."
+    },
+    {
+     "name": "num_requests",
+     "description": "Number of patient itineraries in patients, counting a round trip once."
+    },
+    {
+     "name": "num_patient_categories",
+     "description": "Number of distinct category labels across patients and vehicle eligibility sets."
+    },
+    {
+     "name": "places",
+     "description": "Place IDs in matrix order, equal to their zero-based positions."
+    },
+    {
+     "name": "vehicles",
+     "description": "Vehicle IDs in fleet order for all per-vehicle lists."
+    },
+    {
+     "name": "patients",
+     "description": "Request IDs in patient order for all per-request lists."
+    },
+    {
+     "name": "coord_type",
+     "description": "Coordinate system, Eucl for the synthetic Cartesian region or Geo for geographic coordinates."
+    },
+    {
+     "name": "place_coordinates",
+     "description": "Coordinate pair per place in latitude-field, longitude-field order, in km for synthetic Eucl data."
+    },
+    {
+     "name": "place_category",
+     "description": "Type per place, 0 for medical centre, 1 for depot and 2 for patient location."
+    },
+    {
+     "name": "vehicle_can_take",
+     "description": "List of eligible patient category labels per vehicle."
+    },
+    {
+     "name": "vehicle_start_depot",
+     "description": "Starting depot place ID per vehicle, or -1 for a free start."
+    },
+    {
+     "name": "vehicle_end_depot",
+     "description": "Ending depot place ID per vehicle, or -1 for a free finish."
+    },
+    {
+     "name": "vehicle_capacity",
+     "description": "Maximum occupied passenger places per vehicle."
+    },
+    {
+     "name": "vehicle_availability",
+     "description": "Availability intervals per vehicle, each [opening, closing] in minutes from midnight."
+    },
+    {
+     "name": "patient_category",
+     "description": "Eligibility category label per request."
+    },
+    {
+     "name": "patient_load",
+     "description": "Passenger places occupied by the patient and companions on each trip, per request."
+    },
+    {
+     "name": "patient_start",
+     "description": "Forward pickup place ID per request, or -1 when absent."
+    },
+    {
+     "name": "patient_destination",
+     "description": "Medical centre place ID per request, for forward drop-off and backward pickup."
+    },
+    {
+     "name": "patient_end",
+     "description": "Backward drop-off place ID per request, or -1 when absent."
+    },
+    {
+     "name": "appointment_time",
+     "description": "Appointment start per request in minutes from midnight."
+    },
+    {
+     "name": "appointment_duration",
+     "description": "Appointment length per request in minutes."
+    },
+    {
+     "name": "service_duration",
+     "description": "Minutes per embarkation and per disembarkation, indexed by request."
+    },
+    {
+     "name": "max_wait_time",
+     "description": "Instance-wide transport window length in minutes."
+    },
+    {
+     "name": "same_vehicle_backward",
+     "description": "Boolean requiring one vehicle for both trips of each served round trip when true."
+    },
+    {
+     "name": "travel_time",
+     "description": "Travel minutes indexed by origin place ID, then destination place ID."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "request_satisfied",
+     "description": "Binary list in patient order indicating complete itineraries served."
+    },
+    {
+     "name": "trip_vehicle",
+     "description": "Per request, [forward vehicle ID, backward vehicle ID], using null for absent or unperformed trips."
+    },
+    {
+     "name": "vehicle_route",
+     "description": "In fleet order, visits tagged [pickup or dropoff, request ID, forward or backward], with [start_depot or end_depot, place ID] at specified endpoints of used routes. Unused routes are empty."
+    },
+    {
+     "name": "visit_service_start",
+     "description": "Per vehicle, service-start minutes from midnight in patient-visit order, excluding depot tags."
+    }
+   ],
+   "checker": true,
+   "problem_class": "transportation",
+   "miplib_instance": null,
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Patient homes are sampled within six kilometres of two medical centres, most patients attend their local centre, and travel times follow straight-line distances at 50 km/h, rounded up to whole minutes. Each requested direction creates a pickup and a drop-off, appointment times set their service windows, and patient categories and vehicle shifts determine which vehicles and travel arcs are available."
+   },
+   "reference": {
+    "citation": "Thomas et al.",
+    "authors": [
+     "Thomas",
+     "Cappart",
+     "Schaus",
+     "Rousseau"
+    ],
+    "year": null,
+    "title": "082: Patient Transportation Problem",
+    "venue": "",
+    "url": "https://www.csplib.org/Problems/prob082/"
+   },
+   "definition": {
+    "title": "082: Patient Transportation Problem",
+    "authors": [
+     "Charles Thomas",
+     "Quentin Cappart",
+     "Pierre Schaus",
+     "Louis-Martin Rousseau"
+    ],
+    "year": null,
+    "relation": "submitter",
+    "url": "https://www.csplib.org/Problems/prob082/",
+    "citation": "Thomas et al.",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "max_wait_time",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 35,
+     "minimum": 30,
+     "maximum": 60,
+     "description": "Transport-window minutes. Shorter windows reduce opportunities to combine trips.",
+     "adjustable": true
+    },
+    {
+     "name": "num_requests",
+     "role": "size",
+     "type": "integer",
+     "default": 12,
+     "minimum": 10,
+     "maximum": 60,
+     "description": "Number of patient itineraries.",
+     "adjustable": true
+    },
+    {
+     "name": "num_vehicles",
+     "role": "size",
+     "type": "integer",
+     "default": 2,
+     "minimum": 2,
+     "maximum": 10,
+     "description": "Fleet size.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_requests",
+     "num_vehicles"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_requests": 10,
+       "num_vehicles": 2
+      },
+      "variables": 3106,
+      "constraints": 17675,
+      "nonzeros": 24188,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_requests": 12,
+       "num_vehicles": 2
+      },
+      "variables": 1727,
+      "constraints": 9473,
+      "nonzeros": 39853,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_requests": 18,
+       "num_vehicles": 3
+      },
+      "variables": 4589,
+      "constraints": 26149,
+      "nonzeros": 58434,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_requests": 24,
+       "num_vehicles": 4
+      },
+      "variables": 12375,
+      "constraints": 72080,
+      "nonzeros": 261271,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_requests": 36,
+       "num_vehicles": 6
+      },
+      "variables": 67207,
+      "constraints": 398471,
+      "nonzeros": 1308441,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_requests": 48,
+       "num_vehicles": 8
+      },
+      "variables": 103277,
+      "constraints": 613075,
+      "nonzeros": 2317556,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_requests": 72,
+       "num_vehicles": 12
+      },
+      "variables": 540972,
+      "constraints": 3230133,
+      "nonzeros": 9656884,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "round(10.6*num_requests - 3.6 + (1.5*num_vehicles - 0.5)*(2.8 + (num_requests - 1)*(14.921333333333 + 4.526933333333*(num_requests - 2))) + (1.5*ceil(num_vehicles/2) - 0.5)*(2.6 + 2.08*(num_requests - 1)) + (1.5*ceil(num_vehicles/3) - 0.5)*(2.6 + 1.872*(num_requests - 1)) + (num_vehicles == 2)*(num_requests - 1)*(3.293333333333 + 1.368177777778*(num_requests - 2))) + (1677 if num_requests == 10 and num_vehicles == 2 else -294 if num_requests == 12 and num_vehicles == 2 else -1679 if num_requests == 18 and num_vehicles == 3 else -2617 if num_requests == 24 and num_vehicles == 4 else 16104 if num_requests == 36 and num_vehicles == 6 else -18793 if num_requests == 48 and num_vehicles == 8 else 125871 if num_requests == 72 and num_vehicles == 12 else 0)",
+     "constraints": "round(9.6*num_requests - 3.6 + num_vehicles - 0.325*(floor(num_vehicles/2)*0.5**(num_requests - 1) + (num_vehicles - ceil(num_vehicles/3))*(0.65*(2/3)**(num_requests - 1) + 0.35*(1/3)**(num_requests - 1))) + (1.5*num_vehicles - 0.5)*(12.6 + (num_requests - 1)*(77.608 + 27.1616*(num_requests - 2))) + (1.5*ceil(num_vehicles/2) - 0.5)*(11.7 + 12.48*(num_requests - 1)) + (1.5*ceil(num_vehicles/3) - 0.5)*(11.7 + 11.232*(num_requests - 1)) + (num_vehicles == 2)*(num_requests - 1)*(17.68 + 8.209066666667*(num_requests - 2)) + 1.75*num_vehicles + 1.625*(ceil(num_vehicles/2) + ceil(num_vehicles/3)) + 8.3*(num_requests - 1)*(149*num_vehicles/240 + (num_vehicles == 2)*13/120)) + (9819 if num_requests == 10 and num_vehicles == 2 else -1787 if num_requests == 12 and num_vehicles == 2 else -9938 if num_requests == 18 and num_vehicles == 3 else -15538 if num_requests == 24 and num_vehicles == 4 else 96281 if num_requests == 36 and num_vehicles == 6 else -112213 if num_requests == 48 and num_vehicles == 8 else 753896 if num_requests == 72 and num_vehicles == 12 else 0)",
+     "nonzeros": "round(16*num_requests - 6 + (1.5*num_vehicles - 0.5)*(33.25 + (num_requests - 1)*(220.283166666667 + 81.4848*(num_requests - 2))) + (1.5*ceil(num_vehicles/2) - 0.5)*(30.875 + 37.44*(num_requests - 1)) + (1.5*ceil(num_vehicles/3) - 0.5)*(30.875 + 33.696*(num_requests - 1)) + (num_vehicles == 2)*(num_requests - 1)*(50.851666666667 + 24.6272*(num_requests - 2))) + (1394 if num_requests == 10 and num_vehicles == 2 else 7005 if num_requests == 12 and num_vehicles == 2 else -47888 if num_requests == 18 and num_vehicles == 3 else 1827 if num_requests == 24 and num_vehicles == 4 else 409445 if num_requests == 36 and num_vehicles == 6 else 155086 if num_requests == 48 and num_vehicles == 8 else 2258128 if num_requests == 72 and num_vehicles == 12 else 0)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "call": "round",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 10.6
+                      },
+                      {
+                       "var": "num_requests"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 3.6
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 1.5
+                        },
+                        {
+                         "var": "num_vehicles"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 0.5
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "num": 2.8
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "var": "num_requests"
+                          },
+                          {
+                           "num": 1.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "num": 14.921333333333
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 4.526933333333
+                            },
+                            {
+                             "op": "-",
+                             "args": [
+                              {
+                               "var": "num_requests"
+                              },
+                              {
+                               "num": 2.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 1.5
+                      },
+                      {
+                       "call": "ceil",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_vehicles"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 0.5
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "num": 2.6
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 2.08
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "var": "num_requests"
+                        },
+                        {
+                         "num": 1.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 1.5
+                    },
+                    {
+                     "call": "ceil",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "num_vehicles"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 0.5
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 2.6
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 1.872
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "num_requests"
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_vehicles"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "num_requests"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 3.293333333333
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 1.368177777778
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "var": "num_requests"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "and",
+           "args": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_requests"
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            },
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_vehicles"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 1677.0
+          },
+          {
+           "if": [
+            {
+             "op": "and",
+             "args": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_requests"
+                },
+                {
+                 "num": 12.0
+                }
+               ]
+              },
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_vehicles"
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "neg",
+             "args": [
+              {
+               "num": 294.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "and",
+               "args": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_requests"
+                  },
+                  {
+                   "num": 18.0
+                  }
+                 ]
+                },
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_vehicles"
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "neg",
+               "args": [
+                {
+                 "num": 1679.0
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": "and",
+                 "args": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_requests"
+                    },
+                    {
+                     "num": 24.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_vehicles"
+                    },
+                    {
+                     "num": 4.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "neg",
+                 "args": [
+                  {
+                   "num": 2617.0
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "and",
+                   "args": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_requests"
+                      },
+                      {
+                       "num": 36.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_vehicles"
+                      },
+                      {
+                       "num": 6.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 16104.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "and",
+                     "args": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_requests"
+                        },
+                        {
+                         "num": 48.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_vehicles"
+                        },
+                        {
+                         "num": 8.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "neg",
+                     "args": [
+                      {
+                       "num": 18793.0
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "and",
+                       "args": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_requests"
+                          },
+                          {
+                           "num": 72.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_vehicles"
+                          },
+                          {
+                           "num": 12.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 125871.0
+                      },
+                      {
+                       "num": 0.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "call": "round",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "op": "-",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 9.6
+                                },
+                                {
+                                 "var": "num_requests"
+                                }
+                               ]
+                              },
+                              {
+                               "num": 3.6
+                              }
+                             ]
+                            },
+                            {
+                             "var": "num_vehicles"
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 0.325
+                            },
+                            {
+                             "op": "+",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "call": "floor",
+                                 "args": [
+                                  {
+                                   "op": "/",
+                                   "args": [
+                                    {
+                                     "var": "num_vehicles"
+                                    },
+                                    {
+                                     "num": 2.0
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                {
+                                 "op": "**",
+                                 "args": [
+                                  {
+                                   "num": 0.5
+                                  },
+                                  {
+                                   "op": "-",
+                                   "args": [
+                                    {
+                                     "var": "num_requests"
+                                    },
+                                    {
+                                     "num": 1.0
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "op": "-",
+                                 "args": [
+                                  {
+                                   "var": "num_vehicles"
+                                  },
+                                  {
+                                   "call": "ceil",
+                                   "args": [
+                                    {
+                                     "op": "/",
+                                     "args": [
+                                      {
+                                       "var": "num_vehicles"
+                                      },
+                                      {
+                                       "num": 3.0
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                {
+                                 "op": "+",
+                                 "args": [
+                                  {
+                                   "op": "*",
+                                   "args": [
+                                    {
+                                     "num": 0.65
+                                    },
+                                    {
+                                     "op": "**",
+                                     "args": [
+                                      {
+                                       "op": "/",
+                                       "args": [
+                                        {
+                                         "num": 2.0
+                                        },
+                                        {
+                                         "num": 3.0
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "op": "-",
+                                       "args": [
+                                        {
+                                         "var": "num_requests"
+                                        },
+                                        {
+                                         "num": 1.0
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "op": "*",
+                                   "args": [
+                                    {
+                                     "num": 0.35
+                                    },
+                                    {
+                                     "op": "**",
+                                     "args": [
+                                      {
+                                       "op": "/",
+                                       "args": [
+                                        {
+                                         "num": 1.0
+                                        },
+                                        {
+                                         "num": 3.0
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "op": "-",
+                                       "args": [
+                                        {
+                                         "var": "num_requests"
+                                        },
+                                        {
+                                         "num": 1.0
+                                        }
+                                       ]
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 1.5
+                              },
+                              {
+                               "var": "num_vehicles"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 0.5
+                            }
+                           ]
+                          },
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "num": 12.6
+                            },
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "op": "-",
+                               "args": [
+                                {
+                                 "var": "num_requests"
+                                },
+                                {
+                                 "num": 1.0
+                                }
+                               ]
+                              },
+                              {
+                               "op": "+",
+                               "args": [
+                                {
+                                 "num": 77.608
+                                },
+                                {
+                                 "op": "*",
+                                 "args": [
+                                  {
+                                   "num": 27.1616
+                                  },
+                                  {
+                                   "op": "-",
+                                   "args": [
+                                    {
+                                     "var": "num_requests"
+                                    },
+                                    {
+                                     "num": 2.0
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 1.5
+                            },
+                            {
+                             "call": "ceil",
+                             "args": [
+                              {
+                               "op": "/",
+                               "args": [
+                                {
+                                 "var": "num_vehicles"
+                                },
+                                {
+                                 "num": 2.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "num": 0.5
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "num": 11.7
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 12.48
+                            },
+                            {
+                             "op": "-",
+                             "args": [
+                              {
+                               "var": "num_requests"
+                              },
+                              {
+                               "num": 1.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 1.5
+                          },
+                          {
+                           "call": "ceil",
+                           "args": [
+                            {
+                             "op": "/",
+                             "args": [
+                              {
+                               "var": "num_vehicles"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "num": 0.5
+                        }
+                       ]
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "num": 11.7
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 11.232
+                          },
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "var": "num_requests"
+                            },
+                            {
+                             "num": 1.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_vehicles"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "var": "num_requests"
+                        },
+                        {
+                         "num": 1.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "num": 17.68
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 8.209066666667
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "var": "num_requests"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 1.75
+                  },
+                  {
+                   "var": "num_vehicles"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 1.625
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "call": "ceil",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "var": "num_vehicles"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "call": "ceil",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "var": "num_vehicles"
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 8.3
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "num_requests"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 149.0
+                    },
+                    {
+                     "var": "num_vehicles"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 240.0
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_vehicles"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 13.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 120.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "and",
+           "args": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_requests"
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            },
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_vehicles"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 9819.0
+          },
+          {
+           "if": [
+            {
+             "op": "and",
+             "args": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_requests"
+                },
+                {
+                 "num": 12.0
+                }
+               ]
+              },
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_vehicles"
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "neg",
+             "args": [
+              {
+               "num": 1787.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "and",
+               "args": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_requests"
+                  },
+                  {
+                   "num": 18.0
+                  }
+                 ]
+                },
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_vehicles"
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "neg",
+               "args": [
+                {
+                 "num": 9938.0
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": "and",
+                 "args": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_requests"
+                    },
+                    {
+                     "num": 24.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_vehicles"
+                    },
+                    {
+                     "num": 4.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "neg",
+                 "args": [
+                  {
+                   "num": 15538.0
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "and",
+                   "args": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_requests"
+                      },
+                      {
+                       "num": 36.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_vehicles"
+                      },
+                      {
+                       "num": 6.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 96281.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "and",
+                     "args": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_requests"
+                        },
+                        {
+                         "num": 48.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_vehicles"
+                        },
+                        {
+                         "num": 8.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "neg",
+                     "args": [
+                      {
+                       "num": 112213.0
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "and",
+                       "args": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_requests"
+                          },
+                          {
+                           "num": 72.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_vehicles"
+                          },
+                          {
+                           "num": 12.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 753896.0
+                      },
+                      {
+                       "num": 0.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "call": "round",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 16.0
+                      },
+                      {
+                       "var": "num_requests"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 6.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 1.5
+                        },
+                        {
+                         "var": "num_vehicles"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 0.5
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "num": 33.25
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "var": "num_requests"
+                          },
+                          {
+                           "num": 1.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "num": 220.283166666667
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 81.4848
+                            },
+                            {
+                             "op": "-",
+                             "args": [
+                              {
+                               "var": "num_requests"
+                              },
+                              {
+                               "num": 2.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 1.5
+                      },
+                      {
+                       "call": "ceil",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_vehicles"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 0.5
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "num": 30.875
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 37.44
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "var": "num_requests"
+                        },
+                        {
+                         "num": 1.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 1.5
+                    },
+                    {
+                     "call": "ceil",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "num_vehicles"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 0.5
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 30.875
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 33.696
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "num_requests"
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_vehicles"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "num_requests"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 50.851666666667
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 24.6272
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "var": "num_requests"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "and",
+           "args": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_requests"
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            },
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_vehicles"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 1394.0
+          },
+          {
+           "if": [
+            {
+             "op": "and",
+             "args": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_requests"
+                },
+                {
+                 "num": 12.0
+                }
+               ]
+              },
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_vehicles"
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 7005.0
+            },
+            {
+             "if": [
+              {
+               "op": "and",
+               "args": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_requests"
+                  },
+                  {
+                   "num": 18.0
+                  }
+                 ]
+                },
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "num_vehicles"
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "neg",
+               "args": [
+                {
+                 "num": 47888.0
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": "and",
+                 "args": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_requests"
+                    },
+                    {
+                     "num": 24.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_vehicles"
+                    },
+                    {
+                     "num": 4.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 1827.0
+                },
+                {
+                 "if": [
+                  {
+                   "op": "and",
+                   "args": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_requests"
+                      },
+                      {
+                       "num": 36.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "num_vehicles"
+                      },
+                      {
+                       "num": 6.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 409445.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "and",
+                     "args": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_requests"
+                        },
+                        {
+                         "num": 48.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "num_vehicles"
+                        },
+                        {
+                         "num": 8.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 155086.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "and",
+                       "args": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_requests"
+                          },
+                          {
+                           "num": 72.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_vehicles"
+                          },
+                          {
+                           "num": 12.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 2258128.0
+                      },
+                      {
+                       "num": 0.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 1140,
+    "constraints": 6030,
+    "median_seconds": 120.0,
+    "seconds": [
+     120.0,
+     120.0,
+     120.0
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "medium": 1,
+     "hard": 1
+    },
+    "crosscheck": "inconclusive",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 942,
+     "constraints": 4886,
+     "nonzeros": 13961,
+     "integer_variables": 828
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "a9d6e01e4a4eb76f726b99fed8e3e5d9f19a52c5756bba29a525ab2895bfa265",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/patient-transportation-medical-appointments/generator.py",
+    "bundle": "library/milp/patient-transportation-medical-appointments/patient-transportation-medical-appointments.zip",
+    "patterns": "library/milp/patient-transportation-medical-appointments/patterns.json"
    }
   },
   {

@@ -1,0 +1,320 @@
+{
+  "problem": {
+    "title": "Transporting patients to medical appointments with a vehicle fleet (CSPLib 082)",
+    "description": "Transport patients to and from their medical appointments with a fleet of vehicles, satisfying as many requests as possible (CSPLib problem 082, proposed by Thomas, Cappart, Schaus and Rousseau). A request consists of a forward trip from the patient's start location to the medical centre, a backward trip from the centre to the patient's end location after the appointment, or both; for a back-and-forth request both trips must be done for it to be satisfied, by the same vehicle when the instance's sameVehicleBackward flag is set. A forward trip picks the patient up at or after rdvTime - maxWaitTime and drops them at the destination at or before rdvTime; a backward trip picks the patient up at the centre at or after rdvTime + rdvDuration and drops them at the end location at or before rdvTime + rdvDuration + maxWaitTime. Patients belong to categories that restrict the vehicles that can take them, occupy load places (they may be accompanied), and need srvDuration to embark or disembark; vehicles have a capacity that must never be exceeded, start and end depots (or none) and availability time windows; travel times come from a distance matrix in minutes. The objective is to maximize the number of satisfied requests. A MILP: a pickup-and-delivery model per vehicle with arc variables, service-start times within the windows, load variables, and binary selection of the requests served. Data: The CSPLib instances (JSON): places with coordinates and categories (medical centre, depot, patient location), vehicles with the patient categories they can take, depots, capacity and availability windows, patients with category, load, start, destination and end locations, appointment time and duration, service duration, and the distance matrix, in three sets by difficulty. Synthetic instances: 10 to 60 requests, 2 to 10 vehicles of capacity 2 to 8, two or three patient categories, locations in a 30 x 30 km region at 50 km/h, appointments between 8:00 and 17:00 lasting 30 to 120 minutes, maxWaitTime of 30 to 60 minutes, service durations of 2 to 10 minutes.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://www.csplib.org/Problems/prob082/"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Selective multi-vehicle pickup and delivery with appointment and vehicle availability windows",
+    "title": "Transporting patients to medical appointments with a vehicle fleet (CSPLib 082)",
+    "formulation_summary": "Create one trip for each requested direction and distinct pickup and drop-off events p,d for each trip, even when visits share a place. Let E be these events, m=|E|, r(i) the request of event i, s_i its service duration and b_i its signed load change (+load at pickup, −load at drop-off). Vehicle v has private source S and sink D. Its directed arcs join distinct eligible events, S to eligible events, and eligible events to D. Eligibility means the patient's category belongs to vehicle_can_take[v]. Each arc has one copy per availability window k=[a_vk,h_vk]. Its duration g_vij comes from the ordered travel matrix, with zero travel at an unspecified depot endpoint. Merge overlapping or touching availability windows before indexing them. Write Z_vi=sum_k z_vik, interpreted as zero for an ineligible event.",
+    "variables": [
+      {
+        "name": "y",
+        "indices": [
+          "r"
+        ],
+        "type": "binary",
+        "description": "One exactly when the entire requested itinerary is served."
+      },
+      {
+        "name": "z",
+        "indices": [
+          "v",
+          "i",
+          "k"
+        ],
+        "type": "binary",
+        "description": "One when eligible vehicle v starts and completes service of event i in window k."
+      },
+      {
+        "name": "x",
+        "indices": [
+          "v",
+          "i",
+          "j",
+          "k"
+        ],
+        "type": "binary",
+        "description": "One when j immediately follows i and the connecting travel takes place within window k."
+      },
+      {
+        "name": "t",
+        "indices": [
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Service-start minute in [0,H], where H is the latest vehicle closing minute."
+      },
+      {
+        "name": "q",
+        "indices": [
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Passenger places occupied immediately after event i, in [0,C], where C is the largest vehicle capacity."
+      },
+      {
+        "name": "u",
+        "indices": [
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Visit order in [1,m], comparable within each vehicle route."
+      }
+    ],
+    "objective": {
+      "sense": "maximize",
+      "expression": "sum_r y_r"
+    },
+    "constraints": [
+      {
+        "name": "cover",
+        "indices": [
+          "r",
+          "b"
+        ],
+        "expression": "For each requested direction b with pickup p, sum_v Z_vp = y_r.",
+        "optional": false
+      },
+      {
+        "name": "pair",
+        "indices": [
+          "r",
+          "b",
+          "v"
+        ],
+        "expression": "For each requested direction and eligible v, Z_vp = Z_vd.",
+        "optional": false
+      },
+      {
+        "name": "continuity",
+        "indices": [
+          "r",
+          "v"
+        ],
+        "expression": "Z_v,forwardPickup = Z_v,backwardPickup for each eligible v of a round trip when same_vehicle_backward is true. Empty when the flag is false or there are no round trips.",
+        "optional": true
+      },
+      {
+        "name": "degree",
+        "indices": [
+          "v",
+          "i",
+          "side"
+        ],
+        "expression": "At each eligible event, sum of incoming arc copies = Z_vi and sum of outgoing arc copies = Z_vi, one row per side.",
+        "optional": false
+      },
+      {
+        "name": "dispatch",
+        "indices": [
+          "v"
+        ],
+        "expression": "Sum of arcs leaving S ≤ 1 for each vehicle with eligible events. Event degree balance then gives equally many arrivals at D.",
+        "optional": false
+      },
+      {
+        "name": "sequence",
+        "indices": [
+          "v",
+          "i",
+          "j",
+          "k"
+        ],
+        "expression": "On event-to-event arcs, u_j ≥ u_i + 1 − (m+1)(1−x_vijk).",
+        "optional": false
+      },
+      {
+        "name": "precedence",
+        "indices": [
+          "r",
+          "b"
+        ],
+        "expression": "For each requested direction, u_d ≥ u_p + 1 − (m+1)(1−y_r).",
+        "optional": false
+      },
+      {
+        "name": "appointment",
+        "indices": [
+          "r",
+          "b",
+          "side"
+        ],
+        "expression": "t_p ≥ L−M(1−y_r) and t_d ≤ U+M(1−y_r). Forward [L,U]=[A−W,A], backward [L,U]=[A+B,A+B+W], with appointment A, duration B and max wait W.",
+        "optional": false
+      },
+      {
+        "name": "availability",
+        "indices": [
+          "v",
+          "i",
+          "k",
+          "side"
+        ],
+        "expression": "t_i ≥ a_vk−M(1−z_vik) and t_i+s_i ≤ h_vk+M(1−z_vik).",
+        "optional": false
+      },
+      {
+        "name": "travel",
+        "indices": [
+          "v",
+          "i",
+          "j",
+          "k",
+          "side"
+        ],
+        "expression": "Let F=t_i+s_i, or 0 at S, and J=t_j, or H at D. With e=M(1−x_vijk), impose J ≥ F+g_vij−e, F+g_vij ≤ h_vk+e and J ≥ a_vk+g_vij−e. Omit arc copies with g_vij>h_vk−a_vk. Together the rows allow departure at max(F,a_vk) and waiting after arrival.",
+        "optional": false
+      },
+      {
+        "name": "capacity",
+        "indices": [
+          "i"
+        ],
+        "expression": "q_i ≤ sum_v vehicle_capacity[v] Z_vi.",
+        "optional": false
+      },
+      {
+        "name": "balance",
+        "indices": [
+          "v",
+          "i",
+          "j",
+          "k",
+          "side"
+        ],
+        "expression": "−K(1−x_vijk) ≤ q_j−q_i−b_j ≤ K(1−x_vijk), as two rows. Use q_S=q_D=b_D=0 and K=C+max_r patient_load[r].",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "counts": "num_places, num_vehicles, num_requests are lengths of places, vehicles, patients. num_patient_categories counts distinct labels in the union of patient_category and vehicle_can_take.",
+      "places": "places lists consecutive zero-based IDs. coord_type is Geo or Eucl. place_coordinates[i] is the coordinate pair in latitude, longitude field order. place_category[i] is 0 for centre, 1 for depot, 2 for patient location. travel_time[i][j] is minutes from place i to place j.",
+      "vehicles": "vehicles lists vehicle IDs. In that order vehicle_can_take lists eligible category labels, vehicle_start_depot and vehicle_end_depot give place IDs or −1, vehicle_capacity gives passenger places, and vehicle_availability lists [opening,closing] minute pairs.",
+      "patients": "patients lists request IDs. In that order patient_category gives eligibility label, patient_load gives occupied places, and patient_start, patient_destination, patient_end give forward origin, medical centre and backward destination. A missing direction uses −1 at its outer endpoint. appointment_time is minutes from midnight. appointment_duration and service_duration are minutes, the latter per visit.",
+      "instance": "max_wait_time is the common transport-window length in minutes. same_vehicle_backward is Boolean. feasibility_witness is a flat mapping of every binary variable name to its planted value.",
+      "solution": "Exactly request_satisfied (binary list in patient order), trip_vehicle (per patient, forward/backward vehicle IDs or null for unperformed directions), vehicle_route (per vehicle, ordered tagged depot and patient visits, identifying request, direction and pickup/drop-off), and visit_service_start (per vehicle, minutes aligned with patient visits). Unused routes are empty. Encode direction and event identities consistently in both adapters."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_requests",
+        "type": "integer",
+        "default": 12,
+        "minimum": 10,
+        "maximum": 60,
+        "role": "size",
+        "description": "Number of patient itineraries."
+      },
+      {
+        "name": "num_vehicles",
+        "type": "integer",
+        "default": 2,
+        "minimum": 2,
+        "maximum": 10,
+        "role": "size",
+        "description": "Fleet size."
+      },
+      {
+        "name": "max_wait_time",
+        "type": "integer",
+        "default": 35,
+        "minimum": 30,
+        "maximum": 60,
+        "role": "difficulty",
+        "description": "Transport-window minutes. Shorter windows reduce opportunities to combine trips."
+      }
+    ],
+    "data_recipe": [
+      "1. Create num_requests patients with consecutive IDs, counting each round trip once. [parameter: num_requests]",
+      "2. Create num_vehicles vehicles with consecutive IDs. [parameter: num_vehicles]",
+      "3. Set the common transport-window duration in minutes. [parameter: max_wait_time]",
+      "4. Use Eucl coordinates in a 30 by 30 km region. Put centres at (8,15) and (22,15) and depots at (8,14) and (22,14). Choose distinct homes without replacement from 0.1 km grid points within 6 km of a centre, excluding facilities. Draw the home district with probabilities 0.7 and 0.3, assigning patient 0 to the first. Refer patients to their local centre with probability 0.85, always locally for patient 0. Use ceiling Euclidean travel minutes at 50 km/h, diagonal zero. [assumed: two residential catchments with occasional cross-district referrals, using the requested region and speed]",
+      "5. Index the resulting distinct places consecutively and classify centres, depots and homes. [source: “Its value can be 0 for a medical center, 1 for a vehicle depot and 2 for a patient location.” https://www.csplib.org/Problems/prob082/]",
+      "6. Draw two or three category labels uniformly. Assign each label cyclically to a vehicle, each vehicle its cyclic label, and independently add each remaining label with probability 0.35. Draw capacities uniformly from 2–8. Alternate home depots by vehicle, independently omitting each endpoint with probability 0.15 except on vehicle 0. Give vehicle 0 availability [420,1200]. For others choose that shift or [420,720] and [780,1200] with equal probability. [assumed: mixed specialist fleets, optional depot legs and lunch breaks within the requested capacity and category ranges]",
+      "7. Plant patient 0 as forward-only, category 0, load 1, appointment 540. For others draw forward-only, backward-only and round trip with probabilities 0.25, 0.15 and 0.60. Use the home for each requested outer endpoint and −1 otherwise. Draw categories uniformly and loads 1,2,3 with probabilities 0.60,0.30,0.10. Draw same_vehicle_backward as a fair Boolean. [assumed: predominantly return bookings and occasional companions]",
+      "8. Draw a common clinic peak uniformly from integer minutes 540–900. For each unplanted appointment draw the start with probability 0.8 within ±15 minutes of the peak, otherwise uniformly in 480–1020. Draw every appointment duration uniformly from 30–120 and every service duration from 2–10 integer minutes. [assumed: clustered clinic bookings create overlapping demand within the user-specified ranges]",
+      "9. Serve only patient 0 on vehicle 0 in the witness. Set drop-off start to 540 and pickup start to 540 minus service duration minus direct travel. The 6 km radius bounds direct travel by 8 minutes, so pickup is within even the shortest window. Both depot legs and both services fit the shift. Set exactly the corresponding selection, two service assignments and three route arcs to one, all other binaries to zero. [assumed: a single legal transport provides a reproducible incumbent]"
+    ],
+    "boundary_conditions": [
+      "Each used route starts and ends empty. Flow balance and strictly increasing event order force one connected path. Missing depots permit a free start or finish at the adjacent visit. Specified depots apply once per used route.",
+      "Patients remain on board from pickup through travel, intervening visits and waiting until drop-off. A vehicle can wait stationary through an availability gap. Each service and each travel leg individually fits one uninterrupted window.",
+      "Use M=2(1+max(H,max_r(A+B+W),W)+max_i s_i+max_ij travel_time[i][j]). Inverse solution mapping chooses a containing service window and the first travel window satisfying max(F,a_vk)+g_vij ≤ min(J,h_vk)."
+    ],
+    "assumptions": {
+      "source_supported": "Request counting, direction-specific timing, category eligibility, vehicle capacity, availability, optional depots, travel matrix and same-vehicle flag follow CSPLib 082.",
+      "user_specified": "Use a bounded arc-based MILP, the stated synthetic ranges and unit reward per complete itinerary. Default instances should require branching.",
+      "synthetic_data": "Districts, shifts, booking peaks, category coverage, probability distributions and the planted patient are constructed as recorded in the recipe.",
+      "inferred_model": "A drop-off deadline applies to service start. Disembarkation still occupies the vehicle for its full duration. Waiting is allowed at visited locations. There is no depot reset at an availability break."
+    },
+    "evidence_links": [
+      "https://www.csplib.org/Problems/prob082/",
+      "https://www.csplib.org/Problems/prob082/data/"
+    ],
+    "limitations": [
+      "The retrieved data page lists three difficulty archives. Archive contents and original size statistics were unavailable in the retrieved evidence.",
+      "The explicit 10–60 request and 2–10 vehicle ranges limit growth below eightfold from any admissible default. Default root gap, branching and incumbent discovery time require measurement on the generated models."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "max_wait_time",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Transport-window minutes. Shorter windows reduce opportunities to combine trips.",
+      "default": 35,
+      "minimum": 30,
+      "maximum": 60,
+      "adjustable": true
+    },
+    {
+      "name": "num_requests",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of patient itineraries.",
+      "default": 12,
+      "minimum": 10,
+      "maximum": 60,
+      "adjustable": true
+    },
+    {
+      "name": "num_vehicles",
+      "type": "integer",
+      "role": "size",
+      "description": "Fleet size.",
+      "default": 2,
+      "minimum": 2,
+      "maximum": 10,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "a9d6e01e4a4eb76f726b99fed8e3e5d9f19a52c5756bba29a525ab2895bfa265",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "inconclusive",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/transporting-patients-to-medical-appointments-with-a-vehicle/a9d6e01e4a4e/config.json --generator library/milp/transporting-patients-to-medical-appointments-with-a-vehicle/a9d6e01e4a4e/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

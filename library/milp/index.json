@@ -10302,19 +10302,19 @@
       }
     },
     {
-      "id": "patient-transportation-medical-appointments/c8572607c713",
+      "id": "patient-transportation-medical-appointments/a9d6e01e4a4e",
       "family_id": "patient-transportation-medical-appointments",
-      "version": "c8572607c713",
+      "version": "a9d6e01e4a4e",
       "collection": "milp",
       "title": "Transporting patients to medical appointments with a vehicle fleet (CSPLib 082)",
       "miplib_instance": null,
       "description": "Transport patients to and from their medical appointments with a fleet of vehicles, satisfying as many requests as possible (CSPLib problem 082, proposed by Thomas, Cappart, Schaus and Rousseau). A request consists of a forward trip from the patient's start location to the medical centre, a backward trip from the centre to the patient's end location after the appointment, or both; for a back-and-forth request both trips must be done for it to be satisfied, by the same vehicle when the instance's sameVehicleBackward flag is set. A forward trip picks the patient up at or after rdvTime - maxWaitTime and drops them at the destination at or before rdvTime; a backward trip picks the patient up at the centre at or after rdvTime + rdvDuration and drops them at the end location at or before rdvTime + rdvDuration + maxWaitTime. Patients belong to categories that restrict the vehicles that can take them, occupy load places (they may be accompanied), and need srvDuration to embark or disembark; vehicles have a capacity that must never be exceeded, start and end depots (or none) and availability time windows; travel times come from a distance matrix in minutes. The objective is to maximize the number of satisfied requests. A MILP: a pickup-and-delivery model per vehicle with arc variables, service-start times within the windows, load variables, and binary selection of the requests served. Data: The CSPLib instances (JSON): places with coordinates and categories (medical centre, depot, patient location), vehicles with the patient categories they can take, depots, capacity and availability windows, patients with category, load, start, destination and end locations, appointment time and duration, service duration, and the distance matrix, in three sets by difficulty. Synthetic instances: 10 to 60 requests, 2 to 10 vehicles of capacity 2 to 8, two or three patient categories, locations in a 30 x 30 km region at 50 km/h, appointments between 8:00 and 17:00 lasting 30 to 120 minutes, maxWaitTime of 30 to 60 minutes, service durations of 2 to 10 minutes.",
-      "formulation_summary": "Create a pickup P and drop-off D for each requested direction, including distinct visits when several patients use the same centre. Each vehicle has a private source O and sink F. A selected arc identifies both the next visit and an availability window for the movement. Patients can share rides. The objective counts a round trip once.",
+      "formulation_summary": "Create one trip for each requested direction and distinct pickup and drop-off events p,d for each trip, even when visits share a place. Let E be these events, m=|E|, r(i) the request of event i, s_i its service duration and b_i its signed load change (+load at pickup, \u2212load at drop-off). Vehicle v has private source S and sink D. Its directed arcs join distinct eligible events, S to eligible events, and eligible events to D. Eligibility means the patient's category belongs to vehicle_can_take[v]. Each arc has one copy per availability window k=[a_vk,h_vk]. Its duration g_vij comes from the ordered travel matrix, with zero travel at an unspecified depot endpoint. Merge overlapping or touching availability windows before indexing them. Write Z_vi=sum_k z_vik, interpreted as zero for an ineligible event.",
       "problem_class": "transportation",
       "tags": [],
-      "created_utc": "2026-12-04T12:12:07.831992+00:00",
+      "created_utc": "2026-12-12T20:44:06.082194+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "c8572607c713710ed2b81e498ba00511d92224acaf4671e880fa82e2ef791081",
+      "generator_sha256": "a9d6e01e4a4eb76f726b99fed8e3e5d9f19a52c5756bba29a525ab2895bfa265",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -10322,35 +10322,27 @@
           "name": "max_wait_time",
           "type": "integer",
           "role": "difficulty",
-          "description": "Minutes available for each direction. Smaller values tighten appointment windows.",
-          "default": 30,
+          "description": "Transport-window minutes. Shorter windows reduce opportunities to combine trips.",
+          "default": 35,
           "minimum": 30,
           "maximum": 60,
           "adjustable": true
         },
         {
-          "name": "requests",
+          "name": "num_requests",
           "type": "integer",
           "role": "size",
-          "description": "Number of patients requesting transport.",
-          "default": 10,
+          "description": "Number of patient itineraries.",
+          "default": 12,
           "minimum": 10,
           "maximum": 60,
           "adjustable": true
         },
         {
-          "name": "same_vehicle_backward",
-          "type": "boolean",
-          "role": "difficulty",
-          "description": "Couple the two vehicle assignments for each round trip.",
-          "default": true,
-          "adjustable": true
-        },
-        {
-          "name": "vehicles",
+          "name": "num_vehicles",
           "type": "integer",
           "role": "size",
-          "description": "Number of available vehicles.",
+          "description": "Fleet size.",
           "default": 2,
           "minimum": 2,
           "maximum": 10,
@@ -10363,32 +10355,31 @@
           20261202
         ],
         "profile": {
-          "max_wait_time": 45,
-          "requests": 10,
-          "same_vehicle_backward": true,
-          "vehicles": 2
+          "max_wait_time": 35,
+          "num_requests": 12,
+          "num_vehicles": 2
         },
         "usefulness": "passed",
         "tiers": {
-          "easy": 1,
-          "medium": 1
+          "medium": 1,
+          "hard": 1
         },
         "diversity": "ok",
         "fidelity": null,
-        "crosscheck": "agree",
+        "crosscheck": "inconclusive",
         "dimensions": [
           {
-            "variables": 1353,
-            "constraints": 7330,
-            "nonzeros": 25689,
-            "integer_variables": 1251
+            "variables": 942,
+            "constraints": 4886,
+            "nonzeros": 13961,
+            "integer_variables": 828
           }
         ]
       },
       "difficulty_curve": null,
       "definition": {
         "url": "https://www.csplib.org/Problems/prob082/",
-        "relation": "problem_class",
+        "relation": "submitter",
         "title": "082: Patient Transportation Problem",
         "authors": [
           "Charles Thomas",
@@ -10401,132 +10392,158 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "requests",
-          "rule": "Set n = int(profile['requests']). Return the request IDs [0, \u2026, n\u22121] in that order.",
+          "field": [
+            "patients",
+            "num_requests"
+          ],
+          "rule": "Convert num_requests to an integer n. Return n as the request count and the IDs 0 through n \u2212 1 in order. A round trip has one request ID.",
           "basis": "parameter",
-          "evidence": "The requests parameter determines the length of the zero-based enumeration."
+          "evidence": "The num_requests parameter determines both the count and the patients list."
         },
         {
-          "field": "vehicles",
-          "rule": "Set m = int(profile['vehicles']). Return the vehicle IDs [0, \u2026, m\u22121] in that order.",
+          "field": [
+            "vehicles",
+            "num_vehicles"
+          ],
+          "rule": "Convert num_vehicles to an integer V. Return V as the fleet size and the IDs 0 through V \u2212 1 in order.",
           "basis": "parameter",
-          "evidence": "The vehicles parameter determines the length of the zero-based enumeration."
-        },
-        {
-          "field": "places",
-          "rule": "Return [0, \u2026, n+3], where n = int(profile['requests']). IDs 0 and 1 are medical centres, IDs 2 and 3 are depots, and ID 4+p is the home created for request p. Each ID indexes the same position in place_coordinates, place_categories and both axes of travel_times.",
-          "basis": "parameter",
-          "evidence": "The requests parameter and the generator's fixed layout of two centres, two depots and one home per request determine the list. CSPLib specifies position-based place IDs. The layout is a synthetic assumption."
-        },
-        {
-          "field": "coordinate_type",
-          "rule": "Set the instance-wide value to the literal string 'Eucl' on every call.",
-          "basis": "assumed",
-          "evidence": "CSPLib documents 'Eucl' as a coordinate convention. The generator chooses it for every synthetic instance."
-        },
-        {
-          "field": "place_categories",
-          "rule": "Start with [0, 0, 1, 1] for the two centres and two depots, then append one 2 for each request's home, in request order.",
-          "basis": "parameter",
-          "evidence": "The requests parameter gives the number of trailing entries. The codes follow CSPLib. Their multiplicities and positions follow the generator's assumed layout for places."
+          "evidence": "The num_vehicles parameter determines both the count and the vehicles list."
         },
         {
           "field": "max_wait_time",
-          "rule": "Return int(profile['max_wait_time']) as one instance-wide duration in minutes. For appointment start A and duration D, the outbound window is [A\u2212max_wait_time, A] and the return window is [A+D, A+D+max_wait_time].",
+          "rule": "Convert max_wait_time to an integer and return it in minutes as the common transport-window length.",
           "basis": "parameter",
-          "evidence": "The max_wait_time parameter supplies the value directly. The window endpoints use appointment_times and appointment_durations."
+          "evidence": "The max_wait_time parameter supplies the value directly."
         },
         {
-          "field": "same_vehicle_backward",
-          "rule": "Return bool(profile['same_vehicle_backward']). When true, a served round trip must use the same vehicle in both directions. The planted round trip uses vehicle 0 for either setting.",
+          "field": "coord_type",
+          "rule": "Set coord_type to the literal string \u201cEucl\u201d for every instance.",
+          "basis": "assumed",
+          "evidence": "The CSPLib page defines \u201cEucl\u201d as the Euclidean coordinate type. The generator chooses it for the synthetic kilometre grid."
+        },
+        {
+          "field": [
+            "place_coordinates",
+            "patient_destination"
+          ],
+          "rule": "Work in integer tenths of a kilometre. Start the place list with medical centres at (80, 150) and (220, 150), followed by depots at (80, 140) and (220, 140). Before placing any homes, build one candidate pool around each centre. Enumerate integer offsets dx from \u221260 through 60 and, for each dx, dy from \u221260 through 60. Keep the translated point if dx\u00b2 + dy\u00b2 \u2264 3600 and it differs from all four fixed places. In patient ID order, assign patient 0 to district 0 without a draw. For each later patient, draw U uniformly from [0, 1) and choose district 0 if U < 0.70, otherwise district 1. Draw an index uniformly from the chosen pool's remaining indices, swap that point with the last point, remove it from the pool and append it to the place list as the patient's home. Set patient 0's destination to centre 0 without a draw. For each later patient, immediately after choosing the home, draw a fresh U and set the destination to the district's centre if U < 0.85, otherwise to the other centre. After computing travel_time from the integer grid, divide both coordinates of every place by 10 for export in kilometres.",
+          "basis": "assumed",
+          "evidence": "The problem statement specifies a 30 \u00d7 30 km region. The fixed sites, district radii, grid spacing, sampling without replacement and centre-choice probabilities are synthetic choices. Placing patient 0 near centre 0 bounds the travel time of the planted trip."
+        },
+        {
+          "field": "num_places",
+          "rule": "Return the length of the completed coordinate grid. It contains four fixed places and one distinct home per request, so num_places = 4 + num_requests.",
           "basis": "parameter",
-          "evidence": "The same_vehicle_backward parameter supplies the flag directly."
+          "evidence": "The num_requests parameter determines the number of homes appended to the four fixed entries in place_coordinates."
+        },
+        {
+          "field": "places",
+          "rule": "Assign each place its zero-based position in the coordinate grid. Return the consecutive IDs from 0 through num_places \u2212 1 in that order.",
+          "basis": "source",
+          "evidence": "\"It corresponds to its position in the list of locations.\" https://www.csplib.org/Problems/prob082/"
+        },
+        {
+          "field": "place_category",
+          "rule": "In place ID order, return two entries of 0 for the medical centres, two entries of 1 for the depots and one entry of 2 per request for its home.",
+          "basis": "parameter",
+          "evidence": "The place order and num_requests determine the list. The category codes follow the CSPLib page. https://www.csplib.org/Problems/prob082/"
+        },
+        {
+          "field": "num_patient_categories",
+          "rule": "After assigning all homes and destinations, draw num_patient_categories uniformly from the integers 2 and 3. Use labels 0 through num_patient_categories \u2212 1.",
+          "basis": "assumed",
+          "evidence": "The problem statement specifies two or three patient categories. Equal probabilities and consecutive zero-based labels are synthetic choices."
         },
         {
           "field": "vehicle_can_take",
-          "rule": "Before processing any vehicle, draw the shared category count C uniformly from the integers {2, 3}. For each vehicle v in ID order, set F = 2^C\u22121. For v = 0 use mask F without a draw. For each later vehicle draw a mask uniformly from the integers 1 through F inclusive. Return, in ascending order, every c in [0, C\u22121] whose bit 2^c is set in the mask. Thus vehicle 0 accepts every possible category of the planted patient, and each later vehicle receives a uniformly sampled nonempty subset.",
+          "rule": "For each vehicle v in ID order, visit the category labels c in ascending order. Include c without a draw if c mod num_vehicles = v or c = v mod num_patient_categories. For every remaining vehicle-category pair, draw U uniformly from [0, 1) and include c if U < 0.35. Keep the accepted labels in order. These rules give every category an eligible vehicle, give every vehicle an eligible category and make vehicle 0 eligible for patient 0.",
           "basis": "assumed",
-          "evidence": "The problem statement specifies two or three categories. The uniform count, uniform nonempty masks and universal eligibility of vehicle 0 are synthetic choices."
+          "evidence": "The problem statement requires category restrictions. The two modular tests and the probability of additional eligibility are synthetic choices."
         },
         {
-          "field": "vehicle_capacities",
-          "rule": "Immediately after choosing each vehicle's mask, draw its capacity uniformly from the integers 2 through 8 inclusive. Vehicle 0 takes the same draw, so every possible outcome accommodates the planted load of 1.",
+          "field": [
+            "vehicle_start_depot",
+            "vehicle_end_depot"
+          ],
+          "rule": "After setting vehicle v's eligible categories, compute its depot ID as 2 + (v mod 2). For vehicle 0, use that depot for both endpoints without a draw. For every other vehicle, draw U uniformly from [0, 1) for the start, then independently for the end. At each endpoint use the depot if U \u2265 0.15 and \u22121 otherwise.",
           "basis": "assumed",
-          "evidence": "The problem statement supplies the synthetic capacity range. The generator chooses the discrete uniform distribution."
+          "evidence": "The CSPLib page permits a missing depot at either endpoint. Alternating depot IDs, independent endpoint draws and the 0.15 probability are synthetic choices. The planted route starts and ends at depot 2."
+        },
+        {
+          "field": "vehicle_capacity",
+          "rule": "After setting each vehicle's endpoints, draw its capacity independently and uniformly from the integers 2 through 8, inclusive.",
+          "basis": "assumed",
+          "evidence": "The problem statement supplies the capacity range. The discrete uniform distribution is a synthetic choice."
         },
         {
           "field": "vehicle_availability",
-          "rule": "After the capacity draw, give vehicle 0 the fixed shift [420, 1230] without a draw. For each later vehicle choose [420, 900] or [660, 1230] with equal probability. Wrap the chosen pair in a one-element list. Both endpoints are minutes from midnight.",
+          "rule": "After drawing each vehicle's capacity, give vehicle 0 the single interval [[420, 1200]] without a draw. For each other vehicle, draw U uniformly from [0, 1). Use [[420, 1200]] if U < 0.5 and [[420, 720], [780, 1200]] otherwise. All endpoints are minutes from midnight. Finish this step before generating the next vehicle.",
           "basis": "assumed",
-          "evidence": "CSPLib specifies vehicle availability windows. The single-window pattern, endpoints and probabilities are synthetic. Vehicle 0's fixed shift covers the planted route."
+          "evidence": "The CSPLib page specifies availability windows. The shift endpoints, the one-hour break and its probability are synthetic choices. Vehicle 0's continuous shift covers the planted route."
         },
         {
-          "field": "vehicle_start_depots, vehicle_end_depots",
-          "rule": "After assigning each vehicle's shift, choose one candidate depot uniformly from {2, 3}. Draw U_start uniformly on [0, 1) and set the start depot to \u22121 if U_start < 0.15, otherwise to the candidate. Then independently draw U_end by the same rule for the end depot, reusing the same candidate. Both draws run for every vehicle, including vehicle 0. If both depots are present, their IDs coincide.",
+          "field": [
+            "patient_start",
+            "patient_end"
+          ],
+          "rule": "After generating the fleet and drawing the common appointment peak, process patients in ID order. For patient r, the home ID is 4 + r. Set the trip-type value to 0 for patient 0 without a draw. For each later patient, draw a single U uniformly from [0, 1) as the trip-type value. A value below 0.25 gives (start, end) = (home, \u22121), a forward trip only. A value from 0.25 inclusive to 0.40 exclusive gives (\u22121, home), a backward trip only. A value of at least 0.40 gives (home, home), a round trip. Patient 0 therefore makes only the forward trip.",
           "basis": "assumed",
-          "evidence": "CSPLib specifies \u22121 for an absent depot. The shared candidate, equal candidate probabilities and independent 0.15 omission probabilities are synthetic."
+          "evidence": "The problem statement defines all three itineraries and the CSPLib page uses \u22121 for an absent endpoint. The trip probabilities, shared home for both legs and fixed itinerary for patient 0 are synthetic choices."
         },
         {
-          "field": "place_coordinates",
-          "rule": "Before any random draw, initialize the coordinate list in place-ID order to [[8, 8], [22, 22], [9, 8], [23, 22]] in kilometres. After generating the fleet, process requests in ID order. For each p, first draw its centre ID uniformly from {0, 1}. Use radius r = 1 for p = 0 and r = 7 otherwise. Take the current coordinate-list length as the home ID. For each of the chosen centre's two coordinates in order, independently draw a triangular offset with lower bound \u2212r, upper bound r and mode 0. Add the offset to that coordinate and append the resulting pair as the home. The generator keeps the first pair drawn, with no clipping, rounding or separation test.",
+          "field": "patient_category",
+          "rule": "After setting each patient's endpoints, assign category 0 to patient 0 without a draw. For each later patient, draw one label uniformly from 0 through num_patient_categories \u2212 1.",
           "basis": "assumed",
-          "evidence": "The problem statement specifies a 30 \u00d7 30 km region. The fixed sites, uniform centre selection and triangular offsets are synthetic. The smaller radius keeps the planted patient's home close to its centre."
+          "evidence": "The problem statement requires a patient category. The uniform draw is a synthetic choice. The fixed label for patient 0 matches vehicle 0's eligibility."
         },
         {
-          "field": "start_locations, medical_centres, end_locations",
-          "rule": "For each request reuse the centre ID drawn before its home coordinates and the newly assigned home ID 4+p. After appending the home, set K = 0.0 for p = 0 without a draw. Otherwise draw K uniformly on [0, 1). Set start_locations[p] to the home if K < 0.8 and to \u22121 otherwise. Always set medical_centres[p] to the chosen centre. Set end_locations[p] to the home if K < 0.6 or K \u2265 0.8 and to \u22121 otherwise. The single draw gives a round trip for K < 0.6, outbound only for 0.6 \u2264 K < 0.8, and return only for K \u2265 0.8. Request 0 is always a round trip.",
+          "field": "patient_load",
+          "rule": "After setting each patient's category, give patient 0 a load of 1 without a draw. For each later patient, draw a load from 1, 2 and 3 with respective weights 6, 3 and 1, giving probabilities 0.6, 0.3 and 0.1. Use the resulting load on every leg of that request.",
           "basis": "assumed",
-          "evidence": "CSPLib defines the three trip types and the \u22121 sentinel. The centre distribution, trip-type probabilities, reuse of the home for both directions and forced first round trip are synthetic."
+          "evidence": "The problem statement allows companions. The three load values and their weights are synthetic choices. A load of 1 fits every possible capacity of vehicle 0."
         },
         {
-          "field": "patient_categories",
-          "rule": "After assigning the locations of each request, draw its category uniformly from the integers 0 through C\u22121, using the shared C drawn before fleet generation. Apply the same rule to request 0. Its category always passes vehicle 0's eligibility test.",
+          "field": "appointment_time",
+          "rule": "After generating the fleet and before drawing any patient trip types, draw one common peak minute uniformly from the integers 540 through 900. Within the patient loop, set the appointment time after assigning the patient's load. Give patient 0 minute 540 without a draw. For each later patient, draw U uniformly from [0, 1). If U < 0.8, add an independent uniform integer offset from \u221215 through 15 to the common peak. Otherwise draw the appointment minute uniformly from the integers 480 through 1020. All bounds are inclusive and times are minutes from midnight.",
           "basis": "assumed",
-          "evidence": "CSPLib specifies category-based eligibility. The uniform patient-category draw over the generator's category IDs is synthetic."
+          "evidence": "The problem statement specifies appointments between 08:00 and 17:00. The common peak, clustering probability, offset distribution and planted 09:00 appointment are synthetic choices."
         },
         {
-          "field": "patient_loads",
-          "rule": "Set the load of request 0 to 1 without a draw. For each later request draw U uniformly on [0, 1) and assign load 1 if U < 0.8, otherwise 2.",
+          "field": "travel_time",
+          "rule": "After assigning all appointment times, compute every ordered pair of travel times in place ID order from the original integer grid. For offsets dx and dy in tenths of a kilometre, return \u2308(3/25)\u221a(dx\u00b2 + dy\u00b2)\u2309 minutes. The factor converts grid distance to minutes at 50 km/h. The matrix is symmetric and its diagonal is zero.",
           "basis": "assumed",
-          "evidence": "CSPLib defines load as the number of passenger places required. The two load values, their probabilities and the planted patient's fixed load are synthetic."
+          "evidence": "The problem statement supplies the speed and the CSPLib page defines a matrix in minutes. Straight-line travel and rounding each entry up to a whole minute are synthetic choices."
         },
         {
-          "field": "appointment_times",
-          "rule": "Set the appointment of request 0 to minute 720 without a draw. For each later request first choose a base uniformly from {540, 720, 960}, then independently draw an integer offset uniformly from \u221260 through 60 inclusive. Return their sum in minutes from midnight.",
+          "field": "appointment_duration",
+          "rule": "After computing the travel matrix, draw one appointment duration per patient in ID order, independently and uniformly from the integers 30 through 120 minutes, inclusive. Patient 0 receives the same draw.",
           "basis": "assumed",
-          "evidence": "The problem statement gives the appointment range of 08:00 through 17:00. The three time clusters, integer offsets and fixed noon appointment for the planted request are synthetic."
+          "evidence": "The problem statement supplies the duration range. The discrete uniform distribution is a synthetic choice."
         },
         {
-          "field": "appointment_durations",
-          "rule": "After assigning each appointment time, draw its duration uniformly from the integers 30 through 120 inclusive, in minutes. Use this draw for request 0 as well. Its value sets the planted return pickup time.",
+          "field": "service_duration",
+          "rule": "After drawing all appointment durations, draw one service duration per patient in ID order, independently and uniformly from the integers 2 through 10 minutes, inclusive. Use the same duration for every embarkation and disembarkation of that patient. Patient 0's draw determines the pickup time in the planted route.",
           "basis": "assumed",
-          "evidence": "The problem statement supplies the duration range. The discrete uniform distribution is assumed."
+          "evidence": "The problem statement supplies the service-duration range and its meaning at pickup and drop-off. The discrete uniform distribution is a synthetic choice."
         },
         {
-          "field": "service_durations",
-          "rule": "After drawing each appointment duration, draw one service duration uniformly from the integers 2 through 10 inclusive, in minutes. Reuse this value for each pickup and each drop-off of that request. The planted schedule uses the value actually drawn for request 0.",
+          "field": "same_vehicle_backward",
+          "rule": "After drawing all service durations, draw one integer uniformly from {0, 1}. Return false for 0 and true for 1. When true, both legs of each served round trip use the same vehicle.",
           "basis": "assumed",
-          "evidence": "The problem statement supplies the service-duration range, and CSPLib describes service at embarkation and disembarkation. The discrete uniform draw is assumed."
-        },
-        {
-          "field": "travel_times",
-          "rule": "After all homes have been appended, compute every ordered entry in place-ID order. For coordinates a and b in kilometres, return ceil(60 \u00d7 dist(a,b) / 50), where dist is Euclidean distance. This uses 50 km/h, converts hours to minutes and rounds each result upward to an integer. The diagonal is zero and the matrix is symmetric.",
-          "basis": "parameter",
-          "evidence": "The field is computed from place_coordinates, the synthetic speed of 50 km/h specified by the problem statement, the conversion factor 60 and the generator's assumed ceiling convention."
+          "evidence": "The CSPLib page defines the flag's meaning. The equal probabilities are a synthetic choice. Patient 0 has a single leg, so either outcome permits the planted route."
         },
         {
           "field": "feasibility_witness",
-          "rule": "After computing travel_times, construct a schedule serving only request 0. Let H = start_locations[0], M = medical_centres[0], A = appointment_times[0], B = A + appointment_durations[0], s = service_durations[0] and T = travel_times. Vehicle 0 makes four visits in order: outbound pickup at H at A\u22122s\u2212T[H][M], outbound drop-off at M at A\u2212s, return pickup at M at B, and return drop-off at H at B+s+T[M][H]. All other routes and time lists are empty. Encode this schedule as a model-variable dictionary as follows. (1) Set the horizon to the latest availability-window end across all vehicles. Enumerate visits by request ID, outbound before return, pickup before drop-off. Skip a direction if either endpoint is \u22121. For a direction with release R and deadline D from max_wait_time, assign both visits lo = max(0,R), hi = min(horizon,D) and the request's service duration. Assign load change +patient_load at pickup and \u2212patient_load at drop-off. Number visits from zero and assign the next two indices to source and sink. (2) Set y_0 = 1 and every other y_p = 0. For each vehicle keep only visits whose patient category it accepts and whose absolute load change is at most its capacity. Initialize b_v_i_w = 0 for every eligible visit i and availability window w. For each routed visit, write t_i as its floating-point service-start minute and set b_v_i_w = 1 for the first window [start,end] satisfying start \u2264 t_i+10\u207b\u2076 and t_i+service_i \u2264 end+10\u207b\u2076. This lookup requires a matching window. (3) For each nonempty route form consecutive legs from source through its visits to sink. A leg's scheduled ready time h is 0 at source or the preceding visit's service completion. Its due time g is the next visit's start or the horizon at sink. (4) Enumerate candidate arcs from source or an eligible visit to an eligible visit or sink, excluding self-arcs and the direct source-to-sink arc. Use the vehicle's start and end depots as the source and sink places. Drive time is zero if either place is absent, otherwise it is T[origin][destination]. For this candidate filter use ready = 0 at source or lo_i+service_i at a visit, and due = horizon at sink or hi_j at a visit. Emit an arc for window [start,end] only if max(start,ready)+drive \u2264 min(end,due). (5) For each emitted arc set x_v_i_j_w = 0 unless the leg is still awaiting assignment and max(h,start)+drive \u2264 min(g,end)+10\u207b\u2076. On the first such match set x_v_i_j_w = 1 and remove the leg from consideration. An unmatched leg raises ValueError. The returned dictionary contains all y entries, eligible b entries, emitted x entries and t entries for routed visits only. It omits load variables q, order variables u and times for unserved visits.",
-          "basis": "parameter",
-          "evidence": "The witness is computed without further draws from requests, vehicles, start_locations, medical_centres, end_locations, appointment_times, appointment_durations, service_durations, max_wait_time, travel_times, patient_categories, patient_loads, vehicle_can_take, vehicle_capacities, vehicle_availability and both depot fields. Serving request 0 on vehicle 0 is the generator's planting assumption."
+          "rule": "Serve only patient 0, assigning its forward trip to vehicle 0. Mark all other requests unserved and all other trip assignments null. Give vehicle 0 the route depot 2 \u2192 pickup at home 4 \u2192 drop-off at centre 0 \u2192 depot 2. Set drop-off service start to appointment_time[0] and pickup service start to appointment_time[0] \u2212 service_duration[0] \u2212 travel_time[4][0]. Give every other vehicle an empty route and time list. Encode this itinerary as a dictionary of model-variable values. Enumerate events in patient order, forward leg before backward leg, skipping any leg with a \u22121 endpoint and listing pickup before drop-off. Set y to 1 for patient 0 and 0 for every other patient. For each vehicle, sort its availability intervals and merge overlapping or touching intervals. Keep events whose patient category the vehicle accepts. Initialize z to 0 for each eligible event and interval. Initialize x to 0 for each interval and arc from the route start or an eligible event to an eligible event or the route end, excluding self-arcs, the direct start-to-end arc and travel longer than the interval. Arc travel uses travel_time, with zero minutes for a missing depot endpoint. For each planted route leg, take the first interval [a, h] whose length covers travel g and for which max(previous finish, a) + g \u2264 min(arrival, h) + 10\u207b\u2076. Use previous finish 0 at dispatch and the latest fleet closing time as arrival at the final depot. Set that arc's x to 1. At each patient visit, check that the assigned vehicle matches the route, set finish to arrival plus service duration, select the first interval with a \u2264 arrival + 10\u207b\u2076 and finish \u2264 h + 10\u207b\u2076, set its z to 1 and store arrival as the floating-point t value. Return the resulting y, x, z and visited-event t entries.",
+          "basis": "assumed",
+          "evidence": "The problem statement requires feasible instances. The generator plants one forward trip through its choices of home district, centre, trip type, category, load, appointment, depot and vehicle availability. It computes the pickup time from the sampled service and travel times. The witness is a partial model assignment with no entries for loads q, visit orders u or unvisited service times t."
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 1,
-        "reason": "Patient homes lie at random around two fixed medical centres; the first request is a noon round trip, and the other patients' trip directions and appointment times are sampled, as are the fleet's attributes. Each requested direction gives a pickup and a drop-off, and the possible vehicle moves follow from appointment windows, service times, vehicle shifts, patient categories, loads, capacities and straight-line travel times at 50 km/h, rounded up to whole minutes."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Patient homes are sampled within six kilometres of two medical centres, most patients attend their local centre, and travel times follow straight-line distances at 50 km/h, rounded up to whole minutes. Each requested direction creates a pickup and a drop-off, appointment times set their service windows, and patient categories and vehicle shifts determine which vehicles and travel arcs are available."
+      }
     },
     {
       "id": "peaceable-armies-of-queens/868e276e1574",

@@ -1,0 +1,455 @@
+{
+  "generator_sha256": "a9d6e01e4a4eb76f726b99fed8e3e5d9f19a52c5756bba29a525ab2895bfa265",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:48:50+00:00",
+  "title": "Patient transport to and from medical appointments",
+  "summary": "Choose routes $x_{v,i,j,k}$ for eligible vehicles to maximize the number of completed patient requests $\\sum_{r \\in R} y_{r}$. A round trip counts once, only when both directions are served. Travel and service times $g_{v,i,j}$ and $s_i$ must fit vehicle availability windows $[a_{v,k},h_{v,k}]$, pickups and drop-offs must meet appointment limits $L_{r,b}$ and $U_{r,b}$, and passenger loads $q_i$ must stay within vehicle capacities $c_v$.",
+  "formulation_summary": "A pickup-and-delivery model chooses which requests to serve and orders the pickups and drop-offs on each vehicle route. Each complete request earns one unit, so a patient who books both directions counts once and only if both trips are served. Each trip stays on one eligible vehicle, and an instance-wide flag can require the same vehicle for both directions. Service and travel must fit vehicle availability windows, pickup and drop-off start times must meet appointment limits, and the load after each visit must fit the vehicle.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_{r in R} y_r"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "r"
+      ],
+      "type": "binary",
+      "description": "One if the vehicle fleet serves every direction requested by patient r."
+    },
+    {
+      "name": "z",
+      "indices": [
+        "v",
+        "i",
+        "k"
+      ],
+      "type": "binary",
+      "description": "One if eligible vehicle v performs the full service at event i in its availability window k."
+    },
+    {
+      "name": "x",
+      "indices": [
+        "v",
+        "i",
+        "j",
+        "k"
+      ],
+      "type": "binary",
+      "description": "One if vehicle v travels directly from i to j in window k. The endpoints may include the vehicle's route source or sink."
+    },
+    {
+      "name": "t",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Service-start time at event i, in minutes from midnight, bounded by 0 and H."
+    },
+    {
+      "name": "q",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Passenger places occupied immediately after event i, bounded by 0 and C."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Visit order at event i, bounded by 1 and m. Values increase along each vehicle's route."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "cover",
+      "indices": [
+        "r",
+        "b"
+      ],
+      "expression": "For each requested direction b of r with pickup p, sum_{v in V} Z_vp = y_r.",
+      "optional": false
+    },
+    {
+      "name": "pair",
+      "indices": [
+        "r",
+        "b",
+        "v"
+      ],
+      "expression": "For each requested direction b of r with pickup p and drop-off d, Z_vp = Z_vd for every eligible vehicle v.",
+      "optional": false
+    },
+    {
+      "name": "continuity",
+      "indices": [
+        "r",
+        "v"
+      ],
+      "expression": "For each round trip r and eligible vehicle v, Z_{v,p(r,1)} = Z_{v,p(r,0)}. This family is empty when same_vehicle_backward is false or there are no round trips.",
+      "optional": true
+    },
+    {
+      "name": "degree",
+      "indices": [
+        "v",
+        "i",
+        "side"
+      ],
+      "expression": "For each v and eligible event i, the in row is sum_{(j,i,k) in arcs_v} x_vjik = Z_vi and the out row is sum_{(i,j,k) in arcs_v} x_vijk = Z_vi. Both sums run over all windows.",
+      "optional": false
+    },
+    {
+      "name": "dispatch",
+      "indices": [
+        "v"
+      ],
+      "expression": "For each vehicle v with an arc leaving its source S, sum_{(S,j,k) in arcs_v} x_vSjk <= 1.",
+      "optional": false
+    },
+    {
+      "name": "sequence",
+      "indices": [
+        "v",
+        "i",
+        "j",
+        "k"
+      ],
+      "expression": "For each (i,j,k) in arcs_v with i and j both patient events, u_j >= u_i + 1 - (m + 1) * (1 - x_vijk).",
+      "optional": false
+    },
+    {
+      "name": "precedence",
+      "indices": [
+        "r",
+        "b"
+      ],
+      "expression": "For each requested direction b of r with pickup p and drop-off d, u_d >= u_p + 1 - (m + 1) * (1 - y_r).",
+      "optional": false
+    },
+    {
+      "name": "appointment",
+      "indices": [
+        "r",
+        "b",
+        "side"
+      ],
+      "expression": "For each requested direction with pickup p and drop-off d, the pickup row is t_p >= L_rb - M * (1 - y_r) and the dropoff row is t_d <= U_rb + M * (1 - y_r).",
+      "optional": false
+    },
+    {
+      "name": "availability",
+      "indices": [
+        "v",
+        "i",
+        "k",
+        "side"
+      ],
+      "expression": "For each eligible event i and window k of v, the open row is t_i >= a_vk - M * (1 - z_vik) and the close row is t_i + s_i <= h_vk + M * (1 - z_vik).",
+      "optional": false
+    },
+    {
+      "name": "travel",
+      "indices": [
+        "v",
+        "i",
+        "j",
+        "k",
+        "side"
+      ],
+      "expression": "For each (i,j,k) in arcs_v, let e = M * (1 - x_vijk), F_i = t_i + s_i at an event and F_S = 0, and J_j = t_j at an event and J_D = H. The order row is J_j >= F_i + g_vij - e, the close row is F_i + g_vij <= h_vk + e, and the open row is J_j >= a_vk + g_vij - e.",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "i"
+      ],
+      "expression": "For each patient event i, q_i <= sum_{v in V} c_v * Z_vi.",
+      "optional": false
+    },
+    {
+      "name": "balance",
+      "indices": [
+        "v",
+        "i",
+        "j",
+        "k",
+        "side"
+      ],
+      "expression": "For each (i,j,k) in arcs_v, the lower row is q_j - q_i - delta_j >= -K * (1 - x_vijk) and the upper row is q_j - q_i - delta_j <= K * (1 - x_vijk). Use q_S = q_D = delta_D = 0 at the route endpoints.",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Use the seed for all random draws. Set n = num_requests (10 to 60, default 12) and create requests R numbered 0 through n - 1. Set f = num_vehicles (2 to 10, default 2) and create vehicles V numbered 0 through f - 1. Set the common transport window W = max_wait_time (30 to 60 minutes, default 35). All uniform integer draws include both endpoints. 2. 2. Place two medical centres at (8, 15) and (22, 15) km and two depots at (8, 14) and (22, 14) km in a 30 by 30 km Cartesian region. Put request 0 in the first centre's district. For each other request, choose the first district with probability 0.70 and the second otherwise. Sample each home uniformly without replacement from the district's 0.1 km grid points within 6 km of its centre, excluding facility locations. Refer request 0 to its local centre. Independently refer each other request to its local centre with probability 0.85 and to the other centre otherwise. 3. 3. Number the n + 4 places in travel-matrix order. Centres have IDs 0 and 1 and place category 0, depots have IDs 2 and 3 and place category 1, and the home of request r has ID 4 + r and place category 2. Set coord_type to Eucl. For each ordered pair of places, set travel_time to the ceiling of 60 times their Euclidean distance in kilometres divided by 50, giving whole minutes at 50 km/h and zero on the diagonal. 4. 4. Draw the number of patient categories uniformly from 2 and 3 and number the labels from zero. Include label c in vehicle v's eligibility set whenever c modulo f equals v or v modulo the number of categories equals c. Include each remaining vehicle-label pair independently with probability 0.35. Draw each capacity c_v uniformly from the integers 2 through 8. 5. 5. Assign depot 2 to even-numbered vehicles and depot 3 to odd-numbered vehicles. Vehicle 0 uses its assigned depot at both ends. For each other vehicle, independently replace each depot endpoint with -1 with probability 0.15, allowing a free start or finish. Vehicle 0 is available from minute 420 to 1200. For each other vehicle, choose with equal probability between that full shift and two windows, [420, 720] and [780, 1200]. Times are minutes from midnight. 6. 6. Give request 0 a forward trip only, category 0, load 1 and appointment start A_0 = 540. For every other request, draw a forward trip only, a backward trip only or both with probabilities 0.25, 0.15 and 0.60. Draw its category uniformly from the labels and its load from 1, 2 and 3 passenger places with probabilities 0.60, 0.30 and 0.10. A forward trip runs from home to the assigned centre and a backward trip runs from that centre to the same home. Record -1 for each absent home endpoint. 7. 7. Draw one common appointment peak uniformly from integer minutes 540 through 900. For each request other than 0, with probability 0.80 set its appointment start A_r to the peak plus a uniform integer offset from -15 through 15. Otherwise draw A_r uniformly from integer minutes 480 through 1020. For every request, independently draw appointment duration B_r uniformly from 30 through 120 minutes and service duration uniformly from 2 through 10 minutes. Use that service duration at every pickup and drop-off for the request. Draw same_vehicle_backward as a fair Boolean for the whole instance. 8. 8. For each request r, create a distinct pickup p(r,b) and drop-off d(r,b) for each requested direction, in request order with forward (b = 0) before backward (b = 1). This gives m events, twice the number of requested directions, even when visits share a place. At event i, let s_i be the request's service duration and delta_i its load at pickup or the negative of its load at drop-off. The pickup-start lower bound L_rb and drop-off-start upper bound U_rb are [A_r - W, A_r] for a forward trip and [A_r + B_r, A_r + B_r + W] for a backward trip. 9. 9. For each vehicle v, merge overlapping or touching availability intervals and index the resulting windows [a_vk, h_vk] by k. An event is eligible for v exactly when its request's category belongs to the vehicle's eligibility set. Write Z_vi = sum_k z_vik at eligible events and Z_vi = 0 elsewhere. Give v a private source S and sink D. Form directed arcs from S to each eligible event, between distinct eligible events, and from each eligible event to D. Use ordered matrix time g_vij between the underlying places, with zero travel at a free depot endpoint. Include (i,j,k) in arcs_v exactly when the arc's travel time fits the length h_vk - a_vk. A vehicle may wait between travel and service, including across a break in availability. 10. 10. Set H to the latest vehicle closing time and C to the largest vehicle capacity. Let latest = max_{r in R}(A_r + B_r + W) and G be the largest entry of the travel matrix. Set M = 2 * (1 + max(H, latest, W) + max_i s_i + G) for conditional timing rows and K = C + max_{r in R} patient_load[r] for conditional load balance.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{r \\in R} y_{r}",
+    "variables": {
+      "y": {
+        "symbol": "y_{r}",
+        "domain": "y_{r} \\in \\{0,1\\}",
+        "forall": "r \\in R"
+      },
+      "z": {
+        "symbol": "z_{v,i,k}",
+        "domain": "z_{v,i,k} \\in \\{0,1\\}",
+        "forall": "v \\in V,\\ i \\in I_{v},\\ k \\in W_{v}"
+      },
+      "x": {
+        "symbol": "x_{v,i,j,k}",
+        "domain": "x_{v,i,j,k} \\in \\{0,1\\}",
+        "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v}"
+      },
+      "t": {
+        "symbol": "t_{i}",
+        "domain": "0 \\le t_{i} \\le H",
+        "forall": "i \\in I"
+      },
+      "q": {
+        "symbol": "q_{i}",
+        "domain": "0 \\le q_{i} \\le C",
+        "forall": "i \\in I"
+      },
+      "u": {
+        "symbol": "u_{i}",
+        "domain": "1 \\le u_{i} \\le m",
+        "forall": "i \\in I"
+      }
+    },
+    "constraints": {
+      "cover": {
+        "rows": [
+          "\\sum_{\\substack{v \\in V \\\\ p_{r,b} \\in I_{v}}} \\sum_{k \\in W_{v}} z_{v,p_{r,b},k} = y_{r}"
+        ],
+        "forall": "r \\in R,\\ b \\in B_{r}",
+        "condition": ""
+      },
+      "pair": {
+        "rows": [
+          "\\sum_{k \\in W_{v}} z_{v,p_{r,b},k} = \\sum_{k \\in W_{v}} z_{v,d_{r,b},k}"
+        ],
+        "forall": "r \\in R,\\ b \\in B_{r},\\ v \\in V \\text{ with } p_{r,b} \\in I_{v}",
+        "condition": ""
+      },
+      "continuity": {
+        "rows": [
+          "\\sum_{k \\in W_{v}} z_{v,p_{r,1},k} = \\sum_{k \\in W_{v}} z_{v,p_{r,0},k}"
+        ],
+        "forall": "r \\in R \\text{ with } B_{r} = \\{0,1\\},\\ v \\in V \\text{ with } p_{r,0} \\in I_{v}",
+        "condition": "When same_vehicle_backward is true."
+      },
+      "degree": {
+        "rows": [
+          "\\sum_{(j,i,k) \\in \\mathcal{A}_{v}} x_{v,j,i,k} = \\sum_{k \\in W_{v}} z_{v,i,k}",
+          "\\sum_{(i,j,k) \\in \\mathcal{A}_{v}} x_{v,i,j,k} = \\sum_{k \\in W_{v}} z_{v,i,k}"
+        ],
+        "forall": "v \\in V,\\ i \\in I_{v}",
+        "condition": ""
+      },
+      "dispatch": {
+        "rows": [
+          "\\sum_{(S_{v},j,k) \\in \\mathcal{A}_{v}} x_{v,S_{v},j,k} \\le 1"
+        ],
+        "forall": "v \\in V \\text{ with } \\exists\\, j,k \\colon (S_{v},j,k) \\in \\mathcal{A}_{v}",
+        "condition": ""
+      },
+      "sequence": {
+        "rows": [
+          "u_{j} \\ge u_{i} + 1 - (m+1)(1-x_{v,i,j,k})"
+        ],
+        "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v} \\text{ with } i,j \\in I",
+        "condition": ""
+      },
+      "precedence": {
+        "rows": [
+          "u_{d_{r,b}} \\ge u_{p_{r,b}} + 1 - (m+1)(1-y_{r})"
+        ],
+        "forall": "r \\in R,\\ b \\in B_{r}",
+        "condition": ""
+      },
+      "appointment": {
+        "rows": [
+          "t_{p_{r,b}} \\ge L_{r,b} - M(1-y_{r})",
+          "t_{d_{r,b}} \\le U_{r,b} + M(1-y_{r})"
+        ],
+        "forall": "r \\in R,\\ b \\in B_{r}",
+        "condition": ""
+      },
+      "availability": {
+        "rows": [
+          "t_{i} \\ge a_{v,k} - M(1-z_{v,i,k})",
+          "t_{i} + s_{i} \\le h_{v,k} + M(1-z_{v,i,k})"
+        ],
+        "forall": "v \\in V,\\ i \\in I_{v},\\ k \\in W_{v}",
+        "condition": ""
+      },
+      "travel": {
+        "rows": [
+          "J_{j} \\ge F_{i} + g_{v,i,j} - M(1-x_{v,i,j,k})",
+          "F_{i} + g_{v,i,j} \\le h_{v,k} + M(1-x_{v,i,j,k})",
+          "J_{j} \\ge a_{v,k} + g_{v,i,j} - M(1-x_{v,i,j,k})"
+        ],
+        "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v}",
+        "condition": "At patient events, $F_{i}=t_{i}+s_{i}$ and $J_{j}=t_{j}$. At the route endpoints, $F_{S_{v}}=0$ and $J_{D_{v}}=H$."
+      },
+      "capacity": {
+        "rows": [
+          "q_{i} \\le \\sum_{\\substack{v \\in V \\\\ i \\in I_{v}}} c_{v} \\sum_{k \\in W_{v}} z_{v,i,k}"
+        ],
+        "forall": "i \\in I",
+        "condition": ""
+      },
+      "balance": {
+        "rows": [
+          "\\ell_{j} - \\ell_{i} - \\delta_{j} \\ge -K(1-x_{v,i,j,k})",
+          "\\ell_{j} - \\ell_{i} - \\delta_{j} \\le K(1-x_{v,i,j,k})"
+        ],
+        "forall": "v \\in V,\\ (i,j,k) \\in \\mathcal{A}_{v}",
+        "condition": "At each patient event $i$, $\\ell_{i}=q_{i}$. At the route endpoints, $\\ell_{S_{v}}=\\ell_{D_{v}}=\\delta_{D_{v}}=0$."
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "R",
+        "meaning": "Patient request indices",
+        "field": "num_requests"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Vehicle indices",
+        "field": "num_vehicles"
+      },
+      {
+        "symbol": "I_{v}",
+        "meaning": "Events whose patient category the vehicle can take",
+        "field": ""
+      },
+      {
+        "symbol": "W_{v}",
+        "meaning": "Window indices after merging overlapping or touching vehicle availability intervals",
+        "field": ""
+      },
+      {
+        "symbol": "\\mathcal{A}_{v}",
+        "meaning": "Arc and window triples whose travel time fits the window length, from the source to eligible events, between distinct eligible events, or from eligible events to the sink",
+        "field": ""
+      },
+      {
+        "symbol": "H",
+        "meaning": "Latest closing time across all vehicle availability windows",
+        "field": ""
+      },
+      {
+        "symbol": "I",
+        "meaning": "Distinct pickup and drop-off events for all requested directions",
+        "field": ""
+      },
+      {
+        "symbol": "C",
+        "meaning": "Largest vehicle capacity",
+        "field": ""
+      },
+      {
+        "symbol": "m",
+        "meaning": "Number of patient events, twice the number of requested directions",
+        "field": ""
+      },
+      {
+        "symbol": "p_{r,b}",
+        "meaning": "Pickup event assigned to the request and direction",
+        "field": ""
+      },
+      {
+        "symbol": "B_{r}",
+        "meaning": "Requested directions, with 0 for a present forward start and 1 for a present backward end",
+        "field": ""
+      },
+      {
+        "symbol": "d_{r,b}",
+        "meaning": "Drop-off event assigned to the request and direction",
+        "field": ""
+      },
+      {
+        "symbol": "S_{v}",
+        "meaning": "Private route source created for the vehicle",
+        "field": ""
+      },
+      {
+        "symbol": "L_{r,b}",
+        "meaning": "Earliest pickup start, equal to appointment start minus maximum wait for a forward trip or appointment end for a backward trip",
+        "field": ""
+      },
+      {
+        "symbol": "M",
+        "meaning": "Twice the sum of one, the largest of the time horizon, maximum wait and latest appointment end plus maximum wait, the longest service duration, and the largest travel matrix entry",
+        "field": ""
+      },
+      {
+        "symbol": "U_{r,b}",
+        "meaning": "Latest drop-off start, equal to appointment start for a forward trip or appointment end plus maximum wait for a backward trip",
+        "field": ""
+      },
+      {
+        "symbol": "a_{v,k}",
+        "meaning": "Opening time of the merged vehicle availability interval",
+        "field": ""
+      },
+      {
+        "symbol": "s_{i}",
+        "meaning": "Service duration of the patient at the event",
+        "field": "service_duration"
+      },
+      {
+        "symbol": "h_{v,k}",
+        "meaning": "Closing time of the merged vehicle availability interval",
+        "field": ""
+      },
+      {
+        "symbol": "J_{j}",
+        "meaning": "Service start at the destination event or the time horizon at the sink",
+        "field": ""
+      },
+      {
+        "symbol": "F_{i}",
+        "meaning": "Service start plus duration at the origin event or zero at the source",
+        "field": ""
+      },
+      {
+        "symbol": "g_{v,i,j}",
+        "meaning": "Ordered travel matrix time between the underlying places, with zero travel at a free vehicle endpoint",
+        "field": ""
+      },
+      {
+        "symbol": "D_{v}",
+        "meaning": "Private route sink created for the vehicle",
+        "field": ""
+      },
+      {
+        "symbol": "c_{v}",
+        "meaning": "Passenger capacity of the vehicle",
+        "field": "vehicle_capacity"
+      },
+      {
+        "symbol": "\\ell_{i}",
+        "meaning": "Occupied passenger places after the event or zero at a route endpoint",
+        "field": ""
+      },
+      {
+        "symbol": "\\delta_{j}",
+        "meaning": "Patient load at pickup, its negative at drop-off, or zero at the sink",
+        "field": ""
+      },
+      {
+        "symbol": "K",
+        "meaning": "Largest vehicle capacity plus largest patient load",
+        "field": ""
+      }
+    ]
+  }
+}

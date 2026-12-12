@@ -86,7 +86,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [opm2-z10-s4](opm2-z10-s4/3710ce7a7a1f/README.md) | Precedence-constrained knapsack for open-pit mining | Production, supply chain and natural resources | withdrawn | 2 | 3,240 | – | 0.9702 |
 | [parallel-machine-description](parallel-machine-description/4e297f3796c3/README.md) | Unrelated parallel machine scheduling with sequence-dependent setups | Scheduling and timetabling | Imitation | 2 | 78 | – | – |
 | [partial-latin-square-extension](partial-latin-square-extension/6e9380a84245/README.md) | Partial Latin square extension | Logic and puzzles | Synthetic | 3 | 1,035 | – | – |
-| [patient-transportation-medical-appointments](patient-transportation-medical-appointments/c8572607c713/README.md) | Patient transport to and from medical appointments | Transportation and routing | withdrawn | 4 | – | – | – |
+| [patient-transportation-medical-appointments](patient-transportation-medical-appointments/a9d6e01e4a4e/README.md) | Patient transport to and from medical appointments | Transportation and routing | Scenario | 3 | 1,727 | – | – |
 | [peaceable-armies-of-queens](peaceable-armies-of-queens/868e276e1574/README.md) | Peaceably coexisting armies of queens | Logic and puzzles | withdrawn | 1 | 99 | – | – |
 | [peg-solitaire-a3](peg-solitaire-a3/ca0e0593fb03/README.md) | Peg solitaire with fixed starting and finishing positions | Logic and puzzles | Synthetic | 2 | – | – | 0.9291 |
 | [pg5-34](pg5-34/2ab10b5c22d7/README.md) | Multiproduct order allocation with partial shipments | Production, supply chain and natural resources | Synthetic | 2 | 1,292 | – | 1.0 |
