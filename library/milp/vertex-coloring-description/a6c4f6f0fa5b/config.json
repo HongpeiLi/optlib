@@ -22,7 +22,7 @@
   "problem": {
     "title": "Graph vertex coloring",
     "description": "Graph vertex coloring: give every vertex of an undirected graph one color so that adjacent vertices get different colors, using as few colors as possible.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [],
     "allow_synthetic_data": true,
     "parameters": {}
@@ -30,8 +30,8 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "num_vertices": 60,
-    "radius": 0.5
+    "num_vertices": 40,
+    "p": 0.5
   },
   "collection": "milp",
   "parameter_schema": [
@@ -39,20 +39,20 @@
       "name": "num_vertices",
       "type": "integer",
       "role": "size",
-      "description": "Number of vertices placed in the unit square. The upper bound includes the 500-vertex geometric benchmark.",
-      "default": 60,
+      "description": "Number of graph vertices. The palette has the same size so every labeled coloring is representable.",
+      "default": 40,
       "minimum": 1,
-      "maximum": 500,
+      "maximum": 320,
       "adjustable": true
     },
     {
-      "name": "radius",
+      "name": "p",
       "type": "number",
       "role": "difficulty",
-      "description": "Distance threshold d. For fixed coordinates, increasing d retains every existing conflict and can introduce additional conflicts. The endpoints are the two direct geometric radii studied in Section 2.4.5.",
+      "description": "Probability that a pair of vertices conflicts. The medium-density default targets graphs that require branching. Solve difficulty need not increase monotonically with p.",
       "default": 0.5,
       "minimum": 0.1,
-      "maximum": 0.5,
+      "maximum": 0.9,
       "adjustable": true
     }
   ],
@@ -60,8 +60,8 @@
     {
       "name": "small",
       "profile": {
-        "num_vertices": 30,
-        "radius": 0.5
+        "num_vertices": 20,
+        "p": 0.5
       }
     }
   ],
@@ -73,7 +73,7 @@
         "type": "binary"
       },
       {
-        "name": "used",
+        "name": "w",
         "type": "binary"
       }
     ],
@@ -84,10 +84,14 @@
       },
       {
         "name": "conflict",
-        "optional": false
+        "optional": true
       },
       {
-        "name": "occupancy",
+        "name": "isolated",
+        "optional": true
+      },
+      {
+        "name": "usage",
         "optional": false
       }
     ]

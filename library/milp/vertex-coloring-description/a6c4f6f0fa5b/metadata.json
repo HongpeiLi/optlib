@@ -1,0 +1,101 @@
+{
+  "id": "vertex-coloring-description/a6c4f6f0fa5b",
+  "family_id": "vertex-coloring-description",
+  "version": "a6c4f6f0fa5b",
+  "collection": "milp",
+  "title": "Graph vertex coloring",
+  "miplib_instance": null,
+  "description": "Graph vertex coloring: give every vertex of an undirected graph one color so that adjacent vertices get different colors, using as few colors as possible.",
+  "formulation_summary": "Let V = C = {1,...,n}, where V indexes vertices and C indexes color labels. Use the paper's computational neighborhood formulation with all n labels available. For each vertex v of positive degree, partition its neighborhood N(v) into q_v cliques. A color can occur at most q_v times in N(v), and assigning that color to v excludes it from every neighbor. This gives one conflict row per nonisolated vertex and label. Explicit use indicators make the objective equal the number of distinct colors for every feasible assignment, including assignments with gaps in their label numbers.",
+  "problem_class": "graphs",
+  "tags": [],
+  "created_utc": "2026-12-12T21:31:13.841427+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "a6c4f6f0fa5b95179e8a3b6a30a265852de4d8fde8b36c6a8dfea898c74d185d",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of graph vertices. The palette has the same size so every labeled coloring is representable.",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 320,
+      "adjustable": true
+    },
+    {
+      "name": "p",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Probability that a pair of vertices conflicts. Solve difficulty need not increase monotonically with p.",
+      "default": 0.65,
+      "minimum": 0.1,
+      "maximum": 0.9,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_vertices": 40,
+      "p": 0.5
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 1640,
+        "constraints": 1680,
+        "nonzeros": 37880,
+        "integer_variables": 1640
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+    "relation": "problem_class",
+    "title": "A Branch-and-Cut Algorithm for Graph Coloring",
+    "authors": [
+      "Isabel M\u00e9ndez D\u00edaz",
+      "Paula Zabala"
+    ],
+    "year": 2002
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_vertices",
+      "rule": "Convert the parameter num_vertices to an integer n and store n as num_vertices. The vertex identifiers run from 1 through n, including vertices that have no incident edges.",
+      "basis": "parameter",
+      "evidence": "The num_vertices parameter supplies the count before edge sampling begins."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Before sampling edges, assign each vertex v its own color label v. For vertex and color labels v, c from 1 through num_vertices, store x_v_c as 1 if v = c and 0 otherwise. Then store w_c as the maximum of x_v_c over all vertices v. Every w_c equals 1 because each label occurs exactly once. This planted coloring permits every edge between distinct vertices.",
+      "basis": "parameter",
+      "evidence": "The num_vertices field determines both the vertex labels and the color labels. Equality of the labels determines each assignment entry, and the entries for each color determine its usage indicator."
+    },
+    {
+      "field": "edges",
+      "rule": "Convert p to a floating-point number, initialize the pseudorandom generator with seed, and start with an empty edge list. After constructing the feasibility witness, visit pairs in increasing order of u from 1 through num_vertices \u2212 1, then in increasing order of v from u + 1 through num_vertices. For each pair, draw an independent uniform value U in [0, 1) and append [u, v] exactly when U < p. Return the list in that order, including when it is empty. Each pair receives one draw, with no subsequent filtering, repair, resampling, or fallback.",
+      "basis": "source",
+      "evidence": "The paper describes the sampling rule as \"an edge between each pair of vertices with independent probability p\". https://optimization-online.org/wp-content/uploads/2003/09/715.pdf"
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Each graph has a specified number of vertices. Each pair of distinct vertices independently receives an undirected edge with the same probability."
+  }
+}

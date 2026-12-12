@@ -1,0 +1,137 @@
+{
+  "generator_sha256": "a6c4f6f0fa5b95179e8a3b6a30a265852de4d8fde8b36c6a8dfea898c74d185d",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:32:07+00:00",
+  "title": "Graph vertex coloring",
+  "summary": "Choose assignments $x_{v,c}$ so that each vertex $v \\in V$ receives exactly one color $c \\in C$ and adjacent vertices receive different colors. Minimize the number of distinct colors used, $\\sum_{c \\in C} w_c$.",
+  "formulation_summary": "Each vertex receives exactly one color from a palette with as many colors as vertices. For each vertex with neighbors, a clique partition of its neighborhood bounds how many neighbors can share a color and excludes that color from every neighbor when the vertex uses it. Isolated vertices link their assignments directly to color-use indicators. The objective minimizes the sum of the indicators, each of which equals one exactly when its color appears.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{c in C} w[c]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "v",
+        "c"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if vertex v in V receives color c in C, and 0 otherwise."
+    },
+    {
+      "name": "w",
+      "indices": [
+        "c"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if at least one vertex receives color c in C, and 0 otherwise."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assign",
+      "indices": [
+        "v"
+      ],
+      "expression": "sum_{c in C} x[v,c] = 1 for each v in V.",
+      "optional": false
+    },
+    {
+      "name": "conflict",
+      "indices": [
+        "v",
+        "c"
+      ],
+      "expression": "sum_{u in N(v)} x[u,c] + q_v * x[v,c] <= q_v * w[c] for each v in V with nonempty N(v) and each c in C. Empty when E is empty.",
+      "optional": true
+    },
+    {
+      "name": "isolated",
+      "indices": [
+        "v",
+        "c"
+      ],
+      "expression": "x[v,c] <= w[c] for each v in V with empty N(v) and each c in C. Empty when every vertex has at least one neighbor.",
+      "optional": true
+    },
+    {
+      "name": "usage",
+      "indices": [
+        "c"
+      ],
+      "expression": "w[c] <= sum_{v in V} x[v,c] for each c in C.",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n to num_vertices, an integer from 1 through 320 with default 40. The vertex set V and color set C both use the identifiers 1 through n. 2. 2. Visit every pair of vertices u < v in lexicographic order. Using the supplied seed, draw an independent uniform value in [0, 1) for each pair. Include the undirected edge in E if the value is less than p, which ranges from 0.1 through 0.9 and defaults to 0.5. Keep the sampled graph even if E is empty. 3. 3. For each edge {u,v} in E, include u in the neighborhood N(v) and v in N(u). For each nonempty N(v), scan its vertices in increasing identifier order. Place each vertex in the first clique, in creation order, whose members are all adjacent to it. Start a new clique if none qualifies. Set q_v to the resulting number of cliques, an integer from 1 through the size of N(v).",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{c \\in C} w_{c}",
+    "variables": {
+      "x": {
+        "symbol": "x_{v,c}",
+        "domain": "x_{v,c} \\in \\{0,1\\}",
+        "forall": "v \\in V,\\ c \\in C"
+      },
+      "w": {
+        "symbol": "w_{c}",
+        "domain": "w_{c} \\in \\{0,1\\}",
+        "forall": "c \\in C"
+      }
+    },
+    "constraints": {
+      "assign": {
+        "rows": [
+          "\\sum_{c \\in C} x_{v,c} = 1"
+        ],
+        "forall": "v \\in V",
+        "condition": ""
+      },
+      "conflict": {
+        "rows": [
+          "\\sum_{u \\in N_{v}} x_{u,c} + q_{v} x_{v,c} \\le q_{v} w_{c}"
+        ],
+        "forall": "v \\in V \\text{ with } N_{v} \\ne \\varnothing,\\ c \\in C",
+        "condition": "When the graph has at least one edge."
+      },
+      "isolated": {
+        "rows": [
+          "x_{v,c} \\le w_{c}"
+        ],
+        "forall": "v \\in V \\text{ with } N_{v} = \\varnothing,\\ c \\in C",
+        "condition": "When the graph has at least one isolated vertex."
+      },
+      "usage": {
+        "rows": [
+          "w_{c} \\le \\sum_{v \\in V} x_{v,c}"
+        ],
+        "forall": "c \\in C",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "C",
+        "meaning": "Colors numbered from one through the vertex count",
+        "field": "num_vertices"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Vertices numbered from one through the vertex count",
+        "field": "num_vertices"
+      },
+      {
+        "symbol": "N_{v}",
+        "meaning": "Neighbors of vertex v from the undirected edge list",
+        "field": ""
+      },
+      {
+        "symbol": "q_{v}",
+        "meaning": "Number of cliques formed by first-fit partitioning of the nonempty neighborhood of vertex v in increasing vertex order",
+        "field": ""
+      }
+    ]
+  }
+}

@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 81
+   "count": 82
   },
   {
    "id": "convex-qp",
@@ -93655,6 +93655,503 @@
     "generator": "library/milp/variable-speed-pump-scheduling/generator.py",
     "bundle": "library/milp/variable-speed-pump-scheduling/variable-speed-pump-scheduling.zip",
     "patterns": "library/milp/variable-speed-pump-scheduling/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "vertex-coloring-description",
+   "version": "a6c4f6f0fa5b",
+   "title": "Graph vertex coloring",
+   "summary": "Choose assignments $x_{v,c}$ so that each vertex $v \\in V$ receives exactly one color $c \\in C$ and adjacent vertices receive different colors. Minimize the number of distinct colors used, $\\sum_{c \\in C} w_c$.",
+   "problem": "Each vertex receives exactly one color from a palette with as many colors as vertices. For each vertex with neighbors, a clique partition of its neighborhood bounds how many neighbors can share a color and excludes that color from every neighbor when the vertex uses it. Isolated vertices link their assignments directly to color-use indicators. The objective minimizes the sum of the indicators, each of which equals one exactly when its color appears.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{c in C} w[c]",
+     "latex": "\\sum_{c \\in C} w_{c}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "v",
+       "c"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if vertex v in V receives color c in C, and 0 otherwise.",
+      "symbol": "x_{v,c}",
+      "domain": "x_{v,c} \\in \\{0,1\\}",
+      "forall": "v \\in V,\\ c \\in C"
+     },
+     {
+      "name": "w",
+      "indices": [
+       "c"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if at least one vertex receives color c in C, and 0 otherwise.",
+      "symbol": "w_{c}",
+      "domain": "w_{c} \\in \\{0,1\\}",
+      "forall": "c \\in C"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assign",
+      "indices": [
+       "v"
+      ],
+      "expression": "sum_{c in C} x[v,c] = 1 for each v in V.",
+      "optional": false,
+      "rows": [
+       "\\sum_{c \\in C} x_{v,c} = 1"
+      ],
+      "forall": "v \\in V",
+      "condition": ""
+     },
+     {
+      "name": "conflict",
+      "indices": [
+       "v",
+       "c"
+      ],
+      "expression": "sum_{u in N(v)} x[u,c] + q_v * x[v,c] <= q_v * w[c] for each v in V with nonempty N(v) and each c in C. Empty when E is empty.",
+      "optional": true,
+      "rows": [
+       "\\sum_{u \\in N_{v}} x_{u,c} + q_{v} x_{v,c} \\le q_{v} w_{c}"
+      ],
+      "forall": "v \\in V \\text{ with } N_{v} \\ne \\varnothing,\\ c \\in C",
+      "condition": "When the graph has at least one edge."
+     },
+     {
+      "name": "isolated",
+      "indices": [
+       "v",
+       "c"
+      ],
+      "expression": "x[v,c] <= w[c] for each v in V with empty N(v) and each c in C. Empty when every vertex has at least one neighbor.",
+      "optional": true,
+      "rows": [
+       "x_{v,c} \\le w_{c}"
+      ],
+      "forall": "v \\in V \\text{ with } N_{v} = \\varnothing,\\ c \\in C",
+      "condition": "When the graph has at least one isolated vertex."
+     },
+     {
+      "name": "usage",
+      "indices": [
+       "c"
+      ],
+      "expression": "w[c] <= sum_{v in V} x[v,c] for each c in C.",
+      "optional": false,
+      "rows": [
+       "w_{c} \\le \\sum_{v \\in V} x_{v,c}"
+      ],
+      "forall": "c \\in C",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "C",
+      "meaning": "Colors numbered from one through the vertex count",
+      "field": "num_vertices"
+     },
+     {
+      "symbol": "V",
+      "meaning": "Vertices numbered from one through the vertex count",
+      "field": "num_vertices"
+     },
+     {
+      "symbol": "N_{v}",
+      "meaning": "Neighbors of vertex v from the undirected edge list",
+      "field": ""
+     },
+     {
+      "symbol": "q_{v}",
+      "meaning": "Number of cliques formed by first-fit partitioning of the nonempty neighborhood of vertex v in increasing vertex order",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set n to num_vertices, an integer from 1 through 320 with default 40. The vertex set V and color set C both use the identifiers 1 through n. 2. 2. Visit every pair of vertices u < v in lexicographic order. Using the supplied seed, draw an independent uniform value in [0, 1) for each pair. Include the undirected edge in E if the value is less than p, which ranges from 0.1 through 0.9 and defaults to 0.5. Keep the sampled graph even if E is empty. 3. 3. For each edge {u,v} in E, include u in the neighborhood N(v) and v in N(u). For each nonempty N(v), scan its vertices in increasing identifier order. Place each vertex in the first clique, in creation order, whose members are all adjacent to it. Start a new clique if none qualifies. Set q_v to the resulting number of cliques, an integer from 1 through the size of N(v).",
+    "data_rules": [
+     {
+      "field": "num_vertices",
+      "rule": "Convert the parameter num_vertices to an integer n and store n as num_vertices. The vertex identifiers run from 1 through n, including vertices that have no incident edges.",
+      "basis": "parameter",
+      "evidence": "The num_vertices parameter supplies the count before edge sampling begins."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Before sampling edges, assign each vertex v its own color label v. For vertex and color labels v, c from 1 through num_vertices, store x_v_c as 1 if v = c and 0 otherwise. Then store w_c as the maximum of x_v_c over all vertices v. Every w_c equals 1 because each label occurs exactly once. This planted coloring permits every edge between distinct vertices.",
+      "basis": "parameter",
+      "evidence": "The num_vertices field determines both the vertex labels and the color labels. Equality of the labels determines each assignment entry, and the entries for each color determine its usage indicator."
+     },
+     {
+      "field": "edges",
+      "rule": "Convert p to a floating-point number, initialize the pseudorandom generator with seed, and start with an empty edge list. After constructing the feasibility witness, visit pairs in increasing order of u from 1 through num_vertices \u2212 1, then in increasing order of v from u + 1 through num_vertices. For each pair, draw an independent uniform value U in [0, 1) and append [u, v] exactly when U < p. Return the list in that order, including when it is empty. Each pair receives one draw, with no subsequent filtering, repair, resampling, or fallback.",
+      "basis": "source",
+      "evidence": "The paper describes the sampling rule as \"an edge between each pair of vertices with independent probability p\". https://optimization-online.org/wp-content/uploads/2003/09/715.pdf"
+     }
+    ],
+    "sources": [
+     "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+     "https://doi.org/10.1016/j.dam.2005.05.022"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_vertices",
+     "description": "Number of vertices, including isolated vertices, with identifiers from 1 through num_vertices."
+    },
+    {
+     "name": "edges",
+     "description": "Lexicographically ordered list of undirected edges [u, v], each appearing once with 1 <= u < v <= num_vertices."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "color_assignment",
+     "description": "Binary array in vertex-then-label order. Entry [v-1][c-1] is 1 exactly when vertex v receives label c, with both identifiers starting at 1."
+    }
+   ],
+   "checker": true,
+   "problem_class": "graphs",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Each graph has a specified number of vertices. Each pair of distinct vertices independently receives an undirected edge with the same probability."
+   },
+   "reference": {
+    "citation": "D\u00edaz and Zabala (2002)",
+    "authors": [
+     "D\u00edaz",
+     "Zabala"
+    ],
+    "year": 2002,
+    "title": "A Branch-and-Cut Algorithm for Graph Coloring",
+    "venue": "",
+    "url": "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf"
+   },
+   "definition": {
+    "title": "A Branch-and-Cut Algorithm for Graph Coloring",
+    "authors": [
+     "Isabel M\u00e9ndez D\u00edaz",
+     "Paula Zabala"
+    ],
+    "year": 2002,
+    "relation": "problem_class",
+    "url": "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+    "citation": "D\u00edaz and Zabala (2002)",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "num_vertices",
+     "role": "size",
+     "type": "integer",
+     "default": 30,
+     "minimum": 1,
+     "maximum": 320,
+     "description": "Number of graph vertices. The palette has the same size so every labeled coloring is representable.",
+     "adjustable": true
+    },
+    {
+     "name": "p",
+     "role": "difficulty",
+     "type": "number",
+     "default": 0.65,
+     "minimum": 0.1,
+     "maximum": 0.9,
+     "description": "Probability that a pair of vertices conflicts. Solve difficulty need not increase monotonically with p.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_vertices"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_vertices": 4
+      },
+      "variables": 20,
+      "constraints": 24,
+      "nonzeros": 100,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_vertices": 8
+      },
+      "variables": 72,
+      "constraints": 80,
+      "nonzeros": 552,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_vertices": 15
+      },
+      "variables": 240,
+      "constraints": 255,
+      "nonzeros": 2955,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_vertices": 22
+      },
+      "variables": 506,
+      "constraints": 528,
+      "nonzeros": 8602,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_vertices": 30
+      },
+      "variables": 930,
+      "constraints": 960,
+      "nonzeros": 20730,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_vertices": 45
+      },
+      "variables": 2070,
+      "constraints": 2115,
+      "nonzeros": 64575,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_vertices": 60
+      },
+      "variables": 3660,
+      "constraints": 3720,
+      "nonzeros": 152580,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_vertices": 90
+      },
+      "variables": 8190,
+      "constraints": 8280,
+      "nonzeros": 501030,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_vertices": 120
+      },
+      "variables": 14520,
+      "constraints": 14640,
+      "nonzeros": 1172280,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_vertices": 180
+      },
+      "variables": 32580,
+      "constraints": 32760,
+      "nonzeros": 3922740,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_vertices": 240
+      },
+      "variables": 57840,
+      "constraints": 58080,
+      "nonzeros": 9203760,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_vertices": 360
+      },
+      "variables": 129960,
+      "constraints": 130320,
+      "nonzeros": 30740040,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_vertices": 480
+      },
+      "variables": 230880,
+      "constraints": 231360,
+      "nonzeros": 72767520,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "num_vertices**2 + num_vertices",
+     "constraints": "num_vertices**2 + 2*num_vertices",
+     "nonzeros": "num_vertices**2 * (4 + p * (num_vertices - 1)) + num_vertices",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "**",
+         "args": [
+          {
+           "var": "num_vertices"
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        },
+        {
+         "var": "num_vertices"
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "**",
+         "args": [
+          {
+           "var": "num_vertices"
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 2.0
+          },
+          {
+           "var": "num_vertices"
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "**",
+           "args": [
+            {
+             "var": "num_vertices"
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "num": 4.0
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "var": "p"
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "num_vertices"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "var": "num_vertices"
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.023
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 930,
+    "constraints": 960,
+    "median_seconds": 99.28,
+    "seconds": [
+     99.28,
+     120.0,
+     31.45
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 1640,
+     "constraints": 1680,
+     "nonzeros": 37880,
+     "integer_variables": 1640
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "a6c4f6f0fa5b95179e8a3b6a30a265852de4d8fde8b36c6a8dfea898c74d185d",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/vertex-coloring-description/generator.py",
+    "bundle": "library/milp/vertex-coloring-description/vertex-coloring-description.zip",
+    "patterns": "library/milp/vertex-coloring-description/patterns.json"
    }
   },
   {

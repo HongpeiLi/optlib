@@ -1,0 +1,88 @@
+{
+  "ready": true,
+  "source": "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+  "citation": {
+    "title": "A Branch-and-Cut Algorithm for Graph Coloring",
+    "authors": [
+      "Isabel Méndez Díaz",
+      "Paula Zabala"
+    ],
+    "year": 2002
+  },
+  "relation": "problem_class",
+  "problem": "Assign one color to every vertex of an undirected graph so that adjacent vertices have different colors, minimizing the number of distinct colors used.",
+  "data": {
+    "num_vertices": "Number of vertices, including isolated vertices. Vertex identifiers run from 1 through num_vertices.",
+    "edges": "List of undirected edges, each recorded once as a pair of vertex identifiers (u, v) with u < v. The list length is the number of edges."
+  },
+  "solution": {
+    "color_assignment": "Binary array indexed by vertex and then color label, equal to 1 when the vertex receives that color. Labels run from 1 through num_vertices."
+  },
+  "requirements": [
+    {
+      "statement": "Assign at least one color and at most one color to each vertex.",
+      "quote": "each vertex must receive exactly one color",
+      "source": ""
+    },
+    {
+      "statement": "For each edge and each color, assign that color to at most one endpoint of the edge.",
+      "quote": "every pair of adjacent vertices must not share the same color",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the number of distinct color labels assigned to vertices.",
+    "quote": "The chromatic number of G is the smallest number of colors needed to color G",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "undirected edge",
+      "field": "edges",
+      "made_of": "vertices",
+      "conditions": [
+        {
+          "statement": "Each edge joins an unordered pair of distinct vertices of the graph.",
+          "quote": "an undirected graph ... with V the set of vertices and E the set of edges ... an edge between each pair of vertices",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The report defines the coloring problem and its random graph distribution. It gives no SCIP configuration or default size that guarantees branching after root cuts.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "edges"
+      ],
+      "rule": "For each unordered pair of distinct vertices, include its edge independently with probability p.",
+      "quote": "an edge between each pair of vertices with independent probability p",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "num_vertices": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 60,
+        "description": "Number of vertices in the synthetic graph."
+      },
+      "edge_probability": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0.5,
+        "description": "Independent edge inclusion probability p."
+      }
+    }
+  },
+  "assumptions": [
+    "The defaults of 60 vertices and edge probability 0.5 are engineering choices. Every draw admits a feasible coloring by assigning vertex i color i.",
+    "The task requires default instances to yield a SCIP incumbent within the configured solve limit and retain an integrality gap after root cuts. The random graph rule alone cannot guarantee this for every draw. The defaults have not been benchmarked, and no SCIP solve limit was supplied."
+  ]
+}

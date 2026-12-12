@@ -1,0 +1,528 @@
+{
+  "generator_sha256": "a6c4f6f0fa5b95179e8a3b6a30a265852de4d8fde8b36c6a8dfea898c74d185d",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:41:07+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_vertices": 40,
+    "p": 0.5
+  },
+  "chosen": {
+    "set": {
+      "num_vertices": 30,
+      "p": 0.65
+    },
+    "variables": 930,
+    "constraints": 960,
+    "median_seconds": 99.28,
+    "seconds": [
+      99.28,
+      120.0,
+      31.45
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1640,
+          "constraints": 1680,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.00019,
+          "objective": 8.0,
+          "dual_bound": 7.000000000000003,
+          "gap": 0.14285714285714243,
+          "nodes": 604
+        },
+        {
+          "seed": 2,
+          "variables": 1640,
+          "constraints": 1680,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000533,
+          "objective": 9.0,
+          "dual_bound": 7.000000000000005,
+          "gap": 0.28571428571428475,
+          "nodes": 252
+        },
+        {
+          "seed": 3,
+          "variables": 1640,
+          "constraints": 1680,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000283,
+          "objective": 9.0,
+          "dual_bound": 7.000000000000002,
+          "gap": 0.28571428571428537,
+          "nodes": 261
+        }
+      ],
+      "variables": 1640,
+      "constraints": 1680,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_vertices": 18,
+        "p": 0.75
+      },
+      "rationale": "Dense conflicts limit which vertices can share a color, while 18 interchangeable labels give the solver many equivalent ways to represent each coloring.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 342,
+          "constraints": 360,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.39786299999999997,
+          "objective": 8.0,
+          "dual_bound": 8.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 342,
+          "constraints": 360,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.12325399999999999,
+          "objective": 9.0,
+          "dual_bound": 9.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 342,
+          "constraints": 360,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.058421999999999995,
+          "objective": 8.0,
+          "dual_bound": 8.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 342,
+      "constraints": 360,
+      "seconds": [
+        0.4,
+        0.12,
+        0.06
+      ],
+      "median_seconds": 0.12,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 21,
+        "p": 0.65
+      },
+      "rationale": "At this density, overlapping independent sets offer competing choices for each color class, while the neighborhood constraints permit fractional assignments across labels.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 462,
+          "constraints": 483,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.391375,
+          "objective": 8.0,
+          "dual_bound": 8.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 462,
+          "constraints": 483,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.899245,
+          "objective": 8.0,
+          "dual_bound": 8.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 462,
+          "constraints": 483,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.112051,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 462,
+      "constraints": 483,
+      "seconds": [
+        0.39,
+        0.9,
+        0.11
+      ],
+      "median_seconds": 0.39,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 24,
+        "p": 0.5
+      },
+      "rationale": "This tests whether the measured density still gives a slow solve at 600 variables, where the solver must prove how few independent sets suffice to cover the graph.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 600,
+          "constraints": 624,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.547723,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 600,
+          "constraints": 624,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.8166,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 600,
+          "constraints": 624,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.505508,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 600,
+      "constraints": 624,
+      "seconds": [
+        0.55,
+        0.82,
+        0.51
+      ],
+      "median_seconds": 0.55,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 28,
+        "p": 0.5
+      },
+      "rationale": "Keeping the measured density while increasing the palette to 28 labels adds competing color classes and label symmetry within an 812-variable model.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 812,
+          "constraints": 840,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.934346,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 812,
+          "constraints": 840,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 4.717358,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 812,
+          "constraints": 840,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 1.05746,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 812,
+      "constraints": 840,
+      "seconds": [
+        0.93,
+        4.72,
+        1.06
+      ],
+      "median_seconds": 1.06,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 30,
+        "p": 0.65
+      },
+      "rationale": "At 930 variables, denser edge sampling tests whether competing choices of which vertices can share a color make it hard to prove that one fewer color is impossible.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 930,
+          "constraints": 960,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 99.275899,
+          "objective": 9.0,
+          "dual_bound": 9.0,
+          "gap": 0.0,
+          "nodes": 2622
+        },
+        {
+          "seed": 2,
+          "variables": 930,
+          "constraints": 960,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.000123,
+          "objective": 9.0,
+          "dual_bound": 7.361796053709532,
+          "gap": 0.22252775468630298,
+          "nodes": 577
+        },
+        {
+          "seed": 3,
+          "variables": 930,
+          "constraints": 960,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 31.450734,
+          "objective": 9.0,
+          "dual_bound": 9.0,
+          "gap": 0.0,
+          "nodes": 214
+        }
+      ],
+      "variables": 930,
+      "constraints": 960,
+      "seconds": [
+        99.28,
+        120.0,
+        31.45
+      ],
+      "median_seconds": 99.28,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_vertices": 32,
+        "p": 0.5
+      },
+      "rationale": "At 1,056 variables, the aggregated neighborhood constraints allow fractional assignments across labels even when an integer coloring must place adjacent vertices in different color classes.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1056,
+          "constraints": 1088,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 21.57119,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 149
+        },
+        {
+          "seed": 2,
+          "variables": 1056,
+          "constraints": 1088,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 2.9776439999999997,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1056,
+          "constraints": 1088,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 6.697168,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 1056,
+      "constraints": 1088,
+      "seconds": [
+        21.57,
+        2.98,
+        6.7
+      ],
+      "median_seconds": 6.7,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 35,
+        "p": 0.5
+      },
+      "rationale": "At 1,260 variables, holding density fixed tests whether the additional vertices make it difficult to rule out a coloring below the best known count across many interchangeable labels.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1260,
+          "constraints": 1295,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 9.773858,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 17
+        },
+        {
+          "seed": 2,
+          "variables": 1260,
+          "constraints": 1295,
+          "build_seconds": 0.03,
+          "status": "time_limit",
+          "seconds": 120.000224,
+          "objective": 8.0,
+          "dual_bound": 6.000000000000002,
+          "gap": 0.3333333333333329,
+          "nodes": 255
+        },
+        {
+          "seed": 3,
+          "variables": 1260,
+          "constraints": 1295,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 9.321598999999999,
+          "objective": 8.0,
+          "dual_bound": 8.0,
+          "gap": 0.0,
+          "nodes": 45
+        }
+      ],
+      "variables": 1260,
+      "constraints": 1295,
+      "seconds": [
+        9.77,
+        120.0,
+        9.32
+      ],
+      "median_seconds": 9.77,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_vertices": 38,
+        "p": 0.5
+      },
+      "rationale": "At 1,482 variables, this retains the density and color-label symmetry of the 40-vertex model that timed out on all three seeds while testing whether a modest size reduction lets SCIP finish.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1482,
+          "constraints": 1520,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.000261,
+          "objective": 8.0,
+          "dual_bound": 6.000000000000003,
+          "gap": 0.33333333333333276,
+          "nodes": 372
+        },
+        {
+          "seed": 2,
+          "variables": 1482,
+          "constraints": 1520,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.002078,
+          "objective": 8.0,
+          "dual_bound": 6.000000000000004,
+          "gap": 0.33333333333333237,
+          "nodes": 211
+        },
+        {
+          "seed": 3,
+          "variables": 1482,
+          "constraints": 1520,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.00026,
+          "objective": 8.0,
+          "dual_bound": 7.000000000000002,
+          "gap": 0.14285714285714257,
+          "nodes": 41
+        }
+      ],
+      "variables": 1482,
+      "constraints": 1520,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    }
+  ]
+}

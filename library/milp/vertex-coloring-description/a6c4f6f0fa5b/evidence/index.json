@@ -1,0 +1,29 @@
+[
+  {
+    "url": "https://mat.tepper.cmu.edu/COLOR/instances.html",
+    "resolved_url": "https://mat.tepper.cmu.edu/COLOR/instances.html",
+    "kind": "html",
+    "title": "Graph Coloring Instances",
+    "sha256": "79ac93058c11533bc19bb0111372a46cdd2b4f0ecc1dd797b3992e6ff5aa0ba0",
+    "bytes": 12583,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://optimization-online.org/2003/09/715/",
+    "resolved_url": "https://optimization-online.org/2003/09/715/",
+    "kind": "html",
+    "title": "In a previous work, we proposed a new integer programming formulation for the graph coloring problem which, to a certain extent, avoids symmetry. We studied the facet structure of the 0/1-polytope ass",
+    "sha256": "3f7f6a4aae5fddb5730a9a349e690f2d0e631ff7ef25ffa6518f908a6c615bb1",
+    "bytes": 50692,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+    "resolved_url": "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "15ca7b9282ed96ab763f4329f82b35456bb2287045949ac37dde4fe6ad282126",
+    "bytes": 306545,
+    "snapshot_included": false
+  }
+]

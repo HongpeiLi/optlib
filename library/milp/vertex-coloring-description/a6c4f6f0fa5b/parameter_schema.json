@@ -1,0 +1,22 @@
+[
+  {
+    "name": "num_vertices",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of graph vertices. The palette has the same size so every labeled coloring is representable.",
+    "default": 30,
+    "minimum": 1,
+    "maximum": 320,
+    "adjustable": true
+  },
+  {
+    "name": "p",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Probability that a pair of vertices conflicts. Solve difficulty need not increase monotonically with p.",
+    "default": 0.65,
+    "minimum": 0.1,
+    "maximum": 0.9,
+    "adjustable": true
+  }
+]

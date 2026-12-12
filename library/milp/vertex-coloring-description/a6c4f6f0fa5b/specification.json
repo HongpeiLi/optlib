@@ -1,0 +1,125 @@
+{
+  "ready": true,
+  "family": "minimum_vertex_coloring",
+  "title": "Graph vertex coloring",
+  "formulation_summary": "Let V = C = {1,...,n}, where V indexes vertices and C indexes color labels. Use the paper's computational neighborhood formulation with all n labels available. For each vertex v of positive degree, partition its neighborhood N(v) into q_v cliques. A color can occur at most q_v times in N(v), and assigning that color to v excludes it from every neighbor. This gives one conflict row per nonisolated vertex and label. Explicit use indicators make the objective equal the number of distinct colors for every feasible assignment, including assignments with gaps in their label numbers.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "v",
+        "c"
+      ],
+      "type": "binary",
+      "description": "For v in V and c in C, equals 1 exactly when vertex v receives label c."
+    },
+    {
+      "name": "w",
+      "indices": [
+        "c"
+      ],
+      "type": "binary",
+      "description": "For c in C, equals 1 exactly when at least one vertex receives label c."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{c in C} w[c]"
+  },
+  "constraints": [
+    {
+      "name": "assign",
+      "indices": [
+        "v"
+      ],
+      "expression": "sum_{c in C} x[v,c] = 1 for each v in V.",
+      "optional": false
+    },
+    {
+      "name": "conflict",
+      "indices": [
+        "v",
+        "c"
+      ],
+      "expression": "sum_{u in N(v)} x[u,c] + q_v x[v,c] <= q_v w[c] for each v with nonempty N(v) and each c in C. Empty when E is empty.",
+      "optional": true
+    },
+    {
+      "name": "isolated",
+      "indices": [
+        "v",
+        "c"
+      ],
+      "expression": "x[v,c] <= w[c] for each v with empty N(v) and each c in C. Empty when every vertex has positive degree.",
+      "optional": true
+    },
+    {
+      "name": "usage",
+      "indices": [
+        "c"
+      ],
+      "expression": "w[c] <= sum_{v in V} x[v,c] for each c in C.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "num_vertices": "Integer n counting all vertices, including isolated vertices. Vertex identifiers are 1 through n.",
+    "edges": "List of undirected edges in lexicographic order. Each entry is a two-element list [u,v] with 1 <= u < v <= n. Each edge occurs once.",
+    "feasibility_witness": "Flat dictionary giving a feasible value for every x_v_c and w_c, using one-based identifiers in variable names."
+  },
+  "parameter_schema": [
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "default": 40,
+      "minimum": 1,
+      "maximum": 320,
+      "role": "size",
+      "description": "Number of graph vertices. The palette has the same size so every labeled coloring is representable."
+    },
+    {
+      "name": "p",
+      "type": "number",
+      "default": 0.5,
+      "minimum": 0.1,
+      "maximum": 0.9,
+      "role": "difficulty",
+      "description": "Probability that a pair of vertices conflicts. The medium-density default targets graphs that require branching. Solve difficulty need not increase monotonically with p."
+    }
+  ],
+  "data_recipe": [
+    "1. Create vertices 1 through n in identifier order, with n equal to num_vertices. [parameter: num_vertices]",
+    "2. Construct the feasibility witness by giving vertex v label v. Set each assignment indicator from this rule and mark each label used. Distinct endpoint labels make this witness feasible for every possible edge draw. [assumed: a distinct label per vertex certifies feasibility while leaving the graph distribution unchanged]",
+    "3. Visit each pair 1 <= u < v <= n once in lexicographic order. Using the seed-local generator, draw an independent Bernoulli trial with probability p and append [u,v] exactly on success. Retain the resulting edge list even when empty. [source: \"an edge between each pair of vertices with independent probability p\" https://optimization-online.org/wp-content/uploads/2003/09/715.pdf]"
+  ],
+  "boundary_conditions": [
+    "This is a static graph. Initial and terminal states do not apply. The assignment equation accounts for exactly one unit of color assignment at every vertex.",
+    "An isolated vertex may use any label, including a label shared with another vertex. For n >= 1 an edgeless graph has optimum 1. A complete graph has optimum n.",
+    "The sole solution field is color_assignment, an n-by-n binary array in vertex-then-label order. Array position [v-1][c-1] represents x[v,c]. Export the assignment indicators directly. On import, recover x from the array and w from the maximum entry in each column, preserving the supplied labels."
+  ],
+  "assumptions": {
+    "source_supported": [
+      "The paper defines the chromatic number, gives the assignment and color-use variables in Section 2, and replaces edge-by-label rows with neighborhood rows using clique-partition cardinalities in Section 3.2.",
+      "Section 4 uses independent-edge random graphs. The DIMACS catalog also identifies DSJC instances as standard (n,p) random graphs."
+    ],
+    "user_specified": [
+      "Include isolated vertices, permit labels 1 through n, expose the binary color assignment, and minimize the number of labels used.",
+      "Generate feasible synthetic instances and target a default profile with a timely SCIP incumbent and a gap remaining after root cuts."
+    ],
+    "synthetic_data": [
+      "Each generated graph is a fresh G(n,p) sample. The size and density ranges are profile choices. The default p = 0.5 reflects the medium-density regime studied in the paper, and n = 40 is a proposed calibration size."
+    ],
+    "inferred_model": [
+      "Build N(v) from edges in both directions. Compute q_v deterministically by scanning neighbors in increasing identifier order. Place each in the first existing clique whose members are all adjacent to it, opening a new clique if needed. Each resulting clique contributes at most one vertex of any given color, which proves the neighborhood bound for every proper coloring.",
+      "Keep all label permutations to support the specified solution array. The paper's ordered-label strengthening and heuristic palette reduction rely on freedom to relabel a coloring. The isolated-vertex link ensures the objective also counts a color used exclusively on isolated vertices."
+    ]
+  },
+  "evidence_links": [
+    "https://optimization-online.org/wp-content/uploads/2003/09/715.pdf",
+    "https://mat.tepper.cmu.edu/COLOR/instances.html"
+  ],
+  "limitations": [
+    "SCIP incumbent timing and the gap after root cuts have not been measured for the proposed default. Those acceptance conditions require a run under the configured solve limit.",
+    "Independent edge sampling gives even an edgeless graph positive probability. A guarantee that every possible draw requires branching is incompatible with that sampling rule. The witness guarantees feasibility for every draw."
+  ]
+}

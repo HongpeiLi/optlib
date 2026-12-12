@@ -1,0 +1,75 @@
+{
+  "research_plan": {
+    "queries": [
+      "A branch-and-cut algorithm for graph coloring Méndez-Díaz",
+      "DIMACS graph coloring DSJC instance generation vertex count edge probability"
+    ],
+    "candidate_urls": [
+      "https://mat.tepper.cmu.edu/COLOR/instances.html"
+    ],
+    "rationale": "The first query targets a formulation that assigns one color to each vertex, requires adjacent vertices to have different colors, and minimizes the number of colors used. The second query targets the generation rules for the DSJC benchmark graphs, especially how vertex count and edge probability are chosen. Every finite loopless graph admits a feasible coloring with one color per vertex. For synthetic instances, record the sampling assumptions and seed. Select default sizes by checking that SCIP finds an incumbent within the configured limit and that a bound gap remains after root cuts and requires branching."
+  },
+  "search_results": [
+    {
+      "query": "A branch-and-cut algorithm for graph coloring Méndez-Díaz",
+      "results": [
+        {
+          "title": "A Branch-and-Cut Algorithm for Graph Coloring",
+          "year": 2003,
+          "doi": null,
+          "urls": [
+            "https://optimization-online.org/2003/09/715/"
+          ],
+          "index": "optimization_online"
+        }
+      ]
+    },
+    {
+      "query": "DIMACS graph coloring DSJC instance generation vertex count edge probability",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "A branch-and-cut algorithm for graph coloring Méndez-Díaz",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=A+branch-and-cut+algorithm+for+graph+coloring+M%C3%A9ndez-D%C3%ADaz&per_page=5&select=display_name%2Cdoi%2Cpublicatio"
+    },
+    {
+      "query": "A branch-and-cut algorithm for graph coloring Méndez-Díaz",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=A+branch-and-cut+algorithm+for+graph+coloring+M%C3%A9ndez-D%C3%ADaz&limit=5&fields=title%2Cyear%2CexternalIds%2C"
+    },
+    {
+      "query": "A branch-and-cut algorithm for graph coloring Méndez-Díaz",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20branch-and-cut%20algorithm%20for%20graph%20coloring%2"
+    },
+    {
+      "query": "DIMACS graph coloring DSJC instance generation vertex count edge probability",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=DIMACS+graph+coloring+DSJC+instance+generation+vertex+count+edge+probability&per_page=5&select=display_name%2Cdoi%2Cp"
+    },
+    {
+      "query": "DIMACS graph coloring DSJC instance generation vertex count edge probability",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=DIMACS+graph+coloring+DSJC+instance+generation+vertex+count+edge+probability&limit=5&fields=title%2Cyear%2Cexter"
+    },
+    {
+      "query": "DIMACS graph coloring DSJC instance generation vertex count edge probability",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/DIMACS%20graph%20coloring%20DSJC%20instance%20generation%"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

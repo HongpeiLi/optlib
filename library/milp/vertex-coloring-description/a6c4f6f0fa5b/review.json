@@ -1,0 +1,71 @@
+{
+  "semantic_checks": [
+    "Every integer-feasible model assignment is a proper coloring, and every proper coloring extends to a model assignment with the same labels. The objective equals the number of distinct labels in each assignment.",
+    "The model includes all n vertices and all n labels. L0063–L0065 convert each one-based edge to zero-based adjacency entries in both directions. L0021–L0031 preserve vertex and label order on solution import and export, including gaps between used labels.",
+    "All decision variables are binary with explicit bounds of 0 and 1. The neighborhood coefficient q is a graph-derived integer between 1 and the vertex degree wherever it is used. All rows and the objective are linear.",
+    "Initial conditions and terminal conditions do not apply to this static graph. At n = 1, the assignment and isolated-vertex rows force the sole assignment and use indicators to 1. More generally, a nonempty edgeless graph has optimum 1, and a complete graph has optimum n."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Give every vertex exactly one of the n labels.",
+      "executable_code": "L0061 `indices = range(data['num_vertices'])`; L0068 `x = [[model.addVar(name=f'x_{v+1}_{c+1}', vtype='B', lb=0, ub=1) for c in indices] for v in indices]`; L0070 `for v in indices:`; L0071 `model.addCons(quicksum(x[v]) == 1, name=f'assign_{v+1}')`",
+      "reason": "Each vertex has a row of n binary entries whose sum is exactly 1. This enforces both assignment limits, including for isolated vertices."
+    },
+    {
+      "requirement": "Exclude a shared label on every edge while admitting every proper coloring.",
+      "executable_code": "L0050–L0057 place each neighbor in exactly one clique using `if all(member in adjacency[u] for member in clique):`, `clique.append(u)`, `break`, and the loop's `else: cliques.append([u])`. L0074 `q = _clique_count(neighbors, adjacency)`; L0076 `total = quicksum(x[u][c] for u in neighbors)`; L0077 `model.addCons(total + q * x[v][c] <= q * w[c], name=f'conflict_{v+1}_{c+1}')`",
+      "reason": "If v and a neighbor both use c, the left side is at least q + 1 and the right side is at most q. Conversely, in a proper coloring, total is zero when v uses c. When only neighbors use c, each partition clique contributes at most one, so total is at most q. Thus the coefficient excludes no proper coloring."
+    },
+    {
+      "requirement": "Count each used label exactly once, including labels used exclusively on isolated vertices.",
+      "executable_code": "L0069 `w = [model.addVar(name=f'w_{c+1}', vtype='B', lb=0, ub=1) for c in indices]`; L0077 `model.addCons(total + q * x[v][c] <= q * w[c], name=f'conflict_{v+1}_{c+1}')`; L0080 `model.addCons(x[v][c] <= w[c], name=f'isolated_{v+1}_{c+1}')`; L0082 `model.addCons(w[c] <= quicksum(x[v][c] for v in indices), name=f'usage_{c+1}')`; L0083 `model.setObjective(quicksum(w), 'minimize')`",
+      "reason": "At a nonisolated vertex, q is positive, so assigning c forces w[c] to 1. The isolated row enforces the same implication directly. The usage row forces w[c] to 0 for an empty column. Minimizing their sum therefore minimizes the number of distinct labels."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The graphs are synthetic G(n,p) instances. The default n = 40 and p = 0.5 are calibration choices. L0035–L0044 read both profile values and make one seed-local probability trial for each unordered pair.",
+    "The specification selects increasing-neighbor, first-fit clique partitioning and retains all label permutations. The validity of the neighborhood bound requires each part to be a clique. It does not require a minimum-cardinality partition."
+  ],
+  "notes": "The solution exposes only color_assignment. On import, L0025 recovers each use indicator as the maximum of its assignment column, exactly the value the model rows force.",
+  "source_alignment": "The supplied PDF excerpts support proper coloring and the chromatic-number objective on page 1, binary assignment and use indicators in Section 2, the clique-partition neighborhood row in Section 3.2, and independent-edge sampling in Section 4. The retrieved DIMACS catalog also identifies DSJC instances as standard (n,p) random graphs. Keeping all n labels available follows the stated problem definition and specification.",
+  "harness_checked_notes": [
+    "L0039–L0040 construct the identity assignment. Through L0023–L0025 it gives every x and w a value and assigns distinct labels to every pair of vertices, so it remains feasible for every edge draw.",
+    "No configured SCIP run is reported. Incumbent timing and a remaining gap after root cuts at the default profile are unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Graph vertex coloring assigns exactly one color to every vertex of an undirected graph, assigns different colors to adjacent vertices, and minimizes the number of distinct colors used.",
+    "checks": [
+      {
+        "requirement": "Generate each unordered edge independently with probability p and retain isolated vertices.",
+        "executable_code": "L0035–L0045 store n separately from the edge list and make one fresh rng.random() < p test for each pair 1 <= u < v <= n. A successful test appends that pair once. L0061–L0065 create an adjacency set for every vertex and insert each edge in both directions.",
+        "verdict": "Pass. The synthetic graph follows the specified G(n,p) rule, including when a vertex has no incident edges."
+      },
+      {
+        "requirement": "Assign exactly one of the n available labels to each vertex.",
+        "executable_code": "L0061 and L0068 create a binary x[v][c] for every vertex and label. L0070–L0071 require each vertex's row to sum to one. L0021–L0025 and L0029–L0031 map the assignment array to and from model variables in vertex-then-label order.",
+        "verdict": "Pass. Each feasible row selects exactly one label, including for isolated vertices."
+      },
+      {
+        "requirement": "Enforce every edge conflict while preserving every proper coloring under the derived neighborhood bound.",
+        "executable_code": "L0048–L0057 place each neighbor into exactly one group. A vertex joins a group only if it is adjacent to every member, so each group is a clique. For a nonempty neighborhood, its group count q is positive. L0072–L0077 sum x[u][c] over all neighbors for every label. With w[c]=1 and x[v][c]=1, the row forces that sum to zero. With w[c]=1 and x[v][c]=0, it permits a sum up to q. Every proper coloring meets this bound because each of the q cliques can contain at most one vertex of color c. With w[c]=0 and x[v][c]=0, the sum must be zero. With w[c]=0 and x[v][c]=1, the row is infeasible because q is positive.",
+        "verdict": "Pass. Every same-color edge violates an endpoint's row, and every proper coloring satisfies all neighborhood bounds."
+      },
+      {
+        "requirement": "Make each usage indicator equal to the logical OR of all assignments to its label.",
+        "executable_code": "L0069 makes w[c] binary. If any vertex uses c, its neighborhood row at L0077 forces w[c]=1 when it has neighbors, and L0078–L0080 force the same value when it is isolated. This holds with one or several users. If every x[v][c] is zero, L0081–L0082 force w[c]=0.",
+        "verdict": "Pass. Each label's indicator is exact for both used and unused labels, independently of minimization."
+      },
+      {
+        "requirement": "Minimize the distinct-color count and admit a feasible coloring for every generated graph.",
+        "executable_code": "L0083 minimizes the sum of all n usage indicators, contributing one per used label. L0039–L0040 assign a distinct label to each vertex, which satisfies every possible generated edge. For n=2, the loop at L0041–L0044 can produce either an edgeless graph or a single edge. Their minimum objective values are one and two, respectively.",
+        "verdict": "Pass. The objective equals the distinct-color count for every feasible assignment, and its optimum can depend on the generated edges."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}
