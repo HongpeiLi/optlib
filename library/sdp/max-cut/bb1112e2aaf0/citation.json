@@ -6,6 +6,6 @@
   "year": 1995,
   "title": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming",
   "venue": "",
-  "url": "https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf",
+  "url": "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
   "verified": "definition"
 }

@@ -1,0 +1,76 @@
+{
+  "semantic_checks": [
+    "The feasible set is exactly the set of Gram matrices of n real unit vectors. Every such Gram matrix is PSD with unit diagonal, and every matrix admitted by the code factors as UUᵀ with unit-norm rows.",
+    "Vertex labels 1 through n map to matrix indices 0 through n−1. Each stored edge contributes once. Nonedge entries remain available in the full Gram matrix and have zero objective coefficient.",
+    "The model maximizes ⟨L,X⟩/4. For a cut matrix X = ssᵀ, an edge contributes its stored weight when its endpoints have opposite signs and zero when their signs agree. This checks the sign and factor of two for either sign of weight.",
+    "PSD and unit diagonal imply |X_ij| ≤ 1 through each two-by-two principal minor. The relaxation requires no integrality or rank-one restriction.",
+    "Initial conditions: none. Final conditions: none. The graph and matrix are static. There are no flows, capacities, activation variables or big-M bounds."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "One real symmetric PSD block of order num_vertices.",
+      "executable_code": "L0074: n = data['num_vertices']\nL0083: 'matrices': [{'name': 'X', 'size': n}],\nL0084: 'scalars': [],",
+      "reason": "Under the declared SDP format, the single matrices entry imposes positive semidefiniteness on the full n-by-n matrix, including entries for nonadjacent vertices."
+    },
+    {
+      "requirement": "One equality X_ii = 1 for every vertex, including the first and last.",
+      "executable_code": "L0078: {'name': f'diag_{i + 1}', 'terms': [[['X', i, i], 1.0]], 'lower': 1.0, 'upper': 1.0}\nL0079: for i in range(n)\nL0086: 'constraints': constraints",
+      "reason": "The loop emits exactly n rows. Its first and last rows fix X[0,0] and X[n−1,n−1] to 1 using both bounds."
+    },
+    {
+      "requirement": "Maximize the sum of w_ij(1 − X_ij)/2 over stored undirected edges.",
+      "executable_code": "L0075: weights = data['edge_weights']\nL0076: terms = [[['X', i - 1, j - 1], -0.5 * weights[k]] for k, (i, j) in enumerate(data['edges'])]\nL0082: 'sense': 'maximize',\nL0085: 'objective': {'constant': 0.5 * sum(weights), 'terms': terms},",
+      "reason": "Each upper-triangular reference receives the coefficient −w_k/2. The constant contributes w_k/2 per edge, accounting for both endpoint degrees in the Laplacian because both diagonal entries equal 1."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The task requires connected synthetic graphs. L0045–L0046 accept a sample only when both it and its complement are connected. On repair, L0050–L0055 insert either the full consecutive-label path or a tree connecting vertices 3 through n to 1 and vertex 2 to 4. Both span every permitted vertex count.",
+    "The amended recipe combines half-probability edge inclusion with signed uniform weights. This is a synthetic combination of two experiments that Goemans and Williamson describe separately."
+  ],
+  "notes": "The specification retains conflicting data descriptions. Its G55 summary and data schema describe sparse unit-weight graphs, while the amended recipe and L0032–L0036 and L0069 use fair inclusion bits and signed uniform weights. The resulting instances do not reproduce G55's fixed edge count or unit weights. This discrepancy concerns the data recipe. L0075–L0085 implement the required weighted SDP for the supplied graph. The generated num_edges field is redundant because L0070 sets it to len(edges) and L0076 enumerates that same list.",
+  "source_alignment": "Goemans and Williamson, Section 2, supports the unit-vector feasible set and the inner-product edge objective. Section 6 supports the separate Type A and Type B descriptions. SuiteSparse reports that G55 is binary with 5,000 vertices, 24,996 symmetric nonzeros and 32 components. Mittelmann’s retrieved table lists G55mc runtimes. The L/2 convention and the value 22078.92 come from the task, and the proposed rudy invocation remains an inference.",
+  "harness_checked_notes": [
+    "This was a static semantic audit. No harness run, SDPA roundtrip, solver result or default-size timing was supplied or measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The Goemans–Williamson max-cut relaxation maximizes ⟨L,X⟩/4 over a real symmetric positive semidefinite Gram matrix indexed by all vertices, with X_ii = 1 for every vertex.",
+    "checks": [
+      {
+        "requirement": "Store each undirected edge once, with ordered endpoints, an aligned weight, and the correct edge count.",
+        "executable_code": "L0032–L0036 visit every pair 1 ≤ i < j ≤ n exactly once. On repair, L0050–L0056 remove both candidate trees before inserting one, preserving uniqueness and endpoint order. L0068–L0070 draw one weight per final edge in list order and return len(edges) as num_edges.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Include each possible edge with probability 1/2 while returning a connected graph at every supported size and seed.",
+        "executable_code": "L0029–L0046 use one fair bit per pair and track connected components separately for present and absent pairs. The sample is returned directly when both graphs are connected. Otherwise, L0050–L0062 replace membership on two disjoint spanning trees with a fair choice of one tree. The first tree is the path 1 through n. The second joins vertices 3 through n to 1 and joins 2 to 4. Both span every size allowed by L0005. Complementing all initial bits preserves the repair decision, and reversing the repair coin complements the final graph. Thus every pair retains marginal inclusion probability 1/2. The repair introduces dependence between pairs, consistent with the stated marginal rule and the required connectivity.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate the specified signed Type B edge weights.",
+        "executable_code": "L0069 calls rng.uniform(-50.0, 50.0) for each retained edge. This implements the explicitly specified signed-weight experiment. The resulting instances are synthetic and use a different weight distribution from the unit-weight G55 benchmark.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Use one full PSD block and impose one unit-diagonal equality per vertex.",
+        "executable_code": "L0083 declares one semidefinite matrix variable X of order n. For every i in range(n), L0077–L0080 give the single entry X[i,i] coefficient 1 and set both bounds to 1. L0084 and L0086 return no scalar variables and exactly those n rows. These constraints allow every Gram matrix of n unit vectors, with no rank restriction or binary product linearization.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Maximize the usual quarter-Laplacian objective over all stored edges.",
+        "executable_code": "L0075–L0076 enumerate every stored edge [i,j] and assign coefficient −w_k/2 to X[i−1,j−1]. L0082 and L0085 maximize this sum plus half the total edge weight. Each edge therefore contributes w_k(1−X_ij)/2. In ⟨L,X⟩, that edge contributes w_k(X_ii+X_jj−X_ij−X_ji), which equals 2w_k(1−X_ij) by symmetry and the diagonal equalities. Dividing by four gives exactly the implemented term, including for negative weights.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Preserve the dependence of the objective and its maximizer on the edge data.",
+        "executable_code": "For any stored edge of nonzero weight w, start from X = I and set its two symmetric off-diagonal entries to t. Every t in [−1,1] keeps X PSD with unit diagonal. By L0076 and L0085 the objective changes by −wt/2, so the sign of the generated weight determines which direction improves the value.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

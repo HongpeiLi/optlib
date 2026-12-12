@@ -232,7 +232,7 @@
      "description": "The model in SDPA sparse format: the block-diagonal objective and constraint matrices, one nonzero entry per line"
     }
    ],
-   "count": 23
+   "count": 24
   }
  ],
  "entries": [
@@ -131965,6 +131965,362 @@
     "generator": "library/sdp/lovasz-theta/generator.py",
     "bundle": "library/sdp/lovasz-theta/lovasz-theta.zip",
     "patterns": "library/sdp/lovasz-theta/patterns.json"
+   }
+  },
+  {
+   "collection": "sdp",
+   "family": "max-cut",
+   "version": "bb1112e2aaf0",
+   "title": "Goemans\u2013Williamson semidefinite relaxation of maximum cut",
+   "summary": "Choose the entries $X_{i,j}$ of a positive semidefinite matrix with $X_{i,i}=1$ for every vertex $i\\in V$, so each entry is the inner product of two unit vectors. Maximizing $\\frac{1}{2}\\sum_{(i,j)\\in E}w_{i,j}(1-X_{i,j})$ gives an upper bound on the maximum cut weight.",
+   "problem": "A single positive semidefinite Gram matrix records the inner products of vectors for all vertex pairs in a connected graph with signed edge weights. One equality per vertex sets its diagonal entry to one, giving every vector unit length. The objective maximizes the sum over edges of half the edge weight times one minus the corresponding inner product.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "0.5 * sum_{(i,j) in E} w_ij - 0.5 * sum_{(i,j) in E} w_ij * X_ij",
+     "latex": "\\frac{1}{2}\\sum_{(i,j) \\in E} w_{i,j} - \\frac{1}{2}\\sum_{(i,j) \\in E} w_{i,j} X_{i,j}"
+    },
+    "variables": [
+     {
+      "name": "X",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "A real symmetric positive semidefinite matrix of order n, with rows and columns indexed by V. Entry X_ij is the inner product of the vectors for vertices i and j, including pairs without an edge.",
+      "symbol": "X_{i,j}",
+      "domain": "X \\succeq 0",
+      "forall": "i \\in V,\\ j \\in V"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "diag",
+      "indices": [
+       "i"
+      ],
+      "expression": "X_ii = 1 for each i in V",
+      "optional": false,
+      "rows": [
+       "X_{i,i} = 1"
+      ],
+      "forall": "i \\in V",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "E",
+      "meaning": "Set of undirected edges, each listed once",
+      "field": "edges"
+     },
+     {
+      "symbol": "w_{i,j}",
+      "meaning": "Signed weight of the edge joining vertices i and j",
+      "field": "edge_weights"
+     },
+     {
+      "symbol": "V",
+      "meaning": "Vertex set numbered from 1 through num_vertices",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set n to num_vertices, an integer from 16 to 5000 with default 625. Use V = {1, ..., n} as the vertex set and matrix index set. The seed controls all random draws. 2. 2. Visit all pairs (i,j) with i < j in lexicographic order. Independently include each pair with probability one half. Keep the sample if both the graph and its complement are connected. 3. 3. If either graph is disconnected, use two edge-disjoint spanning trees. The first contains every pair (i,i+1) for 1 <= i < n. The second contains (1,j) for 3 <= j <= n and the pair (2,4). Choose one tree with equal probability, include all its edges, exclude all edges of the other tree, and retain the sampled decisions for every other pair. Both the final graph and its complement are connected, and each pair still has marginal inclusion probability one half. 4. 4. Store the final edge set E in lexicographic order as edges and set num_edges to its size. In that order, draw each edge weight w_ij independently from the uniform distribution on [-50, 50] and store it in edge_weights. Each edge contributes w_ij / 2 to the objective constant and -w_ij / 2 to the coefficient of X_ij.",
+    "data_rules": [
+     {
+      "field": "num_vertices",
+      "rule": "Convert the profile parameter num_vertices to an integer n and return n. Vertex labels run from 1 through n in Gram matrix order.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_vertices supplies n directly."
+     },
+     {
+      "field": "edges",
+      "rule": "Initialize the random generator with seed. Visit every pair [i, j] with 1 \u2264 i < j \u2264 n in lexicographic order. Draw one independent fair bit per pair. A 1 adds the pair to the graph, and a 0 assigns it to the complement. Track connected components on each side, starting with n singleton vertices and merging distinct components whenever a pair joins them. If both sides are connected, return the sampled edge list in its existing order. If either side is disconnected, remove all sampled edges belonging to either of two fixed spanning trees. The first tree contains [i, i+1] for 1 \u2264 i < n. The second contains [1, j] for 3 \u2264 j \u2264 n and [2, 4]. Draw one more fair bit. A 1 adds every edge of the first tree to the graph, and a 0 adds every edge of the second. The other tree lies entirely in the complement. Keep all pairs outside the two trees as sampled, sort the final edge list lexicographically, and return it.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires a connected graph. Requiring a connected complement and assigning two fixed spanning trees by a fair coin are synthetic design choices. The paper gives the inclusion probability for each pair. \"In the Type A\nrandom graph, each edge (i, j) is included with probability 1/2.\" https://dl.acm.org/doi/pdf/10.1145/227683.227684"
+     },
+     {
+      "field": "edge_weights",
+      "rule": "After the edge list is final, continue with the same random generator. For each edge in list order, draw one floating-point weight uniformly from [\u221250, 50]. Store each draw at the index of its edge, including edges added during connectivity repair.",
+      "basis": "source",
+      "evidence": "The paper gives the signed-weight distribution. \"In the Type B\nrandom graph, each edge is given a weight drawn uniformly from the interval\n[\u2013 50, 50]\" https://dl.acm.org/doi/pdf/10.1145/227683.227684"
+     },
+     {
+      "field": "num_edges",
+      "rule": "Count the pairs in edges after sampling and any connectivity repair. Return that count as num_edges.",
+      "basis": "assumed",
+      "evidence": "The final synthetic edges field determines num_edges exactly. Counting takes no additional draw. Different seeds can produce different counts at the same num_vertices."
+     }
+    ],
+    "sources": [
+     "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
+     "https://sparse.tamu.edu/Gset/G55",
+     "https://plato.asu.edu/ftp/sparse_sdp.html",
+     "https://web.stanford.edu/~yyye/yyye/Gset/",
+     "https://web.stanford.edu/~yyye/yyye/Gset/ggenerator.readme",
+     "https://web.stanford.edu/~yyye/yyye/Gset/rudy.c"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_vertices",
+     "description": "Vertex count n. Labels 1 through n give the row and column order of the Gram matrix."
+    },
+    {
+     "name": "num_edges",
+     "description": "Undirected edge count m, equal to the lengths of edges and edge_weights."
+    },
+    {
+     "name": "edges",
+     "description": "edges[k] is the pair of vertex labels [i, j] for edge k, with 1 <= i < j <= n. Pairs are unique and in lexicographic order."
+    },
+    {
+     "name": "edge_weights",
+     "description": "edge_weights[k] is the signed weight of edges[k] in cut-weight units, drawn uniformly from [-50, 50]. It supplies both symmetric adjacency entries. All other entries are zero."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "gram_matrix",
+     "description": "The real symmetric positive semidefinite matrix X of order n. Entry X[i-1][j-1] is the dimensionless inner product of the unit vectors for vertex labels i and j."
+    }
+   ],
+   "checker": false,
+   "problem_class": "graphs",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "A fair coin flip selects each vertex pair for the graph or its complement. If either is disconnected, each receives one of two fixed spanning trees, after which every edge of the final graph receives an independent weight drawn uniformly from \u221250 to 50."
+   },
+   "reference": {
+    "citation": "Goemans and Williamson (1995)",
+    "authors": [
+     "Goemans",
+     "Williamson"
+    ],
+    "year": 1995,
+    "title": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming",
+    "venue": "",
+    "url": "https://dl.acm.org/doi/pdf/10.1145/227683.227684"
+   },
+   "definition": {
+    "title": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming",
+    "authors": [
+     "Michel X. Goemans",
+     "David P. Williamson"
+    ],
+    "year": 1995,
+    "relation": "problem_class",
+    "url": "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
+    "citation": "Goemans and Williamson (1995)",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "num_vertices",
+     "role": "size",
+     "type": "integer",
+     "default": 625,
+     "minimum": 16,
+     "maximum": 5000,
+     "description": "Number of graph vertices, which sets both the Gram matrix order and the number of unit-diagonal equalities.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_vertices"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_vertices": 78
+      },
+      "variables": 3081,
+      "constraints": 78,
+      "nonzeros": 78,
+      "pattern": true,
+      "objective_nonzeros": 1551
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_vertices": 156
+      },
+      "variables": 12246,
+      "constraints": 156,
+      "nonzeros": 156,
+      "pattern": true,
+      "objective_nonzeros": 6039
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_vertices": 312
+      },
+      "variables": 48828,
+      "constraints": 312,
+      "nonzeros": 312,
+      "pattern": true,
+      "objective_nonzeros": 24156
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_vertices": 469
+      },
+      "variables": 110215,
+      "constraints": 469,
+      "nonzeros": 469,
+      "pattern": true,
+      "objective_nonzeros": 54786
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_vertices": 625
+      },
+      "variables": 195625,
+      "constraints": 625,
+      "nonzeros": 625,
+      "pattern": true,
+      "objective_nonzeros": 97205
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_vertices": 938
+      },
+      "variables": 440391,
+      "constraints": 938,
+      "nonzeros": 938,
+      "pattern": true,
+      "objective_nonzeros": 219362
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_vertices": 1250
+      },
+      "variables": 781875,
+      "constraints": 1250,
+      "nonzeros": 1250,
+      "pattern": true,
+      "objective_nonzeros": 390403
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_vertices": 1875
+      },
+      "variables": 1758750,
+      "constraints": 1875,
+      "nonzeros": 1875,
+      "pattern": true,
+      "objective_nonzeros": 878421
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_vertices": 2500
+      },
+      "variables": 3126250,
+      "constraints": 2500,
+      "nonzeros": 2500,
+      "pattern": true,
+      "objective_nonzeros": 1561354
+     }
+    ],
+    "formula": {
+     "variables": "num_vertices * (num_vertices + 1) // 2",
+     "constraints": "num_vertices",
+     "nonzeros": "num_vertices",
+     "trees": {
+      "variables": {
+       "op": "//",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_vertices"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "var": "num_vertices"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 2.0
+        }
+       ]
+      },
+      "constraints": {
+       "var": "num_vertices"
+      },
+      "nonzeros": {
+       "var": "num_vertices"
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 195625,
+    "constraints": 625,
+    "median_seconds": 1.57,
+    "seconds": [
+     1.73,
+     1.57,
+     1.54
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "easy": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 195625,
+     "constraints": 625,
+     "nonzeros": 98150,
+     "integer_variables": 0,
+     "matrices": 1,
+     "largest_matrix": 625,
+     "scalars": 0
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "bb1112e2aaf0842e8742d2b1ce9b933aa222101bd41308d8a69c104a0c3eff98",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/sdp/max-cut/generator.py",
+    "bundle": "library/sdp/max-cut/max-cut.zip",
+    "patterns": "library/sdp/max-cut/patterns.json"
    }
   },
   {

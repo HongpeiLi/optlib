@@ -22,13 +22,31 @@
       "url": "https://sparse.tamu.edu/Gset/G55",
       "title": "Gset/G55 | SuiteSparse Matrix Collection",
       "kind": "html",
-      "sha256": "15f94f6ac6334859d7b832450ccbd59250bec245e6bb4849127034801fa4d628"
+      "sha256": "50fcda4668beaf5a0dad2fd9615578b0f430cf3b52ea6801410e9c89d7c2d00e"
     },
     {
-      "url": "https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf",
+      "url": "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
       "title": "[PDF PAGE 1]",
       "kind": "pdf",
-      "sha256": "2e6555ea84743d3a70e5a12fe80432c689dfc1519d08be84a8f59f20736371f5"
+      "sha256": "0b0b8a7a8b6c8f2d3be146d50941903a3b078b55dcdea7117657c64d5848934c"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/sparse_sdp.html",
+      "title": "9 Dec 2026 =================================================================",
+      "kind": "html",
+      "sha256": "5fdaa70ff066e7d146cb3d3a8ff96eaec11b5a905fd996ea6394374579a08632"
+    },
+    {
+      "url": "https://www.arxiv.org/pdf/2407.15049",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "cf85afabb2dbcc6c548faaa01d29dfc9821e77184156b0359f26e72e9e5815d2"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2611.10812",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "daaf014e4526e2286c4cccd2b6ed8632df92051d0f7933d26f4852925b60a595"
     }
   ],
   "grounding_status": "documents_retrieved"

@@ -1,0 +1,99 @@
+{
+  "id": "max-cut/bb1112e2aaf0",
+  "family_id": "max-cut",
+  "version": "bb1112e2aaf0",
+  "collection": "sdp",
+  "title": "Goemans-Williamson SDP relaxation of max-cut",
+  "miplib_instance": null,
+  "description": "X is PSD of order n, with one row and column per vertex (X_ij relaxes x_i x_j for a cut vector x in {-1,1}^n). Maximize (1/4)<L,X>, where L = Diag(We) - W is the weighted Laplacian, subject to diag(X) = e (n equality constraints). Mittelmann's file uses (1/2)L, so its optimum is twice the usual bound: 22078.92 for G55mc. The benchmark instance G55mc of Hans Mittelmann's Several SDP codes on sparse and other SDP problems benchmark is an instance of this problem; its data: Gset graph G55: a random graph with 5000 vertices, 12,498 edges and unit weights. Gset (Y. Ye) was made with G. Rinaldi's rudy generator, supplied by S. Karisch, and used by Helmberg & Rendl (SIAM J. Optim. 10, 2000). The rudy call is inferred from rudy's edge-count rule, not seen in a source: -rnd_graph 5000 0.1 <seed> (density 0.1% gives exactly 12,498 edges). The seed is unknown.",
+  "formulation_summary": "Given a connected undirected graph with unit edge weights, maximize one quarter of the inner product of its weighted Laplacian with a positive semidefinite Gram matrix having unit diagonal. The model has one matrix block of order n and exactly n linear equality constraints.",
+  "problem_class": "graphs",
+  "tags": [],
+  "created_utc": "2026-12-12T04:07:14.769106+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "bb1112e2aaf0842e8742d2b1ce9b933aa222101bd41308d8a69c104a0c3eff98",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of graph vertices, which sets both the Gram matrix order and the number of unit-diagonal equalities.",
+      "default": 625,
+      "minimum": 16,
+      "maximum": 5000,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_vertices": 625
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "easy": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 195625,
+        "constraints": 625,
+        "nonzeros": 98150,
+        "integer_variables": 0,
+        "matrices": 1,
+        "largest_matrix": 625,
+        "scalars": 0
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
+    "relation": "problem_class",
+    "title": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming",
+    "authors": [
+      "Michel X. Goemans",
+      "David P. Williamson"
+    ],
+    "year": 1995
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_vertices",
+      "rule": "Convert the profile parameter num_vertices to an integer n and return n. Vertex labels run from 1 through n in Gram matrix order.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_vertices supplies n directly."
+    },
+    {
+      "field": "edges",
+      "rule": "Initialize the random generator with seed. Visit every pair [i, j] with 1 \u2264 i < j \u2264 n in lexicographic order. Draw one independent fair bit per pair. A 1 adds the pair to the graph, and a 0 assigns it to the complement. Track connected components on each side, starting with n singleton vertices and merging distinct components whenever a pair joins them. If both sides are connected, return the sampled edge list in its existing order. If either side is disconnected, remove all sampled edges belonging to either of two fixed spanning trees. The first tree contains [i, i+1] for 1 \u2264 i < n. The second contains [1, j] for 3 \u2264 j \u2264 n and [2, 4]. Draw one more fair bit. A 1 adds every edge of the first tree to the graph, and a 0 adds every edge of the second. The other tree lies entirely in the complement. Keep all pairs outside the two trees as sampled, sort the final edge list lexicographically, and return it.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires a connected graph. Requiring a connected complement and assigning two fixed spanning trees by a fair coin are synthetic design choices. The paper gives the inclusion probability for each pair. \"In the Type A\nrandom graph, each edge (i, j) is included with probability 1/2.\" https://dl.acm.org/doi/pdf/10.1145/227683.227684"
+    },
+    {
+      "field": "edge_weights",
+      "rule": "After the edge list is final, continue with the same random generator. For each edge in list order, draw one floating-point weight uniformly from [\u221250, 50]. Store each draw at the index of its edge, including edges added during connectivity repair.",
+      "basis": "source",
+      "evidence": "The paper gives the signed-weight distribution. \"In the Type B\nrandom graph, each edge is given a weight drawn uniformly from the interval\n[\u2013 50, 50]\" https://dl.acm.org/doi/pdf/10.1145/227683.227684"
+    },
+    {
+      "field": "num_edges",
+      "rule": "Count the pairs in edges after sampling and any connectivity repair. Return that count as num_edges.",
+      "basis": "assumed",
+      "evidence": "The final synthetic edges field determines num_edges exactly. Counting takes no additional draw. Different seeds can produce different counts at the same num_vertices."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "A fair coin flip selects each vertex pair for the graph or its complement. If either is disconnected, each receives one of two fixed spanning trees, after which every edge of the final graph receives an independent weight drawn uniformly from \u221250 to 50."
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_vertices",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of graph vertices, which sets both the Gram matrix order and the number of unit-diagonal equalities.",
+    "default": 625,
+    "minimum": 16,
+    "maximum": 5000,
+    "adjustable": true
+  }
+]

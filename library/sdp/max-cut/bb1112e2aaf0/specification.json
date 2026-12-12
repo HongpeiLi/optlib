@@ -1,0 +1,101 @@
+{
+  "ready": true,
+  "family": "Goemans–Williamson semidefinite relaxation of weighted maximum cut",
+  "title": "Goemans–Williamson max-cut SDP on connected G55-style graphs",
+  "formulation_summary": "Given a connected undirected graph with unit edge weights, maximize one quarter of the inner product of its weighted Laplacian with a positive semidefinite Gram matrix having unit diagonal. The model has one matrix block of order n and exactly n linear equality constraints.",
+  "variables": {
+    "matrices": [
+      {
+        "name": "X",
+        "size": "num_vertices",
+        "domain": "Real symmetric positive semidefinite",
+        "meaning": "X[i-1,j-1] is the dimensionless inner product of the unit vectors assigned to vertex labels i and j. All vertex pairs have Gram entries, including pairs with no edge."
+      }
+    ],
+    "scalars": [],
+    "solution_fields": {
+      "gram_matrix": "The full solution matrix X, with rows and columns in vertex-label order 1 through n."
+    }
+  },
+  "objective": {
+    "sense": "maximize",
+    "expression": "⟨L,X⟩/4, where W is the symmetric weighted adjacency matrix, e is the all-ones vector, and L = Diag(We) − W.",
+    "sparse_encoding": "Use the unit-diagonal equalities to write the objective as a constant equal to half the sum of edge_weights, plus one term of coefficient −edge_weights[k]/2 on X[i-1,j-1] for each stored edge k with endpoints i < j. Each stored edge contributes once.",
+    "benchmark_units": "The task reports 22078.92 for the original G55mc under Mittelmann's L/2 convention. This corresponds to approximately 11039.46 under the requested L/4 convention."
+  },
+  "constraints": [
+    "Declare X positive semidefinite as one block of order num_vertices.",
+    "For every vertex label i from 1 through num_vertices, emit one row named diag_i with coefficient 1.0 on X[i-1,i-1] and lower and upper sides both 1.0."
+  ],
+  "data_schema": {
+    "num_vertices": "Number n of vertices. Labels are the integers 1 through n.",
+    "num_edges": "Number m of undirected edges, equal to the lengths of edges and edge_weights.",
+    "edges": "edges[k] is the pair of integer vertex labels [i,j] for edge k, with 1 ≤ i < j ≤ n. Each pair occurs once, in lexicographic order.",
+    "edge_weights": "edge_weights[k] is the weight of edges[k] in cut-weight units. It supplies both symmetric adjacency entries. Every generated weight is 1.0. All other adjacency entries, including the diagonal, are zero."
+  },
+  "parameter_schema": [
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "default": 625,
+      "minimum": 16,
+      "maximum": 5000,
+      "role": "size",
+      "description": "Number of graph vertices, which sets both the Gram matrix order and the number of unit-diagonal equalities."
+    }
+  ],
+  "data_recipe": [
+    "Create vertices labeled 1 through num_vertices. Independently draw one fair inclusion bit for each pair i < j in lexicographic order.",
+    "If both the sampled graph and its complement are connected, keep the sample.",
+    "Otherwise use two edge-disjoint spanning trees. The first consists of all consecutive-label pairs. The second consists of [1, j] for j from 3 through n and the pair [2, 4]. Select either tree with equal probability, include all its edges, exclude all edges of the other tree, and preserve the sampled decisions for the remaining pairs. This bounded repair guarantees connectivity and preserves each pair's one-half inclusion probability.",
+    "Store the final pairs in lexicographic order and set num_edges to their count. Draw a separate uniform weight from [-50, 50] for each stored pair in that order."
+  ],
+  "boundary_conditions": {
+    "initial_state": "None. The graph and SDP are static.",
+    "final_state": "None.",
+    "conservation_laws": "Each undirected edge contributes its weight to both endpoint degrees, so the sum of weighted degrees is twice the total edge weight and Le = 0. These are identities of the input graph.",
+    "indicator_meanings": "For cut signs s_i in {−1,1}, (1−s_i s_j)/2 is 1 exactly when the edge crosses the cut. The SDP replaces s_i s_j with the Gram entry for i,j, giving a continuous relaxed edge contribution.",
+    "feasibility": "The identity matrix is positive definite and satisfies every unit-diagonal equality for every generated graph."
+  },
+  "assumptions": {
+    "source_supported": [
+      "Goemans and Williamson define the relaxation using unit vectors and pairwise inner products. Their Section 6 half-probability Type A graphs and signed uniform Type B weights describe separate computational experiments.",
+      "SuiteSparse lists G55 as a symmetric binary 5000-by-5000 matrix with 24996 nonzeros and 32 connected components. Mittelmann's benchmark table lists G55mc.",
+      "The Gset directory lists G55 and rudy.c. Karisch's readme attributes the generator to Giovanni Rinaldi."
+    ],
+    "user_specified": [
+      "Use the usual L/4 objective, G55's sparse unit-weight graph as the data reference, and a connected graph at every size and seed. Synthetic data are permitted."
+    ],
+    "synthetic_data": [
+      "The generator samples the edge endpoints and repairs disconnected samples. At reference size it preserves G55's vertex count, edge count, and weights. The repair changes the distribution of graph topology."
+    ],
+    "inferred_model": [
+      "The SDP is fully specified. The modeling choice for scaled graph data is to preserve G55's mean degree. This keeps smaller instances sparse while supplying enough edges for connectivity throughout the parameter range."
+    ]
+  },
+  "evidence_links": [
+    "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
+    "https://sparse.tamu.edu/Gset/G55",
+    "https://plato.asu.edu/ftp/sparse_sdp.html",
+    "https://web.stanford.edu/~yyye/yyye/Gset/",
+    "https://web.stanford.edu/~yyye/yyye/Gset/ggenerator.readme",
+    "https://web.stanford.edu/~yyye/yyye/Gset/rudy.c"
+  ],
+  "limitations": [
+    "The original G55 edge list and G55mc coefficient file were not retrieved. The proposed rudy invocation with 0.1 percent density is an inference supplied by the task, and the original seed is unknown.",
+    "The reference objective value applies to the original graph. Even at 5000 vertices, a connected synthetic instance has different topology and requires its own optimum.",
+    "The default of 625 vertices is a candidate for the requested multi-second solve. BRISK runtime at that size has not been measured."
+  ],
+  "amendments": [
+    {
+      "attempt": 1,
+      "reason": "source_conflict",
+      "data_recipe": [
+        "Create vertices labeled 1 through num_vertices. Independently draw one fair inclusion bit for each pair i < j in lexicographic order.",
+        "If both the sampled graph and its complement are connected, keep the sample.",
+        "Otherwise use two edge-disjoint spanning trees. The first consists of all consecutive-label pairs. The second consists of [1, j] for j from 3 through n and the pair [2, 4]. Select either tree with equal probability, include all its edges, exclude all edges of the other tree, and preserve the sampled decisions for the remaining pairs. This bounded repair guarantees connectivity and preserves each pair's one-half inclusion probability.",
+        "Store the final pairs in lexicographic order and set num_edges to their count. Draw a separate uniform weight from [-50, 50] for each stored pair in that order."
+      ]
+    }
+  ]
+}

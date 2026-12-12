@@ -1,0 +1,147 @@
+{
+  "research_plan": {
+    "queries": [
+      "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming Goemans",
+      "Several SDP codes on sparse and other SDP problems Mittelmann G55mc",
+      "Gset G55 test instance generation Rinaldi rudy random graph density edge count"
+    ],
+    "candidate_urls": [
+      "https://web.stanford.edu/~yyye/yyye/Gset/ggenerator.readme",
+      "https://sparse.tamu.edu/Gset/G55",
+      "https://web.stanford.edu/~yyye/yyye/Gset/"
+    ],
+    "rationale": "Use Goemans and Williamson to establish the unit-diagonal positive semidefinite relaxation and its one-quarter Laplacian objective. Use Mittelmann’s benchmark to check the reported G55mc value of 22078.92 and its one-half Laplacian scaling. The Gset documentation, graph archive, and G55 record are candidates for checking generator provenance, vertex count, edge count, and weights. The edge count alone cannot establish the historical rudy command or seed. Keep the proposed 0.1% density labeled as an inference and the seed as unknown. Connectivity at every size and seed is a user requirement for synthetic instances."
+  },
+  "search_results": [
+    {
+      "query": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming Goemans",
+      "results": [
+        {
+          "title": "Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming",
+          "year": 1995,
+          "doi": "https://doi.org/10.1145/227683.227684",
+          "urls": [
+            "https://dl.acm.org/doi/pdf/10.1145/227683.227684",
+            "https://doi.org/10.1145/227683.227684"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Semidefinite Optimization Approaches for Satisfiability and Maximum-Satisfiability Problems",
+          "year": 2005,
+          "doi": "https://doi.org/10.3233/sat190001",
+          "urls": [
+            "https://content.iospress.com:443/download/journal-on-satisfiability-boolean-modeling-and-computation/sat190001?id=journal-on-satisfiability-boolean-modeling-and-computation%2Fsat190001",
+            "https://doi.org/10.3233/sat190001"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Approximation algorithms for Max-3-Cut and other problems via complex semidefinite programming",
+          "year": 2003,
+          "doi": "https://doi.org/10.1016/j.jcss.2003.07.012",
+          "urls": [
+            "https://www.sciencedirect.com/science/article/pii/S0022000003001454/pdf",
+            "https://doi.org/10.1016/j.jcss.2003.07.012"
+          ],
+          "index": "openalex"
+        }
+      ]
+    },
+    {
+      "query": "Several SDP codes on sparse and other SDP problems Mittelmann G55mc",
+      "results": []
+    },
+    {
+      "query": "Gset G55 test instance generation Rinaldi rudy random graph density edge count",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming Goemans",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Improved+Approximation+Algorithms+for+Maximum+Cut+and+Satisfiability+Problems+Using+Semidefinite+Programming+Goe"
+    },
+    {
+      "query": "Improved Approximation Algorithms for Maximum Cut and Satisfiability Problems Using Semidefinite Programming Goemans",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Improved%20Approximation%20Algorithms%20for%20Maximum%20C"
+    },
+    {
+      "query": "Several SDP codes on sparse and other SDP problems Mittelmann G55mc",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Several%20SDP%20codes%20on%20sparse%20and%20other%20SDP%2"
+    },
+    {
+      "query": "Gset G55 test instance generation Rinaldi rudy random graph density edge count",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Gset+G55+test+instance+generation+Rinaldi+rudy+random+graph+density+edge+count&limit=5&fields=title%2Cyear%2Cext"
+    },
+    {
+      "query": "Gset G55 test instance generation Rinaldi rudy random graph density edge count",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Gset%20G55%20test%20instance%20generation%20Rinaldi%20rud"
+    },
+    {
+      "url": "https://archive.dimacs.rutgers.edu/Challenges/Seventh/Instances/lib.ps",
+      "error": "ValueError",
+      "reason": "Source is not a text or PDF document"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 8,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann"
+        ],
+        "candidate_urls": [
+          "https://plato.asu.edu/ftp/sparse_sdp.html",
+          "https://archive.dimacs.rutgers.edu/Challenges/Seventh/Instances/lib.ps"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Several+SDP-codes+on+sparse+and+other+SDP+problems+also+on+GPUs+Mittelmann&limit=5&fields=title%2Cyear%2Cexterna"
+        },
+        {
+          "query": "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Several%20SDP-codes%20on%20sparse%20and%20other%20SDP%20p"
+        },
+        {
+          "url": "https://archive.dimacs.rutgers.edu/Challenges/Seventh/Instances/lib.ps",
+          "error": "ValueError",
+          "reason": "Source is not a text or PDF document"
+        }
+      ],
+      "retrieved": [
+        "https://plato.asu.edu/ftp/sparse_sdp.html",
+        "https://www.arxiv.org/pdf/2407.15049",
+        "https://arxiv.org/pdf/2611.10812"
+      ]
+    }
+  ]
+}

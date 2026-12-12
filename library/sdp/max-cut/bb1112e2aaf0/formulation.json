@@ -1,0 +1,74 @@
+{
+  "generator_sha256": "bb1112e2aaf0842e8742d2b1ce9b933aa222101bd41308d8a69c104a0c3eff98",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T04:09:32+00:00",
+  "title": "Goemans\u2013Williamson semidefinite relaxation of maximum cut",
+  "summary": "Choose the entries $X_{i,j}$ of a positive semidefinite matrix with $X_{i,i}=1$ for every vertex $i\\in V$, so each entry is the inner product of two unit vectors. Maximizing $\\frac{1}{2}\\sum_{(i,j)\\in E}w_{i,j}(1-X_{i,j})$ gives an upper bound on the maximum cut weight.",
+  "formulation_summary": "A single positive semidefinite Gram matrix records the inner products of vectors for all vertex pairs in a connected graph with signed edge weights. One equality per vertex sets its diagonal entry to one, giving every vector unit length. The objective maximizes the sum over edges of half the edge weight times one minus the corresponding inner product.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "0.5 * sum_{(i,j) in E} w_ij - 0.5 * sum_{(i,j) in E} w_ij * X_ij"
+  },
+  "variables": [
+    {
+      "name": "X",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "A real symmetric positive semidefinite matrix of order n, with rows and columns indexed by V. Entry X_ij is the inner product of the vectors for vertices i and j, including pairs without an edge."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "diag",
+      "indices": [
+        "i"
+      ],
+      "expression": "X_ii = 1 for each i in V",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n to num_vertices, an integer from 16 to 5000 with default 625. Use V = {1, ..., n} as the vertex set and matrix index set. The seed controls all random draws. 2. 2. Visit all pairs (i,j) with i < j in lexicographic order. Independently include each pair with probability one half. Keep the sample if both the graph and its complement are connected. 3. 3. If either graph is disconnected, use two edge-disjoint spanning trees. The first contains every pair (i,i+1) for 1 <= i < n. The second contains (1,j) for 3 <= j <= n and the pair (2,4). Choose one tree with equal probability, include all its edges, exclude all edges of the other tree, and retain the sampled decisions for every other pair. Both the final graph and its complement are connected, and each pair still has marginal inclusion probability one half. 4. 4. Store the final edge set E in lexicographic order as edges and set num_edges to its size. In that order, draw each edge weight w_ij independently from the uniform distribution on [-50, 50] and store it in edge_weights. Each edge contributes w_ij / 2 to the objective constant and -w_ij / 2 to the coefficient of X_ij.",
+  "changes": [
+    "The amended data recipe matches the code. It supersedes the earlier description of sparse, unit-weight graphs scaled to preserve G55's mean degree. The generator draws signed weights and includes half of all vertex pairs in expectation, so the edge count varies even at 5000 vertices."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{1}{2}\\sum_{(i,j) \\in E} w_{i,j} - \\frac{1}{2}\\sum_{(i,j) \\in E} w_{i,j} X_{i,j}",
+    "variables": {
+      "X": {
+        "symbol": "X_{i,j}",
+        "domain": "X \\succeq 0",
+        "forall": "i \\in V,\\ j \\in V"
+      }
+    },
+    "constraints": {
+      "diag": {
+        "rows": [
+          "X_{i,i} = 1"
+        ],
+        "forall": "i \\in V",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "E",
+        "meaning": "Set of undirected edges, each listed once",
+        "field": "edges"
+      },
+      {
+        "symbol": "w_{i,j}",
+        "meaning": "Signed weight of the edge joining vertices i and j",
+        "field": "edge_weights"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Vertex set numbered from 1 through num_vertices",
+        "field": ""
+      }
+    ]
+  }
+}

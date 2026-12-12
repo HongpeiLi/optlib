@@ -1,0 +1,514 @@
+{
+  "generator_sha256": "bb1112e2aaf0842e8742d2b1ce9b933aa222101bd41308d8a69c104a0c3eff98",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T04:12:44+00:00",
+  "solver_name": "brisk",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 195625,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 195625,
+    "constraints": 625,
+    "median_seconds": 1.57,
+    "seconds": [
+      1.73,
+      1.57,
+      1.54
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 195625,
+          "constraints": 625,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.73,
+          "objective": 152941.04146460403,
+          "dual_bound": 152941.04146460403,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 195625,
+          "constraints": 625,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.57,
+          "objective": 143253.664042429,
+          "dual_bound": 143253.664042429,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 195625,
+          "constraints": 625,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.54,
+          "objective": 160486.58188664634,
+          "dual_bound": 160486.58188664634,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 195625,
+      "constraints": 625,
+      "seconds": [
+        1.73,
+        1.57,
+        1.54
+      ],
+      "median_seconds": 1.57,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 128
+      },
+      "rationale": "With 8,256 Gram variables, this tests whether conflicting signed edge weights on cycles can make the smallest proposed SDP slow.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8256,
+          "constraints": 128,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.08,
+          "objective": 12120.432283894515,
+          "dual_bound": 12120.432323894514,
+          "gap": null,
+          "nodes": 12
+        },
+        {
+          "seed": 2,
+          "variables": 8256,
+          "constraints": 128,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.08,
+          "objective": 12219.577806922427,
+          "dual_bound": 12219.577894922426,
+          "gap": null,
+          "nodes": 12
+        },
+        {
+          "seed": 3,
+          "variables": 8256,
+          "constraints": 128,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.1,
+          "objective": 12509.369182794439,
+          "dual_bound": 12509.36922979444,
+          "gap": null,
+          "nodes": 12
+        }
+      ],
+      "variables": 8256,
+      "constraints": 128,
+      "seconds": [
+        0.08,
+        0.08,
+        0.1
+      ],
+      "median_seconds": 0.08,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 320
+      },
+      "rationale": "At 320 vertices, each unit vector participates in about 160 signed edge terms on average, coupling its preferred alignments to many other vectors.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 51360,
+          "constraints": 320,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.3,
+          "objective": 53725.05369447906,
+          "dual_bound": 53725.05440947905,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 2,
+          "variables": 51360,
+          "constraints": 320,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.26,
+          "objective": 53045.482160641935,
+          "dual_bound": 53045.482956641936,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 3,
+          "variables": 51360,
+          "constraints": 320,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.27,
+          "objective": 56217.89649835025,
+          "dual_bound": 56217.89683535025,
+          "gap": null,
+          "nodes": 11
+        }
+      ],
+      "variables": 51360,
+      "constraints": 320,
+      "seconds": [
+        0.3,
+        0.26,
+        0.27
+      ],
+      "median_seconds": 0.27,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 512
+      },
+      "rationale": "A single positive semidefinite constraint couples all 131,328 Gram entries while the signed objective favors competing alignments across roughly half the vertex pairs.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 131328,
+          "constraints": 512,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 0.97,
+          "objective": 108322.89106717632,
+          "dual_bound": 108322.89106717632,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 131328,
+          "constraints": 512,
+          "build_seconds": 0.11,
+          "status": "optimal",
+          "seconds": 1.12,
+          "objective": 112277.78639369464,
+          "dual_bound": 112277.78639369464,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 131328,
+          "constraints": 512,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 1.15,
+          "objective": 100820.24320579154,
+          "dual_bound": 100820.24320579154,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 131328,
+      "constraints": 512,
+      "seconds": [
+        0.97,
+        1.12,
+        1.15
+      ],
+      "median_seconds": 1.12,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 624
+      },
+      "rationale": "This tests the largest unmeasured order under the cap, where each vector participates in about 312 signed edge terms on average.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 195000,
+          "constraints": 624,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 2.06,
+          "objective": 152161.56051274788,
+          "dual_bound": 152161.56051274788,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 195000,
+          "constraints": 624,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.34,
+          "objective": 143309.8110962656,
+          "dual_bound": 143309.8110962656,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 195000,
+          "constraints": 624,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.74,
+          "objective": 159445.24564609607,
+          "dual_bound": 159445.24564609607,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 195000,
+      "constraints": 624,
+      "seconds": [
+        2.06,
+        1.34,
+        1.74
+      ],
+      "median_seconds": 1.74,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 576
+      },
+      "rationale": "At 576 vertices, cycles can contain conflicting preferences for vector alignment, making this the smallest proposed test above the fast 512-vertex benchmark.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 166176,
+          "constraints": 576,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 1.67,
+          "objective": 131320.12219420116,
+          "dual_bound": 131320.12219420116,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 166176,
+          "constraints": 576,
+          "build_seconds": 0.15,
+          "status": "optimal",
+          "seconds": 1.62,
+          "objective": 125489.84534821022,
+          "dual_bound": 125489.84534821022,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 166176,
+          "constraints": 576,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 1.43,
+          "objective": 130418.58822038211,
+          "dual_bound": 130418.58822038211,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 166176,
+      "constraints": 576,
+      "seconds": [
+        1.67,
+        1.62,
+        1.43
+      ],
+      "median_seconds": 1.62,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 600
+      },
+      "rationale": "Each vector participates in about 300 signed edge terms on average, and its alignment with every neighbor must be consistent with the same Gram matrix.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 180300,
+          "constraints": 600,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 2.13,
+          "objective": 141879.20965787733,
+          "dual_bound": 141879.20965787733,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 180300,
+          "constraints": 600,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.82,
+          "objective": 134731.30432568784,
+          "dual_bound": 134731.30432568784,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 180300,
+          "constraints": 600,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.59,
+          "objective": 146278.44736097415,
+          "dual_bound": 146278.44736097415,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 180300,
+      "constraints": 600,
+      "seconds": [
+        2.13,
+        1.82,
+        1.59
+      ],
+      "median_seconds": 1.82,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 616
+      },
+      "rationale": "The positive semidefinite constraint couples 190,036 distinct Gram entries, including entries for nonedges that carry no objective coefficient.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 190036,
+          "constraints": 616,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 1.93,
+          "objective": 148430.22162951162,
+          "dual_bound": 148430.22162951162,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 190036,
+          "constraints": 616,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 1.48,
+          "objective": 140935.97744575856,
+          "dual_bound": 140935.97744575856,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 190036,
+          "constraints": 616,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.88,
+          "objective": 154121.21014306872,
+          "dual_bound": 154121.21014306872,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 190036,
+      "constraints": 616,
+      "seconds": [
+        1.93,
+        1.48,
+        1.88
+      ],
+      "median_seconds": 1.88,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 623
+      },
+      "rationale": "This is the largest unmeasured order under the cap, giving the fixed signed-weight construction its most room to produce conflicting alignment preferences.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 194376,
+          "constraints": 623,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 1.53,
+          "objective": 143775.82901490157,
+          "dual_bound": 143775.82901490157,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 2,
+          "variables": 194376,
+          "constraints": 623,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.72,
+          "objective": 152662.40277757405,
+          "dual_bound": 152662.40277757405,
+          "gap": null,
+          "nodes": 0
+        },
+        {
+          "seed": 3,
+          "variables": 194376,
+          "constraints": 623,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.96,
+          "objective": 145669.82007078617,
+          "dual_bound": 145669.82007078617,
+          "gap": null,
+          "nodes": 0
+        }
+      ],
+      "variables": 194376,
+      "constraints": 623,
+      "seconds": [
+        1.53,
+        1.72,
+        1.96
+      ],
+      "median_seconds": 1.72,
+      "solved": 3
+    }
+  ]
+}

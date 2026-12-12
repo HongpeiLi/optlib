@@ -34,7 +34,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [k-means-clustering-relaxation](k-means-clustering-relaxation/4e2372a44ffb/README.md) | Peng–Wei semidefinite relaxation of k-means clustering | Statistics, finance and machine learning | Synthetic | 4 | 3,570 | – | – |
 | [liquid-liquid-equilibria-experiment-design](liquid-liquid-equilibria-experiment-design/931b7a390a9a/README.md) | Optimal experimental design for ternary liquid-liquid equilibria | Statistics, finance and machine learning | withdrawn | 3 | 4,774 | – | – |
 | [lovasz-theta](lovasz-theta/06783f267173/README.md) | Lovász theta number of a graph | Graph problems | Synthetic | 2 | 30,876 | – | – |
-| [max-cut](max-cut/bce7349b8c80/README.md) | Goemans-Williamson semidefinite relaxation of maximum cut | Graph problems | withdrawn | 1 | 106,030 | – | – |
+| [max-cut](max-cut/bb1112e2aaf0/README.md) | Goemans–Williamson semidefinite relaxation of maximum cut | Graph problems | Synthetic | 1 | 195,625 | – | – |
 | [maximum-variance-unfolding](maximum-variance-unfolding/e628cfeb1151/README.md) | Maximum variance unfolding | Statistics, finance and machine learning | Synthetic | 2 | 27,028 | – | – |
 | [min-bisection](min-bisection/9d2640400e9a/README.md) | Semidefinite relaxation of minimum weight graph bisection | Graph problems | Synthetic | 1 | 73,920 | – | – |
 | [mri-b1-shimming-relaxation](mri-b1-shimming-relaxation/cafb9d61f6a9/README.md) | Transmit field shimming in magnetic resonance imaging | Engineering and physical sciences | Scenario | 2 | 466 | – | – |
