@@ -132086,7 +132086,7 @@
      "description": "The real symmetric positive semidefinite matrix X of order n. Entry X[i-1][j-1] is the dimensionless inner product of the unit vectors for vertex labels i and j."
     }
    ],
-   "checker": false,
+   "checker": true,
    "problem_class": "graphs",
    "miplib_instance": null,
    "level": {
