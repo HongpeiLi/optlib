@@ -1,0 +1,188 @@
+{
+  "ready": true,
+  "source": "https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf",
+  "citation": {
+    "title": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints",
+    "authors": [
+      "Gleb Belov",
+      "Tobias Czauderna",
+      "Amel Dzaferovic",
+      "Maria Garcia de la Banda",
+      "Michael Wybrow",
+      "Mark Wallace"
+    ],
+    "year": 2017
+  },
+  "relation": "cited",
+  "problem": "Choose minimum-cost rectilinear routes between prescribed equipment nozzles in a fixed three-dimensional plant layout, accounting for pipe diameter, clearance, bend support, and thermal-expansion stress under the Guided Cantilever Method.",
+  "data": {
+    "container_dimensions_mm": "Three integer dimensions of the routing cuboid in millimeters, ordered by x, y, z.",
+    "grid_step_mm": "Placement-grid spacing K in millimeters per coordinate unit, at least 1.",
+    "equipment": "Fixed equipment records indexed by equipment ID, each giving its type, minimum corner and dimensions in x, y, z order in millimeters. The record count gives the number of equipment pieces.",
+    "nozzles": "Attachment records indexed by nozzle ID, each giving its equipment ID, attachment-center coordinates in millimeters and outward direction encoded as 0, 1, 2, 3, 4, 5 for +x, +y, +z, −x, −y, −z. The record count gives the number of nozzles.",
+    "pipes": "Connections to route, indexed by pipe ID, each giving its start and end nozzle IDs in that order. The record count gives the number of pipes to route.",
+    "fixed_pipe_segments": "Existing pipe obstacles for a sequential routing instance, indexed by fixed segment, with owner, cuboid minimum corner and dimensions in x, y, z order in millimeters. These include previously routed segments and reserved nozzle segments of other pipes.",
+    "pipe_diameters_mm": "External diameter in millimeters by pipe, also the side length of its modeled square cross-section.",
+    "length_costs_per_m": "Length cost in dollars per meter by pipe.",
+    "bend_costs": "Construction cost in dollars per actual bend by pipe.",
+    "max_segments": "Maximum number of positive-length segments by pipe, including its nozzle segments.",
+    "clearances_mm": "Required separation from other pipes and equipment in millimeters by pipe.",
+    "segment_length_bounds_mm": "Lower and upper physical lengths in millimeters by pipe and segment role, distinguishing nozzle segments from interior segments.",
+    "thermal_expansion_in_per_ft": "Thermal expansion over the design temperature range in inches per foot of nozzle separation, indexed by pipe.",
+    "elastic_modulus_psi": "Modulus of elasticity in pounds per square inch by pipe.",
+    "allowable_stress_psi": "Allowable expansion stress range in pounds per square inch by pipe.",
+    "support_zones": "Cuboid support regions indexed by zone ID, each giving its minimum corner and dimensions in x, y, z order in millimeters. The record count gives the number of zones.",
+    "support_costs": "Support penalty in dollars per bend, indexed first by support zone and then by pipe. The model uses zero or one common paid rate for each pipe."
+  },
+  "solution": {
+    "pipe_node_positions": "Ordered integer grid-coordinate triples by pipe and node, from the start nozzle through the bends to the end nozzle. Consecutive distinct positions determine the segment directions, lengths and number of bends."
+  },
+  "requirements": [
+    {
+      "statement": "For each pipe, the first node must coincide with its prescribed start nozzle and the last node with its prescribed end nozzle. The route leaves the start nozzle along its outward direction and approaches the end nozzle from its outward side.",
+      "quote": "the first and last nodes are the nozzle attachment points ... the values for the first and last nodes (the nozzles) are given as input",
+      "source": ""
+    },
+    {
+      "statement": "Every route node must be on the placement grid inside the container. Measured from the minimum corner, each coordinate must be at least zero and at most the corresponding container dimension.",
+      "quote": "the pipe node positions ... subject to the container cuboid",
+      "source": ""
+    },
+    {
+      "statement": "Each positive-length segment must follow one coordinate axis. Consecutive positive-length segments must use different axes, giving a 90-degree bend at their shared node.",
+      "quote": "Orthogonal Direction Change Constraints.They ensure consecutive segments of a pipe do not form a line",
+      "source": ""
+    },
+    {
+      "statement": "Each pipe may use at most its max_segments value. In the paper's fixed-size node sequence, every unused segment has length zero and follows all positive-length segments.",
+      "quote": "maximal number of pipe segments allowed ... imposing a non-increasing order among the segment existence flags of every pipe",
+      "source": ""
+    },
+    {
+      "statement": "Each actual segment must have length at least its supplied lower bound and at most its supplied upper bound, measured between its two defining nodes.",
+      "quote": "lower/upper pipe segment length bounds, where segment length denotes the distance between the segment’s defining nodes",
+      "source": ""
+    },
+    {
+      "statement": "Allowing for the prescribed nozzle attachment, each segment's square-section cuboid must clear equipment and segments of other pipes, including fixed pipe obstacles. Each required cuboid separation must be at least the applicable clearance along at least one coordinate axis.",
+      "quote": "They ensure the pipes do not overlap with other pipes and any other equipment ... and take into account the required safety distances.",
+      "source": ""
+    },
+    {
+      "statement": "The base point of every actual bend must lie in at least one supplied support cuboid, including its boundary. The base point is the intersection of the base lines of the two adjacent segments.",
+      "quote": "Each bend’s base point (the intersection of the neighboring segments’ base lines) is required to be in a provided support zone",
+      "source": ""
+    },
+    {
+      "statement": "Every actual segment must have a Guided Cantilever Method stress ratio of at most 1. For each axis, thermal expansion equals the absolute nozzle separation on that axis in feet times the pipe's expansion in inches per foot. A perpendicular segment absorbs a fraction of that expansion equal to its cubed length divided by the sum of cubed lengths of all segments perpendicular to that axis. For each segment of length L in feet, the largest resulting lateral deflection in inches must be at most 48 × L² × allowable_stress_psi / (elastic_modulus_psi × external diameter in inches).",
+      "quote": "the maximal stress ratio rmax is well above the allowed 100%, which is why ﬂexibility constraints are needed",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Sum the length charge over all positive-length segments and the bend charge over all actual bends. Add one support charge per bend, applying zero when its base point is in a zero-cost zone and the pipe's paid support rate otherwise.",
+    "quote": "The objective function (and associated decision variable obj) is the sum of the cost penalties associated to the length, bends and supports of each pipe.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "equipment piece",
+      "field": "equipment",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Equipment positions are fixed before routing. Equipment cuboids lie in the plant container and their interiors do not overlap.",
+          "quote": "non-overlapping among equipment has already been achieved in phase one",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "nozzle",
+      "field": "nozzles",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "The attachment center lies where the pipe axis meets the equipment surface. The nozzle has one of the six signed coordinate-axis directions.",
+          "quote": "the intersection of the equipment surface and the pipe axis), and its direction, modeled as a value from the set",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "pipe connection",
+      "field": "pipes",
+      "made_of": "nozzles",
+      "conditions": [
+        {
+          "statement": "Each pipe has two specified nozzle attachments, one for the first route node and one for the last.",
+          "quote": "the first and last nodes are the nozzle attachment points (and thus, they are known as they were set in phase one)",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "support zone",
+      "field": "support_zones",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "A support zone is a cuboid specified by its minimum corner and three extents.",
+          "quote": "its location as the smallest corner ... and a length, width, and height vector",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The paper reports surrogate commercial costs and material values and describes variants of one industrial layout. It gives no sampling distribution for new layouts or nozzle placements and establishes no solver-tested default size or post-cut root gap for synthetic instances.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "equipment",
+        "pipes"
+      ],
+      "rule": "The reduced benchmark variants remove equipment and its associated pipe connections from the original layout. The published sequence keeps one heat exchanger, then removes the pump groups, then retains the two main components together with the source, sink and pipe rack.",
+      "quote": "The next three rows show the results for decreasing numbers of equipment\n(and thus, of associated pipes) as follows: we ﬁrst removed from the originalM\nall but 1 heat exchanger, leaving 13 elements; then removed all pump groups,\nleaving 9; and ﬁnally removed all but the 2 main components of the plant unit\nplus the source, sink, and pipe rack.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "fixed_pipe_segments"
+      ],
+      "rule": "In the sequential benchmarks, reserve the nozzle segments of other pipes and add each completed pipe's segments to the obstacles for subsequent pipes.",
+      "quote": "already placed equipment or pipe segments ... the start and end nozzle segments of each pipe are also considered as obstacles for all other pipes",
+      "source": ""
+    },
+    {
+      "fields": [
+        "length_costs_per_m",
+        "bend_costs",
+        "support_costs"
+      ],
+      "rule": "The benchmark uses $25–$400 per meter according to diameter and routing requirements. A bend costs twice the pipe's one-meter charge. Bend support costs ten times that charge except in the ground-level zone or preferred rack levels, where support is free.",
+      "quote": "$25–$400 per meter ... twice the per-meter cost ... 10× the per-meter length cost ... which have no cost",
+      "source": ""
+    },
+    {
+      "fields": [
+        "segment_length_bounds_mm"
+      ],
+      "rule": "The nozzle-segment upper bound is 6 m, and every segment's lower bound is twice the pipe diameter.",
+      "quote": "safety distance to equipment and other pipes ... We also input\nlower/upper pipe segment length bounds ... 75 mm between pipes ... 6 m. The lower bound ... 2× the diameter",
+      "source": ""
+    },
+    {
+      "fields": [
+        "thermal_expansion_in_per_ft",
+        "elastic_modulus_psi",
+        "allowable_stress_psi"
+      ],
+      "rule": "The benchmarks assign every pipe a thermal expansion of 0.078 in/ft for the temperature range from 70 to 480 °F, an elastic modulus of 29,000,000 psi and an allowable stress of 21,625 psi.",
+      "quote": "thermal expansion unit ep, elasticity modulus Ep (which is associated to p’s\nmaterial), and maximum stress allowed (stress capacity) SA p . ... – e =0 .078 in/ft, corresponding to the temperature range from 70 to 480 ◦F – E =2 9 · 106 psi – SA = 21625 psi.",
+      "source": ""
+    }
+  ],
+  "deterministic": false
+}

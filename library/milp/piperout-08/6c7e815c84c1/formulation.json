@@ -1,0 +1,682 @@
+{
+  "generator_sha256": "6c7e815c84c18c384dd900433cd986d4a5341e96bc30a0b060b9b15d1fcdd2f6",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T22:06:09+00:00",
+  "title": "Pipe routing with flexibility constraints",
+  "summary": "Choose segment directions $y_{i,d}$ and lengths $u_{i,d}$ to connect two equipment nozzles on a three-dimensional grid at minimum total cost for pipe length, right-angle bends and supports. The route must follow the prescribed nozzle directions and maintain clearance $g$ from equipment and fixed pipes. Each bend needs a support in a selected zone $v_{i,z}$, and the pipe must flex enough to keep thermal expansion stress within its limit.",
+  "formulation_summary": "A route uses up to ten straight, axis-aligned segments. Each active segment selects a direction and a positive grid length, and consecutive segments turn at right angles. The selected lengths give exact sums of cubed lengths perpendicular to each axis, which bound thermal expansion stress. The objective charges for length, bends and supports, subject to segment length limits, obstacle clearance and support-zone membership at every bend.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "(r * K / 1000) * sum_{i=1..N,d in S} u[i,d] + b * sum_{i=1..N-1} f[i+1] + sum_{i=1..N-1,z in Z} c[z] * zone[i,z], in dollars. The single pipe index p=0 is suppressed throughout the expressions."
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "p",
+        "j",
+        "a"
+      ],
+      "type": "integer",
+      "description": "Coordinate of node j along axis a, in grid steps from 0 through G[a]. Nodes 0 and N are fixed to start[a]/K and end[a]/K, respectively."
+    },
+    {
+      "name": "dir",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "type": "binary",
+      "description": "Equals one if segment slot i travels in signed direction d."
+    },
+    {
+      "name": "h",
+      "indices": [
+        "p",
+        "i",
+        "d",
+        "k"
+      ],
+      "type": "binary",
+      "description": "Equals one if slot i travels exactly k grid steps in direction d. The length index runs from 1 through U[i,a(d)]."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "type": "continuous",
+      "description": "Distance traveled in direction d in slot i, in grid steps, bounded between 0 and U[i,a(d)]."
+    },
+    {
+      "name": "cube",
+      "indices": [
+        "p",
+        "a"
+      ],
+      "type": "continuous",
+      "description": "Sum of cubed segment lengths perpendicular to axis a, in cubic feet, bounded between 0 and N * (t * max_{i,b} U[i,b])^3."
+    },
+    {
+      "name": "sep",
+      "indices": [
+        "p",
+        "i",
+        "o",
+        "d"
+      ],
+      "type": "binary",
+      "description": "Selects side d of obstacle o to certify clearance for slot i. Sides 0 through 2 place the segment below the obstacle on the corresponding axis, and sides 3 through 5 place it above."
+    },
+    {
+      "name": "zone",
+      "indices": [
+        "p",
+        "i",
+        "z"
+      ],
+      "type": "binary",
+      "description": "Equals one if zone z supplies the support for the bend after slot i, for i < N."
+    },
+    {
+      "name": "outside",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "d"
+      ],
+      "type": "binary",
+      "description": "Selects a side on which the base point of a paid bend lies strictly outside free zone z. Defined for i < N and z in F, with the same side ordering as sep."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "choice",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "expression": "sum_{k=1..U[i,a(d)]} h[i,d,k] = dir[i,d].",
+      "optional": false
+    },
+    {
+      "name": "travel",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "expression": "u[i,d] = sum_{k=1..U[i,a(d)]} k * h[i,d,k].",
+      "optional": false
+    },
+    {
+      "name": "activation",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "f[i] <= f[i-1], where f[i] = sum_{d in S} dir[i,d] for i=1..N. Use constants f[0]=1 and f[N+1]=0.",
+      "optional": false
+    },
+    {
+      "name": "balance",
+      "indices": [
+        "p",
+        "i",
+        "a"
+      ],
+      "expression": "x[i,a] - x[i-1,a] = u[i,a] - u[i,a+3].",
+      "optional": false
+    },
+    {
+      "name": "attachment_start",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "dir[i,d_start] = 1 for i=1.",
+      "optional": false
+    },
+    {
+      "name": "attachment_end",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "dir[i,(d_end+3) mod 6] >= last[i], where last[i] = f[i] - f[i+1].",
+      "optional": false
+    },
+    {
+      "name": "length_lower",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "K * sum_{d in S} u[i,d] >= l_noz * n[i] + l_int * (f[i] - n[i]), where n[1]=f[1] and n[i]=last[i] for i>1.",
+      "optional": false
+    },
+    {
+      "name": "length_upper",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "K * sum_{d in S} u[i,d] <= v_noz * n[i] + v_int * (f[i] - n[i]).",
+      "optional": false
+    },
+    {
+      "name": "turn",
+      "indices": [
+        "p",
+        "i",
+        "a"
+      ],
+      "expression": "A[i,a] + A[i+1,a] <= 1 for i<N, where A[i,a] = dir[i,a] + dir[i,a+3].",
+      "optional": false
+    },
+    {
+      "name": "flexibility",
+      "indices": [
+        "p",
+        "a"
+      ],
+      "expression": "cube[a] = sum_{i=1..N,d in S with a(d)!=a,k=1..U[i,a(d)]} (t*k)^3 * h[i,d,k].",
+      "optional": false
+    },
+    {
+      "name": "stress",
+      "indices": [
+        "p",
+        "i",
+        "a"
+      ],
+      "expression": "cube[a] >= gamma[a] * sum_{d in S with a(d)!=a} u[i,d].",
+      "optional": false
+    },
+    {
+      "name": "clearance",
+      "indices": [
+        "p",
+        "i",
+        "o"
+      ],
+      "expression": "sum_{d in S} sep[i,o,d] = 0 if i=1 and o owns the start nozzle, = f[i]-last[i] if o owns the end nozzle, and = f[i] otherwise.",
+      "optional": false
+    },
+    {
+      "name": "separation",
+      "indices": [
+        "p",
+        "i",
+        "o",
+        "d"
+      ],
+      "expression": "For d=a, H[i,a] + g - lo[o,a] <= M_sep[o,d] * (1-sep[i,o,d]). For d=a+3, hi[o,a] + g - L[i,a] <= M_sep[o,d] * (1-sep[i,o,d]). The segment faces are L[i,a] = K*(x[i-1,a]-u[i,a+3]) - D*(1-A[i,a])/2 and H[i,a] = K*(x[i-1,a]+u[i,a]) + D*(1-A[i,a])/2.",
+      "optional": false
+    },
+    {
+      "name": "support",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "sum_{z in Z} zone[i,z] = f[i+1] for i<N.",
+      "optional": false
+    },
+    {
+      "name": "contain_lower",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "a"
+      ],
+      "expression": "B[i,a] >= lo[z,a] - M_low[z,a]*(1-zone[i,z]) for i<N, where B[i,a] = K*x[i,a] - D/2 is the bend base coordinate.",
+      "optional": false
+    },
+    {
+      "name": "contain_upper",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "a"
+      ],
+      "expression": "B[i,a] <= hi[z,a] + M_high[z,a]*(1-zone[i,z]) for i<N.",
+      "optional": false
+    },
+    {
+      "name": "free",
+      "indices": [
+        "p",
+        "i",
+        "z"
+      ],
+      "expression": "sum_{d in S} outside[i,z,d] = sum_{w in P} zone[i,w] for i<N and z in F.",
+      "optional": false
+    },
+    {
+      "name": "exclude",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "d"
+      ],
+      "expression": "For i<N and z in F, 2*(B[i,a]-lo[z,a])+1 <= M_out[z,d]*(1-outside[i,z,d]) when d=a, and 2*(hi[z,a]-B[i,a])+1 <= M_out[z,d]*(1-outside[i,z,d]) when d=a+3.",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. The size parameter equipment_count is an integer from 5 to 136, default 17. Equipment IDs 0 through 4 are two principal vessels, a source, a sink and a rack. The first three directed connections are 2 to 0, 0 to 1 and 1 to 3. For each additional equipment ID e, take the next entry in a repeating twelve-item sequence of one heat exchanger, three process auxiliaries, four pump groups and four heat exchangers. Add respectively 2, 2, 2, 1, 2, 2, 2, 1, 3, 2, 3, 2 connections per item, each directed from vessel (e-5) mod 2 to e. Number connections in creation order from zero. Their count m is 3, 10, 17 and 27 at equipment counts 5, 9, 13 and 17. Individual connections and the geometry below are synthetic. 2. 2. Use millimeters and a grid step K=200. All random choices use the instance seed and are uniform over the stated discrete values. Draw one aisle width q from {11600,12000,12400}. The west and east equipment faces are at Xw=3000 and Xe=3000+q. Vessel 0 and the sink occupy the west bank, and vessel 1 and the source occupy the east bank. Each added item occupies the bank opposite its vessel. Order the lanes by taking the connections incident to vessel 0 in reverse creation order, then the vessel-to-vessel connection, then those incident to vessel 1 in creation order, counting the vessel-to-vessel connection only once. The lane at zero-based position j has y=1400+1000*j. Set W=2800+1000*(m-1) and container dimensions C=(Xe+3000,W,17000). 3. 3. For each connection c in creation order, independently draw a start height K times an integer from 8 through 12, an end rise K times an integer from 4 through 6, and a diameter from {100,200,300}. Its nozzles have IDs 2*c and 2*c+1, lie on their owners' aisle faces at the connection's lane coordinate, and have heights equal to the start height and start height plus rise. The outward direction is positive x on the west bank and negative x on the east bank. The length tariff is respectively 25, 150 or 400 dollars per meter in increasing diameter order. 4. 4. Each non-rack equipment box extends 2000 behind its aisle face, from 400 below its lowest lane coordinate to 400 above its highest along y, and from 0 to 4000 in height. The rack occupies [Xw,Xe] by [1000,W-1000] by [15000,16000]. 5. 5. Rank connections by decreasing estimated cost, equal to tariff times (q+rise)/1000, breaking ties by increasing start nozzle ID. Draw a zero-based stage s uniformly from 0 through m-1. Only the connection at s is optimized, with pipe index p=0. Denote its nozzle coordinates by start and end, its outward nozzle directions by d_start and d_end, its diameter by D and its tariff by r. 6. 6. Each of the s earlier pipes contributes five fixed segments in its own lane. From its start nozzle it advances 4000 into the aisle, rises vertically to its start height plus K times a uniformly drawn integer from 50 through 55, crosses to a point 4000 from the end face, descends to end height and enters the end nozzle. Each later pipe contributes only its two horizontal 4000-long nozzle segments. A fixed segment has flat axial ends and extends half its own diameter on each side of its centerline along both transverse axes. Its owner ID is its start nozzle ID. The obstacle set O contains all equipment followed by the foreign fixed segments, giving equipment_count + 5*s + 2*(m-1-s) obstacles. 7. 7. The four closed support boxes form Z={0,1,2,3}. Paid zones P={0,1} are each 2000 wide along x, centered at Xw+4000 and Xe-4000 respectively, and span [1000,W-1000] along y and [0,15000] in height. Free zones F={2,3} are the ground layer [0,C[0]] by [0,W] by [0,1000] and the rack level [Xw,Xe] by [1000,W-1000] by [12000,12400]. Set the bend charge b=2*r and the zone charges c=(10*r,10*r,0,0) dollars per bend. 8. 8. Use N=10 segment slots i=1..N and nodes j=0..N. Axes a=0,1,2 denote x,y,z. Directions S={0,1,2,3,4,5} denote positive x,y,z followed by negative x,y,z, with a(d)=d mod 3. Set clearance g=75. Nozzle and interior length lower bounds are l_noz=l_int=2*D, with upper bounds v_noz=6000 and v_int=16000. Set G[a]=floor(C[a]/K). The largest indexed length U[i,a] is floor(min(C[a],v_noz)/K) for slots 1 and N, and floor(min(C[a],max(v_noz,v_int))/K) for all other slots. 9. 9. Set the grid length in feet to t=K/304.8, thermal expansion to e=0.078 inches per foot, elastic modulus to E=29000000 psi and allowable stress to T=21625 psi. The stress multiplier is gamma[a] = (abs(end[a]-start[a])/304.8) * e * E * (D/25.4) * t / (48*T). 10. 10. For each obstacle or support box, lo and hi are its lower and upper coordinates. Define floor_face=-D/2, hull_top[a]=K*G[a]+D/2 and base_top[a]=K*G[a]-D/2. The obstacle coefficients are M_sep[o,a]=max(0,hull_top[a]+g-lo[o,a]) and M_sep[o,a+3]=max(0,hi[o,a]+g-floor_face). The support containment coefficients are M_low[z,a]=max(0,lo[z,a]-floor_face) and M_high[z,a]=max(0,base_top[a]-hi[z,a]). For each free zone, M_out[z,a]=max(0,2*(base_top[a]-lo[z,a])+1) and M_out[z,a+3]=max(0,2*(hi[z,a]-floor_face)+1).",
+  "changes": [
+    "The generator draws expansion-leg heights only through the selected stage. Later pipes receive their two nozzle segments directly."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{r\\cdot K}{1000}\\sum_{i\\in I}\\sum_{d\\in S}u_{i,d}+b\\sum_{\\substack{i\\in I\\\\i<N}}f_{i+1}+\\sum_{\\substack{i\\in I\\\\i<N}}\\sum_{z\\in Z}c_{z}\\cdot v_{i,z}",
+    "variables": {
+      "x": {
+        "symbol": "x_{j,a}",
+        "domain": "x_{j,a}\\in\\mathbb{Z},\\quad 0\\le x_{j,a}\\le G_{a},\\quad x_{0,a}=\\frac{\\xi^{\\mathrm{start}}_{a}}{K},\\quad x_{N,a}=\\frac{\\xi^{\\mathrm{end}}_{a}}{K}",
+        "forall": "j\\in J,\\ a\\in A"
+      },
+      "dir": {
+        "symbol": "y_{i,d}",
+        "domain": "y_{i,d}\\in\\{0,1\\}",
+        "forall": "i\\in I,\\ d\\in S"
+      },
+      "h": {
+        "symbol": "h_{i,d,k}",
+        "domain": "h_{i,d,k}\\in\\{0,1\\}",
+        "forall": "i\\in I,\\ d\\in S,\\ k\\in\\{1,\\ldots,U_{i,\\alpha_{d}}\\}"
+      },
+      "u": {
+        "symbol": "u_{i,d}",
+        "domain": "0\\le u_{i,d}\\le U_{i,\\alpha_{d}}",
+        "forall": "i\\in I,\\ d\\in S"
+      },
+      "cube": {
+        "symbol": "q_{a}",
+        "domain": "0\\le q_{a}\\le N\\cdot\\left(t\\cdot\\max_{i\\in I,\\,\\beta\\in A}U_{i,\\beta}\\right)^{3}",
+        "forall": "a\\in A"
+      },
+      "sep": {
+        "symbol": "s_{i,o,d}",
+        "domain": "s_{i,o,d}\\in\\{0,1\\}",
+        "forall": "i\\in I,\\ o\\in O,\\ d\\in S"
+      },
+      "zone": {
+        "symbol": "v_{i,z}",
+        "domain": "v_{i,z}\\in\\{0,1\\}",
+        "forall": "i\\in I\\text{ with }i<N,\\ z\\in Z"
+      },
+      "outside": {
+        "symbol": "w_{i,z,d}",
+        "domain": "w_{i,z,d}\\in\\{0,1\\}",
+        "forall": "i\\in I\\text{ with }i<N,\\ z\\in F,\\ d\\in S"
+      }
+    },
+    "constraints": {
+      "choice": {
+        "rows": [
+          "\\sum_{k=1}^{U_{i,\\alpha_{d}}}h_{i,d,k}=y_{i,d}"
+        ],
+        "forall": "i\\in I,\\ d\\in S",
+        "condition": ""
+      },
+      "travel": {
+        "rows": [
+          "u_{i,d}=\\sum_{k=1}^{U_{i,\\alpha_{d}}}k\\cdot h_{i,d,k}"
+        ],
+        "forall": "i\\in I,\\ d\\in S",
+        "condition": ""
+      },
+      "activation": {
+        "rows": [
+          "f_{i}\\le f_{i-1}"
+        ],
+        "forall": "i\\in I",
+        "condition": "where $f_{i}=\\sum_{d\\in S}y_{i,d}$ for $i\\in I$, with $f_{0}=1$ and $f_{N+1}=0$."
+      },
+      "balance": {
+        "rows": [
+          "x_{i,a}-x_{i-1,a}=u_{i,a}-u_{i,a+3}"
+        ],
+        "forall": "i\\in I,\\ a\\in A",
+        "condition": ""
+      },
+      "attachment_start": {
+        "rows": [
+          "y_{i,\\delta^{\\mathrm{start}}}=1"
+        ],
+        "forall": "i\\in I\\text{ with }i=1",
+        "condition": ""
+      },
+      "attachment_end": {
+        "rows": [
+          "y_{i,(\\delta^{\\mathrm{end}}+3)\\bmod 6}\\ge m_{i}"
+        ],
+        "forall": "i\\in I",
+        "condition": "where $m_{i}=f_{i}-f_{i+1}$."
+      },
+      "length_lower": {
+        "rows": [
+          "K\\cdot\\sum_{d\\in S}u_{i,d}\\ge\\ell^{\\mathrm{noz}}\\cdot n_{i}+\\ell^{\\mathrm{int}}\\cdot(f_{i}-n_{i})"
+        ],
+        "forall": "i\\in I",
+        "condition": "where $n_{1}=f_{1}$ and $n_{i}=m_{i}$ for $i>1$."
+      },
+      "length_upper": {
+        "rows": [
+          "K\\cdot\\sum_{d\\in S}u_{i,d}\\le\\nu^{\\mathrm{noz}}\\cdot n_{i}+\\nu^{\\mathrm{int}}\\cdot(f_{i}-n_{i})"
+        ],
+        "forall": "i\\in I",
+        "condition": ""
+      },
+      "turn": {
+        "rows": [
+          "\\rho_{i,a}+\\rho_{i+1,a}\\le 1"
+        ],
+        "forall": "i\\in I\\text{ with }i<N,\\ a\\in A",
+        "condition": "where $\\rho_{i,a}=y_{i,a}+y_{i,a+3}$ for every slot and axis."
+      },
+      "flexibility": {
+        "rows": [
+          "q_{a}=\\sum_{i\\in I}\\sum_{\\substack{d\\in S\\\\\\alpha_{d}\\ne a}}\\sum_{k=1}^{U_{i,\\alpha_{d}}}(t\\cdot k)^{3}\\cdot h_{i,d,k}"
+        ],
+        "forall": "a\\in A",
+        "condition": ""
+      },
+      "stress": {
+        "rows": [
+          "q_{a}\\ge\\gamma_{a}\\cdot\\sum_{\\substack{d\\in S\\\\\\alpha_{d}\\ne a}}u_{i,d}"
+        ],
+        "forall": "i\\in I,\\ a\\in A",
+        "condition": ""
+      },
+      "clearance": {
+        "rows": [
+          "\\sum_{d\\in S}s_{i,o,d}=\\begin{cases}0 & i=1\\text{ and }o=\\omega^{\\mathrm{start}}\\\\ f_{i}-m_{i} & o=\\omega^{\\mathrm{end}}\\\\ f_{i} & \\text{otherwise}\\end{cases}"
+        ],
+        "forall": "i\\in I,\\ o\\in O",
+        "condition": ""
+      },
+      "separation": {
+        "rows": [
+          "H_{i,a}+g-\\lambda^{\\mathrm{obs}}_{o,a}\\le M^{\\mathrm{sep}}_{o,a}\\cdot(1-s_{i,o,a})",
+          "\\mu^{\\mathrm{obs}}_{o,a}+g-L_{i,a}\\le M^{\\mathrm{sep}}_{o,a+3}\\cdot(1-s_{i,o,a+3})"
+        ],
+        "forall": "i\\in I,\\ o\\in O,\\ a\\in A",
+        "condition": "where $H_{i,a}=K\\cdot(x_{i-1,a}+u_{i,a})+\\frac{D}{2}\\cdot(1-\\rho_{i,a})$ and $L_{i,a}=K\\cdot(x_{i-1,a}-u_{i,a+3})-\\frac{D}{2}\\cdot(1-\\rho_{i,a})$."
+      },
+      "support": {
+        "rows": [
+          "\\sum_{z\\in Z}v_{i,z}=f_{i+1}"
+        ],
+        "forall": "i\\in I\\text{ with }i<N",
+        "condition": ""
+      },
+      "contain_lower": {
+        "rows": [
+          "B_{i,a}\\ge\\lambda^{\\mathrm{zone}}_{z,a}-M^{\\mathrm{low}}_{z,a}\\cdot(1-v_{i,z})"
+        ],
+        "forall": "i\\in I\\text{ with }i<N,\\ z\\in Z,\\ a\\in A",
+        "condition": "where $B_{i,a}=K\\cdot x_{i,a}-\\frac{D}{2}$."
+      },
+      "contain_upper": {
+        "rows": [
+          "B_{i,a}\\le\\mu^{\\mathrm{zone}}_{z,a}+M^{\\mathrm{high}}_{z,a}\\cdot(1-v_{i,z})"
+        ],
+        "forall": "i\\in I\\text{ with }i<N,\\ z\\in Z,\\ a\\in A",
+        "condition": ""
+      },
+      "free": {
+        "rows": [
+          "\\sum_{d\\in S}w_{i,z,d}=\\sum_{j\\in P}v_{i,j}"
+        ],
+        "forall": "i\\in I\\text{ with }i<N,\\ z\\in F",
+        "condition": ""
+      },
+      "exclude": {
+        "rows": [
+          "2\\cdot(B_{i,a}-\\lambda^{\\mathrm{zone}}_{z,a})+1\\le M^{\\mathrm{out}}_{z,a}\\cdot(1-w_{i,z,a})",
+          "2\\cdot(\\mu^{\\mathrm{zone}}_{z,a}-B_{i,a})+1\\le M^{\\mathrm{out}}_{z,a+3}\\cdot(1-w_{i,z,a+3})"
+        ],
+        "forall": "i\\in I\\text{ with }i<N,\\ z\\in F,\\ a\\in A",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "r",
+        "meaning": "Length charge per meter for the selected pipe",
+        "field": "length_costs_per_m"
+      },
+      {
+        "symbol": "K",
+        "meaning": "Grid step in millimeters",
+        "field": "grid_step_mm"
+      },
+      {
+        "symbol": "I",
+        "meaning": "Segment slots numbered from one through the maximum segment count",
+        "field": ""
+      },
+      {
+        "symbol": "S",
+        "meaning": "Six direction indices in axis order, positive directions first and negative directions second",
+        "field": ""
+      },
+      {
+        "symbol": "b",
+        "meaning": "Charge per bend for the selected pipe",
+        "field": "bend_costs"
+      },
+      {
+        "symbol": "N",
+        "meaning": "Maximum segment count",
+        "field": "max_segments"
+      },
+      {
+        "symbol": "f_{i}",
+        "meaning": "Slot activity derived from the direction selections, with fixed boundary values",
+        "field": ""
+      },
+      {
+        "symbol": "Z",
+        "meaning": "Support zones",
+        "field": "support_zones"
+      },
+      {
+        "symbol": "c_{z}",
+        "meaning": "Support charge per bend in the zone",
+        "field": "support_costs"
+      },
+      {
+        "symbol": "G_{a}",
+        "meaning": "Container dimension along the axis divided by the grid step and rounded down",
+        "field": ""
+      },
+      {
+        "symbol": "\\xi^{\\mathrm{start}}_{a}",
+        "meaning": "Start nozzle coordinate in millimeters",
+        "field": "nozzles"
+      },
+      {
+        "symbol": "\\xi^{\\mathrm{end}}_{a}",
+        "meaning": "End nozzle coordinate in millimeters",
+        "field": "nozzles"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Route nodes numbered from zero through the maximum segment count",
+        "field": ""
+      },
+      {
+        "symbol": "A",
+        "meaning": "Coordinate axes numbered zero, one and two in container dimension order",
+        "field": ""
+      },
+      {
+        "symbol": "U_{i,a}",
+        "meaning": "Maximum indexed grid length from the container dimension, slot position, segment length limits and grid step",
+        "field": ""
+      },
+      {
+        "symbol": "\\alpha_{d}",
+        "meaning": "Axis index given by the direction index modulo three",
+        "field": ""
+      },
+      {
+        "symbol": "t",
+        "meaning": "Grid step converted from millimeters to feet",
+        "field": ""
+      },
+      {
+        "symbol": "O",
+        "meaning": "Obstacles formed from equipment boxes and foreign fixed pipe segments",
+        "field": ""
+      },
+      {
+        "symbol": "F",
+        "meaning": "Support zones with zero support charge",
+        "field": ""
+      },
+      {
+        "symbol": "\\delta^{\\mathrm{start}}",
+        "meaning": "Outward direction index of the start nozzle",
+        "field": "nozzles"
+      },
+      {
+        "symbol": "\\delta^{\\mathrm{end}}",
+        "meaning": "Outward direction index of the end nozzle",
+        "field": "nozzles"
+      },
+      {
+        "symbol": "m_{i}",
+        "meaning": "Last active slot indicator derived from consecutive slot activities",
+        "field": ""
+      },
+      {
+        "symbol": "\\ell^{\\mathrm{noz}}",
+        "meaning": "Minimum nozzle segment length in millimeters",
+        "field": "segment_length_bounds_mm"
+      },
+      {
+        "symbol": "n_{i}",
+        "meaning": "Nozzle segment indicator derived from first and last slot activity",
+        "field": ""
+      },
+      {
+        "symbol": "\\ell^{\\mathrm{int}}",
+        "meaning": "Minimum interior segment length in millimeters",
+        "field": "segment_length_bounds_mm"
+      },
+      {
+        "symbol": "\\nu^{\\mathrm{noz}}",
+        "meaning": "Maximum nozzle segment length in millimeters",
+        "field": "segment_length_bounds_mm"
+      },
+      {
+        "symbol": "\\nu^{\\mathrm{int}}",
+        "meaning": "Maximum interior segment length in millimeters",
+        "field": "segment_length_bounds_mm"
+      },
+      {
+        "symbol": "\\rho_{i,a}",
+        "meaning": "Axis selection derived from the two signed direction selections",
+        "field": ""
+      },
+      {
+        "symbol": "\\gamma_{a}",
+        "meaning": "Stress multiplier from axial nozzle displacement, thermal expansion, elastic modulus, pipe diameter, grid step and allowable stress",
+        "field": ""
+      },
+      {
+        "symbol": "\\omega^{\\mathrm{start}}",
+        "meaning": "Equipment obstacle owning the start nozzle",
+        "field": "nozzles"
+      },
+      {
+        "symbol": "\\omega^{\\mathrm{end}}",
+        "meaning": "Equipment obstacle owning the end nozzle",
+        "field": "nozzles"
+      },
+      {
+        "symbol": "H_{i,a}",
+        "meaning": "Upper segment face from the starting node, positive travel, axis selection and pipe diameter",
+        "field": ""
+      },
+      {
+        "symbol": "g",
+        "meaning": "Required obstacle clearance in millimeters",
+        "field": "clearances_mm"
+      },
+      {
+        "symbol": "\\lambda^{\\mathrm{obs}}_{o,a}",
+        "meaning": "Lower obstacle coordinate from equipment or fixed segment geometry",
+        "field": ""
+      },
+      {
+        "symbol": "M^{\\mathrm{sep}}_{o,d}",
+        "meaning": "Separation coefficient from obstacle faces, pipe envelope bounds and clearance",
+        "field": ""
+      },
+      {
+        "symbol": "\\mu^{\\mathrm{obs}}_{o,a}",
+        "meaning": "Upper obstacle coordinate from equipment or fixed segment geometry",
+        "field": ""
+      },
+      {
+        "symbol": "L_{i,a}",
+        "meaning": "Lower segment face from the starting node, negative travel, axis selection and pipe diameter",
+        "field": ""
+      },
+      {
+        "symbol": "D",
+        "meaning": "Selected pipe diameter in millimeters",
+        "field": "pipe_diameters_mm"
+      },
+      {
+        "symbol": "B_{i,a}",
+        "meaning": "Bend base coordinate from the node coordinate, grid step and pipe radius",
+        "field": ""
+      },
+      {
+        "symbol": "\\lambda^{\\mathrm{zone}}_{z,a}",
+        "meaning": "Lower support zone coordinate in millimeters",
+        "field": "support_zones"
+      },
+      {
+        "symbol": "M^{\\mathrm{low}}_{z,a}",
+        "meaning": "Lower containment coefficient from the zone lower face and minimum bend base coordinate",
+        "field": ""
+      },
+      {
+        "symbol": "\\mu^{\\mathrm{zone}}_{z,a}",
+        "meaning": "Upper support zone coordinate in millimeters",
+        "field": "support_zones"
+      },
+      {
+        "symbol": "M^{\\mathrm{high}}_{z,a}",
+        "meaning": "Upper containment coefficient from the zone upper face and maximum bend base coordinate",
+        "field": ""
+      },
+      {
+        "symbol": "P",
+        "meaning": "Support zones with positive support charge",
+        "field": ""
+      },
+      {
+        "symbol": "M^{\\mathrm{out}}_{z,d}",
+        "meaning": "Exclusion coefficient from the free zone face and bend base coordinate bounds",
+        "field": ""
+      }
+    ]
+  }
+}

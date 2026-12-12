@@ -1,7 +1,7 @@
 {
   "title": "Pipe routing with flexibility constraints",
   "description": "Generate new instances of the optimization problem behind MIPLIB instance piperout-08 (Pipe routing with flexibility constraints). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the validation solver finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the validation solver finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
   "source_urls": [
     "https://par.nsf.gov/servlets/purl/10179946",
     "https://arxiv.org/pdf/1905.08412"

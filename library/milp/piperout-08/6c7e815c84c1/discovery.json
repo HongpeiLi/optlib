@@ -1,0 +1,169 @@
+{
+  "research_plan": {
+    "queries": [
+      "pipe routing path selection bend placement flexibility constraints",
+      "piperout-08 pipe routing flexibility computational experiments test instance generation"
+    ],
+    "candidate_urls": [
+      "https://par.nsf.gov/servlets/purl/10179946",
+      "https://arxiv.org/pdf/1905.08412"
+    ],
+    "rationale": "Start with the two user-supplied documents and the publication cited by the MIPLIB page. Use the first query to locate the formulation that defines the routing decisions, flexibility requirements, objective, and input data. Use the second to find how the authors constructed their test cases and follow any citation they give for those rules. Use piperout-08 only as a reference for size and structure. Record any additional synthetic generation choices as assumptions, and treat feasibility, incumbent timing, and a gap after root cuts as user requirements to validate."
+  },
+  "search_results": [
+    {
+      "query": "pipe routing path selection bend placement flexibility constraints",
+      "results": []
+    },
+    {
+      "query": "piperout-08 pipe routing flexibility computational experiments test instance generation",
+      "results": []
+    },
+    {
+      "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+      "reference": "Belov2017",
+      "results": [
+        {
+          "title": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints",
+          "year": 2017,
+          "doi": "https://doi.org/10.1007/978-3-319-66158-2_21",
+          "urls": [
+            "https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61"
+          ],
+          "index": "semantic_scholar"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "key": "Belov2017",
+      "title": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints",
+      "author": "Belov, Gleb and Garcia de la BAnda, Maria and Czauderna, Tobias and Wybrow, Michael and Wallace, Mark",
+      "year": "2017",
+      "candidates": [
+        "https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61"
+      ]
+    }
+  ],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "pipe routing path selection bend placement flexibility constraints",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=pipe+routing+path+selection+bend+placement+flexibility+constraints&per_page=5&select=display_name%2Cdoi%2Cpublication"
+    },
+    {
+      "query": "pipe routing path selection bend placement flexibility constraints",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=pipe+routing+path+selection+bend+placement+flexibility+constraints&limit=5&fields=title%2Cyear%2CexternalIds%2Co"
+    },
+    {
+      "query": "pipe routing path selection bend placement flexibility constraints",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/pipe%20routing%20path%20selection%20bend%20placement%20fl"
+    },
+    {
+      "query": "piperout-08 pipe routing flexibility computational experiments test instance generation",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=piperout-08+pipe+routing+flexibility+computational+experiments+test+instance+generation&per_page=5&select=display_nam"
+    },
+    {
+      "query": "piperout-08 pipe routing flexibility computational experiments test instance generation",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/piperout-08%20pipe%20routing%20flexibility%20computationa"
+    },
+    {
+      "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22An+Optimization+Model+for+3D+Pipe+Routing+with+Flexibility+Constraints%22&per_page=5&select=display_name%2Cdoi%2Cp"
+    },
+    {
+      "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20Optimization%20Model%20for%203D%20Pipe%20Routing%20w"
+    },
+    {
+      "url": "https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 4,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov"
+        ],
+        "candidate_urls": [
+          "https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf",
+          "https://research.monash.edu/files/257708132/93759696_oa.pdf",
+          "https://doi.org/10.1007/978-3-319-66158-2_21"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [
+        {
+          "doi": "10.1007/978-3-319-66158-2_21",
+          "urls": [
+            "https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61"
+          ]
+        }
+      ],
+      "failures": [
+        {
+          "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+          "index": "openalex",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=An+Optimization+Model+for+3D+Pipe+Routing+with+Flexibility+Constraints+Belov&per_page=5&select=display_name%2Cdoi%2Cp"
+        },
+        {
+          "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=An+Optimization+Model+for+3D+Pipe+Routing+with+Flexibility+Constraints+Belov&limit=5&fields=title%2Cyear%2Cexter"
+        },
+        {
+          "query": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints Belov",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20Optimization%20Model%20for%203D%20Pipe%20Routing%20w"
+        },
+        {
+          "url": "https://research.monash.edu/files/257708132/93759696_oa.pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://research.monash.edu/files/257708132/93759696_oa.pdf"
+        },
+        {
+          "url": "https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61"
+        },
+        {
+          "url": "https://doi.org/10.1007/978-3-319-66158-2_21",
+          "error": "ValueError",
+          "reason": "Too many source redirects"
+        }
+      ],
+      "retrieved": [
+        "https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
+      ]
+    }
+  ]
+}

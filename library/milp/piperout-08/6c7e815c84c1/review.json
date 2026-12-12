@@ -1,0 +1,110 @@
+{
+  "semantic_checks": [
+    "The model routes one active pipe in a sequential stage. L0124 supplies its nozzle pair, and L0138–L0140 include every equipment cuboid and every foreign fixed segment as obstacles.",
+    "Node coordinates are integer grid positions. Direction, length-choice, separation and zone indicators are binary. Travel and cubic sums are continuous with finite bounds and are fixed by the selected grid lengths.",
+    "The model minimizes dollar cost. Length uses millimeters converted to meters, and each actual bend incurs one bend charge and the applicable support charge.",
+    "The solution field contains the ordered route nodes. Decoding stops at the first repeated node, which can occur only in terminal padding. Encoding restores that padding and derives the indicators from geometry (L0270–L0277, L0280–L0340)."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Fix both nozzle positions and keep every node on the grid inside the container.",
+      "executable_code": "L0163: `extent = [v // step for v in data['container_dimensions_mm']]`. L0166–L0173 use `for j in range(n + 1):`, `endpoint = start if j == 0 else end if j == n else None`, `low, high = 0, extent[a]`, `low = high = endpoint['center_mm'][a] / step`, and `coords.append(var('x', [j, a], 'I', low, high))`.",
+      "reason": "The bounds explicitly fix nodes 0 and n on all three axes. Generated nozzle centers are grid-aligned and inside the container. Every intermediate coordinate has the corresponding integer container bound."
+    },
+    {
+      "requirement": "Leave the start nozzle outward, approach the end from its outward side, and place all unused slots at the end.",
+      "executable_code": "L0190–L0195 include `active.append(q(ds))`, `row('activation', [i], active[i] <= (1 if i == 1 else active[i - 1]))`, `active.append(0)`, and `row('attachment_start', [1], direction[1][start['direction']] == 1)`. L0218–L0219 use `last = active[i] - active[i + 1]` and `row('attachment_end', [i], ds[(end['direction'] + 3) % 6] >= last)`.",
+      "reason": "Slot 1 is active. Activity is a nonincreasing binary-valued sum, and the successor of slot n is explicitly zero. Exactly the final active slot must take the direction opposite the end nozzle's outward direction, including when all n slots are used."
+    },
+    {
+      "requirement": "Link positive rectilinear travel to node displacement, require right-angle turns, and apply the correct segment-length bounds.",
+      "executable_code": "L0184–L0186 select a length from `range(1, limits[a] + 1)` and equate travel to its weighted indicator sum. L0193 enforces `x[i][a] - x[i - 1][a] == us[a] - us[a + 3]`. L0220–L0224 use `nozzle = active[i] if i == 1 else last` and `interior = active[i] - nozzle`. L0230 imposes `axial + direction[i + 1][a] + direction[i + 1][a + 3] <= 1`.",
+      "reason": "An active slot moves a positive whole number of steps on exactly one axis. Adjacent active slots cannot share an axis. Both nozzle segments receive nozzle bounds. Inactive travel is zero, so coordinate balance forces every padded node to equal the fixed end nozzle."
+    },
+    {
+      "requirement": "Enforce the Guided Cantilever Method stress limit for each actual segment.",
+      "executable_code": "L0187 accumulates `(feet * k) ** 3 * h`. L0201 selects `term for b in axes if b != a for term in moments[b]`, and L0202 equates their sum to `cube`. L0204–L0205 compute the expansion and stress coefficient. L0231–L0232 enforce `cubes[a] >= stress_factors[a] * lateral` for every slot and axis.",
+      "reason": "The cube is the exact sum of cubed perpendicular lengths in feet. For a perpendicular segment of length L, multiplying the deflection limit by that sum and cancelling L² gives the implemented inequality. The coefficient converts nozzle separation to feet and diameter to inches. Generated nozzles differ in both x and z, so each axis with nonzero expansion has positive perpendicular travel."
+    },
+    {
+      "requirement": "Maintain square-section clearance from every obstacle except at the prescribed attachments.",
+      "executable_code": "L0233–L0235 use `pad = half * (1 - axial)` and signed travel to form both hull faces. L0238–L0243 set the required separation count to activity, exempt the first slot at the start equipment, and use `required = active[i] - last` at the end equipment. L0245 enforces `residual <= max(0, sep_bounds[o][d]) * (1 - flags[d])`.",
+      "reason": "Each required segment–obstacle pair must certify clearance on one of six sides. L0044–L0047 include the clearance in both side tests. The relaxed bounds in L0210–L0213 cover both endpoints anywhere within their grid bounds plus transverse half-diameter, so an unselected side cannot exclude a valid route."
+    },
+    {
+      "requirement": "Support every actual bend, give free zones precedence including on their boundaries, and charge only actual travel and bends.",
+      "executable_code": "L0246–L0249 skip slot n and impose `q(selected) == active[i + 1]`. L0252 uses `base = [step * x[i][a] - half for a in axes]`. L0259–L0265 enforce inclusive containment and one strict outside-side certificate per free zone when paid support is selected. L0225, L0253 and L0257 accumulate the three charges. L0266 calls `m.setObjective(q(charges), 'minimize')`.",
+      "reason": "A support choice exists exactly when another positive segment follows. The doubled-coordinate residual with offset 1 prevents a paid selection on a free-zone boundary. L0210–L0214 and L0259–L0260 bound the relaxed tests over the full bend-base range. Neither nozzle nor terminal padding incurs a bend charge."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification documents flat axial ends, centered square transverse sections and the negative-face convention for bend base points.",
+    "The plant coordinates, individual nozzle assignments, intermediate tariff, support strips and planted routing history are synthetic. The model optimizes the selected stage with that history fixed."
+  ],
+  "notes": "Restricting slot n to nozzle-length choices at L0146 preserves every admissible route. If slot n is active it is necessarily the final nozzle segment, and if inactive its travel is zero.",
+  "source_alignment": "The supplied Belov et al. 2017 excerpts support the nozzle directions, square sections, terminal padding, orthogonal turns, cuboid clearance, bend supports and sequential obstacles. The detailed GCM formula follows the supplied problem definition and specification. The MIPLIB entry provides reference statistics. The later arXiv paper explicitly abstracts away stress and support in its core problem.",
+  "harness_checked_notes": [
+    "This was a static semantic audit. No solver or harness run was performed. Witness acceptance, incumbent timing and a surviving gap after root cuts remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Route the active pipe between its prescribed nozzles on a three-dimensional grid at minimum total length, bend and support cost, subject to nozzle directions, orthogonal turns, segment count and length limits, cuboid clearances, bend support and Guided Cantilever Method stress limits.",
+    "checks": [
+      {
+        "requirement": "Generate the benchmark reductions by removing equipment and its associated connections.",
+        "executable_code": "L0056–L0066 start with two principal vessels, a source, a sink, a rack and three connections. Each appended equipment piece adds only connections incident to that piece. Reading the 17-piece layout in reverse, the first four removals eliminate four heat exchangers and ten connections, leaving one exchanger. The next four eliminate the pump groups and seven connections. The final four leave the five core pieces. The resulting equipment/connection counts are 17/27, 13/17, 9/10 and 5/3.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Generate fixed, nonoverlapping equipment and grid-aligned nozzle attachments on its surfaces.",
+        "executable_code": "L0053–L0055 and L0067–L0097 place opposing equipment faces at grid-aligned x coordinates. On each bank, the lane ordering gives distinct equipment pieces disjoint y intervals. Adjacent lane centers are 1000 mm apart and each interval extends 400 mm past its outermost centers. The rack occupies z = 15000–16000 mm, above the other pieces, which end at 4000 mm. Each nozzle lies on its owner's corridor-facing surface, within its y and z extents, and points outward in +x or −x. The layout dimensions and nozzle locations are synthetic.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Represent a sequential routing stage with all completed segments and all other pipes' reserved nozzle segments.",
+        "executable_code": "L0098–L0119 choose one active connection. For every earlier connection, zip(route, route[1:]) emits all five segments of its synthetic completed route. For every later connection, the two emitted segments extend 4000 mm from its nozzle faces. The active connection skips obstacle insertion. L0034–L0037 give each emitted segment its owner's square cross-section. L0123–L0124 and L0138–L0140 pass the active nozzle pair, all equipment and every foreign fixed segment to the model.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Generate the prescribed prices, segment bounds and thermal parameters.",
+        "executable_code": "L0080–L0083 map diameters of 100, 200 and 300 mm to rates of 25, 150 and 400 dollars per meter. L0120–L0128 assign twice the rate per bend, ten times the rate in each paid support cuboid and zero in the ground and preferred rack zones. Both segment roles have minimum length twice the diameter. The nozzle maximum is 6000 mm and the synthetic interior maximum is 16000 mm. The expansion, modulus and allowable stress are 0.078 in/ft, 29000000 psi and 21625 psi.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Place nodes on the bounded grid and select one signed axis and positive length for each used segment, followed by zero-length padding.",
+        "executable_code": "L0163–L0174 create integer node coordinates from zero through the container dimension divided by the grid step, with the two endpoint triples fixed to their nozzle centers. Those centers are multiples of the 200 mm step. At L0177–L0195, a zero direction flag forces every length selector for that direction to zero. A one forces exactly one selector k to one, sets travel to k and contributes (k × step / 304.8)³ to that axis's length moment. The first segment must select the start direction. The nonincreasing sums of direction flags permit at most one direction per segment and force all segments after the first unused one to be unused. Coordinate differences equal positive travel minus negative travel on each axis. L0270–L0277 therefore discard only repeated terminal nodes.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Enforce the final approach, right-angle bends and physical length bounds for the actual role of every segment.",
+        "executable_code": "L0194 and L0218–L0230 compute last as current activity minus next activity. For activity pairs (1,0), (1,1) and (0,0), last is respectively 1, 0 and 0. Only the final active segment must take the direction opposite the end nozzle's outward direction. The first and last active segments receive nozzle bounds, intervening active segments receive interior bounds, and unused slots have zero distance. Each adjacent pair may use a given axis at most once across both signs. L0143–L0147 cap the length table by the container span and the applicable maximum: slot 1 and an active slot n are necessarily nozzle segments, and all other slots can represent either role.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Check the square-section hull against every required obstacle with the supplied clearance.",
+        "executable_code": "L0227–L0245 compute each axial interval from signed travel and expand both transverse intervals by half the diameter. For every segment slot and every obstacle, the six residuals at L0044–L0047 test the two possible separations on each axis with the 75 mm gap included. A required pair selects exactly one side. A selected side forces its residual to be nonpositive, and an unselected side imposes no restriction because L0210–L0214 bound the entire hull from −half through the grid extent plus half. An inactive segment selects no side. The first segment is exempt at its own start equipment and the last at its own end equipment. The prescribed directions carry both segments outward from the respective faces.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Place every actual bend's base point in a closed support cuboid and apply the free rate whenever a free cuboid contains it.",
+        "executable_code": "L0246–L0265 select exactly one zone when the next segment is active and none otherwise. At an orthogonal turn, the adjacent base lines intersect at the node coordinate minus half the diameter on each axis, as used at L0252. Selecting a zone enforces both inclusive bounds on all three axes. Deselecting it relaxes both bounds to the full base-point range from L0210–L0214. A paid selection requires one strict outside-side certificate for every free zone. A free selection or absent bend requires none. Consequently a point in overlapping paid and free zones must select a free zone, a point in paid zones only incurs one charge, and a bend outside every zone is infeasible. The strict test 2 × coordinate difference + 1 ≤ 0 is exact for the generated integer-millimeter base points and zone faces.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Enforce the Guided Cantilever Method limit on every segment for every perpendicular expansion axis.",
+        "executable_code": "L0184–L0187 and L0197–L0205 set cubes[a] to the sum of cubed lengths in feet of every selected segment perpendicular to axis a. Its upper bound is the slot count times the cube of the largest representable length. L0231–L0232 use zero lateral travel for an unused or parallel segment. For a perpendicular segment of length L feet, the row is cubes[a] ≥ delta[a] × E × D_inches × L / (48 × allowable_stress), where delta[a] uses absolute nozzle separation in feet. For positive L this is exactly the specified deflection inequality after multiplying by the perpendicular cube sum and cancelling L². Testing each axis enforces the limit on the largest lateral deflection.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Minimize the specified route cost and retain meaningful route choices.",
+        "executable_code": "L0222–L0225 charge the per-meter rate on each segment's millimeter travel divided by 1000. L0248–L0257 add one construction charge and the selected zone's charge per actual bend. L0266 minimizes their sum. For a concrete cost comparison on the generated layouts, take the five-segment route of L0103–L0109 and set its peak first to 13000 mm and then to 13200 mm. Both peaks keep the bends in the paid support slabs, below the rack, clear of foreign lanes and within the length and stress limits. Raising the peak adds 200 mm to each vertical leg, increasing the objective by 0.4 times the pipe's per-meter rate with the same four bends.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

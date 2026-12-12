@@ -11279,50 +11279,30 @@
       "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
     },
     {
-      "id": "piperout-08/f4367fbe9412",
+      "id": "piperout-08/6c7e815c84c1",
       "family_id": "piperout-08",
-      "version": "f4367fbe9412",
+      "version": "6c7e815c84c1",
       "collection": "milp",
       "title": "Pipe routing with flexibility constraints",
       "miplib_instance": "piperout-08",
       "description": "Generate new instances of the optimization problem behind MIPLIB instance piperout-08 (Pipe routing with flexibility constraints). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-      "formulation_summary": "A binary routing variable x[k,v,w] indicates that pipe k traverses directed edge (v,w). Flow conservation at each vertex for each pipe ensures a path from start to goal. Vertex capacity constraints limit at most one pipe per vertex. Objective minimizes total path length.",
-      "problem_class": "engineering",
+      "formulation_summary": "Model one sequential routing call. Earlier routes and other pipes' nozzle segments are fixed obstacles. Optimize the current pipe over all grid routes with at most N segments. Index pipes by p, slots by i=1,\u2026,N, nodes by j=0,\u2026,N, axes by a, and signed directions by d. Suppress p below. K is the grid step in mm, D the diameter in mm, and t=K/304.8 feet. All shorthand below denotes linear expressions or input constants.",
+      "problem_class": "other_without_skill",
       "tags": [],
-      "created_utc": "2026-11-22T00:53:32.156484+00:00",
+      "created_utc": "2026-12-12T21:58:22.155191+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "f4367fbe94123a8bbf9193a24ba5ecf974726bdd28c7bffcbb597fc4494eff86",
-      "model": null,
+      "generator_sha256": "6c7e815c84c18c384dd900433cd986d4a5341e96bc30a0b060b9b15d1fcdd2f6",
+      "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
         {
-          "name": "grid_size",
+          "name": "equipment_count",
           "type": "integer",
           "role": "size",
-          "description": "Length of one side of the cubic grid in cells; grid has grid_size^3 vertices.",
-          "default": 7,
-          "minimum": 4,
-          "maximum": 200,
-          "adjustable": true
-        },
-        {
-          "name": "num_pipes",
-          "type": "integer",
-          "role": "size",
-          "description": "Number of pipes to route.",
-          "default": 7,
-          "minimum": 1,
-          "maximum": 200,
-          "adjustable": true
-        },
-        {
-          "name": "obstacle_density",
-          "type": "number",
-          "role": "difficulty",
-          "description": "Fraction of grid cells randomly marked as blocked obstacles.",
-          "default": 0.1,
-          "minimum": 0.0,
-          "maximum": 0.4,
+          "description": "Equipment in the underlying plant, including its rack. Additional process equipment brings its own nozzle connections and sequential obstacles.",
+          "default": 5,
+          "minimum": 5,
+          "maximum": 136,
           "adjustable": true
         }
       ],
@@ -11332,68 +11312,151 @@
           20261202
         ],
         "profile": {
-          "grid_size": 7,
-          "num_pipes": 7,
-          "obstacle_density": 0.1
+          "equipment_count": 17
         },
-        "usefulness": "flagged",
+        "usefulness": "passed",
         "tiers": {
-          "trivial": 2
+          "hard": 2
         },
         "diversity": "ok",
         "fidelity": {
-          "structure_score": 0.76,
+          "structure_score": 0.6873,
           "label": "similar"
         },
-        "crosscheck": "agree",
+        "crosscheck": "inconclusive",
         "dimensions": [
           {
-            "variables": 12159,
-            "constraints": 22464,
-            "nonzeros": 62139,
-            "integer_variables": 12159
+            "variables": 9720,
+            "constraints": 6692,
+            "nonzeros": 55160,
+            "integer_variables": 9657
           }
         ]
       },
       "difficulty_curve": null,
+      "definition": {
+        "url": "https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf",
+        "relation": "cited",
+        "title": "An Optimization Model for 3D Pipe Routing with Flexibility Constraints",
+        "authors": [
+          "Gleb Belov",
+          "Tobias Czauderna",
+          "Amel Dzaferovic",
+          "Maria Garcia de la Banda",
+          "Michael Wybrow",
+          "Mark Wallace"
+        ],
+        "year": 2017
+      },
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
-      "revises": "piperout-08/c7ff5c0e914b",
       "data_rules": [
         {
-          "field": "grid_size",
-          "rule": "N = int(profile['grid_size']); a positive integer copied directly from the parameter grid_size.",
-          "basis": "parameter",
-          "evidence": "grid_size is a parameter; used as N inside generate_data (N = int(profile[\"grid_size\"]))."
+          "field": "grid_step_mm",
+          "rule": "Use a 200 mm grid step on all three axes. The same step sets nozzle elevations, route peak elevations and the coordinate units of the feasibility witness.",
+          "basis": "source",
+          "evidence": "The paper specifies the benchmark grid spacing. \"discretization parameter K = 20 cm\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
         },
         {
-          "field": "blocked",
-          "rule": "blocked_count = int(obs_density * total), where total = N^3 and obs_density = profile['obstacle_density']; blocked_count is clamped to [0, total]; blocked = set(rng.sample(range(total), blocked_count)) using the seeded RNG. Later, connectivity repair may unblock some cells: open_mask starts with True for all cells; after sampling blocked cells open_mask is set False. Then a BFS from the largest open component traverses the full grid (including blocked cells) and, for each newly discovered open component, unblocks all blocked cells on the BFS path back to the component, updating open_mask to True. Finally, blocked = set(i for i in range(total) if not open_mask[i]). If requested_K exceeds the number of currently open vertices, additional random blocked cells are unblocked (shuffled blocked_list, setting open_mask=True) until enough open vertices exist, and blocked is recomputed. The returned field is sorted(list(blocked)).",
+          "field": "equipment[].type (composition)",
+          "rule": "Start with two principal vessels, a source, a sink and a pipe rack. The first four additional pieces comprise one heat exchanger and three other pieces. The next four are pump groups, and the following four are heat exchangers. This composition matches the equipment counts at the published reduction stages.",
+          "basis": "fitted",
+          "evidence": "The paper reports 13 pieces after retaining one heat exchanger and 9 after removing the pump groups, a difference of four pump groups. The nine comprise the five core pieces, the retained exchanger and three other pieces. Four exchangers account for the reduction to 13. \"all but 1 heat exchanger, leaving 13 elements; then removed all pump groups,\nleaving 9; and \ufb01nally removed all but the 2 main components of the plant unit\nplus the source, sink, and pipe rack.\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
+        },
+        {
+          "field": "equipment[].type (assignment by ID)",
+          "rule": "Read equipment_count as an integer and assign IDs from zero in insertion order. IDs 0 and 1 are principal vessels, ID 2 is the source, ID 3 is the sink and ID 4 is the pipe rack. For each ID e from 5 up to but excluding equipment_count, set t = (e \u2212 5) mod 12. Assign heat exchanger at t = 0, process auxiliary at t = 1 through 3, pump group at t = 4 through 7 and heat exchanger at t = 8 through 11. Stopping at equipment_count also omits the connections of each omitted piece.",
           "basis": "assumed",
-          "evidence": "The distribution of obstacle cells is random with density parameter; no source specifies the exact sampling or connectivity repair. The obstacle_density parameter defines the proportion of blocked cells but the sampling/repair procedure is assumed to make instances solvable."
+          "evidence": "The reduction counts constrain the composition. The generator supplies the individual IDs, the process auxiliary label, the order within each group and the repetition of the twelve entries."
+        },
+        {
+          "field": "container_dimensions_mm",
+          "rule": "Before placing equipment, draw the bank separation G uniformly from {11600, 12000, 12400} mm. Set the west attachment plane to x = 3000 and the east plane to x = 3000 + G. Form the ordered equipment connections (2, 0), (0, 1), (1, 3). For each additional equipment ID e in increasing order, set t = (e \u2212 5) mod 12 and v = (e \u2212 5) mod 2. Append the connection (v, e) as many times as the zero-based entry t of [2, 2, 2, 1, 2, 2, 2, 1, 3, 2, 3, 2] specifies. Each copy gets its own connection ID and lane. If C is the resulting connection count, set the width W = 2800 + 1000(C \u2212 1). Return [east plane + 3000, W, 17000], measured from the origin.",
+          "basis": "assumed",
+          "evidence": "The bank separations, equal draw probabilities, connection multiplicities, lane spacing and container margins define a synthetic layout. The paper supports reducing the pipe set with the equipment set."
+        },
+        {
+          "field": "nozzles, pipe_diameters_mm",
+          "rule": "Number connections c from zero in insertion order. To assign lanes, take connections incident to vessel 0 other than connection 1 in reverse insertion order, then connection 1, then connections incident to vessel 1 other than connection 1 in insertion order. Lane position j starts at zero and has y = 1400 + 1000j mm. Vessel 0 and the sink occupy the west bank. Vessel 1 and the source occupy the east bank. Each additional piece occupies the west bank if its vessel v is 1 and the east bank otherwise. The rack has no nozzle. Visit connections in their original insertion order. For each, first draw an integer uniformly from 8 through 12 and multiply by grid_step_mm to obtain the start height H. Next draw an integer uniformly from 4 through 6 and multiply by grid_step_mm to obtain the rise R. Then draw the diameter D uniformly from {100, 200, 300} mm. For endpoint k = 0, 1, append nozzle 2c + k with the corresponding equipment ID and center [bank plane x, lane y, H + kR]. Its direction is 0 (+x) on the west bank and 3 (\u2212x) on the east bank. Return all nozzles. Retain every connection's diameter to construct fixed obstacles and return only the active connection's D in pipe_diameters_mm.",
+          "basis": "assumed",
+          "evidence": "The paper describes nozzle owners, attachment centers, directions and pipe diameters. The opposing banks, lane order, elevation draws and discrete diameter distribution specify the synthetic plant."
+        },
+        {
+          "field": "equipment[].min_mm, equipment[].dimensions_mm",
+          "rule": "For each piece other than the rack, take the smallest and largest y coordinates of its incident nozzles. Set b = smallest y \u2212 400 and h = largest y + 400. Set the minimum corner to [west plane \u2212 2000, b, 0] on the west bank or [3000 + G, b, 0] on the east bank. Set the dimensions to [2000, h \u2212 b, 4000]. For rack ID 4 use minimum corner [west plane, 1000, 15000] and dimensions [G, W \u2212 2000, 1000].",
+          "basis": "assumed",
+          "evidence": "equipment_count determines the equipment set, incident lanes and width W. The east-bank x coordinates and rack length reuse the bank separation G drawn for container_dimensions_mm. The box margins, heights and offsets are synthetic constants. Equipment placement makes no further draw."
+        },
+        {
+          "field": "length_costs_per_m",
+          "rule": "Immediately after drawing each connection's diameter D, set its tariff r to $25/m for D = 100 mm, $150/m for D = 200 mm and $400/m for D = 300 mm. Use that connection's r in its routing-order estimate. After selecting the active connection, return its tariff as [r].",
+          "basis": "assumed",
+          "evidence": "The paper gives the $25\u2013$400 per-meter range. The three diameter-to-price assignments, including the $150/m intermediate tariff, define the synthetic price schedule."
+        },
+        {
+          "field": "bend_costs, support_costs[0], support_costs[1]",
+          "rule": "For the active pipe with tariff r, return [2r] as the cost per actual bend. Return [10r] for each of support zones 0 and 1, the two ordinary bend-support zones.",
+          "basis": "source",
+          "evidence": "The paper prices a bend at \"twice the per-meter cost\" and ordinary bend support at \"10\u00d7 the per-meter length cost\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
+        },
+        {
+          "field": "support_costs[2], support_costs[3]",
+          "rule": "Return [0] for zone 2, the ground-level zone, and [0] for zone 3, the preferred rack level. These are the third and fourth rows of support_costs.",
+          "basis": "source",
+          "evidence": "The paper describes the ground-level zone and preferred rack levels as zones \"which have no cost\" and identifies the rack charge in its support-zone definition: \"the one given to the rack\u2019s platform support levels.\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
         },
         {
           "field": "pipes",
-          "rule": "actual_K = min(requested_K, len(open_vertices)), then adjusted upward to at least 1 if zero. If actual_K > len(open_vertices)//2, then pipes are zero-length: selected = rng.sample(open_vertices, actual_K) (or all open_vertices if not enough distinct), and each pipe is [v, v]; occupied adds each selected v; path_edges_list gets empty lists. Otherwise, for each of actual_K iterations: avail = open vertices not in occupied; if len(avail) < 2 then a zero-length pipe [s,s] is added using a random available vertex (or break if none). Otherwise, perim_avail = avail vertices on the boundary (x==0 or x==N-1 or y==0 or y==N-1 or z==0 or z==N-1); candidates = perim_avail if len(perim_avail)>=2 else avail. Up to 5 attempts: sample two distinct vertices s,g from candidates using rng.sample(candidates,2), call _shortest_path(s,g,open_mask,occupied,N); if path is not None set chosen_pair=(s,g) and break. If path found: append [s,g] to pipes, add all vertices of path to occupied, store path in path_edges_list. If no path found after attempts: choose a single vertex from candidates (or avail) and add zero-length pipe [s,s], occupied.add(s), empty path. Finally actual_K = len(pipes).",
+          "rule": "For every connection c, calculate the estimated cost r(G + R)/1000 from its tariff, bank separation and nozzle rise. Sort connections by decreasing estimate, breaking ties by increasing start nozzle ID 2c. Draw one stage uniformly from the zero-based positions in this order. If c is the connection at that position, return [[2c, 2c + 1]]. This choice also selects the diameter, tariff, segment bounds and planted route for the active pipe, and determines which other connections count as completed.",
           "basis": "assumed",
-          "evidence": "Start and goal vertices are chosen randomly from open vertices with a preference for boundary vertices and feasibility check via shortest path; no source specifies the pairing distribution. The zero-length fallback is a repair to maintain feasibility."
+          "evidence": "The routing paper describes sequential routing in non-increasing estimated cost order. The estimate based on Manhattan nozzle separation, the nozzle-ID tie break and uniform sampling of a single stage are synthetic choices."
         },
         {
-          "field": "edges",
-          "rule": "For every open vertex v (open_mask[v] True), for each neighbor w via _neighbor_indices(v,N) with w>v and open_mask[w], add undirected edge [v,w]. Finally sort the list of edges lexicographically by [e[0], e[1]].",
-          "basis": "parameter",
-          "evidence": "Derived from grid_size and the open_mask (which depends on blocked/obstacle_density and connectivity repair). Edges are between adjacent open cells in the 6-neighbor grid, with unit cost per edge."
+          "field": "fixed_pipe_segments (obstacle selection)",
+          "rule": "Visit connections in routing order. Keep every segment of each completed connection as an obstacle for the active pipe. Reserve the start and end nozzle segments of every later connection. Omit the active connection from the fixed obstacles.",
+          "basis": "source",
+          "evidence": "The paper counts obstacles as \"already placed equipment or pipe segments\" and explains the nozzle reservations: \"the start and end\nnozzle segments of each pipe are also considered as obstacles for all other pipes.\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
         },
         {
-          "field": "K",
-          "rule": "K = len(pipes) after all pipe generation and fallbacks; integer equal to the number of pipe start/goal pairs actually produced.",
-          "basis": "parameter",
-          "evidence": "Computed from pipes; pipes generation uses num_pipes parameter and open vertex availability."
-        },
-        {
-          "field": "feasibility_witness (solution field for verification)",
-          "rule": "For k=0..K-1: if path_edges_list[k] is non-empty, set witness x_{k}_{u}_{v}=1 for each directed edge (u,v) in path, y_{k}_{u}=1 and y_{k}_{v}=1 for each endpoint; if path is empty (zero-length pipe), set y_{k}_{start}=1 where start==goal. All other x and y variables are set to 0. This witness encodes the vertex-disjoint paths found during generation, used for initial solution guidance (not a formal part of the instance but returned).",
+          "field": "fixed_pipe_segments (geometry and owner)",
+          "rule": "For each connection in routing order, let S and E be its nozzle centers. Set a = 4000 mm if E is east of S, and a = \u22124000 mm otherwise. Add a to the x coordinate of S to form L and subtract a from the x coordinate of E to form T. Keep the respective y and z coordinates. For each connection up to and including the active stage, draw an integer uniformly from 50 through 55 and set P = S_z + grid_step_mm times that integer. Form the route S, L, [L_x, L_y, P], [T_x, T_y, P], T, E. Append its five consecutive segments in order for a completed connection. Save the active route for feasibility_witness and skip its obstacle records. For each later connection, skip the peak draw and append only S to L and T to E. For each appended segment with endpoints A and B and its own pipe diameter D, use padding p = D/2 on each axis where the coordinates agree and zero on the travel axis. On each axis store minimum min(A, B) \u2212 p and dimension |B \u2212 A| + 2p. Set owner to the connection's start nozzle ID.",
           "basis": "assumed",
-          "evidence": "The witness is generated from the paths produced during pipe generation using BFS shortest path under vertex occupation; it is a constructed feasible solution, not a source-stated rule."
+          "evidence": "The 4000 mm advances, five-segment route and uniform peak rise supply synthetic geometry for the sequential obstacles and the planted active route. The start nozzle ID identifies the owner of each obstacle cuboid."
+        },
+        {
+          "field": "support_zones",
+          "rule": "Return four closed cuboids in order. For each plane p in [west plane + 4000, east plane \u2212 4000], append a zone with minimum [p \u2212 1000, 1000, 0] and dimensions [2000, W \u2212 2000, 15000]. These zones cover the bend planes of the planted route. Append the ground zone with minimum [0, 0, 0] and dimensions [6000 + G, W, 1000]. Append the rack-level zone with minimum [west plane, 1000, 12000] and dimensions [G, W \u2212 2000, 400].",
+          "basis": "assumed",
+          "evidence": "equipment_count determines the connection count and hence W. The bank separation G drawn for container_dimensions_mm sets the east bend zone's minimum x coordinate to 3000 + G \u2212 4000 \u2212 1000, the ground zone's length to 6000 + G and the rack-level zone's length to G. The remaining zone offsets and dimensions use synthetic constants. Zone placement makes no further draw."
+        },
+        {
+          "field": "max_segments",
+          "rule": "Return [10]. The cap counts positive-length segments of the active pipe, including both nozzle segments.",
+          "basis": "assumed",
+          "evidence": "The generator adopts a fixed cap of ten. The paper reports that its benchmark routes fit within ten segments."
+        },
+        {
+          "field": "clearances_mm (foreign pipe segments), segment_length_bounds_mm (measurement, minima and nozzle maximum)",
+          "rule": "Return [75] mm for the active pipe's clearance from foreign pipe segments. Measure segment length along the centerline between consecutive nodes. For active diameter D in millimeters, set the inclusive minimum to 2D for both nozzle and interior segments. Set the inclusive maximum to 6000 mm for both nozzle segments. The nozzle interval occupies the first row of the active pipe's bounds and the interior interval occupies the second.",
+          "basis": "source",
+          "evidence": "The paper specifies \"75 mm between pipes\", gives the nozzle maximum as \"6 m\" and gives the lower bound as \"2\u00d7 the diameter\". It defines the measurement as \"lower/upper pipe segment length bounds, where segment length denotes the\ndistance between the segment\u2019s de\ufb01ning nodes\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
+        },
+        {
+          "field": "clearances_mm (equipment), segment_length_bounds_mm (interior maximum)",
+          "rule": "Apply the same 75 mm clearance to equipment. Exempt the start equipment for the first segment and the end equipment for the last positive-length segment. Set the inclusive interior maximum to 16000 mm. With the shared clearance and both segment roles filled in, the returned fields are [75] and [[[2D, 6000], [2D, 16000]]], respectively.",
+          "basis": "assumed",
+          "evidence": "The generator extends the reported pipe-to-pipe clearance to nonexempt equipment and chooses a fixed 16000 mm upper bound for interior segments."
+        },
+        {
+          "field": "thermal_expansion_in_per_ft, elastic_modulus_psi, allowable_stress_psi",
+          "rule": "Assign the active pipe [0.078] in/ft of thermal expansion, [29000000] psi of elastic modulus and [21625] psi of allowable stress. These constants apply to every diameter. The expansion value corresponds to the paper's temperature range of 70 to 480 \u00b0F.",
+          "basis": "source",
+          "evidence": "\"e =0 .078 in/ft, corresponding to the temperature range from 70 to 480 \u25e6F \u2013 E =2 9 \u00b7 106 psi \u2013 SA = 21625 psi.\" https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf"
+        },
+        {
+          "field": "feasibility_witness",
+          "rule": "Take the active connection's six planted nodes in route order and floor-divide each millimeter coordinate by grid_step_mm. Remove repeated trailing endpoints while at least two nodes remain and the last two coincide. Let U be the remaining number of segments and n the active max_segments value. Repeat the final node n \u2212 U times and store every padded node coordinate as x. For each segment slot i from 1 through n and direction d in [+x, +y, +z, \u2212x, \u2212y, \u2212z], set u to the positive part of the signed coordinate change in that direction. Set dir to 1 exactly when u is positive. For each integer k from 1 through the direction's grid limit, set h to 1 exactly when u = k. The limit is the floor of min(container extent on that axis, applicable upper bound)/grid_step_mm. Slots 1 and n use the nozzle upper bound, and the other slots use the larger role upper bound. For each axis accumulate (u \u00d7 grid_step_mm / 304.8)\u00b3 over its two directions and all slots. Store cube for each axis as the sum of the other two axes' totals. For separation flags, take equipment in ID order followed by fixed segments whose owner differs from the active start nozzle ID. Convert the segment endpoints to millimeters and form the same diameter-padded hull as for a fixed segment. Skip separation for unused slots, the start equipment at slot 1 and the end equipment at slot U. Otherwise select the first side on which the hull clears the obstacle by at least clearances_mm. Test first whether the hull lies below the obstacle on x, y, z, then above it on x, y, z. Set only that sep flag to 1. An exemption or absence of a qualifying side leaves all six flags zero. For each slot i < n, subtract D/2 from every millimeter coordinate of its terminal node to obtain the support test point. Only a bend, i < U, qualifies for a zone. Among zones containing the point on all three closed intervals, select the cheapest, breaking ties by lowest zone ID. Set its zone flag to 1 and all others to zero. If none qualifies, set every zone flag to zero. For each free zone, set an outside flag only when a paid zone is selected and the point lies at least 0.5 mm beyond a face of the free zone. Choose the first such face in the same below-then-above axis order. Otherwise all its outside flags are zero. Return the resulting assignment under names formed from the variable family, active-pipe index 0 and the corresponding indices joined by underscores.",
+          "basis": "assumed",
+          "evidence": "The witness encodes the synthetic route whose peak is drawn at the active stage. Its nozzle advances, lane, peak and bend planes determine the assignment together with the returned diameter, grid, obstacles, clearances, bounds, zones and costs. Encoding the route makes no further random draw."
         }
       ],
       "data_fidelity": {
@@ -11401,41 +11464,31 @@
           "zero": 0.0,
           "integral": 0.0,
           "negative": 0.0,
-          "decades": 0.0
+          "decades": 2.4802
         },
         "matrix": {
           "zero": 0.0,
-          "integral": 0.0,
-          "negative": 0.0119,
-          "decades": 0.6197
+          "integral": 0.1383,
+          "negative": 0.1621,
+          "decades": 1.1655
         },
         "rhs": {
-          "zero": 0.5322,
+          "zero": 0.1267,
           "integral": 0.0,
-          "negative": 0.3904,
-          "decades": 1.4451
+          "negative": 0.4121,
+          "decades": 2.8799
         },
-        "upper_bounds": null
+        "upper_bounds": {
+          "zero": 0.0,
+          "integral": 0.0312,
+          "negative": 0.0,
+          "decades": 0.5654
+        }
       },
       "level": {
-        "level": 2,
-        "reason": "A given share of the cells of a three-dimensional grid, chosen at random, is blocked, and a repair step unblocks cells until the open cells form one connected graph, with an edge between each pair of neighboring open cells. Pipes join randomly chosen open boundary vertices along vertex-disjoint paths, and every edge costs one."
-      },
-      "definition": {
-        "url": "https://arxiv.org/pdf/1905.08412",
-        "relation": "same_authors",
-        "title": "Position Paper: From Multi-Agent Pathfinding to Pipe Routing",
-        "authors": [
-          "Gleb Belov",
-          "Liron Cohen",
-          "Maria Garcia de la Banda",
-          "Daniel Harabor",
-          "Sven Koenig",
-          "Xinrui Wei"
-        ],
-        "year": 2019
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "level": 1,
+        "reason": "Pipes connect facing nozzles on two equipment banks with randomly chosen spacing, nozzle elevations and pipe diameters. Diameter sets the pipe tariff, and estimated cost sets the routing order. At a randomly chosen stage, equipment, completed pipes with randomly chosen peak heights, and the nozzle segments of later pipes form the obstacles for the current route."
+      }
     },
     {
       "id": "progressive-party/7a67031cebc2",

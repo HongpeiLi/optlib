@@ -1,0 +1,306 @@
+{
+  "ready": true,
+  "family": "Sequential three-dimensional rectilinear pipe routing with Guided Cantilever Method flexibility constraints",
+  "title": "Minimum-cost stress-feasible pipe routing in a fixed plant",
+  "formulation_summary": "Model one sequential routing call. Earlier routes and other pipes' nozzle segments are fixed obstacles. Optimize the current pipe over all grid routes with at most N segments. Index pipes by p, slots by i=1,…,N, nodes by j=0,…,N, axes by a, and signed directions by d. Suppress p below. K is the grid step in mm, D the diameter in mm, and t=K/304.8 feet. All shorthand below denotes linear expressions or input constants.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "p",
+        "j",
+        "a"
+      ],
+      "type": "integer",
+      "description": "Node coordinate in grid units, from zero through floor(container dimension/K). Fix the first and final nodes to their nozzle coordinates divided by K."
+    },
+    {
+      "name": "dir",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "type": "binary",
+      "description": "One when the slot travels in signed direction d."
+    },
+    {
+      "name": "h",
+      "indices": [
+        "p",
+        "i",
+        "d",
+        "k"
+      ],
+      "type": "binary",
+      "description": "One when the segment travels k positive grid steps in direction d. Include every k through the smaller of the axis extent and the largest applicable physical upper bound, in whole steps."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "type": "continuous",
+      "description": "Travel in direction d in grid steps, bounded by the largest indexed k for d."
+    },
+    {
+      "name": "cube",
+      "indices": [
+        "p",
+        "a"
+      ],
+      "type": "continuous",
+      "description": "Sum of cubed perpendicular lengths in cubic feet, bounded by N times the cube of the longest allowed length in feet."
+    },
+    {
+      "name": "sep",
+      "indices": [
+        "p",
+        "i",
+        "o",
+        "d"
+      ],
+      "type": "binary",
+      "description": "Certificate of clearance on signed side d of obstacle o."
+    },
+    {
+      "name": "zone",
+      "indices": [
+        "p",
+        "i",
+        "z"
+      ],
+      "type": "binary",
+      "description": "Support zone selected for the bend after slot i<N."
+    },
+    {
+      "name": "outside",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "d"
+      ],
+      "type": "binary",
+      "description": "Certificate that a paid bend lies strictly outside free zone z on signed side d, for i<N."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "Σ_p [(length_costs_per_m[p] K/1000) Σ_i,d u_pid + bend_costs[p] Σ_{i<N} f_{i+1} + Σ_{i<N,z} support_costs[z][p] zone_piz], in dollars."
+  },
+  "constraints": [
+    {
+      "name": "choice",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "expression": "Σ_k h_idk = dir_id.",
+      "optional": false
+    },
+    {
+      "name": "travel",
+      "indices": [
+        "p",
+        "i",
+        "d"
+      ],
+      "expression": "u_id = Σ_k k h_idk.",
+      "optional": false
+    },
+    {
+      "name": "activation",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "f_i = Σ_d dir_id as shorthand. f_1 ≤ 1 and f_i ≤ f_{i−1} for i>1. Set f_{N+1}=0 as a constant.",
+      "optional": false
+    },
+    {
+      "name": "balance",
+      "indices": [
+        "p",
+        "i",
+        "a"
+      ],
+      "expression": "x_ia − x_(i−1)a = u_i,+a − u_i,−a.",
+      "optional": false
+    },
+    {
+      "name": "attachment",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "dir_1,startOut = 1. For every i, dir_i,oppositeEndOut ≥ f_i−f_{i+1}. Use distinct start and end row tags.",
+      "optional": false
+    },
+    {
+      "name": "turn",
+      "indices": [
+        "p",
+        "i",
+        "a"
+      ],
+      "expression": "A_ia+A_(i+1)a ≤ 1 for i<N, where A_ia=dir_i,+a+dir_i,−a.",
+      "optional": false
+    },
+    {
+      "name": "length",
+      "indices": [
+        "p",
+        "i",
+        "s"
+      ],
+      "expression": "Let n_1=f_1 and n_i=f_i−f_{i+1} for i>1. Bound KΣ_d u_id below and above by the corresponding nozzle bound times n_i plus interior bound times (f_i−n_i).",
+      "optional": false
+    },
+    {
+      "name": "flexibility",
+      "indices": [
+        "p",
+        "a"
+      ],
+      "expression": "cube_a = Σ_{i,d perpendicular to a,k} (tk)^3 h_idk.",
+      "optional": false
+    },
+    {
+      "name": "stress",
+      "indices": [
+        "p",
+        "i",
+        "a"
+      ],
+      "expression": "cube_a ≥ [e |end_a−start_a| E (D/25.4)/(304.8 × 48 × allowable_stress_psi)] t Σ_{d perpendicular to a} u_id, with nozzle coordinates in mm. This follows by multiplying the GCM deflection inequality by its cubic denominator and cancelling the positive segment's squared length. Axial and inactive slots contribute zero on the right.",
+      "optional": false
+    },
+    {
+      "name": "clearance",
+      "indices": [
+        "p",
+        "i",
+        "o"
+      ],
+      "expression": "Σ_d sep_iod = f_i minus the attachment exemption. Subtract f_i for the start equipment at i=1 and f_i−f_{i+1} for the end equipment. Generated endpoints have distinct owners. Include every equipment and foreign fixed segment.",
+      "optional": false
+    },
+    {
+      "name": "separation",
+      "indices": [
+        "p",
+        "i",
+        "o",
+        "d"
+      ],
+      "expression": "For each side enforce H_ia+c ≤ obstacleLow_oa+M(1−sep_iod), or obstacleHigh_oa+c ≤ L_ia+M(1−sep_iod) for the reverse side. L_ia=K(x_(i−1)a−u_i,−a)−D(1−A_ia)/2 and H_ia=K(x_(i−1)a+u_i,+a)+D(1−A_ia)/2.",
+      "optional": false
+    },
+    {
+      "name": "support",
+      "indices": [
+        "p",
+        "i"
+      ],
+      "expression": "Σ_z zone_iz=f_{i+1} for i<N.",
+      "optional": false
+    },
+    {
+      "name": "contain",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "a",
+        "s"
+      ],
+      "expression": "low_za−M(1−zone_iz) ≤ B_ia ≤ high_za+M(1−zone_iz), in two rows, with bend base B_ia=Kx_ia−D/2.",
+      "optional": false
+    },
+    {
+      "name": "free",
+      "indices": [
+        "p",
+        "i",
+        "z"
+      ],
+      "expression": "For each free zone z, Σ_d outside_izd = Σ_{w paid} zone_iw.",
+      "optional": false
+    },
+    {
+      "name": "exclude",
+      "indices": [
+        "p",
+        "i",
+        "z",
+        "d"
+      ],
+      "expression": "For each free-zone side impose 2B_ia ≤ 2low_za−1+M(1−outside_izd) or 2B_ia ≥ 2high_za+1−M(1−outside_izd). Integer doubled millimeters make boundary membership exact.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "container_dimensions_mm": "[x,y,z] cuboid extents in mm.",
+    "grid_step_mm": "Integer mm per grid step.",
+    "equipment": "By ID, type, minimum corner and three extents in mm.",
+    "nozzles": "By ID, equipment ID, attachment center in mm and outward direction. Codes 0 through 5 mean +x,+y,+z,−x,−y,−z.",
+    "pipes": "By active pipe, [start nozzle ID,end nozzle ID].",
+    "fixed_pipe_segments": "By obstacle, owner identified by its start nozzle ID, minimum corner and three extents in mm.",
+    "pipe_diameters_mm": "Square-section side by active pipe, mm.",
+    "length_costs_per_m": "Dollars per meter by active pipe.",
+    "bend_costs": "Dollars per actual bend by active pipe.",
+    "max_segments": "Slot count by active pipe.",
+    "clearances_mm": "Required equipment and interpipe gap by active pipe, mm.",
+    "segment_length_bounds_mm": "By pipe, then nozzle/interior role, [minimum,maximum] in mm.",
+    "thermal_expansion_in_per_ft": "Expansion in inches per foot by pipe.",
+    "elastic_modulus_psi": "Elastic modulus by pipe in psi.",
+    "allowable_stress_psi": "Allowable expansion stress by pipe in psi.",
+    "support_zones": "By zone, minimum corner and three extents in mm.",
+    "support_costs": "Dollars per bend by zone then pipe.",
+    "feasibility_witness": "Flat mapping from exact model names to values for all integer and binary variables.",
+    "solution_fields": {
+      "pipe_node_positions": "Ordered integer grid triples by active pipe, including both nozzles. Decode through the last positive segment. Encode by padding with the end nozzle and deriving all indicators geometrically."
+    }
+  },
+  "parameter_schema": [
+    {
+      "name": "equipment_count",
+      "type": "integer",
+      "default": 17,
+      "minimum": 5,
+      "maximum": 136,
+      "role": "size",
+      "description": "Equipment in the underlying plant, including its rack. Additional process equipment brings its own nozzle connections and sequential obstacles."
+    }
+  ],
+  "data_recipe": [
+    "1. Generate the nested equipment inventory through equipment_count. Keep two principal vessels, source, sink and rack at five. Add four auxiliaries including one exchanger through nine, four pump groups through thirteen, then four more exchangers through seventeen. Removing an item removes its connections. [source: “we first removed from the originalM all but 1 heat exchanger, leaving 13 elements; then removed all pump groups, leaving 9; and finally removed all but the 2 main components of the plant unit plus the source, sink, and pipe rack.” https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf]",
+    "2. Connect source–vessel–vessel–sink. Give successive four-item additions respectively (2,2,2,1), (2,2,2,1), (3,2,3,2) connections to a principal vessel. Repeat this inventory cycle above seventeen. These allocations reproduce the published 3,10,17,27 connection totals. [assumed: individual nozzle assignments are synthetic]",
+    "3. Set K=200 mm and N=10. [source: “discretization parameter K = 20 cm” and “no pipe needed more than 10 segments” https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf]",
+    "4. Plant facing equipment banks across a common gap sampled from 11.6,12,12.4 m. Assign one y lane per connection at 1 m pitch, grouping each auxiliary's lanes. Order lanes by the vessel served, with the vessel-to-vessel lane between groups. Each vessel faces its auxiliaries and overlaps the other vessel at the middle lane. Each equipment face spans its assigned lanes with 0.4 m end margins, depth 2 m and height 4 m. Place the rack deck across the aisle at 15–16 m. Enclose the plant with 1 m margins horizontally and above. [assumed: two process banks sharing a rack aisle provide distinct attachment faces and room for expansion legs]",
+    "5. Place outward-facing nozzles at lane centers. Sample start height 1.6–2.4 m and end rise 0.8–1.2 m on the grid. Sample D from 100,200,300 mm. Plant a five-segment route advancing 4 m into the aisle, rising 10–11 m on the grid, crossing to 4 m from the opposite bank, descending to end height, then entering the nozzle. Use 75 mm clearance. Provide paid support strips spanning all lanes and bend heights within 1 m of each planted turn plane, a free ground layer below 1 m and a free rack level at 12–12.4 m across the aisle. [assumed: lane spacing clears neighboring square sections and the tall expansion legs give an intentionally costly feasible route]",
+    "6. Use the lower bound 2D and nozzle upper bound 6000 mm. [source: “6 m. The lower bound ... 2× the diameter” https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf]",
+    "7. Set interior upper length to 16 m, covering the full planted rise. [assumed: synthetic span limit]",
+    "8. Assign length rates of $25, $150 and $400/m in increasing diameter order, twice the rate per bend and ten times the rate per paid support. Ground and rack-level support are free. [source: “$25–$400 per meter ... twice the per-meter cost ... 10× the per-meter length cost ... which have no cost” https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf]",
+    "9. Set e=0.078, E=29000000 and allowable stress=21625 in the stated units. [source: “0.078 in/ft ... E =2 9 · 106 psi – SA = 21625 psi” https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf]",
+    "10. Order pipes by decreasing estimated cost using nozzle Manhattan distance times length rate, breaking ties by nozzle ID. Sample a stage uniformly. Store every earlier planted segment and both nozzle stubs of each later pipe as fixed cuboids. Encode the active planted route as the witness, choosing the first valid separation side and a containing free zone whenever available. [source: “non-increasing estimated total costs” https://par.nsf.gov/servlets/purl/10179946 and “the start and end nozzle segments of each pipe are also considered as obstacles for all other pipes” https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf]"
+  ],
+  "boundary_conditions": "Both nozzle coordinates are fixed, including the terminal node after padding. Coordinate balance conserves signed travel on each axis. Positive x-span and height difference guarantee a positive perpendicular cubic denominator for every axis with nonzero expansion. For the witness, the longer vertical leg receives at most 60% of longitudinal expansion, below 1.91 inches; its allowance at 10 m and D=300 mm exceeds 3.25 inches. Even the shorter vertical leg has allowance above 2.5 inches. Longitudinal legs share at most 0.308 inches of vertical expansion and each allows over 0.41 inches.",
+  "assumptions": {
+    "source_supported": "The computational benchmark routes sequentially, checks GCM stress and re-solves overstressed pipes with flexibility constraints. The default plant has 17 elements and 27 pipes.",
+    "user_specified": "Enforce GCM in the delivered MILP. Generate feasible synthetic instances and target a surviving root gap and a timely incumbent.",
+    "synthetic_data": "Equipment dimensions, lane layout, circuit assignments, intermediate tariff, stage sampling, support strips and planted history are synthetic.",
+    "inferred_model": "Use flat axial segment ends and square transverse faces centered on the pipe axis. Negative transverse faces define each base line and their intersection gives B. Exempt only an attaching segment against its own equipment. Compute each M by bounding its relaxed row over the finite variable bounds. Exact grid-length indicators linearize cubes without interpolation."
+  },
+  "evidence_links": [
+    "https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf",
+    "https://miplib.zib.de/instance_details_piperout-08.html",
+    "https://par.nsf.gov/servlets/purl/10179946",
+    "https://arxiv.org/pdf/1905.08412"
+  ],
+  "limitations": "The specific eighth instance's plant coordinates, stage and flattened encoding were not recovered. MPS coefficient statistics mix geometry with formulation artifacts and do not identify physical attribute distributions. The default gives several thousand length and clearance indicators. Feasibility follows from the planted geometry. Incumbent time and a positive gap after root cuts require measurement on the generated executable model."
+}

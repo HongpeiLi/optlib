@@ -1,0 +1,302 @@
+{
+  "generator_sha256": "6c7e815c84c18c384dd900433cd986d4a5341e96bc30a0b060b9b15d1fcdd2f6",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T22:16:56+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10440,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "equipment_count": 17
+  },
+  "chosen": {
+    "set": {
+      "equipment_count": 5
+    },
+    "variables": 4120,
+    "constraints": 1232,
+    "median_seconds": 31.75,
+    "seconds": [
+      32.21,
+      31.75,
+      17.73
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 12600,
+          "constraints": 10052,
+          "build_seconds": 0.25,
+          "status": "time_limit",
+          "seconds": 120.000592,
+          "objective": 1750.0,
+          "dual_bound": 865.7497927968656,
+          "gap": 1.0213692391961215,
+          "nodes": 174
+        },
+        {
+          "seed": 2,
+          "variables": 10440,
+          "constraints": 7532,
+          "build_seconds": 0.2,
+          "status": "time_limit",
+          "seconds": 120.0001,
+          "objective": 9720.0,
+          "dual_bound": 6494.360567970338,
+          "gap": 0.49668314505638256,
+          "nodes": 1160
+        },
+        {
+          "seed": 3,
+          "variables": 9720,
+          "constraints": 6692,
+          "build_seconds": 0.18,
+          "status": "time_limit",
+          "seconds": 120.001383,
+          "objective": 25200.0,
+          "dual_bound": 15826.150154268085,
+          "gap": 0.5923013338277927,
+          "nodes": 2132
+        }
+      ],
+      "variables": 10440,
+      "constraints": 7532,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "equipment_count": 5
+      },
+      "rationale": "Even the five-piece core retains the length\u2013flexibility tradeoff: a fractional mix of short and long segment lengths can supply more cubic flexibility than an integer segment of the same average length.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4120,
+          "constraints": 1232,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 32.208807,
+          "objective": 8760.0,
+          "dual_bound": 8760.0,
+          "gap": 0.0,
+          "nodes": 243
+        },
+        {
+          "seed": 2,
+          "variables": 4120,
+          "constraints": 1232,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 31.746258,
+          "objective": 23680.0,
+          "dual_bound": 23680.0,
+          "gap": 0.0,
+          "nodes": 342
+        },
+        {
+          "seed": 3,
+          "variables": 4120,
+          "constraints": 1232,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 17.731012,
+          "objective": 23360.0,
+          "dual_bound": 23360.0,
+          "gap": 0.0,
+          "nodes": 94
+        }
+      ],
+      "variables": 4120,
+      "constraints": 1232,
+      "seconds": [
+        32.21,
+        31.75,
+        17.73
+      ],
+      "median_seconds": 31.75,
+      "solved": 3
+    },
+    {
+      "set": {
+        "equipment_count": 6
+      },
+      "rationale": "The first heat exchanger adds two pipe lanes and widens the lateral routing space, giving the solver more candidate detours to reconcile with clearance and bend-support requirements.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 5324,
+          "constraints": 2422,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 97.191513,
+          "objective": 8939.999999999985,
+          "dual_bound": 8939.999999999985,
+          "gap": 0.0,
+          "nodes": 46
+        },
+        {
+          "seed": 2,
+          "variables": 5144,
+          "constraints": 2212,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 18.665929,
+          "objective": 1350.0,
+          "dual_bound": 1350.0,
+          "gap": 0.0,
+          "nodes": 43
+        },
+        {
+          "seed": 3,
+          "variables": 5144,
+          "constraints": 2212,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 16.809273,
+          "objective": 1370.0,
+          "dual_bound": 1370.0,
+          "gap": 0.0,
+          "nodes": 35
+        }
+      ],
+      "variables": 5144,
+      "constraints": 2212,
+      "seconds": [
+        97.19,
+        18.67,
+        16.81
+      ],
+      "median_seconds": 18.67,
+      "solved": 3
+    },
+    {
+      "set": {
+        "equipment_count": 8
+      },
+      "rationale": "With nine connection lanes, each active segment must choose a clearance side for obstacles from eight other connections while its endpoint must lie in a support zone whenever it forms a bend.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 5524,
+          "constraints": 2282,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 77.60072,
+          "objective": 23440.0,
+          "dual_bound": 23440.0,
+          "gap": 0.0,
+          "nodes": 1336
+        },
+        {
+          "seed": 2,
+          "variables": 6784,
+          "constraints": 3752,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 68.038262,
+          "objective": 1350.0,
+          "dual_bound": 1350.0,
+          "gap": 0.0,
+          "nodes": 700
+        },
+        {
+          "seed": 3,
+          "variables": 5524,
+          "constraints": 2282,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 43.104955,
+          "objective": 23360.0,
+          "dual_bound": 23360.0,
+          "gap": 0.0,
+          "nodes": 189
+        }
+      ],
+      "variables": 5524,
+      "constraints": 2282,
+      "seconds": [
+        77.6,
+        68.04,
+        43.1
+      ],
+      "median_seconds": 68.04,
+      "solved": 3
+    },
+    {
+      "set": {
+        "equipment_count": 12
+      },
+      "rationale": "The plant is wide enough to permit the full 16 m interior segment limit on all three axes, giving the relaxation long lateral choices for satisfying thermal stress while integer routes must also clear the other fifteen connections.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7020,
+          "constraints": 3542,
+          "build_seconds": 0.14,
+          "status": "optimal",
+          "seconds": 118.891455,
+          "objective": 23840.0,
+          "dual_bound": 23840.0,
+          "gap": 0.0,
+          "nodes": 400
+        },
+        {
+          "seed": 2,
+          "variables": 7920,
+          "constraints": 4592,
+          "build_seconds": 0.17,
+          "status": "time_limit",
+          "seconds": 120.000212,
+          "objective": 8940.0,
+          "dual_bound": 5865.0,
+          "gap": 0.5242966751918159,
+          "nodes": 512
+        },
+        {
+          "seed": 3,
+          "variables": 7560,
+          "constraints": 4172,
+          "build_seconds": 0.15,
+          "status": "time_limit",
+          "seconds": 120.004227,
+          "objective": 25040.0,
+          "dual_bound": 17107.42019884877,
+          "gap": 0.46369234571586937,
+          "nodes": 304
+        }
+      ],
+      "variables": 7560,
+      "constraints": 4172,
+      "seconds": [
+        118.89,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    }
+  ]
+}

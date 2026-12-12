@@ -4,13 +4,7 @@
       "url": "https://miplib.zib.de/instance_details_piperout-08.html",
       "title": "piperout-08 details",
       "kind": "html",
-      "sha256": "47aec0dca21f0cd09c503e29d4042d1b8a4cb8265991c6803e83a8e666cbfce5"
-    },
-    {
-      "url": "https://research.monash.edu/en/publications/8e4665f6-79e5-4ae6-8dfd-3446661d0a61",
-      "title": "An optimization model for 3D pipe routing with flexibility constraints",
-      "kind": "html",
-      "sha256": "ee1f9afc247c89e6f6637c2f762ba7a934b035ef78d24771ef63a43edcd2f831"
+      "sha256": "40fb22b0690bac3083518eba6d200f6458490a5ef57c2e350b763370860a6a36"
     },
     {
       "url": "https://par.nsf.gov/servlets/purl/10179946",
@@ -23,6 +17,12 @@
       "title": "[PDF PAGE 1]",
       "kind": "pdf",
       "sha256": "302afb7855ce95c0170a0c94c33f1249fb9f0e79b05b92c435e27c36b77a028d"
+    },
+    {
+      "url": "https://researchmgt.monash.edu/ws/portalfiles/portal/257708132/93759696_oa.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "9931f1ddf9ad246d02bdcebbce1f0f605463c0a9acaac367b485bff8c6c37ca8"
     }
   ],
   "grounding_status": "documents_retrieved"

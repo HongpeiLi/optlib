@@ -92,7 +92,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [pg5-34](pg5-34/2ab10b5c22d7/README.md) | Multiproduct order allocation with partial shipments | Production, supply chain and natural resources | Synthetic | 2 | 1,292 | – | 1.0 |
 | [physiciansched3-3](physiciansched3-3/712f4f7f81e4/README.md) | Quarterly physician scheduling for specialty groups | Scheduling and timetabling | Scenario | 3 | – | – | 0.7175 |
 | [pigeon-10](pigeon-10/b91be503d7be/README.md) | Three-dimensional container loading with unit cubes | Packing, cutting and knapsack | withdrawn | 1 | 598 | – | 0.8951 |
-| [piperout-08](piperout-08/f4367fbe9412/README.md) | Pipe routing with flexibility constraints | Engineering and physical sciences | withdrawn | 3 | 12,145 | – | 0.76 |
+| [piperout-08](piperout-08/6c7e815c84c1/README.md) | Pipe routing with flexibility constraints | – | Scenario | 1 | – | – | 0.6873 |
 | [progressive-party](progressive-party/7a67031cebc2/README.md) | Progressive party scheduling at a yacht club | Scheduling and timetabling | Synthetic | 2 | 1,243 | – | – |
 | [rail507](rail507/832e9b2a3df7/README.md) | Railway crew scheduling by set covering | Transportation and routing | Scenario | 2 | – | – | 0.901 |
 | [ran14x18-disj-8](ran14x18-disj-8/d3da75b43bb1/README.md) | Fixed charge transportation | Network design and telecommunications | Synthetic | 3 | 162 | – | 0.5573 |

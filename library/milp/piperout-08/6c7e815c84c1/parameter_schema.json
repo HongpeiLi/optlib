@@ -1,0 +1,12 @@
+[
+  {
+    "name": "equipment_count",
+    "type": "integer",
+    "role": "size",
+    "description": "Equipment in the underlying plant, including its rack. Additional process equipment brings its own nozzle connections and sequential obstacles.",
+    "default": 5,
+    "minimum": 5,
+    "maximum": 136,
+    "adjustable": true
+  }
+]
