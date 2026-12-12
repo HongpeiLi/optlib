@@ -1,0 +1,98 @@
+{
+  "semantic_checks": [
+    "A single binary host decision applies throughout the party. In every period, each crew is either aboard its own boat as host or aboard exactly one designated host as a guest.",
+    "Capacity counts people, including the resident host crew. Every selected visit moves the entire guest crew.",
+    "The location comparison detects meetings in both directions. Equal locations force a meeting indicator of one, and distinct locations force it to zero. The bound N−1 accommodates both extreme differences between boat labels 1 and N.",
+    "Every valid timetable extends to a model solution by assigning physical locations and their comparisons. Conversely, the host and visit decisions of every integer feasible solution give a valid timetable with the same host count.",
+    "All variables are bounded. Host, visit, meeting, and ordering decisions are binary. The continuous location variables take integer boat labels through their defining equalities."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Host crews stay aboard and each guest crew visits exactly one designated host in every period.",
+      "executable_code": "L0080–L0081 create h once per boat. L0089 enforces `visit <= h[b]`. L0093–L0101 enforce `h[g] + (quicksum(visits) if visits else 0) == 1` and `p[g, t] == (g + 1) * h[g] + (quicksum(labels) if labels else 0)`.",
+      "reason": "A host makes zero visits and occupies its own label. A guest selects one binary visit and occupies that destination's label. L0036–L0038 exclude self-visits."
+    },
+    {
+      "requirement": "The host crew and all simultaneous visitors fit aboard the destination boat.",
+      "executable_code": "L0081 sets `ub=int(crews[b] <= capacities[b])`. L0037 retains destinations satisfying `size + crews[b] <= capacity`. L0085 records each admissible incoming crew. L0104–L0107 sum `crews[g] * x[g, b, t]` and enforce `quicksum(load) <= (capacities[b] - crews[b]) * h[b]`.",
+      "reason": "An open host reserves space for its own crew before receiving guests. With no admissible incoming visit, the host upper bound alone enforces capacity. In particular, boats 40–42 of the published fleet cannot host."
+    },
+    {
+      "requirement": "Each guest visits a given host at most once during the party.",
+      "executable_code": "L0075 defines `times = range(data['num_periods'])`. L0083–L0091 impose `quicksum(x[g, b, t] for t in times) <= 1` for every admissible crew and destination.",
+      "reason": "Two visits to the same host violate the row even when they occur in the first and last periods. Omitted destinations cannot receive that crew."
+    },
+    {
+      "requirement": "Each distinct pair of guest crews meets at most once.",
+      "executable_code": "L0108–L0114 create binary comparisons for each `j in range(i + 1, n)` and each period. L0115–L0119 use `delta = p[i, t] - p[j, t]`, `less = 1 - s - m`, `s + m <= 1`, `delta >= s - (n - 1) * less`, and `delta <= (n - 1) * s - less`. L0120 enforces `quicksum(meetings) <= 1`.",
+      "reason": "The three allowed (s,m) values (0,0), (0,1), and (1,0) respectively force delta into [−(N−1),−1], {0}, and [1,N−1]. Thus a second meeting is counted even at a different host. For a host–guest pair this duplicates the revisit restriction. Distinct hosts occupy different boats."
+    },
+    {
+      "requirement": "Apply occupancy rules from the first through the final period and count visits and meetings over precisely that interval.",
+      "executable_code": "L0075 includes indices 0 through P−1. L0093–L0101 fix assignment and location at both endpoints, and L0102–L0107 apply capacity at both. L0090 sums visits over `times`. L0110 resets `meetings = []` per pair, L0111–L0114 append one indicator per period, and L0120 bounds their sum.",
+      "reason": "There is no initial count offset. The last period contributes a fully determined location and meeting indicator. For P=1 the same rows enforce the sole period. The definition requires no subsequent return or wraparound assignment."
+    },
+    {
+      "requirement": "Minimize the number of boats designated as hosts and expose the timetable decisions.",
+      "executable_code": "L0121 sets `model.setObjective(quicksum(h), 'minimize')`. L0128–L0134 export hosts and visits, with omitted visits initialized to zero. L0142–L0155 encode the host and visit decisions and derive meeting and ordering bits from their locations.",
+      "reason": "Each selected host contributes exactly one to the objective. The two solution fields suffice to recover every physical location, verify the timetable, and compute its cost."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The retrieved CSPLib excerpt supplies the 42-boat fleet and six-period reference timetable. Other durations and fleet sizes are user-authorized variants.",
+    "For other fleet sizes, L0051–L0054 implement the specified synthetic recipe using one draw from published boats 3–7 and the remaining draws from boats 1–39, preserving capacity and crew size as a pair.",
+    "The specified formulation uses boat numbers as distinct location labels. Their numerical order determines an auxiliary comparison and has no effect on cost or permitted travel."
+  ],
+  "notes": "The all-pair meeting constraints preserve every valid timetable. A host and a guest can coincide only when that guest visits that host, which the revisit rule already limits to once.",
+  "source_alignment": "The capacity and crew pairs at L0019–L0026 match all 42 rows of the supplied CSPLib problem-page excerpt in order. The assignment, onboard capacity, repeat-visit, repeat-meeting, and host-count rules implement the quoted problem definition. The separate data-page excerpt lists an archive and supplies no additional model condition.",
+  "harness_checked_notes": [
+    "L0058–L0067 construct a timetable and pass it through the same discrete-variable encoder used for solutions. Witness acceptance was not tested in this review.",
+    "Default-profile incumbent discovery time and branching after root cuts remain unverified. No solver run or root-node statistics were supplied."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The progressive party problem minimizes the number of host boats while assigning each guest crew to one host per period, counting host and guest crews against capacity, and allowing at most one visit per guest–host pair and one meeting per guest–guest pair.",
+    "checks": [
+      {
+        "requirement": "Generate boat capacities and crew sizes, preserving the documented 42-boat fleet.",
+        "executable_code": "L0019–L0026 and L0045–L0057 use all 42 capacity–crew pairs from the supplied CSPLib table in boat-number order when n = 42. For other sizes, the synthetic recipe draws one pair from boats 3–7, draws the remaining pairs with replacement from boats 1–39, and shuffles them. Both output arrays come from the same ordered pairs. The period count comes from the profile, which supports the source's six periods.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Retain every possible host and guest destination.",
+        "executable_code": "L0079–L0089 create one binary host decision per boat and one binary visit decision per retained crew, destination, and period. The host upper bound is zero exactly when the boat cannot hold its own crew. L0033–L0038 exclude only self-visits and destinations where the visiting crew plus the resident crew already exceed capacity. Neither exclusion removes a legal visit.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "A host stays aboard throughout the party, and each guest crew visits exactly one designated host in every period.",
+        "executable_code": "L0087–L0089 impose x[g,b,t] <= h[b]. A closed destination forces the visit to zero, while an open destination permits either binary value. For every crew and period, L0093–L0101 impose h[g] + sum_b x[g,b,t] = 1. When h[g] = 1, all outgoing visits are zero and the location p is g+1. When h[g] = 0, exactly one visit is one and p is that destination's boat number. Thus p is always an integer in [1,n] even though its declared type is continuous.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Count every person aboard each host boat in each period.",
+        "executable_code": "L0083–L0088 and L0102–L0107 sum crew_sizes[g] times the visit decision over every retained incoming crew. For an open boat, the sum is bounded by capacity minus its own crew size. For a closed boat, every incoming visit is already zero. If there are no incoming variables, the host upper bound at L0080–L0081 enforces the only capacity check that remains.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "A guest crew may visit a given host at most once over the entire party.",
+        "executable_code": "L0075 and L0083–L0091 sum x[g,b,t] over every period and bound the sum by one for every retained ordered crew–destination pair. Every omitted pair is incapable of a legal visit.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Detect co-location exactly and limit every pair of distinct guest crews to one meeting.",
+        "executable_code": "L0108–L0120 cover every unordered pair i < j and every period. With delta = p[i,t] - p[j,t], the cases for (s,m) are exhaustive. (0,0) permits exactly -(n-1) <= delta <= -1. (1,0) permits exactly 1 <= delta <= n-1. (0,1) forces delta = 0. (1,1) violates s + m <= 1. Since boat labels run from 1 to n, these bounds cover every possible difference and force m = 1 exactly when the locations coincide. Summing m over all periods therefore counts meetings exactly. Applying the row to host–guest pairs adds no restriction because meeting that host again would already be a repeat visit. Distinct hosts always occupy different boats.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Minimize the number of designated host boats.",
+        "executable_code": "L0121 minimizes the sum of all host binaries, with coefficient one per boat. The count can vary on generated data. For example, with six synthetic boats and one period, all six can host, or one crew can visit the guaranteed capacity-12 boat while the other five host. That boat has at least eight spare places and every sampled crew has at most seven people. The two schedules have objective values six and five.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

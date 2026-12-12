@@ -1,0 +1,253 @@
+{
+  "generator_sha256": "7a67031cebc224ce3637fea58315285d2130097953668f3b34debe5a0ffb4394",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:49:05+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_boats": 16,
+    "num_periods": 3
+  },
+  "chosen": {
+    "set": {
+      "num_boats": 13,
+      "num_periods": 4
+    },
+    "variables": 1181,
+    "constraints": 1781,
+    "median_seconds": 16.85,
+    "seconds": [
+      16.85,
+      8.0,
+      59.53
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1429,
+          "constraints": 2204,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 32.786486,
+          "objective": 5.0,
+          "dual_bound": 5.0,
+          "gap": 0.0,
+          "nodes": 1017
+        },
+        {
+          "seed": 2,
+          "variables": 1351,
+          "constraints": 2097,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.004319,
+          "objective": 6.0,
+          "dual_bound": 4.875,
+          "gap": 0.23076923076923078,
+          "nodes": 81
+        },
+        {
+          "seed": 3,
+          "variables": 1270,
+          "constraints": 1986,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 4.728252,
+          "objective": 6.000000000000002,
+          "dual_bound": 6.000000000000002,
+          "gap": 0.0,
+          "nodes": 31
+        }
+      ],
+      "variables": 1351,
+      "constraints": 2097,
+      "seconds": [
+        32.79,
+        120.0,
+        4.73
+      ],
+      "median_seconds": 32.79,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_boats": 10,
+        "num_periods": 4
+      },
+      "rationale": "With only four hosts, every guest must visit all four, so a host with little spare capacity can rule out an otherwise promising host selection.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 766,
+          "constraints": 1150,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 4.991564,
+          "objective": 4.0,
+          "dual_bound": 4.0,
+          "gap": 0.0,
+          "nodes": 25
+        },
+        {
+          "seed": 2,
+          "variables": 698,
+          "constraints": 1065,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 3.677692,
+          "objective": 5.0,
+          "dual_bound": 5.0,
+          "gap": 0.0,
+          "nodes": 33
+        },
+        {
+          "seed": 3,
+          "variables": 606,
+          "constraints": 942,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.16822199999999998,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 698,
+      "constraints": 1065,
+      "seconds": [
+        4.99,
+        3.68,
+        0.17
+      ],
+      "median_seconds": 3.68,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_boats": 11,
+        "num_periods": 4
+      },
+      "rationale": "A four-host schedule must route seven guests through every host while ensuring that crews sharing a host in one period split up in the other three.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 927,
+          "constraints": 1387,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 9.596878,
+          "objective": 4.0,
+          "dual_bound": 4.0,
+          "gap": 0.0,
+          "nodes": 60
+        },
+        {
+          "seed": 2,
+          "variables": 863,
+          "constraints": 1307,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 12.221788,
+          "objective": 5.0,
+          "dual_bound": 5.0,
+          "gap": 0.0,
+          "nodes": 1987
+        },
+        {
+          "seed": 3,
+          "variables": 747,
+          "constraints": 1154,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.57348,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 863,
+      "constraints": 1307,
+      "seconds": [
+        9.6,
+        12.22,
+        0.57
+      ],
+      "median_seconds": 9.6,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_boats": 13,
+        "num_periods": 4
+      },
+      "rationale": "Packing guests together saves host capacity elsewhere in the same period, but each shared visit prevents that pair from sharing any host in the other three periods.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1305,
+          "constraints": 1940,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 16.847597,
+          "objective": 4.0,
+          "dual_bound": 4.0,
+          "gap": 0.0,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 1181,
+          "constraints": 1781,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 8.002571,
+          "objective": 5.0,
+          "dual_bound": 5.0,
+          "gap": 0.0,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 1085,
+          "constraints": 1657,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 59.529594,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 10
+        }
+      ],
+      "variables": 1181,
+      "constraints": 1781,
+      "seconds": [
+        16.85,
+        8.0,
+        59.53
+      ],
+      "median_seconds": 16.85,
+      "solved": 3
+    }
+  ]
+}

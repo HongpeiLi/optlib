@@ -1,0 +1,261 @@
+{
+  "problem": {
+    "title": "Progressive party problem at a yacht club (CSPLib 013)",
+    "description": "Timetable a party at a yacht club: some boats are designated hosts, and the crews of the other boats visit the host boats over several successive half-hour periods. A host crew stays on board to host; each guest crew visits a host in every period. The total number of people aboard a boat, its host crew plus the visiting guest crews, must not exceed its capacity; a guest crew cannot revisit a host, and two guest crews cannot meet more than once. The organizer minimizes the number of host boats. CSPLib problem 013 (proposed by Toby Walsh) states the problem and its data. An integer program: binary h_b (boat b hosts), binary x_ght (guest crew g aboard host h in period t) with x_ght <= h_h and 1 - h_g = sum_h x_ght for every guest and period, crew_h h_h + sum_g crew_g x_ght <= cap_h h_h, sum_t x_ght <= 1, and meeting indicators m_gg'ht >= x_ght + x_g'ht - 1 with sum_{h,t} m_gg'ht <= 1 for every pair of guest crews; minimize sum_b h_b. Data: The CSPLib data: 42 boats with capacities and crew sizes (boat 1: capacity 6, crew 2; boats 3 to 7: capacity 12, crews 2 to 4; boat 16: capacity 12, crew 6; boat 39: capacity 9, crew 7; boats 40 to 42: capacity 0, crews 2 to 4, so they cannot host) and six periods. Variants: fewer periods, or a fixed host set with a feasibility objective; synthetic fleets of 30 to 60 boats with capacities of 6 to 12 and crews of 1 to 7, and 4 to 8 periods.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://www.csplib.org/Problems/prob013/"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "progressive_party_host_selection_and_timetabling",
+    "title": "Progressive party at a yacht club (CSPLib 013)",
+    "formulation_summary": "Select hosts once for the whole party and assign each remaining crew to one host per half-hour. Let B={1,...,N}, T={1,...,P}, c_b be capacity and w_b be crew size. Construct A={(g,b): g≠b and w_g+w_b≤c_b}. A visit outside A is identically zero. To enforce the meeting rule compactly, give each crew a location number in each period and detect equality between pairs of locations. This is an exact linear replacement for a meeting indicator at every candidate host.",
+    "variables": [
+      {
+        "name": "h",
+        "indices": [
+          "b"
+        ],
+        "type": "binary",
+        "description": "One if boat b hosts throughout. Fix to zero when w_b>c_b."
+      },
+      {
+        "name": "x",
+        "indices": [
+          "g",
+          "b",
+          "t"
+        ],
+        "type": "binary",
+        "description": "For (g,b) in A, one if the whole crew of g visits b as guests in period t."
+      },
+      {
+        "name": "p",
+        "indices": [
+          "g",
+          "t"
+        ],
+        "type": "continuous",
+        "description": "Physical boat number occupied by crew g in period t, bounded from 1 to N. Its defining equality gives an integer location for every integer assignment."
+      },
+      {
+        "name": "m",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "type": "binary",
+        "description": "For i<j, one exactly when crews i and j occupy the same boat in period t, including meetings with a host crew."
+      },
+      {
+        "name": "s",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "type": "binary",
+        "description": "For i<j, one exactly when crew i's boat location number exceeds crew j's in period t."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_b h_b"
+    },
+    "constraints": [
+      {
+        "name": "assignment",
+        "indices": [
+          "g",
+          "t"
+        ],
+        "expression": "h_g + sum_{b:(g,b) in A} x_gbt = 1.",
+        "optional": false
+      },
+      {
+        "name": "hostlink",
+        "indices": [
+          "g",
+          "b",
+          "t"
+        ],
+        "expression": "x_gbt ≤ h_b for (g,b) in A.",
+        "optional": false
+      },
+      {
+        "name": "capacity",
+        "indices": [
+          "b",
+          "t"
+        ],
+        "expression": "sum_{g:(g,b) in A} w_g x_gbt ≤ (c_b−w_b)h_b. Emit for destinations with at least one admissible incoming visit. Else the host bound suffices.",
+        "optional": false
+      },
+      {
+        "name": "revisit",
+        "indices": [
+          "g",
+          "b"
+        ],
+        "expression": "sum_t x_gbt ≤ 1 for (g,b) in A.",
+        "optional": false
+      },
+      {
+        "name": "location",
+        "indices": [
+          "g",
+          "t"
+        ],
+        "expression": "p_gt = g h_g + sum_{b:(g,b) in A} b x_gbt.",
+        "optional": false
+      },
+      {
+        "name": "comparison",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "expression": "s_ijt + m_ijt ≤ 1 for i<j.",
+        "optional": false
+      },
+      {
+        "name": "orderlower",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "expression": "p_it−p_jt ≥ s_ijt − (N−1)(1−s_ijt−m_ijt) for i<j.",
+        "optional": false
+      },
+      {
+        "name": "orderupper",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "expression": "p_it−p_jt ≤ (N−1)s_ijt − (1−s_ijt−m_ijt) for i<j.",
+        "optional": false
+      },
+      {
+        "name": "meeting",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "sum_t m_ijt ≤ 1 for i<j. For a host and guest this repeats the revisit rule. Two different hosts always have different locations.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_boats": "N, the number of boats, each with one indivisible crew.",
+      "num_periods": "P, the number of successive half-hour periods.",
+      "boat_capacities": "List of N nonnegative integer capacities in people, including the host crew, in ascending boat-number order.",
+      "crew_sizes": "List of N positive integer crew sizes in people, in the same order. Boat b uses position b−1 in both lists.",
+      "feasibility_witness": "Flat dictionary of all h, x, m and s variable names and their numeric values. Use one-based boat and period numbers, with underscores between name components.",
+      "solution_fields": {
+        "host_boats": "Binary list in ascending boat-number order.",
+        "guest_visits": "Binary array in visiting-crew, destination-boat, period order. Export zero for self-visits and every omitted visit. A host's presence aboard its boat is represented by host_boats."
+      },
+      "solution_mapping": "Export h and x directly. To encode a timetable, recover each crew's physical location from its host status or its single visit. Set m by equality and s by strict greater-than on these locations. This supplies every discrete variable."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_boats",
+        "type": "integer",
+        "default": 16,
+        "minimum": 6,
+        "maximum": 128,
+        "role": "size",
+        "description": "Number of boats and crews. A value of 42 selects the published fleet."
+      },
+      {
+        "name": "num_periods",
+        "type": "integer",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 24,
+        "role": "size",
+        "description": "Number of half-hour periods. Use 6 with 42 boats for the published instance."
+      }
+    ],
+    "data_recipe": [
+      "1. Create num_boats numbered boats, each with its own crew. [parameter: num_boats]",
+      "2. Create num_periods successive half-hour periods. [parameter: num_periods]",
+      "3. For N=42, copy every capacity and crew size from the supplied CSPLib table in its published order, including the final three zero capacities. Use these same boat attributes when varying the duration. [source: \"A table with boat capacities and crew sizes can be found below; there were six time periods.\" https://www.csplib.org/Problems/prob013/]",
+      "4. For other fleet sizes, choose one roomy yacht by sampling uniformly from published boats 3–7. Draw the remaining yachts independently and uniformly with replacement from the 39 positive-capacity table rows. Copy each capacity and crew size as a pair and shuffle the resulting fleet with the local seeded generator. The roomy yacht can receive any one sampled guest crew, so A is nonempty even in the smallest fleet. [fitted: empirical paired capacity and crew-size frequencies among eligible yachts, conditional on one roomy yacht; capacities 6–12 and crews 1–7]",
+      "5. For the published fleet, plant boats 1–39 as hosts. Form the ascending list H of hosts with c_b−w_b≥4. In period t assign crew 40+k to H[(t−1+k) mod |H|], using zero-based list positions and k=0,1,2. The table gives 30 such hosts. Each guest receives distinct destinations through 24 periods, the three simultaneous destinations differ, and each guest fits alone with the host crew. [assumed: a conservative cyclic timetable certifies feasibility for every supported duration]",
+      "6. For a synthetic fleet, plant the all-host timetable. Every sampled yacht accommodates its own crew. For both fleet types, encode the planted timetable using the solution mapping, including zeros for unselected admissible visits. [assumed: the witness supplies an incumbent without selecting a cost-efficient host set for the optimizer]"
+    ],
+    "boundary_conditions": [
+      "Hosts stay aboard their own boats from the first period through the last. Every guest departs its own boat and occupies exactly one host boat in every modeled period. Thus the total number of people aboard hosts in each period equals the sum of all crew sizes.",
+      "Visit and meeting counts start at zero and accumulate over periods 1 through P inclusive. There is no return visit, terminal assignment, or wraparound period.",
+      "For each ordered comparison of crews i<j, the allowed (s,m) values (0,0), (0,1), and (1,0) respectively force a strictly negative, zero, or strictly positive location difference. The bound N−1 is the largest possible absolute difference."
+    ],
+    "assumptions": {
+      "source_supported": "CSPLib specifies the numbered fleet, six half-hour periods, permanent host crews, whole-crew visits, onboard capacity, both repeat prohibitions, and host-count minimization.",
+      "user_specified": "Use host-count minimization with selectable hosts, support scaled fleets and durations, preserve feasibility, and target defaults that yield an incumbent and require branching.",
+      "synthetic_data": "Fleet sizes other than 42 use the published positive-capacity yacht types. One roomy yacht is guaranteed. Zero-capacity guest-only boats are preserved in the published fleet.",
+      "inferred_model": "Boat numbers provide distinct location labels. Comparing labels detects meetings regardless of destination and keeps the number of meeting-related variables proportional to N²P. The ordering of labels carries no cost or travel meaning."
+    },
+    "evidence_links": [
+      "https://www.csplib.org/Problems/prob013/"
+    ],
+    "limitations": [
+      "The default of 16 boats and three periods is a candidate calibration. The witness establishes feasibility. SCIP incumbent discovery time and a positive gap after root cuts have not been measured, so the requested branching behavior remains unverified.",
+      "The published 42-boat, six-period instance is reproducible exactly. The resampling rule for other fleet sizes is a synthetic design."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_boats",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of boats and crews. A value of 42 selects the published fleet.",
+      "default": 16,
+      "minimum": 6,
+      "maximum": 128,
+      "adjustable": true
+    },
+    {
+      "name": "num_periods",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of half-hour periods. Use 6 with 42 boats for the published instance.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 24,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "7a67031cebc224ce3637fea58315285d2130097953668f3b34debe5a0ffb4394",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/progressive-party-problem-at-a-yacht-club-csplib-013/7a67031cebc2/config.json --generator library/milp/progressive-party-problem-at-a-yacht-club-csplib-013/7a67031cebc2/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

@@ -1,0 +1,283 @@
+{
+  "generator_sha256": "7a67031cebc224ce3637fea58315285d2130097953668f3b34debe5a0ffb4394",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:43:49+00:00",
+  "title": "Progressive party scheduling at a yacht club",
+  "summary": "Choose which boats host ($h_b$) and schedule guest visits ($x_{g,b,t}$) to minimize the number of hosts $\\sum_{b \\in B} h_b$. Each host crew stays aboard, and each guest crew visits one host per half-hour period without visiting the same host twice. Each host boat\u2019s capacity $c_b$ must accommodate its own crew and all visitors, and no two guest crews may meet more than once.",
+  "formulation_summary": "A binary decision for each boat selects the hosts, and binary visit decisions assign each guest crew to a host in every period. The objective minimizes the number of hosts. Each host reserves room for its own crew, and each guest crew visits a given host at most once. Each crew\u2019s location is the number of the boat it occupies, so comparing two locations in each period lets the model limit every pair of crews to one meeting.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{b in B} h_b"
+  },
+  "variables": [
+    {
+      "name": "h",
+      "indices": [
+        "b"
+      ],
+      "type": "binary",
+      "description": "For b in B, equals one if boat b hosts throughout the party. Fixed to zero when w_b > c_b."
+    },
+    {
+      "name": "x",
+      "indices": [
+        "g",
+        "b",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For (g,b) in A and t in T, equals one if the crew of boat g visits boat b in period t."
+    },
+    {
+      "name": "p",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "For g in B and t in T, the number of the boat occupied by crew g in period t. Its bounds are 1 and N, and the location equation gives it an integer value for each integer assignment."
+    },
+    {
+      "name": "m",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j) in Q and t in T, equals one exactly when crews i and j occupy the same boat in period t. This includes a guest meeting its host crew."
+    },
+    {
+      "name": "s",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j) in Q and t in T, equals one exactly when crew i occupies a higher-numbered boat than crew j in period t."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assignment",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "h_g + sum_{b: (g,b) in A} x_gbt = 1 for g in B, t in T",
+      "optional": false
+    },
+    {
+      "name": "hostlink",
+      "indices": [
+        "g",
+        "b",
+        "t"
+      ],
+      "expression": "x_gbt <= h_b for (g,b) in A, t in T",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "b",
+        "t"
+      ],
+      "expression": "sum_{g: (g,b) in A} w_g * x_gbt <= (c_b - w_b) * h_b for b in B with at least one incoming pair (g,b) in A, t in T",
+      "optional": false
+    },
+    {
+      "name": "revisit",
+      "indices": [
+        "g",
+        "b"
+      ],
+      "expression": "sum_{t in T} x_gbt <= 1 for (g,b) in A",
+      "optional": false
+    },
+    {
+      "name": "location",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p_gt = g * h_g + sum_{b: (g,b) in A} b * x_gbt for g in B, t in T",
+      "optional": false
+    },
+    {
+      "name": "comparison",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "expression": "s_ijt + m_ijt <= 1 for (i,j) in Q, t in T",
+      "optional": false
+    },
+    {
+      "name": "orderlower",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "expression": "p_it - p_jt >= s_ijt - (N - 1) * (1 - s_ijt - m_ijt) for (i,j) in Q, t in T",
+      "optional": false
+    },
+    {
+      "name": "orderupper",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "expression": "p_it - p_jt <= (N - 1) * s_ijt - (1 - s_ijt - m_ijt) for (i,j) in Q, t in T",
+      "optional": false
+    },
+    {
+      "name": "meeting",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "sum_{t in T} m_ijt <= 1 for (i,j) in Q",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set N to num_boats, an integer from 6 to 128 with default 16. Number the boats B = {1,...,N} and give each boat one crew with the same number. Set P to num_periods, an integer from 1 to 24 with default 3. The periods T = {1,...,P} are successive half-hours. 2. 2. For N = 42, use the fixed fleet in boat-number order. Each pair gives capacity c_b and crew size w_b in people. Boats 1\u20137 have (6,2), (8,2), (12,2), (12,2), (12,4), (12,4), (12,4). Boats 8\u201314 have (10,1), (10,2), (10,2), (10,2), (10,3), (8,4), (8,2). Boats 15\u201321 have (8,3), (12,6), (8,2), (8,2), (8,4), (8,2), (8,4). Boats 22\u201328 have (8,5), (7,4), (7,4), (7,2), (7,2), (7,4), (7,5). Boats 29\u201335 have (6,2), (6,4), (6,2), (6,2), (6,2), (6,2), (6,2). Boats 36\u201342 have (6,2), (6,4), (6,5), (9,7), (0,2), (0,3), (0,4). The seed and the number of periods do not affect these pairs. 3. 3. For every other N, use the seed to draw one row uniformly from fixed-fleet boats 3\u20137, giving (12,2) with probability 2/5 and (12,4) with probability 3/5. Draw each of the remaining N - 1 rows independently and uniformly with replacement from boats 1\u201339. Copy capacity and crew size together, then shuffle all N rows with the same seeded generator before assigning boat numbers. Synthetic capacities range from 6 to 12 and crew sizes from 1 to 7, with repeated table rows carrying their full sampling weight. 4. 4. Form the admissible visits A = {(g,b) in B \u00d7 B: g != b and w_g + w_b <= c_b} and the crew pairs Q = {(i,j) in B \u00d7 B: i < j}. The available space for visitors on host b is c_b - w_b. Boat numbers serve as location labels, and N - 1 is the largest possible difference between two labels.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{b \\in B} h_{b}",
+    "variables": {
+      "h": {
+        "symbol": "h_{b}",
+        "domain": "h_{b} \\in \\{0,1\\},\\quad w_{b} > c_{b} \\implies h_{b} = 0",
+        "forall": "b \\in B"
+      },
+      "x": {
+        "symbol": "x_{g,b,t}",
+        "domain": "x_{g,b,t} \\in \\{0,1\\}",
+        "forall": "(g,b) \\in A,\\ t \\in T"
+      },
+      "p": {
+        "symbol": "p_{g,t}",
+        "domain": "1 \\le p_{g,t} \\le N",
+        "forall": "g \\in B,\\ t \\in T"
+      },
+      "m": {
+        "symbol": "m_{i,j,t}",
+        "domain": "m_{i,j,t} \\in \\{0,1\\}",
+        "forall": "(i,j) \\in Q,\\ t \\in T"
+      },
+      "s": {
+        "symbol": "s_{i,j,t}",
+        "domain": "s_{i,j,t} \\in \\{0,1\\}",
+        "forall": "(i,j) \\in Q,\\ t \\in T"
+      }
+    },
+    "constraints": {
+      "assignment": {
+        "rows": [
+          "h_{g} + \\sum_{b \\in B\\,\\mid\\,(g,b) \\in A} x_{g,b,t} = 1"
+        ],
+        "forall": "g \\in B,\\ t \\in T",
+        "condition": ""
+      },
+      "hostlink": {
+        "rows": [
+          "x_{g,b,t} \\le h_{b}"
+        ],
+        "forall": "(g,b) \\in A,\\ t \\in T",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{g \\in B\\,\\mid\\,(g,b) \\in A} w_{g} x_{g,b,t} \\le (c_{b} - w_{b}) h_{b}"
+        ],
+        "forall": "b \\in B,\\ t \\in T \\text{ with } (g,b) \\in A \\text{ for some } g \\in B",
+        "condition": ""
+      },
+      "revisit": {
+        "rows": [
+          "\\sum_{t \\in T} x_{g,b,t} \\le 1"
+        ],
+        "forall": "(g,b) \\in A",
+        "condition": ""
+      },
+      "location": {
+        "rows": [
+          "p_{g,t} = g h_{g} + \\sum_{b \\in B\\,\\mid\\,(g,b) \\in A} b x_{g,b,t}"
+        ],
+        "forall": "g \\in B,\\ t \\in T",
+        "condition": ""
+      },
+      "comparison": {
+        "rows": [
+          "s_{i,j,t} + m_{i,j,t} \\le 1"
+        ],
+        "forall": "(i,j) \\in Q,\\ t \\in T",
+        "condition": ""
+      },
+      "orderlower": {
+        "rows": [
+          "p_{i,t} - p_{j,t} \\ge s_{i,j,t} - (N - 1)(1 - s_{i,j,t} - m_{i,j,t})"
+        ],
+        "forall": "(i,j) \\in Q,\\ t \\in T",
+        "condition": ""
+      },
+      "orderupper": {
+        "rows": [
+          "p_{i,t} - p_{j,t} \\le (N - 1) s_{i,j,t} - (1 - s_{i,j,t} - m_{i,j,t})"
+        ],
+        "forall": "(i,j) \\in Q,\\ t \\in T",
+        "condition": ""
+      },
+      "meeting": {
+        "rows": [
+          "\\sum_{t \\in T} m_{i,j,t} \\le 1"
+        ],
+        "forall": "(i,j) \\in Q",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "B",
+        "meaning": "Boat and crew numbers from 1 through the number of boats",
+        "field": "num_boats"
+      },
+      {
+        "symbol": "w_{b}",
+        "meaning": "Size of boat b\u2019s crew",
+        "field": "crew_sizes"
+      },
+      {
+        "symbol": "c_{b}",
+        "meaning": "Capacity of boat b in people",
+        "field": "boat_capacities"
+      },
+      {
+        "symbol": "A",
+        "meaning": "Ordered pairs of distinct boats whose combined crew sizes fit within the second boat\u2019s capacity",
+        "field": ""
+      },
+      {
+        "symbol": "T",
+        "meaning": "Half-hour periods numbered from 1 through the number of periods",
+        "field": "num_periods"
+      },
+      {
+        "symbol": "N",
+        "meaning": "Number of boats",
+        "field": "num_boats"
+      },
+      {
+        "symbol": "Q",
+        "meaning": "Pairs of distinct crew numbers from the fleet, smaller number first",
+        "field": ""
+      }
+    ]
+  }
+}

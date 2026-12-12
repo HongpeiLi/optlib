@@ -1,0 +1,107 @@
+{
+  "id": "progressive-party/7a67031cebc2",
+  "family_id": "progressive-party",
+  "version": "7a67031cebc2",
+  "collection": "milp",
+  "title": "Progressive party problem at a yacht club (CSPLib 013)",
+  "miplib_instance": null,
+  "description": "Timetable a party at a yacht club: some boats are designated hosts, and the crews of the other boats visit the host boats over several successive half-hour periods. A host crew stays on board to host; each guest crew visits a host in every period. The total number of people aboard a boat, its host crew plus the visiting guest crews, must not exceed its capacity; a guest crew cannot revisit a host, and two guest crews cannot meet more than once. The organizer minimizes the number of host boats. CSPLib problem 013 (proposed by Toby Walsh) states the problem and its data. An integer program: binary h_b (boat b hosts), binary x_ght (guest crew g aboard host h in period t) with x_ght <= h_h and 1 - h_g = sum_h x_ght for every guest and period, crew_h h_h + sum_g crew_g x_ght <= cap_h h_h, sum_t x_ght <= 1, and meeting indicators m_gg'ht >= x_ght + x_g'ht - 1 with sum_{h,t} m_gg'ht <= 1 for every pair of guest crews; minimize sum_b h_b. Data: The CSPLib data: 42 boats with capacities and crew sizes (boat 1: capacity 6, crew 2; boats 3 to 7: capacity 12, crews 2 to 4; boat 16: capacity 12, crew 6; boat 39: capacity 9, crew 7; boats 40 to 42: capacity 0, crews 2 to 4, so they cannot host) and six periods. Variants: fewer periods, or a fixed host set with a feasibility objective; synthetic fleets of 30 to 60 boats with capacities of 6 to 12 and crews of 1 to 7, and 4 to 8 periods.",
+  "formulation_summary": "Select hosts once for the whole party and assign each remaining crew to one host per half-hour. Let B={1,...,N}, T={1,...,P}, c_b be capacity and w_b be crew size. Construct A={(g,b): g\u2260b and w_g+w_b\u2264c_b}. A visit outside A is identically zero. To enforce the meeting rule compactly, give each crew a location number in each period and detect equality between pairs of locations. This is an exact linear replacement for a meeting indicator at every candidate host.",
+  "problem_class": "scheduling",
+  "tags": [],
+  "created_utc": "2026-12-12T20:40:52.907924+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "7a67031cebc224ce3637fea58315285d2130097953668f3b34debe5a0ffb4394",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_boats",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of boats and crews. A value of 42 selects the published fleet.",
+      "default": 13,
+      "minimum": 6,
+      "maximum": 128,
+      "adjustable": true
+    },
+    {
+      "name": "num_periods",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of half-hour periods. Use 6 with 42 boats for the published instance.",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 24,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_boats": 16,
+      "num_periods": 3
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "easy": 1,
+      "hard": 1
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 1465,
+        "constraints": 2252,
+        "nonzeros": 8238,
+        "integer_variables": 1417
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://www.csplib.org/Problems/prob013/",
+    "relation": "problem_class",
+    "title": "013: Progressive Party Problem",
+    "authors": [
+      "Toby Walsh"
+    ],
+    "year": null
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_boats",
+      "rule": "Convert the profile parameter num_boats to an integer. The result is the number of boats and crews. Boat numbers start at 1.",
+      "basis": "parameter",
+      "evidence": "The num_boats parameter supplies the count directly."
+    },
+    {
+      "field": "num_periods",
+      "rule": "Convert the profile parameter num_periods to an integer. Use that many successive half-hour periods for either fleet, numbered from 1 through num_periods.",
+      "basis": "parameter",
+      "evidence": "The num_periods parameter supplies the count directly, including when num_boats selects the published fleet."
+    },
+    {
+      "field": "boat_capacities, crew_sizes",
+      "rule": "Treat each row of the CSPLib fleet table as one ordered pair (capacity, crew size). If num_boats = 42, use all 42 rows once in published boat-number order, without drawing or shuffling. Otherwise, initialize a pseudorandom generator with seed. First draw one row uniformly from published boats 3 through 7 inclusive. This guarantees one boat with capacity 12 and crew size 2 or 4. Then draw num_boats \u2212 1 further rows independently and uniformly with replacement from published boats 1 through 39 inclusive. The first row is eligible to appear again. Both draws sample boat numbers, so a pair appearing in several eligible rows receives probability proportional to its row count. Boats 40 through 42, which have zero capacity, are outside both sampling ranges. Shuffle all selected rows together with the same generator. Finally, in either branch, take the first entry of each row for boat_capacities and the second for crew_sizes, preserving their shared order. There is no rejection, repair, or fallback.",
+      "basis": "assumed",
+      "evidence": "The CSPLib problem page supplies the paired values. The problem statement permits synthetic fleets. The guaranteed draw from boats 3 through 7, sampling with replacement from boats 1 through 39, and the final shuffle are generator assumptions. \"A table with boat capacities and crew sizes can be found below; there were six time periods.\" https://www.csplib.org/Problems/prob013/"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "After constructing the fleet, set host flag h_b to 1 if crew_sizes[b\u22121] \u2264 boat_capacities[b\u22121], and to 0 otherwise. Initialize every guest visit to 0. In a synthetic fleet every crew fits its own boat, so all boats host and all visits stay 0. For the published fleet, boats 1 through 39 host. Form a list R of those hosts in boat-number order, retaining each boat with capacity minus crew size at least 4. For k = 0, 1, 2 and each period t numbered from 1, set the visit by crew 40 + k to host R[(t\u22121+k) mod |R|] to 1, indexing R from 0. To encode the timetable, store every h_b and initialize each crew g\u2019s location in every period to g \u00d7 h_g. For each crew g, retain as destinations only boats b distinct from g for which crew_sizes[g\u22121] + crew_sizes[b\u22121] \u2264 boat_capacities[b\u22121]. For every retained destination and period t, store the integer visit flag x_g_b_t and add b \u00d7 x_g_b_t to the location of g in period t. For every pair i < j and period t, store m_i_j_t as 1 if the locations are equal and 0 otherwise, and s_i_j_t as 1 if i\u2019s location is greater than j\u2019s and 0 otherwise. The returned dictionary uses one-based boat and period numbers in its keys. Locations are intermediate values. The witness construction uses no random draws and makes no changes to the fleet.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies the hosting and visit constraints. Selecting every eligible boat as a host and assigning the three published guest crews cyclically are generator choices. In a synthetic fleet, the sampled boat_capacities and crew_sizes determine which visit keys appear, even when num_boats and num_periods stay fixed."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "The 42-boat fleet uses the published capacities and crew sizes in boat-number order. For other fleet sizes, one boat is drawn uniformly from published boats 3 through 7 and the rest are drawn uniformly with replacement from boats 1 through 39, then the boats are shuffled with each capacity and crew size kept together."
+  }
+}

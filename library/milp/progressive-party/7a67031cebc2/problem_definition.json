@@ -1,0 +1,61 @@
+{
+  "ready": true,
+  "source": "https://www.csplib.org/Problems/prob013/",
+  "citation": {
+    "title": "013: Progressive Party Problem",
+    "authors": [
+      "Toby Walsh"
+    ],
+    "year": null
+  },
+  "relation": "problem_class",
+  "problem": "Choose the fewest host boats and assign each guest crew to a host in every half-hour period while respecting boat capacities and the limits on repeat visits and meetings.",
+  "data": {
+    "num_boats": "Number of boats, each with one crew. The CSPLib fleet has 42 boats numbered 1 through 42.",
+    "num_periods": "Number of successive half-hour periods. The CSPLib timetable has 6 periods numbered 1 through 6.",
+    "boat_capacities": "Maximum number of people aboard each boat, including its host crew, in ascending boat-number order. CSPLib values are [6, 8, 12, 12, 12, 12, 12, 10, 10, 10, 10, 10, 8, 8, 8, 12, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 9, 0, 0, 0].",
+    "crew_sizes": "Number of people in each boat's crew, in ascending boat-number order. CSPLib values are [2, 2, 2, 2, 4, 4, 4, 1, 2, 2, 2, 3, 4, 2, 3, 6, 2, 2, 4, 2, 4, 5, 4, 4, 2, 2, 4, 5, 2, 4, 2, 2, 2, 2, 2, 2, 4, 5, 7, 2, 3, 4]."
+  },
+  "solution": {
+    "host_boats": "Binary by boat, equal to 1 if the boat hosts throughout the party and 0 if its crew visits as guests.",
+    "guest_visits": "Binary by visiting crew's boat, destination boat, and period, equal to 1 if the entire visiting crew is aboard that destination as guests in that period."
+  },
+  "requirements": [
+    {
+      "statement": "In each period, every host crew stays aboard its own boat and makes at most 0 guest visits.",
+      "quote": "The crew of a host boat remains on board to act as hosts while the crew of a guest boat together visits several hosts.",
+      "source": ""
+    },
+    {
+      "statement": "In each period, the entire crew of every boat that is not a host visits at least 1 and at most 1 designated host boat.",
+      "quote": "Certain boats are to be designated hosts, and the crews of the remaining boats in turn visit the host boats for several successive half-hour periods. The crew of a host boat remains on board to act as hosts while the crew of a guest boat together visits several hosts.",
+      "source": ""
+    },
+    {
+      "statement": "In each period, the number of people aboard each host boat, counting its own crew and all visiting crews, is at most the boat's capacity in people.",
+      "quote": "The total number of people aboard a boat, including the host crew and guest crews, must not exceed the capacity.",
+      "source": ""
+    },
+    {
+      "statement": "Over the entire party, each guest crew visits each host boat at most 1 time.",
+      "quote": "A guest boat cannot revisit a host",
+      "source": ""
+    },
+    {
+      "statement": "Over the entire party, each pair of distinct guest crews spends at most 1 period together aboard the same host boat.",
+      "quote": "guest crews cannot meet more than once.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the number of boats designated as hosts.",
+    "quote": "The problem facing the rally organizer is that of minimizing the number of host boats.",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "CSPLib gives the capacities and crew sizes for one 42-boat fleet and specifies six periods. The retrieved pages give no rule for generating additional fleets.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false
+}

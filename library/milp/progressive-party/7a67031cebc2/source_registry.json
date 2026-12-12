@@ -5,6 +5,12 @@
       "title": "013: Progressive Party Problem",
       "kind": "html",
       "sha256": "8ed9bdf69e1e5a63d0eacad3b595781cf9ee4caaac95734f6d547280fedeb283"
+    },
+    {
+      "url": "https://www.csplib.org/Problems/prob013/data/",
+      "title": "013: Progressive Party Problem",
+      "kind": "html",
+      "sha256": "8fe1e9db977b2aee99fdee6638073e13cd5a5d4445544ef5691334f20ed7433c"
     }
   ],
   "grounding_status": "documents_retrieved"

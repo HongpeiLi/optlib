@@ -1,0 +1,22 @@
+[
+  {
+    "name": "num_boats",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of boats and crews. A value of 42 selects the published fleet.",
+    "default": 13,
+    "minimum": 6,
+    "maximum": 128,
+    "adjustable": true
+  },
+  {
+    "name": "num_periods",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of half-hour periods. Use 6 with 42 boats for the published instance.",
+    "default": 4,
+    "minimum": 1,
+    "maximum": 24,
+    "adjustable": true
+  }
+]

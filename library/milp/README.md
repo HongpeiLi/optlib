@@ -93,7 +93,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [physiciansched3-3](physiciansched3-3/712f4f7f81e4/README.md) | Quarterly physician scheduling for specialty groups | Scheduling and timetabling | Scenario | 3 | – | – | 0.7175 |
 | [pigeon-10](pigeon-10/b91be503d7be/README.md) | Three-dimensional container loading with unit cubes | Packing, cutting and knapsack | withdrawn | 1 | 598 | – | 0.8951 |
 | [piperout-08](piperout-08/f4367fbe9412/README.md) | Pipe routing with flexibility constraints | Engineering and physical sciences | withdrawn | 3 | 12,145 | – | 0.76 |
-| [progressive-party](progressive-party/78b385f39278/README.md) | Progressive party scheduling | Scheduling and timetabling | withdrawn | 2 | 1,185 | – | – |
+| [progressive-party](progressive-party/7a67031cebc2/README.md) | Progressive party scheduling at a yacht club | Scheduling and timetabling | Synthetic | 2 | 1,243 | – | – |
 | [rail507](rail507/832e9b2a3df7/README.md) | Railway crew scheduling by set covering | Transportation and routing | Scenario | 2 | – | – | 0.901 |
 | [ran14x18-disj-8](ran14x18-disj-8/d3da75b43bb1/README.md) | Fixed charge transportation | Network design and telecommunications | Synthetic | 3 | 162 | – | 0.5573 |
 | [reblock115](reblock115/bf6d7cb9e892/README.md) | Multi-period open-pit mine production scheduling | Production, supply chain and natural resources | Scenario | 2 | 430 | – | 0.9934 |

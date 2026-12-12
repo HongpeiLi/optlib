@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 78
+   "count": 79
   },
   {
    "id": "convex-qp",
@@ -59490,6 +59490,1288 @@
     "generator": "library/milp/physiciansched3-3/generator.py",
     "bundle": "library/milp/physiciansched3-3/physiciansched3-3.zip",
     "patterns": "library/milp/physiciansched3-3/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "progressive-party",
+   "version": "7a67031cebc2",
+   "title": "Progressive party scheduling at a yacht club",
+   "summary": "Choose which boats host ($h_b$) and schedule guest visits ($x_{g,b,t}$) to minimize the number of hosts $\\sum_{b \\in B} h_b$. Each host crew stays aboard, and each guest crew visits one host per half-hour period without visiting the same host twice. Each host boat\u2019s capacity $c_b$ must accommodate its own crew and all visitors, and no two guest crews may meet more than once.",
+   "problem": "A binary decision for each boat selects the hosts, and binary visit decisions assign each guest crew to a host in every period. The objective minimizes the number of hosts. Each host reserves room for its own crew, and each guest crew visits a given host at most once. Each crew\u2019s location is the number of the boat it occupies, so comparing two locations in each period lets the model limit every pair of crews to one meeting.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{b in B} h_b",
+     "latex": "\\sum_{b \\in B} h_{b}"
+    },
+    "variables": [
+     {
+      "name": "h",
+      "indices": [
+       "b"
+      ],
+      "type": "binary",
+      "description": "For b in B, equals one if boat b hosts throughout the party. Fixed to zero when w_b > c_b.",
+      "symbol": "h_{b}",
+      "domain": "h_{b} \\in \\{0,1\\},\\quad w_{b} > c_{b} \\implies h_{b} = 0",
+      "forall": "b \\in B"
+     },
+     {
+      "name": "x",
+      "indices": [
+       "g",
+       "b",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For (g,b) in A and t in T, equals one if the crew of boat g visits boat b in period t.",
+      "symbol": "x_{g,b,t}",
+      "domain": "x_{g,b,t} \\in \\{0,1\\}",
+      "forall": "(g,b) \\in A,\\ t \\in T"
+     },
+     {
+      "name": "p",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "For g in B and t in T, the number of the boat occupied by crew g in period t. Its bounds are 1 and N, and the location equation gives it an integer value for each integer assignment.",
+      "symbol": "p_{g,t}",
+      "domain": "1 \\le p_{g,t} \\le N",
+      "forall": "g \\in B,\\ t \\in T"
+     },
+     {
+      "name": "m",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j) in Q and t in T, equals one exactly when crews i and j occupy the same boat in period t. This includes a guest meeting its host crew.",
+      "symbol": "m_{i,j,t}",
+      "domain": "m_{i,j,t} \\in \\{0,1\\}",
+      "forall": "(i,j) \\in Q,\\ t \\in T"
+     },
+     {
+      "name": "s",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j) in Q and t in T, equals one exactly when crew i occupies a higher-numbered boat than crew j in period t.",
+      "symbol": "s_{i,j,t}",
+      "domain": "s_{i,j,t} \\in \\{0,1\\}",
+      "forall": "(i,j) \\in Q,\\ t \\in T"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assignment",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "h_g + sum_{b: (g,b) in A} x_gbt = 1 for g in B, t in T",
+      "optional": false,
+      "rows": [
+       "h_{g} + \\sum_{b \\in B\\,\\mid\\,(g,b) \\in A} x_{g,b,t} = 1"
+      ],
+      "forall": "g \\in B,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "hostlink",
+      "indices": [
+       "g",
+       "b",
+       "t"
+      ],
+      "expression": "x_gbt <= h_b for (g,b) in A, t in T",
+      "optional": false,
+      "rows": [
+       "x_{g,b,t} \\le h_{b}"
+      ],
+      "forall": "(g,b) \\in A,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "b",
+       "t"
+      ],
+      "expression": "sum_{g: (g,b) in A} w_g * x_gbt <= (c_b - w_b) * h_b for b in B with at least one incoming pair (g,b) in A, t in T",
+      "optional": false,
+      "rows": [
+       "\\sum_{g \\in B\\,\\mid\\,(g,b) \\in A} w_{g} x_{g,b,t} \\le (c_{b} - w_{b}) h_{b}"
+      ],
+      "forall": "b \\in B,\\ t \\in T \\text{ with } (g,b) \\in A \\text{ for some } g \\in B",
+      "condition": ""
+     },
+     {
+      "name": "revisit",
+      "indices": [
+       "g",
+       "b"
+      ],
+      "expression": "sum_{t in T} x_gbt <= 1 for (g,b) in A",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in T} x_{g,b,t} \\le 1"
+      ],
+      "forall": "(g,b) \\in A",
+      "condition": ""
+     },
+     {
+      "name": "location",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "p_gt = g * h_g + sum_{b: (g,b) in A} b * x_gbt for g in B, t in T",
+      "optional": false,
+      "rows": [
+       "p_{g,t} = g h_{g} + \\sum_{b \\in B\\,\\mid\\,(g,b) \\in A} b x_{g,b,t}"
+      ],
+      "forall": "g \\in B,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "comparison",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "expression": "s_ijt + m_ijt <= 1 for (i,j) in Q, t in T",
+      "optional": false,
+      "rows": [
+       "s_{i,j,t} + m_{i,j,t} \\le 1"
+      ],
+      "forall": "(i,j) \\in Q,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "orderlower",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "expression": "p_it - p_jt >= s_ijt - (N - 1) * (1 - s_ijt - m_ijt) for (i,j) in Q, t in T",
+      "optional": false,
+      "rows": [
+       "p_{i,t} - p_{j,t} \\ge s_{i,j,t} - (N - 1)(1 - s_{i,j,t} - m_{i,j,t})"
+      ],
+      "forall": "(i,j) \\in Q,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "orderupper",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "expression": "p_it - p_jt <= (N - 1) * s_ijt - (1 - s_ijt - m_ijt) for (i,j) in Q, t in T",
+      "optional": false,
+      "rows": [
+       "p_{i,t} - p_{j,t} \\le (N - 1) s_{i,j,t} - (1 - s_{i,j,t} - m_{i,j,t})"
+      ],
+      "forall": "(i,j) \\in Q,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "meeting",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "sum_{t in T} m_ijt <= 1 for (i,j) in Q",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in T} m_{i,j,t} \\le 1"
+      ],
+      "forall": "(i,j) \\in Q",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "B",
+      "meaning": "Boat and crew numbers from 1 through the number of boats",
+      "field": "num_boats"
+     },
+     {
+      "symbol": "w_{b}",
+      "meaning": "Size of boat b\u2019s crew",
+      "field": "crew_sizes"
+     },
+     {
+      "symbol": "c_{b}",
+      "meaning": "Capacity of boat b in people",
+      "field": "boat_capacities"
+     },
+     {
+      "symbol": "A",
+      "meaning": "Ordered pairs of distinct boats whose combined crew sizes fit within the second boat\u2019s capacity",
+      "field": ""
+     },
+     {
+      "symbol": "T",
+      "meaning": "Half-hour periods numbered from 1 through the number of periods",
+      "field": "num_periods"
+     },
+     {
+      "symbol": "N",
+      "meaning": "Number of boats",
+      "field": "num_boats"
+     },
+     {
+      "symbol": "Q",
+      "meaning": "Pairs of distinct crew numbers from the fleet, smaller number first",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set N to num_boats, an integer from 6 to 128 with default 16. Number the boats B = {1,...,N} and give each boat one crew with the same number. Set P to num_periods, an integer from 1 to 24 with default 3. The periods T = {1,...,P} are successive half-hours. 2. 2. For N = 42, use the fixed fleet in boat-number order. Each pair gives capacity c_b and crew size w_b in people. Boats 1\u20137 have (6,2), (8,2), (12,2), (12,2), (12,4), (12,4), (12,4). Boats 8\u201314 have (10,1), (10,2), (10,2), (10,2), (10,3), (8,4), (8,2). Boats 15\u201321 have (8,3), (12,6), (8,2), (8,2), (8,4), (8,2), (8,4). Boats 22\u201328 have (8,5), (7,4), (7,4), (7,2), (7,2), (7,4), (7,5). Boats 29\u201335 have (6,2), (6,4), (6,2), (6,2), (6,2), (6,2), (6,2). Boats 36\u201342 have (6,2), (6,4), (6,5), (9,7), (0,2), (0,3), (0,4). The seed and the number of periods do not affect these pairs. 3. 3. For every other N, use the seed to draw one row uniformly from fixed-fleet boats 3\u20137, giving (12,2) with probability 2/5 and (12,4) with probability 3/5. Draw each of the remaining N - 1 rows independently and uniformly with replacement from boats 1\u201339. Copy capacity and crew size together, then shuffle all N rows with the same seeded generator before assigning boat numbers. Synthetic capacities range from 6 to 12 and crew sizes from 1 to 7, with repeated table rows carrying their full sampling weight. 4. 4. Form the admissible visits A = {(g,b) in B \u00d7 B: g != b and w_g + w_b <= c_b} and the crew pairs Q = {(i,j) in B \u00d7 B: i < j}. The available space for visitors on host b is c_b - w_b. Boat numbers serve as location labels, and N - 1 is the largest possible difference between two labels.",
+    "data_rules": [
+     {
+      "field": "num_boats",
+      "rule": "Convert the profile parameter num_boats to an integer. The result is the number of boats and crews. Boat numbers start at 1.",
+      "basis": "parameter",
+      "evidence": "The num_boats parameter supplies the count directly."
+     },
+     {
+      "field": "num_periods",
+      "rule": "Convert the profile parameter num_periods to an integer. Use that many successive half-hour periods for either fleet, numbered from 1 through num_periods.",
+      "basis": "parameter",
+      "evidence": "The num_periods parameter supplies the count directly, including when num_boats selects the published fleet."
+     },
+     {
+      "field": "boat_capacities, crew_sizes",
+      "rule": "Treat each row of the CSPLib fleet table as one ordered pair (capacity, crew size). If num_boats = 42, use all 42 rows once in published boat-number order, without drawing or shuffling. Otherwise, initialize a pseudorandom generator with seed. First draw one row uniformly from published boats 3 through 7 inclusive. This guarantees one boat with capacity 12 and crew size 2 or 4. Then draw num_boats \u2212 1 further rows independently and uniformly with replacement from published boats 1 through 39 inclusive. The first row is eligible to appear again. Both draws sample boat numbers, so a pair appearing in several eligible rows receives probability proportional to its row count. Boats 40 through 42, which have zero capacity, are outside both sampling ranges. Shuffle all selected rows together with the same generator. Finally, in either branch, take the first entry of each row for boat_capacities and the second for crew_sizes, preserving their shared order. There is no rejection, repair, or fallback.",
+      "basis": "assumed",
+      "evidence": "The CSPLib problem page supplies the paired values. The problem statement permits synthetic fleets. The guaranteed draw from boats 3 through 7, sampling with replacement from boats 1 through 39, and the final shuffle are generator assumptions. \"A table with boat capacities and crew sizes can be found below; there were six time periods.\" https://www.csplib.org/Problems/prob013/"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "After constructing the fleet, set host flag h_b to 1 if crew_sizes[b\u22121] \u2264 boat_capacities[b\u22121], and to 0 otherwise. Initialize every guest visit to 0. In a synthetic fleet every crew fits its own boat, so all boats host and all visits stay 0. For the published fleet, boats 1 through 39 host. Form a list R of those hosts in boat-number order, retaining each boat with capacity minus crew size at least 4. For k = 0, 1, 2 and each period t numbered from 1, set the visit by crew 40 + k to host R[(t\u22121+k) mod |R|] to 1, indexing R from 0. To encode the timetable, store every h_b and initialize each crew g\u2019s location in every period to g \u00d7 h_g. For each crew g, retain as destinations only boats b distinct from g for which crew_sizes[g\u22121] + crew_sizes[b\u22121] \u2264 boat_capacities[b\u22121]. For every retained destination and period t, store the integer visit flag x_g_b_t and add b \u00d7 x_g_b_t to the location of g in period t. For every pair i < j and period t, store m_i_j_t as 1 if the locations are equal and 0 otherwise, and s_i_j_t as 1 if i\u2019s location is greater than j\u2019s and 0 otherwise. The returned dictionary uses one-based boat and period numbers in its keys. Locations are intermediate values. The witness construction uses no random draws and makes no changes to the fleet.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies the hosting and visit constraints. Selecting every eligible boat as a host and assigning the three published guest crews cyclically are generator choices. In a synthetic fleet, the sampled boat_capacities and crew_sizes determine which visit keys appear, even when num_boats and num_periods stay fixed."
+     }
+    ],
+    "sources": [
+     "https://www.csplib.org/Problems/prob013/"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_boats",
+     "description": "Number of boats, each carrying one indivisible crew. Boat numbers run from 1 through num_boats."
+    },
+    {
+     "name": "num_periods",
+     "description": "Number of successive half-hour periods, numbered from 1 through num_periods."
+    },
+    {
+     "name": "boat_capacities",
+     "description": "boat_capacities[b-1] is the maximum number of people aboard boat b, including its host crew."
+    },
+    {
+     "name": "crew_sizes",
+     "description": "crew_sizes[b-1] is the number of people in the crew of boat b."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "host_boats",
+     "description": "host_boats[b-1] is 1 if boat b hosts throughout the party and 0 otherwise."
+    },
+    {
+     "name": "guest_visits",
+     "description": "guest_visits[g-1][b-1][t-1] is 1 if crew g visits boat b as guests in period t and 0 otherwise, including for self-visits."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The 42-boat fleet uses the published capacities and crew sizes in boat-number order. For other fleet sizes, one boat is drawn uniformly from published boats 3 through 7 and the rest are drawn uniformly with replacement from boats 1 through 39, then the boats are shuffled with each capacity and crew size kept together."
+   },
+   "reference": {
+    "citation": "Walsh",
+    "authors": [
+     "Walsh"
+    ],
+    "year": null,
+    "title": "013: Progressive Party Problem",
+    "venue": "",
+    "url": "https://www.csplib.org/Problems/prob013/"
+   },
+   "definition": {
+    "title": "013: Progressive Party Problem",
+    "authors": [
+     "Toby Walsh"
+    ],
+    "year": null,
+    "relation": "problem_class",
+    "url": "https://www.csplib.org/Problems/prob013/",
+    "citation": "Walsh",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "num_boats",
+     "role": "size",
+     "type": "integer",
+     "default": 13,
+     "minimum": 6,
+     "maximum": 128,
+     "description": "Number of boats and crews. A value of 42 selects the published fleet.",
+     "adjustable": true
+    },
+    {
+     "name": "num_periods",
+     "role": "size",
+     "type": "integer",
+     "default": 4,
+     "minimum": 1,
+     "maximum": 24,
+     "description": "Number of half-hour periods. Use 6 with 42 boats for the published instance.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_boats",
+     "num_periods"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_boats": 6,
+       "num_periods": 1
+      },
+      "variables": 70,
+      "constraints": 135,
+      "nonzeros": 363,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_boats": 6,
+       "num_periods": 2
+      },
+      "variables": 135,
+      "constraints": 226,
+      "nonzeros": 726,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_boats": 10,
+       "num_periods": 3
+      },
+      "variables": 551,
+      "constraints": 862,
+      "nonzeros": 3207,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_boats": 13,
+       "num_periods": 4
+      },
+      "variables": 1243,
+      "constraints": 1860,
+      "nonzeros": 7336,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_boats": 20,
+       "num_periods": 6
+      },
+      "variables": 4364,
+      "constraints": 6235,
+      "nonzeros": 25476,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_boats": 26,
+       "num_periods": 8
+      },
+      "variables": 9810,
+      "constraints": 13668,
+      "nonzeros": 56840,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_boats": 39,
+       "num_periods": 12
+      },
+      "variables": 33711,
+      "constraints": 45520,
+      "nonzeros": 194796,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_boats": 52,
+       "num_periods": 16
+      },
+      "variables": 79372,
+      "constraints": 105763,
+      "nonzeros": 462304,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_boats": 78,
+       "num_periods": 24
+      },
+      "variables": 267846,
+      "constraints": 351636,
+      "nonzeros": 1540032,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_boats": 104,
+       "num_periods": 32
+      },
+      "variables": 637928,
+      "constraints": 830344,
+      "nonzeros": 3648765,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "num_boats + num_periods * (num_boats**2 + (1352 if num_boats == 42 else (num_boats - 1) * ((num_boats - 2) * 1280 / 1521 + 361 / 195)))",
+     "constraints": "(num_periods + 1) * (1352 if num_boats == 42 else (num_boats - 1) * ((num_boats - 2) * 1280 / 1521 + 361 / 195)) + (3 * num_periods + 1) * num_boats * (num_boats - 1) / 2 + num_periods * (2 * num_boats + (39 if num_boats == 42 else num_boats - (num_boats - 1) / 39 * ((38 / 39)**(num_boats - 2) + 12 / 5 * ((16 / 39)**(num_boats - 2) + (18 / 39)**(num_boats - 2)))))",
+     "nonzeros": "num_periods * (6 * (1352 if num_boats == 42 else (num_boats - 1) * ((num_boats - 2) * 1280 / 1521 + 361 / 195)) + 11 * num_boats * (num_boats - 1) / 2 + 3 * num_boats + (39 if num_boats == 42 else num_boats - (num_boats - 1) / 39 * ((38 / 39)**(num_boats - 2) + 12 / 5 * ((16 / 39)**(num_boats - 2) + (18 / 39)**(num_boats - 2)))))",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "var": "num_boats"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_periods"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "**",
+             "args": [
+              {
+               "var": "num_boats"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_boats"
+                },
+                {
+                 "num": 42.0
+                }
+               ]
+              },
+              {
+               "num": 1352.0
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "num_boats"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "var": "num_boats"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1280.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 1521.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 361.0
+                    },
+                    {
+                     "num": 195.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "num_periods"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_boats"
+                },
+                {
+                 "num": 42.0
+                }
+               ]
+              },
+              {
+               "num": 1352.0
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "num_boats"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "var": "num_boats"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1280.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 1521.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 361.0
+                    },
+                    {
+                     "num": 195.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "/",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 3.0
+                    },
+                    {
+                     "var": "num_periods"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "var": "num_boats"
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "num_boats"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_periods"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 2.0
+              },
+              {
+               "var": "num_boats"
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_boats"
+                },
+                {
+                 "num": 42.0
+                }
+               ]
+              },
+              {
+               "num": 39.0
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "num_boats"
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "num_boats"
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 39.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 38.0
+                        },
+                        {
+                         "num": 39.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "var": "num_boats"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 12.0
+                        },
+                        {
+                         "num": 5.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "**",
+                         "args": [
+                          {
+                           "op": "/",
+                           "args": [
+                            {
+                             "num": 16.0
+                            },
+                            {
+                             "num": 39.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "var": "num_boats"
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "**",
+                         "args": [
+                          {
+                           "op": "/",
+                           "args": [
+                            {
+                             "num": 18.0
+                            },
+                            {
+                             "num": 39.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "var": "num_boats"
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_periods"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 6.0
+                },
+                {
+                 "if": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "num_boats"
+                    },
+                    {
+                     "num": 42.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1352.0
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "num_boats"
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "var": "num_boats"
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 1280.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 1521.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 361.0
+                        },
+                        {
+                         "num": 195.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "/",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 11.0
+                    },
+                    {
+                     "var": "num_boats"
+                    }
+                   ]
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "var": "num_boats"
+                    },
+                    {
+                     "num": 1.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 3.0
+              },
+              {
+               "var": "num_boats"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "num_boats"
+              },
+              {
+               "num": 42.0
+              }
+             ]
+            },
+            {
+             "num": 39.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "num_boats"
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "var": "num_boats"
+                    },
+                    {
+                     "num": 1.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 39.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "**",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 38.0
+                      },
+                      {
+                       "num": 39.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "var": "num_boats"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 12.0
+                      },
+                      {
+                       "num": 5.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "**",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "num": 16.0
+                          },
+                          {
+                           "num": 39.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "var": "num_boats"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "**",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "num": 18.0
+                          },
+                          {
+                           "num": 39.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "var": "num_boats"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.037,
+      "constraints": 0.037,
+      "nonzeros": 0.0679
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 1181,
+    "constraints": 1781,
+    "median_seconds": 16.85,
+    "seconds": [
+     16.85,
+     8.0,
+     59.53
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "easy": 1,
+     "hard": 1
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 1465,
+     "constraints": 2252,
+     "nonzeros": 8238,
+     "integer_variables": 1417
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "7a67031cebc224ce3637fea58315285d2130097953668f3b34debe5a0ffb4394",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/progressive-party/generator.py",
+    "bundle": "library/milp/progressive-party/progressive-party.zip",
+    "patterns": "library/milp/progressive-party/patterns.json"
    }
   },
   {

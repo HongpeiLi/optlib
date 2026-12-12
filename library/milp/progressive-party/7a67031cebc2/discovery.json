@@ -1,0 +1,66 @@
+{
+  "research_plan": {
+    "queries": [
+      "The Progressive Party Problem: Integer Linear Programming and Constraint Programming Compared Smith",
+      "CSPLib 013 progressive party benchmark data 42 boats capacities crew sizes six periods"
+    ],
+    "candidate_urls": [
+      "https://www.csplib.org/Problems/prob013/",
+      "https://www.csplib.org/Problems/prob013/data/"
+    ],
+    "rationale": "Use the CSPLib specification and the original paper to verify how hosts are selected, how guest visits are scheduled, and how capacity, repeat visits, and repeat meetings constrain the schedule. Use the benchmark data to check the 42 capacity and crew-size pairs and the six-period horizon. Treat any synthetic fleet generation rules as documented assumptions and the SCIP performance targets as user requirements."
+  },
+  "search_results": [
+    {
+      "query": "The Progressive Party Problem: Integer Linear Programming and Constraint Programming Compared Smith",
+      "results": []
+    },
+    {
+      "query": "CSPLib 013 progressive party benchmark data 42 boats capacities crew sizes six periods",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "The Progressive Party Problem: Integer Linear Programming and Constraint Programming Compared Smith",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=The+Progressive+Party+Problem+Integer+Linear+Programming+and+Constraint+Programming+Compared+Smith&per_page=5&select="
+    },
+    {
+      "query": "The Progressive Party Problem: Integer Linear Programming and Constraint Programming Compared Smith",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=The+Progressive+Party+Problem+Integer+Linear+Programming+and+Constraint+Programming+Compared+Smith&limit=5&field"
+    },
+    {
+      "query": "The Progressive Party Problem: Integer Linear Programming and Constraint Programming Compared Smith",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/The%20Progressive%20Party%20Problem%20Integer%20Linear%20"
+    },
+    {
+      "query": "CSPLib 013 progressive party benchmark data 42 boats capacities crew sizes six periods",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CSPLib+013+progressive+party+benchmark+data+42+boats+capacities+crew+sizes+six+periods&per_page=5&select=display_name"
+    },
+    {
+      "query": "CSPLib 013 progressive party benchmark data 42 boats capacities crew sizes six periods",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CSPLib+013+progressive+party+benchmark+data+42+boats+capacities+crew+sizes+six+periods&limit=5&fields=title%2Cye"
+    },
+    {
+      "query": "CSPLib 013 progressive party benchmark data 42 boats capacities crew sizes six periods",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CSPLib%20013%20progressive%20party%20benchmark%20data%204"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 2,
+  "grounding_status": "documents_retrieved"
+}
