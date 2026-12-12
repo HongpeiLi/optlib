@@ -1,0 +1,314 @@
+{
+  "generator_sha256": "10e89c9810881d44529ce2a9a3a7902afbdd62844e0ca7b5592e8bc56edb4ba0",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T19:07:59+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_facilities": 40,
+    "num_customers": 100,
+    "capacity_reserve": 0.55
+  },
+  "chosen": {
+    "set": {
+      "num_facilities": 16,
+      "num_customers": 40,
+      "capacity_reserve": 0.28
+    },
+    "variables": 656,
+    "constraints": 696,
+    "median_seconds": 17.95,
+    "seconds": [
+      17.95,
+      120.0,
+      11.22
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4040,
+          "constraints": 4140,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.00112,
+          "objective": 17481.010000000002,
+          "dual_bound": 16863.660118325093,
+          "gap": 0.03660829721088,
+          "nodes": 905
+        },
+        {
+          "seed": 2,
+          "variables": 4040,
+          "constraints": 4140,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.00086,
+          "objective": 17165.91,
+          "dual_bound": 16529.81382505142,
+          "gap": 0.03848175071303931,
+          "nodes": 884
+        },
+        {
+          "seed": 3,
+          "variables": 4040,
+          "constraints": 4140,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.0004,
+          "objective": 16457.52,
+          "dual_bound": 16000.647390860124,
+          "gap": 0.02855338274630382,
+          "nodes": 975
+        }
+      ],
+      "variables": 4040,
+      "constraints": 4140,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_facilities": 12,
+        "num_customers": 30,
+        "capacity_reserve": 0.18
+      },
+      "rationale": "At 372 binary variables, closing even one warehouse can force several whole orders to move, while the LP relaxation can split those orders across nearby sites.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 372,
+          "constraints": 402,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 8.427379,
+          "objective": 5823.67,
+          "dual_bound": 5823.67,
+          "gap": 0.0,
+          "nodes": 232
+        },
+        {
+          "seed": 2,
+          "variables": 372,
+          "constraints": 402,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 4.5238,
+          "objective": 6217.25,
+          "dual_bound": 6217.249999999998,
+          "gap": 0.0,
+          "nodes": 13
+        },
+        {
+          "seed": 3,
+          "variables": 372,
+          "constraints": 402,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 5.334559,
+          "objective": 5872.64,
+          "dual_bound": 5872.64,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 372,
+      "constraints": 402,
+      "seconds": [
+        8.43,
+        4.52,
+        5.33
+      ],
+      "median_seconds": 5.33,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_facilities": 16,
+        "num_customers": 40,
+        "capacity_reserve": 0.28
+      },
+      "rationale": "At 656 binary variables, four sites per town provide competing opening choices, and the savings from each closure depend on whether nearby warehouses can absorb its orders whole.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 656,
+          "constraints": 696,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 17.949189,
+          "objective": 7261.81,
+          "dual_bound": 7261.81,
+          "gap": 0.0,
+          "nodes": 579
+        },
+        {
+          "seed": 2,
+          "variables": 656,
+          "constraints": 696,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.000611,
+          "objective": 7266.360000000001,
+          "dual_bound": 7225.026030226308,
+          "gap": 0.005720944063145216,
+          "nodes": 2787
+        },
+        {
+          "seed": 3,
+          "variables": 656,
+          "constraints": 696,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 11.223069,
+          "objective": 7602.35,
+          "dual_bound": 7602.349999999998,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 656,
+      "constraints": 696,
+      "seconds": [
+        17.95,
+        120.0,
+        11.22
+      ],
+      "median_seconds": 17.95,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_facilities": 20,
+        "num_customers": 50,
+        "capacity_reserve": 0.28
+      },
+      "rationale": "At 1,020 binary variables, five towns offer competing patterns of closures, and a poor fit between orders and spare capacity can make a low-cost pattern require expensive cross-town shipping.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1020,
+          "constraints": 1070,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.004675,
+          "objective": 9561.51,
+          "dual_bound": 9429.27361919596,
+          "gap": 0.014024026255303086,
+          "nodes": 2571
+        },
+        {
+          "seed": 2,
+          "variables": 1020,
+          "constraints": 1070,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 61.485665,
+          "objective": 8940.08,
+          "dual_bound": 8940.08,
+          "gap": 0.0,
+          "nodes": 2337
+        },
+        {
+          "seed": 3,
+          "variables": 1020,
+          "constraints": 1070,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 61.606631,
+          "objective": 9641.08,
+          "dual_bound": 9641.08,
+          "gap": 0.0,
+          "nodes": 1456
+        }
+      ],
+      "variables": 1020,
+      "constraints": 1070,
+      "seconds": [
+        120.0,
+        61.49,
+        61.61
+      ],
+      "median_seconds": 61.61,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_facilities": 24,
+        "num_customers": 60,
+        "capacity_reserve": 0.55
+      },
+      "rationale": "At 1,464 binary variables, the measured baseline\u2019s reserve and customer-to-site ratio preserve the tradeoff between saving opening costs and packing whole orders into the remaining low-freight sites.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1464,
+          "constraints": 1524,
+          "build_seconds": 0.03,
+          "status": "time_limit",
+          "seconds": 120.000087,
+          "objective": 10117.99,
+          "dual_bound": 10057.865578377821,
+          "gap": 0.005977850981766216,
+          "nodes": 2404
+        },
+        {
+          "seed": 2,
+          "variables": 1464,
+          "constraints": 1524,
+          "build_seconds": 0.03,
+          "status": "time_limit",
+          "seconds": 120.000065,
+          "objective": 10297.41,
+          "dual_bound": 10271.042549001608,
+          "gap": 0.0025671640315573538,
+          "nodes": 4633
+        },
+        {
+          "seed": 3,
+          "variables": 1464,
+          "constraints": 1524,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 61.507122,
+          "objective": 10117.01,
+          "dual_bound": 10117.01,
+          "gap": 0.0,
+          "nodes": 2502
+        }
+      ],
+      "variables": 1464,
+      "constraints": 1524,
+      "seconds": [
+        120.0,
+        120.0,
+        61.51
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    }
+  ]
+}

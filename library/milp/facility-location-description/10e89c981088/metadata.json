@@ -1,0 +1,138 @@
+{
+  "id": "facility-location-description/10e89c981088",
+  "family_id": "facility-location-description",
+  "version": "10e89c981088",
+  "collection": "milp",
+  "title": "Capacitated facility location",
+  "miplib_instance": null,
+  "description": "Capacitated facility location: open facilities with fixed opening costs and capacities and assign every customer's demand to open facilities at minimum opening plus transportation cost. Each customer is served by exactly one facility.",
+  "formulation_summary": "Choose warehouses to open and assign each customer's whole order to one open warehouse. For n customers and m candidate warehouses, the model has nm + m binary variables and n + m + nm linear constraints. The solution fields are open_facilities[j] = y[j] and customer_assignments[i][j] = x[i,j]. These mappings work in both directions, including when an open warehouse serves no customers.",
+  "problem_class": "location",
+  "tags": [],
+  "created_utc": "2026-12-12T18:59:16.391326+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "10e89c9810881d44529ce2a9a3a7902afbdd62844e0ca7b5592e8bc56edb4ba0",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "capacity_reserve",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Extra dispatch capacity per warehouse as a fraction of average network load per candidate site. Smaller values tighten capacity.",
+      "default": 0.28,
+      "minimum": 0.1,
+      "maximum": 1.0,
+      "adjustable": true
+    },
+    {
+      "name": "num_customers",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of customers placing indivisible orders during the period.",
+      "default": 40,
+      "minimum": 4,
+      "maximum": 800,
+      "adjustable": true
+    },
+    {
+      "name": "num_facilities",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of candidate warehouses in the distribution region.",
+      "default": 16,
+      "minimum": 2,
+      "maximum": 320,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "capacity_reserve": 0.55,
+      "num_customers": 100,
+      "num_facilities": 40
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 4040,
+        "constraints": 4140,
+        "nonzeros": 16040,
+        "integer_variables": 4040
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://arxiv.org/pdf/2605.28337v1",
+    "relation": "problem_class",
+    "title": "An Enhanced Large Neighborhood Search Approach for the Capacitated Facility Location Problem with Incompatible Customers",
+    "authors": [
+      "Ida Gjergji",
+      "Lucas Kletzander",
+      "Nysret Musliu",
+      "Andrea Schaerf"
+    ],
+    "year": 2026
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_facilities, num_customers",
+      "rule": "Convert num_facilities and num_customers to integers and return them as the counts m and n, respectively. Facility indices j run from 0 to m \u2212 1, and customer indices i run from 0 to n \u2212 1.",
+      "basis": "parameter",
+      "evidence": "Each count comes directly from the profile parameter of the same name."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Initialize a single pseudorandom generator with seed. Starting with both index lists in ascending order, uniformly shuffle the customers first and the facilities second. Assign the customer at shuffled position k, counting from zero, to the facility at shuffled position k mod m. Set every opening indicator y_j to 1. For each customer i, set x_{i,j} to 1 for its assigned facility and to 0 for every other facility. This assignment determines the loads used to set facility_capacities.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires a feasible single-facility assignment for every customer. Opening all facilities and cycling through a shuffled facility list are synthetic choices that give each facility either \u230an/m\u230b or \u2308n/m\u2309 customers."
+    },
+    {
+      "field": "facility_locations, customer_locations",
+      "rule": "Set the number of town centers to T = min(m, n, max(2, \u2308\u221am\u2309)) and the grid width to W = \u2308\u221aT\u2309. For each town index t from 0 to T \u2212 1, set row r = \u230at/W\u230b and column c = t mod W. Its center in kilometers is [16c + 8(r mod 2), 14r]. Generate all facility locations in facility index order, then all customer locations in customer index order, continuing the same random stream. Each list starts at center 0 and uses center k mod T for entry k. Draw a separate continuous uniform offset for each coordinate, east first and north second. Use [\u22129, 9] km for facilities and [\u22127, 7] km for customers. Add each offset to its center coordinate and round the sum to one decimal place.",
+      "basis": "assumed",
+      "evidence": "The staggered town grid, cyclic placement, offset distributions and coordinate precision define a synthetic service region. The problem statement specifies no geographic layout."
+    },
+    {
+      "field": "customer_demands",
+      "rule": "After drawing all locations, draw one integer pallet demand per customer in ascending customer index order from the same random stream. If i mod 3 = 0, draw uniformly from the integers 23 through 39 inclusive. For every other index, draw uniformly from 9 through 22 inclusive.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires indivisible customer orders. The two demand ranges and the choice of every third customer for the larger range are synthetic assumptions."
+    },
+    {
+      "field": "facility_capacities",
+      "rule": "Start each facility load at zero. Visit customers in index order and add each customer's full demand to the load of its supplier in feasibility_witness. Convert capacity_reserve to a floating-point number. Divide total customer demand by num_facilities, multiply this average by capacity_reserve and round up to obtain a common reserve in pallets. Set each capacity to the larger of 1 pallet and its planted load plus the common reserve. A facility with no assigned customers starts with zero load and receives the same reserve.",
+      "basis": "parameter",
+      "evidence": "The calculation uses capacity_reserve, num_facilities, customer_demands and the assignments in feasibility_witness. Each capacity covers the entire load assigned to that facility."
+    },
+    {
+      "field": "unit_shipping_costs",
+      "rule": "For each customer i and facility j, multiply each of their east and north coordinates by 10 and round each result to the nearest integer. Let D be the sum of the absolute east and north differences in these integer coordinates, so D measures rectilinear distance in tenths of a kilometer. Set entry [i][j] to (150 + \u230a(5D + 1)/2\u230b)/100 monetary units per pallet. The distance charge rounds half a cent upward before the base charge and distance charge are expressed in monetary units.",
+      "basis": "parameter",
+      "evidence": "The calculation uses customer_locations and facility_locations. The rectilinear distance, 150-cent base charge and 2.5-cent rate per tenth of a kilometer are fixed synthetic pricing assumptions."
+    },
+    {
+      "field": "opening_costs",
+      "rule": "For each facility j, measure the Euclidean distance from its rounded location to every town center. Let R be the smallest of those distances in kilometers. Set the opening cost to 180 + 2.5 \u00d7 facility_capacities[j] + 80/(1 + R/5) monetary units and round the result to two decimal places.",
+      "basis": "parameter",
+      "evidence": "The calculation uses facility_capacities, facility_locations and the town centers determined by num_facilities and num_customers. The base cost, capacity rate and distance-dependent premium are fixed synthetic pricing assumptions."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Customers and warehouses lie at random around town centers, and every warehouse can serve any customer at a per-pallet rate based on grid distance. A shuffled assignment divides customers evenly by count, each warehouse\u2019s capacity equals its assigned pallet demand plus a common reserve, and opening costs rise with capacity and proximity to the nearest town center."
+  }
+}

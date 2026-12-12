@@ -1,0 +1,60 @@
+{
+  "ready": true,
+  "source": "https://arxiv.org/pdf/2605.28337v1",
+  "citation": {
+    "title": "An Enhanced Large Neighborhood Search Approach for the Capacitated Facility Location Problem with Incompatible Customers",
+    "authors": [
+      "Ida Gjergji",
+      "Lucas Kletzander",
+      "Nysret Musliu",
+      "Andrea Schaerf"
+    ],
+    "year": 2026
+  },
+  "relation": "problem_class",
+  "problem": "Choose which facilities to open and assign each customer's entire demand to one open facility within its capacity, minimizing total opening and transportation costs.",
+  "data": {
+    "num_facilities": "Number of candidate facility locations, a scalar count indexed in the model by j.",
+    "num_customers": "Number of customers, a scalar count indexed in the model by i.",
+    "facility_capacities": "Maximum demand each facility can serve, in demand units, indexed by facility j.",
+    "opening_costs": "Fixed cost paid once to open a facility, in monetary units, indexed by facility j.",
+    "customer_demands": "Quantity each customer requires, in demand units, indexed by customer i.",
+    "unit_shipping_costs": "Cost to ship one demand unit from facility j to customer i, in monetary units per demand unit, indexed by [customer i][facility j]."
+  },
+  "solution": {
+    "open_facilities": "Binary, indexed by facility j. A value of 1 opens the facility.",
+    "customer_assignments": "Binary, indexed by [customer i][facility j]. A value of 1 assigns the customer's entire demand to that facility."
+  },
+  "requirements": [
+    {
+      "statement": "For each customer, at least one facility and at most one facility must serve its entire demand.",
+      "quote": "each customer is served entirely by a single facility",
+      "source": ""
+    },
+    {
+      "statement": "Each closed facility may serve at most zero customers.",
+      "quote": "Goods are shipped only from open facilities.",
+      "source": ""
+    },
+    {
+      "statement": "For each open facility j, the sum of assigned customer demands must be at most facility_capacities[j] demand units.",
+      "quote": "the total quantity of goods served by each facility does not exceed its capacity",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum of the fixed costs of the open facilities plus, for each customer, its demand multiplied by the unit shipping cost from its assigned facility.",
+    "quote": "The objective function to be minimized is the sum of the opening costs and the shipping costs.",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "The paper identifies single-source service in its introduction and studies customer incompatibilities as a separate extension. The retrieved sources give no synthetic generation rule or SCIP-tested default sizes for the single-source problem.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

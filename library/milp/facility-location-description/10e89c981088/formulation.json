@@ -1,0 +1,133 @@
+{
+  "generator_sha256": "10e89c9810881d44529ce2a9a3a7902afbdd62844e0ca7b5592e8bc56edb4ba0",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T19:00:34+00:00",
+  "title": "Single-source capacitated facility location",
+  "summary": "Choose which warehouses $j \\in J$ to open ($y_{j}$) and assign each customer $i \\in I$ to exactly one open warehouse ($x_{i,j}$). The objective is to minimize fixed opening costs $f_{j}$ plus shipping costs at a rate of $c_{i,j}$ per pallet. Each warehouse\u2019s assigned demand, $\\sum_{i \\in I} d_{i} x_{i,j}$, must fit within its capacity $u_{j}$.",
+  "formulation_summary": "A binary opening decision at each warehouse incurs its fixed cost. A binary assignment decision for each customer and warehouse incurs the customer\u2019s pallet demand times the shipping rate for that pair. Each customer has exactly one supplier, and every assignment requires that supplier to be open. Total demand assigned to each warehouse is bounded by its capacity times its opening indicator.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{j in J} opening_costs[j] * y[j] + sum_{i in I} sum_{j in J} customer_demands[i] * unit_shipping_costs[i,j] * x[i,j]"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "j"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if warehouse j is open and 0 if it is closed. An open warehouse may serve no customers."
+    },
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if warehouse j supplies the entire order of customer i and 0 otherwise."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assignment",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{j in J} x[i,j] = 1 for each i in I",
+      "optional": false
+    },
+    {
+      "name": "link",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "x[i,j] <= y[j] for each i in I and j in J",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{i in I} customer_demands[i] * x[i,j] <= facility_capacities[j] * y[j] for each j in J",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set m = num_facilities and n = num_customers. The candidate warehouses are J = {0, ..., m-1} and the customers are I = {0, ..., n-1}. The default is 40 warehouses and 100 customers. The allowed integer ranges are 2 through 320 warehouses and 4 through 800 customers. All locations, demands, capacities and costs are synthetic. The seed controls all random draws. 2. 2. To size the warehouses, independently shuffle the customers and warehouses uniformly at random. Assign customers in shuffled order to successive warehouses in shuffled order, cycling back to the first warehouse as needed. Let L[j] denote the total pallet demand allocated to warehouse j by this rule. 3. 3. Set the number of towns to T = min(m, n, max(2, ceil(sqrt(m)))) and the grid width to w = ceil(sqrt(T)). For each town t from 0 through T-1, set its row to h = floor(t/w) and its center in kilometers to (16 * (t mod w) + 8 * (h mod 2), 14 * h). 4. 4. Place warehouse j around the center of town j mod T and customer i around the center of town i mod T. For each coordinate, independently draw a continuous uniform offset from -9 to 9 kilometers for a warehouse or from -7 to 7 kilometers for a customer. Add each offset to the corresponding center coordinate and round to the nearest tenth of a kilometer to obtain facility_locations and customer_locations. 5. 5. Draw customer_demands[i] independently and uniformly from the integers 23 through 39 pallets when i is divisible by 3, including i = 0. Draw every other demand uniformly from the integers 9 through 22 pallets. 6. 6. Sum the sampled demands in the allocation from step 2 to obtain L[j]. Set A = (sum_{i in I} customer_demands[i]) / m and facility_capacities[j] = max(1, L[j] + ceil(capacity_reserve * A)). The parameter capacity_reserve ranges from 0.1 to 1.0 and defaults to 0.55. Each warehouse can accommodate its allocated orders. 7. 7. For every customer and warehouse pair, let D be the Manhattan distance between their stored locations measured in integer tenths of a kilometer. Set unit_shipping_costs[i,j] = (150 + ceil(5 * D / 2)) / 100. This charges 1.50 per pallet plus 0.25 per pallet-kilometer, with half-cent ties rounded upward. 8. 8. For each warehouse j, let r be the Euclidean distance in kilometers from its stored location to the nearest town center. Set opening_costs[j] to 180 + 2.5 * facility_capacities[j] + 80 / (1 + r / 5), rounded to two decimal places.",
+  "changes": [
+    "The shipping tariff resolves half-cent ties upward. The specification calls for rounding to cents and leaves the tie rule unspecified."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{j \\in J} f_{j} y_{j} + \\sum_{i \\in I} \\sum_{j \\in J} d_{i} c_{i,j} x_{i,j}",
+    "variables": {
+      "y": {
+        "symbol": "y_{j}",
+        "domain": "y_{j} \\in \\{0,1\\}",
+        "forall": "j \\in J"
+      },
+      "x": {
+        "symbol": "x_{i,j}",
+        "domain": "x_{i,j} \\in \\{0,1\\}",
+        "forall": "i \\in I,\\ j \\in J"
+      }
+    },
+    "constraints": {
+      "assignment": {
+        "rows": [
+          "\\sum_{j \\in J} x_{i,j} = 1"
+        ],
+        "forall": "i \\in I",
+        "condition": ""
+      },
+      "link": {
+        "rows": [
+          "x_{i,j} \\le y_{j}"
+        ],
+        "forall": "i \\in I,\\ j \\in J",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{i \\in I} d_{i} x_{i,j} \\le u_{j} y_{j}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "J",
+        "meaning": "Set of candidate warehouses",
+        "field": "num_facilities"
+      },
+      {
+        "symbol": "f_{j}",
+        "meaning": "Fixed cost to open warehouse j",
+        "field": "opening_costs"
+      },
+      {
+        "symbol": "I",
+        "meaning": "Set of customers",
+        "field": "num_customers"
+      },
+      {
+        "symbol": "d_{i}",
+        "meaning": "Demand of customer i in pallets",
+        "field": "customer_demands"
+      },
+      {
+        "symbol": "c_{i,j}",
+        "meaning": "Shipping cost per pallet from warehouse j to customer i",
+        "field": "unit_shipping_costs"
+      },
+      {
+        "symbol": "u_{j}",
+        "meaning": "Capacity of warehouse j in pallets",
+        "field": "facility_capacities"
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "semantic_checks": [
+    "The model represents every customer–facility pair, including the last customer and last facility. It has m opening binaries, nm assignment binaries, n assignment equations, nm opening links and m capacity inequalities.",
+    "Every feasible model assignment serves each customer's entire demand exactly once. Conversely, any capacity-feasible single-source plan satisfies all model rows when its opening and assignment indicators are copied into y and x.",
+    "The objective minimizes one fixed charge per open facility plus the cost of shipping each assigned customer's full demand. Its value equals the problem objective for every feasible plan.",
+    "The specification covers one period. There is no initial inventory, terminal inventory or interperiod balance to enforce. Each facility's dispatch is an expression determined by assignments, including at the final facility index."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Opening and assignment decisions must be binary and cover every index.",
+      "executable_code": "L0092: customers = range(data['num_customers'])\nL0093: facilities = range(data['num_facilities'])\nL0097: y = [model.addVar(name=f'y_{j}', vtype='B', lb=0, ub=1) for j in facilities]\nL0098: x = [[model.addVar(name=f'x_{i}_{j}', vtype='B', lb=0, ub=1) for j in facilities] for i in customers]",
+      "reason": "Both domains are explicitly bounded by zero and one. The outer assignment index is the customer and the inner index is the facility."
+    },
+    {
+      "requirement": "Exactly one facility must serve each customer.",
+      "executable_code": "L0099: for i in customers:\nL0100:     model.addCons(pyscipopt.quicksum(x[i]) == 1, name=f'assignment_{i}')",
+      "reason": "A binary row summing to one selects exactly one supplier. Multiplying that row by the customer's demand shows that the customer's contribution to total dispatch equals its full demand."
+    },
+    {
+      "requirement": "Only open facilities may serve customers. An open facility may serve zero customers.",
+      "executable_code": "L0101:         for j in facilities:\nL0102:             model.addCons(x[i][j] <= y[j], name=f'link_{i}_{j}')",
+      "reason": "Inside the customer loop, each link forces x[i][j] to zero when y[j] is zero. Setting y[j] to one permits an all-zero assignment column, and L0106 still charges the opening cost."
+    },
+    {
+      "requirement": "Dispatch at each open facility must fit its own capacity.",
+      "executable_code": "L0103:     for j in facilities:\nL0104:         dispatch = pyscipopt.quicksum(demands[i] * x[i][j] for i in customers)\nL0105:         model.addCons(dispatch <= capacities[j] * y[j], name=f'capacity_{j}')",
+      "reason": "Each assigned customer contributes its demand to facility j. The conditional upper bound is the recorded capacity when open and zero when closed. A load equal to capacity is permitted."
+    },
+    {
+      "requirement": "Minimize fixed opening costs and demand-weighted shipping costs.",
+      "executable_code": "L0106:     fixed = pyscipopt.quicksum(data['opening_costs'][j] * y[j] for j in facilities)\nL0107:     freight = pyscipopt.quicksum(demands[i] * shipping[i][j] * x[i][j] for i in customers for j in facilities)\nL0108:     model.setObjective(fixed + freight, 'minimize')",
+      "reason": "The freight coefficient multiplies pallets by monetary cost per pallet exactly once, using the specified customer-first index order. Both objective terms and all constraint expressions are linear."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user requires indivisible customer orders, feasible instances and measured branching beyond the root at default sizes.",
+    "The specification treats every facility–customer pair as eligible within a single planning period. Facility opening is an independent decision, including for an unused site.",
+    "Town locations, pallet demands, reserve capacities, shipping tariffs and opening costs are documented synthetic inputs."
+  ],
+  "notes": "L0116–L0117 and L0123–L0126 preserve both solution fields in both directions, including the opening indicator of an unused facility. The location fields enter the model through the stored shipping and opening costs computed at L0072–L0076.",
+  "source_alignment": "Gjergji et al. define single sourcing as serving each customer entirely from one facility. Their Section 2 equations (1)–(3) support demand-weighted freight, exact demand satisfaction and capacity conditional on opening. The problem definition selects single sourcing and gives no incompatible customer pairs. OR-Library describes whole-demand allocation costs, while the supplied problem definition explicitly specifies per-unit shipping costs. L0107 applies the specified units.",
+  "harness_checked_notes": [
+    "L0053–L0059 plant one supplier per customer and open every facility. L0067–L0071 accumulate those same customers' demands at their assigned sites and set each capacity at least as high as its planted load.",
+    "No solver run was supplied or performed for this audit. Incumbent timing, a positive gap after root cuts and exploration beyond the root at the default sizes remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Single-source capacitated facility location chooses which facilities to open and assigns each customer’s entire demand to exactly one open facility within capacity, minimizing fixed opening costs plus demand-weighted shipping costs.",
+    "checks": [
+      {
+        "requirement": "Generate the facility and customer counts, capacities, opening costs, demands, and per-unit shipping costs.",
+        "executable_code": "L0044–L0047 read both counts and initialize the seeded generator. L0064–L0076 generate one demand per customer, one capacity and opening cost per facility, and one shipping rate for every customer-facility pair. L0036–L0040 compute that rate from coordinate distance before demand is applied. L0077–L0086 return the fields with the required indexing.",
+        "verdict": "Pass. The supplied definition specifies the quantities and their units. The demand ranges, locations, capacity reserve, and cost formulas are synthetic data choices permitted by the task."
+      },
+      {
+        "requirement": "Keep every generated instance feasible.",
+        "executable_code": "L0049–L0059 assign each customer to one facility and mark all facilities open in the witness. L0067–L0071 sum the actual assigned demands at each facility and set its capacity to at least that load. L0092–L0105 build the model over the full index ranges independently of the witness.",
+        "verdict": "Pass. The constructed assignment fits every facility’s capacity, and the model allows other assignments."
+      },
+      {
+        "requirement": "Assign every customer’s entire demand to exactly one facility.",
+        "executable_code": "L0092–L0100 create a binary x[i][j] for every customer i and facility j and require each customer’s row to sum to one. L0104 counts demands[i] in full at the selected facility and zero at every other facility.",
+        "verdict": "Pass. Exactly one assignment is selected for each customer, with no splitting or omitted pairs."
+      },
+      {
+        "requirement": "Allow service only from open facilities and enforce each facility’s capacity.",
+        "executable_code": "L0097 and L0101–L0105 impose x[i][j] <= y[j] for every pair and sum_i demands[i] * x[i][j] <= capacities[j] * y[j] for every facility. For (x,y) = (0,0), the pair contributes zero and the facility’s load limit is zero. (1,0) violates the link. With (0,1), the pair contributes zero. With (1,1), it contributes the full customer demand against the facility’s capacity.",
+        "verdict": "Pass. An open facility may be empty or serve any assignments whose combined demand fits. The capacity multiplier is the facility’s actual input capacity, and every multiplication uses at most one decision variable."
+      },
+      {
+        "requirement": "Minimize fixed opening costs plus the cost of shipping every assigned customer’s full demand.",
+        "executable_code": "L0106 sums opening_costs[j] * y[j] once per facility. L0107 sums demands[i] * shipping[i][j] * x[i][j] over all customer-facility pairs. L0108 minimizes the sum. A closed facility contributes zero fixed cost, and only the selected pair contributes freight for each customer.",
+        "verdict": "Pass. Both terms have the required units and indexing, and the objective contains exactly the two specified costs."
+      },
+      {
+        "requirement": "Preserve a genuine optimization decision.",
+        "executable_code": "L0007–L0009 and L0049–L0076 allow five facilities, four customers, reserve 0.1, and demands [23,22,22,23]. The spare capacity added per facility is ceil(0.1 * 90 / 5) = 2. The facility left unused by the shuffled assignment has capacity 2. Each other facility can serve at most one customer because its capacity is at most 25. Opening the unused facility raises cost while leaving the assignment feasible.",
+        "verdict": "Pass. Two feasible opening decisions have different costs on these data. Changing which facility the shuffle leaves unused changes which facility every optimum closes."
+      },
+      {
+        "requirement": "Represent solutions using facility opening indicators and customer-by-facility assignment indicators.",
+        "executable_code": "L0112–L0118 export every y[j] and x[i][j] in the specified order. L0121–L0127 map those entries back to the same indexed variables.",
+        "verdict": "Pass. Both mappings preserve the binary decisions of every integer solution."
+      },
+      {
+        "requirement": "Declare default sizes and distinguish model correctness from solver performance.",
+        "executable_code": "L0007–L0008 declare defaults of 40 facilities and 100 customers. L0109 returns the constructed model.",
+        "verdict": "Default sizes are declared. Incumbent timing and the gap after root cuts are empirical checks reserved for the compute stage."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

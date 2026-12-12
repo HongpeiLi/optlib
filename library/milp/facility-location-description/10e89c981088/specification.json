@@ -1,0 +1,138 @@
+{
+  "ready": true,
+  "family": "single_source_capacitated_facility_location",
+  "title": "Capacitated facility location with single-source customer assignments",
+  "formulation_summary": "Choose warehouses to open and assign each customer's whole order to one open warehouse. For n customers and m candidate warehouses, the model has nm + m binary variables and n + m + nm linear constraints. The solution fields are open_facilities[j] = y[j] and customer_assignments[i][j] = x[i,j]. These mappings work in both directions, including when an open warehouse serves no customers.",
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "j"
+      ],
+      "type": "binary",
+      "description": "1 if facility j is open and incurs its fixed cost, 0 if closed."
+    },
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "binary",
+      "description": "1 if facility j supplies the entire demand of customer i, 0 otherwise."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_j opening_costs[j] * y[j] + sum_i sum_j customer_demands[i] * unit_shipping_costs[i][j] * x[i,j]"
+  },
+  "constraints": [
+    {
+      "name": "assignment",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_j x[i,j] = 1",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_i customer_demands[i] * x[i,j] <= facility_capacities[j] * y[j]",
+      "optional": false
+    },
+    {
+      "name": "link",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "x[i,j] <= y[j]",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "num_facilities": "m, the integer number of candidate warehouses. Facility indices j run from 0 through m-1.",
+    "num_customers": "n, the integer number of customers. Customer indices i run from 0 through n-1.",
+    "facility_capacities": "List indexed by j giving the maximum whole pallets warehouse j can dispatch during the planning period.",
+    "opening_costs": "List indexed by j giving the fixed monetary cost of operating warehouse j for the period.",
+    "customer_demands": "List indexed by i giving the whole pallets customer i requires during the period.",
+    "unit_shipping_costs": "Matrix indexed by customer i, then facility j, giving monetary cost per pallet shipped from j to i.",
+    "facility_locations": "List indexed by j of [east, north] warehouse coordinates in kilometers.",
+    "customer_locations": "List indexed by i of [east, north] customer coordinates in kilometers in the same coordinate system.",
+    "feasibility_witness": "Flat dictionary containing every y_j and x_i_j by its exact model name, each with integer value 0 or 1."
+  },
+  "parameter_schema": [
+    {
+      "name": "num_facilities",
+      "type": "integer",
+      "default": 40,
+      "minimum": 2,
+      "maximum": 320,
+      "role": "size",
+      "description": "Number of candidate warehouses in the distribution region."
+    },
+    {
+      "name": "num_customers",
+      "type": "integer",
+      "default": 100,
+      "minimum": 4,
+      "maximum": 800,
+      "role": "size",
+      "description": "Number of customers placing indivisible orders during the period."
+    },
+    {
+      "name": "capacity_reserve",
+      "type": "number",
+      "default": 0.55,
+      "minimum": 0.1,
+      "maximum": 1.0,
+      "role": "difficulty",
+      "description": "Extra dispatch capacity per warehouse as a fraction of average network load per candidate site. Smaller values tighten capacity."
+    }
+  ],
+  "data_recipe": [
+    "1. Create m candidate warehouse records. [parameter: num_facilities]",
+    "2. Create n customer records. [parameter: num_customers]",
+    "3. Plant a feasible operating plan before sizing the warehouses. Open every site, shuffle the customer indices and facility indices independently, then assign successive customers to the shuffled sites cyclically. Store every opening and assignment indicator in feasibility_witness. [assumed: a baseline dispatch plan independent of geography and prices supplies a certificate without optimizing transport or fixed costs]",
+    "4. Lay out T = min(m,n,max(2,ceil(sqrt(m)))) towns. Number towns t from zero. With w = ceil(sqrt(T)), town t has center (16*(t mod w) + 8*(floor(t/w) mod 2), 14*floor(t/w)) km. Place warehouse j around town j mod T and customer i around town i mod T. Draw each coordinate independently and uniformly within 9 km of its center for warehouses and 7 km for customers, rounding the resulting locations to 0.1 km. [assumed: neighboring towns have overlapping distribution areas, with warehouse sites spread more widely than their retail customers]",
+    "5. Give every third customer, starting at index zero, a wholesale order drawn uniformly from the integers 23 through 39 pallets. Draw each other order uniformly from 9 through 22 pallets. Store these orders as customer_demands. [assumed: wholesale and retail orders impose different indivisible loads on the same dispatch capacity]",
+    "6. Let L[j] be the total demand planted at warehouse j and A be total demand divided by m. Set facility_capacities[j] = max(1, L[j] + ceil(capacity_reserve*A)). This sizes each dispatch floor for its baseline orders plus reserve and also gives unused sites positive capacity. [parameter: capacity_reserve]",
+    "7. Set unit_shipping_costs[i][j] to 1.50 plus 0.25 times the Manhattan distance in kilometers between the stored locations, rounded to cents. Compute the cost for every pair, including pairs in different towns. [assumed: a regional grid-road tariff charges handling per pallet and mileage per pallet-kilometer]",
+    "8. Set opening_costs[j] to 180 + 2.5*facility_capacities[j] + 80/(1+r[j]/5), rounded to cents, where r[j] is the Euclidean distance in kilometers from the warehouse to the nearest town center. [assumed: each open depot incurs base staffing, a capacity-dependent operating cost and a central-location rent premium]"
+  ],
+  "boundary_conditions": [
+    "The model covers one planning period. There is no initial inventory, terminal inventory or interperiod state.",
+    "Facility j dispatches sum_i customer_demands[i] * x[i,j] pallets. The assignment equations conserve demand exactly, so total dispatch equals total customer demand.",
+    "A closed facility has zero dispatch. An open facility may have any load from zero through its capacity. The number of open facilities is a decision.",
+    "The witness satisfies every assignment and link row by construction. At each warehouse its dispatch is L[j], which is at most its recorded capacity for every allowed parameter value."
+  ],
+  "assumptions": {
+    "source_supported": [
+      "Gjergji et al. distinguish single sourcing, under which each customer is served entirely by one facility. Section 2 gives the demand-weighted unit shipping objective, assignment equations and capacity conditional on opening.",
+      "Section 5.1 reports computational tests of the paper's multi-source model with customer incompatibilities. Section 5.3.3 studies a two-supplier restriction inside heuristic repairs. These experiments concern a different variant from the requested single-source benchmark.",
+      "OR-Library describes allocation costs for a customer's entire demand. The specification uses the task's per-unit shipping convention and multiplies by demand exactly once."
+    ],
+    "user_specified": [
+      "Each customer has exactly one supplier. Every instance must be feasible. Synthetic data are permitted.",
+      "Default instances must yield an incumbent within the configured solve limit and require branching after root cuts."
+    ],
+    "synthetic_data": [
+      "The town layout, coordinates, order mix, capacity reserve, shipping tariff and depot operating costs are synthetic. The default has 40 sites and 100 customers, near the dimensions of the paper's 50-site, 115-customer wlp01 comparator."
+    ],
+    "inferred_model": [
+      "A single binary assignment represents both supplier choice and delivery of the full order. Every facility-customer pair is eligible. The requested model has no customer incompatibilities or repair-neighborhood restrictions.",
+      "Indivisible orders, overlapping service areas and fixed charges make warehouse consolidation a joint packing and location decision. The planted assignment is only a feasibility certificate."
+    ]
+  },
+  "evidence_links": [
+    "https://arxiv.org/pdf/2605.28337v1",
+    "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html"
+  ],
+  "limitations": [
+    "The retrieved evidence supplies model semantics and comparison sizes. The synthetic recipe does not reproduce the coefficients of a named single-source instance.",
+    "SCIP incumbent timing and branching at the proposed defaults remain unmeasured. Acceptance requires an incumbent within the configured limit, a positive gap after root cuts and exploration beyond the root. The feasibility witness certifies existence of an incumbent, not when SCIP will discover one."
+  ]
+}

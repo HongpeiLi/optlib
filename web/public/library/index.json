@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 75
+   "count": 76
   },
   {
    "id": "convex-qp",
@@ -31753,6 +31753,567 @@
     "generator": "library/milp/energy-cost-aware-scheduling/generator.py",
     "bundle": "library/milp/energy-cost-aware-scheduling/energy-cost-aware-scheduling.zip",
     "patterns": "library/milp/energy-cost-aware-scheduling/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "facility-location-description",
+   "version": "10e89c981088",
+   "title": "Single-source capacitated facility location",
+   "summary": "Choose which warehouses $j \\in J$ to open ($y_{j}$) and assign each customer $i \\in I$ to exactly one open warehouse ($x_{i,j}$). The objective is to minimize fixed opening costs $f_{j}$ plus shipping costs at a rate of $c_{i,j}$ per pallet. Each warehouse\u2019s assigned demand, $\\sum_{i \\in I} d_{i} x_{i,j}$, must fit within its capacity $u_{j}$.",
+   "problem": "A binary opening decision at each warehouse incurs its fixed cost. A binary assignment decision for each customer and warehouse incurs the customer\u2019s pallet demand times the shipping rate for that pair. Each customer has exactly one supplier, and every assignment requires that supplier to be open. Total demand assigned to each warehouse is bounded by its capacity times its opening indicator.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{j in J} opening_costs[j] * y[j] + sum_{i in I} sum_{j in J} customer_demands[i] * unit_shipping_costs[i,j] * x[i,j]",
+     "latex": "\\sum_{j \\in J} f_{j} y_{j} + \\sum_{i \\in I} \\sum_{j \\in J} d_{i} c_{i,j} x_{i,j}"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "j"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if warehouse j is open and 0 if it is closed. An open warehouse may serve no customers.",
+      "symbol": "y_{j}",
+      "domain": "y_{j} \\in \\{0,1\\}",
+      "forall": "j \\in J"
+     },
+     {
+      "name": "x",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "binary",
+      "description": "Equals 1 if warehouse j supplies the entire order of customer i and 0 otherwise.",
+      "symbol": "x_{i,j}",
+      "domain": "x_{i,j} \\in \\{0,1\\}",
+      "forall": "i \\in I,\\ j \\in J"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assignment",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{j in J} x[i,j] = 1 for each i in I",
+      "optional": false,
+      "rows": [
+       "\\sum_{j \\in J} x_{i,j} = 1"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "link",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "x[i,j] <= y[j] for each i in I and j in J",
+      "optional": false,
+      "rows": [
+       "x_{i,j} \\le y_{j}"
+      ],
+      "forall": "i \\in I,\\ j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{i in I} customer_demands[i] * x[i,j] <= facility_capacities[j] * y[j] for each j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I} d_{i} x_{i,j} \\le u_{j} y_{j}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "J",
+      "meaning": "Set of candidate warehouses",
+      "field": "num_facilities"
+     },
+     {
+      "symbol": "f_{j}",
+      "meaning": "Fixed cost to open warehouse j",
+      "field": "opening_costs"
+     },
+     {
+      "symbol": "I",
+      "meaning": "Set of customers",
+      "field": "num_customers"
+     },
+     {
+      "symbol": "d_{i}",
+      "meaning": "Demand of customer i in pallets",
+      "field": "customer_demands"
+     },
+     {
+      "symbol": "c_{i,j}",
+      "meaning": "Shipping cost per pallet from warehouse j to customer i",
+      "field": "unit_shipping_costs"
+     },
+     {
+      "symbol": "u_{j}",
+      "meaning": "Capacity of warehouse j in pallets",
+      "field": "facility_capacities"
+     }
+    ],
+    "data": "1. 1. Set m = num_facilities and n = num_customers. The candidate warehouses are J = {0, ..., m-1} and the customers are I = {0, ..., n-1}. The default is 40 warehouses and 100 customers. The allowed integer ranges are 2 through 320 warehouses and 4 through 800 customers. All locations, demands, capacities and costs are synthetic. The seed controls all random draws. 2. 2. To size the warehouses, independently shuffle the customers and warehouses uniformly at random. Assign customers in shuffled order to successive warehouses in shuffled order, cycling back to the first warehouse as needed. Let L[j] denote the total pallet demand allocated to warehouse j by this rule. 3. 3. Set the number of towns to T = min(m, n, max(2, ceil(sqrt(m)))) and the grid width to w = ceil(sqrt(T)). For each town t from 0 through T-1, set its row to h = floor(t/w) and its center in kilometers to (16 * (t mod w) + 8 * (h mod 2), 14 * h). 4. 4. Place warehouse j around the center of town j mod T and customer i around the center of town i mod T. For each coordinate, independently draw a continuous uniform offset from -9 to 9 kilometers for a warehouse or from -7 to 7 kilometers for a customer. Add each offset to the corresponding center coordinate and round to the nearest tenth of a kilometer to obtain facility_locations and customer_locations. 5. 5. Draw customer_demands[i] independently and uniformly from the integers 23 through 39 pallets when i is divisible by 3, including i = 0. Draw every other demand uniformly from the integers 9 through 22 pallets. 6. 6. Sum the sampled demands in the allocation from step 2 to obtain L[j]. Set A = (sum_{i in I} customer_demands[i]) / m and facility_capacities[j] = max(1, L[j] + ceil(capacity_reserve * A)). The parameter capacity_reserve ranges from 0.1 to 1.0 and defaults to 0.55. Each warehouse can accommodate its allocated orders. 7. 7. For every customer and warehouse pair, let D be the Manhattan distance between their stored locations measured in integer tenths of a kilometer. Set unit_shipping_costs[i,j] = (150 + ceil(5 * D / 2)) / 100. This charges 1.50 per pallet plus 0.25 per pallet-kilometer, with half-cent ties rounded upward. 8. 8. For each warehouse j, let r be the Euclidean distance in kilometers from its stored location to the nearest town center. Set opening_costs[j] to 180 + 2.5 * facility_capacities[j] + 80 / (1 + r / 5), rounded to two decimal places.",
+    "data_rules": [
+     {
+      "field": "num_facilities, num_customers",
+      "rule": "Convert num_facilities and num_customers to integers and return them as the counts m and n, respectively. Facility indices j run from 0 to m \u2212 1, and customer indices i run from 0 to n \u2212 1.",
+      "basis": "parameter",
+      "evidence": "Each count comes directly from the profile parameter of the same name."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Initialize a single pseudorandom generator with seed. Starting with both index lists in ascending order, uniformly shuffle the customers first and the facilities second. Assign the customer at shuffled position k, counting from zero, to the facility at shuffled position k mod m. Set every opening indicator y_j to 1. For each customer i, set x_{i,j} to 1 for its assigned facility and to 0 for every other facility. This assignment determines the loads used to set facility_capacities.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires a feasible single-facility assignment for every customer. Opening all facilities and cycling through a shuffled facility list are synthetic choices that give each facility either \u230an/m\u230b or \u2308n/m\u2309 customers."
+     },
+     {
+      "field": "facility_locations, customer_locations",
+      "rule": "Set the number of town centers to T = min(m, n, max(2, \u2308\u221am\u2309)) and the grid width to W = \u2308\u221aT\u2309. For each town index t from 0 to T \u2212 1, set row r = \u230at/W\u230b and column c = t mod W. Its center in kilometers is [16c + 8(r mod 2), 14r]. Generate all facility locations in facility index order, then all customer locations in customer index order, continuing the same random stream. Each list starts at center 0 and uses center k mod T for entry k. Draw a separate continuous uniform offset for each coordinate, east first and north second. Use [\u22129, 9] km for facilities and [\u22127, 7] km for customers. Add each offset to its center coordinate and round the sum to one decimal place.",
+      "basis": "assumed",
+      "evidence": "The staggered town grid, cyclic placement, offset distributions and coordinate precision define a synthetic service region. The problem statement specifies no geographic layout."
+     },
+     {
+      "field": "customer_demands",
+      "rule": "After drawing all locations, draw one integer pallet demand per customer in ascending customer index order from the same random stream. If i mod 3 = 0, draw uniformly from the integers 23 through 39 inclusive. For every other index, draw uniformly from 9 through 22 inclusive.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires indivisible customer orders. The two demand ranges and the choice of every third customer for the larger range are synthetic assumptions."
+     },
+     {
+      "field": "facility_capacities",
+      "rule": "Start each facility load at zero. Visit customers in index order and add each customer's full demand to the load of its supplier in feasibility_witness. Convert capacity_reserve to a floating-point number. Divide total customer demand by num_facilities, multiply this average by capacity_reserve and round up to obtain a common reserve in pallets. Set each capacity to the larger of 1 pallet and its planted load plus the common reserve. A facility with no assigned customers starts with zero load and receives the same reserve.",
+      "basis": "parameter",
+      "evidence": "The calculation uses capacity_reserve, num_facilities, customer_demands and the assignments in feasibility_witness. Each capacity covers the entire load assigned to that facility."
+     },
+     {
+      "field": "unit_shipping_costs",
+      "rule": "For each customer i and facility j, multiply each of their east and north coordinates by 10 and round each result to the nearest integer. Let D be the sum of the absolute east and north differences in these integer coordinates, so D measures rectilinear distance in tenths of a kilometer. Set entry [i][j] to (150 + \u230a(5D + 1)/2\u230b)/100 monetary units per pallet. The distance charge rounds half a cent upward before the base charge and distance charge are expressed in monetary units.",
+      "basis": "parameter",
+      "evidence": "The calculation uses customer_locations and facility_locations. The rectilinear distance, 150-cent base charge and 2.5-cent rate per tenth of a kilometer are fixed synthetic pricing assumptions."
+     },
+     {
+      "field": "opening_costs",
+      "rule": "For each facility j, measure the Euclidean distance from its rounded location to every town center. Let R be the smallest of those distances in kilometers. Set the opening cost to 180 + 2.5 \u00d7 facility_capacities[j] + 80/(1 + R/5) monetary units and round the result to two decimal places.",
+      "basis": "parameter",
+      "evidence": "The calculation uses facility_capacities, facility_locations and the town centers determined by num_facilities and num_customers. The base cost, capacity rate and distance-dependent premium are fixed synthetic pricing assumptions."
+     }
+    ],
+    "sources": [
+     "https://arxiv.org/pdf/2605.28337v1",
+     "https://doi.org/10.1016/S0377-2217(98)00008-3",
+     "https://en.wikipedia.org/wiki/Facility_location_problem"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_facilities",
+     "description": "Number of candidate warehouses, indexed by j starting at zero."
+    },
+    {
+     "name": "num_customers",
+     "description": "Number of customers, indexed by i starting at zero."
+    },
+    {
+     "name": "facility_capacities",
+     "description": "Entry j is the maximum pallets warehouse j can dispatch during the period."
+    },
+    {
+     "name": "opening_costs",
+     "description": "Entry j is the fixed monetary cost of opening warehouse j for the period."
+    },
+    {
+     "name": "customer_demands",
+     "description": "Entry i is the number of pallets required by customer i during the period."
+    },
+    {
+     "name": "unit_shipping_costs",
+     "description": "Entry [i][j] is the monetary cost per pallet from warehouse j to customer i."
+    },
+    {
+     "name": "facility_locations",
+     "description": "Entry j gives the [east, north] coordinates of warehouse j in kilometers."
+    },
+    {
+     "name": "customer_locations",
+     "description": "Entry i gives the [east, north] coordinates of customer i in kilometers."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "open_facilities",
+     "description": "Entry j is 1 if warehouse j is open and 0 if closed."
+    },
+    {
+     "name": "customer_assignments",
+     "description": "Entry [i][j] is 1 if warehouse j supplies the entire order of customer i and 0 otherwise."
+    }
+   ],
+   "checker": true,
+   "problem_class": "location",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Customers and warehouses lie at random around town centers, and every warehouse can serve any customer at a per-pallet rate based on grid distance. A shuffled assignment divides customers evenly by count, each warehouse\u2019s capacity equals its assigned pallet demand plus a common reserve, and opening costs rise with capacity and proximity to the nearest town center."
+   },
+   "reference": {
+    "citation": "Gjergji et al. (2026)",
+    "authors": [
+     "Gjergji",
+     "Kletzander",
+     "Musliu",
+     "Schaerf"
+    ],
+    "year": 2026,
+    "title": "An Enhanced Large Neighborhood Search Approach for the Capacitated Facility Location Problem with Incompatible Customers",
+    "venue": "",
+    "url": "https://arxiv.org/pdf/2605.28337v1"
+   },
+   "definition": {
+    "title": "An Enhanced Large Neighborhood Search Approach for the Capacitated Facility Location Problem with Incompatible Customers",
+    "authors": [
+     "Ida Gjergji",
+     "Lucas Kletzander",
+     "Nysret Musliu",
+     "Andrea Schaerf"
+    ],
+    "year": 2026,
+    "relation": "problem_class",
+    "url": "https://arxiv.org/pdf/2605.28337v1",
+    "citation": "Gjergji et al. (2026)",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "capacity_reserve",
+     "role": "difficulty",
+     "type": "number",
+     "default": 0.28,
+     "minimum": 0.1,
+     "maximum": 1.0,
+     "description": "Extra dispatch capacity per warehouse as a fraction of average network load per candidate site. Smaller values tighten capacity.",
+     "adjustable": true
+    },
+    {
+     "name": "num_customers",
+     "role": "size",
+     "type": "integer",
+     "default": 40,
+     "minimum": 4,
+     "maximum": 800,
+     "description": "Number of customers placing indivisible orders during the period.",
+     "adjustable": true
+    },
+    {
+     "name": "num_facilities",
+     "role": "size",
+     "type": "integer",
+     "default": 16,
+     "minimum": 2,
+     "maximum": 320,
+     "description": "Number of candidate warehouses in the distribution region.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_customers",
+     "num_facilities"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_customers": 5,
+       "num_facilities": 2
+      },
+      "variables": 12,
+      "constraints": 17,
+      "nonzeros": 42,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_customers": 10,
+       "num_facilities": 4
+      },
+      "variables": 44,
+      "constraints": 54,
+      "nonzeros": 164,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_customers": 20,
+       "num_facilities": 8
+      },
+      "variables": 168,
+      "constraints": 188,
+      "nonzeros": 648,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_customers": 30,
+       "num_facilities": 12
+      },
+      "variables": 372,
+      "constraints": 402,
+      "nonzeros": 1452,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_customers": 40,
+       "num_facilities": 16
+      },
+      "variables": 656,
+      "constraints": 696,
+      "nonzeros": 2576,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_customers": 60,
+       "num_facilities": 24
+      },
+      "variables": 1464,
+      "constraints": 1524,
+      "nonzeros": 5784,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_customers": 80,
+       "num_facilities": 32
+      },
+      "variables": 2592,
+      "constraints": 2672,
+      "nonzeros": 10272,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_customers": 120,
+       "num_facilities": 48
+      },
+      "variables": 5808,
+      "constraints": 5928,
+      "nonzeros": 23088,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_customers": 160,
+       "num_facilities": 64
+      },
+      "variables": 10304,
+      "constraints": 10464,
+      "nonzeros": 41024,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_customers": 240,
+       "num_facilities": 96
+      },
+      "variables": 23136,
+      "constraints": 23376,
+      "nonzeros": 92256,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_customers": 320,
+       "num_facilities": 128
+      },
+      "variables": 41088,
+      "constraints": 41408,
+      "nonzeros": 163968,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_customers": 480,
+       "num_facilities": 192
+      },
+      "variables": 92352,
+      "constraints": 92832,
+      "nonzeros": 368832,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_customers": 640,
+       "num_facilities": 256
+      },
+      "variables": 164096,
+      "constraints": 164736,
+      "nonzeros": 655616,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_customers": 960,
+       "num_facilities": 384
+      },
+      "variables": 369024,
+      "constraints": 369984,
+      "nonzeros": 1474944,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "num_facilities * (num_customers + 1)",
+     "constraints": "num_customers + num_customers * num_facilities + num_facilities",
+     "nonzeros": "num_facilities * (4 * num_customers + 1)",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_facilities"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "var": "num_customers"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "var": "num_customers"
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "var": "num_customers"
+            },
+            {
+             "var": "num_facilities"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "var": "num_facilities"
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_facilities"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 4.0
+            },
+            {
+             "var": "num_customers"
+            }
+           ]
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 656,
+    "constraints": 696,
+    "median_seconds": 17.95,
+    "seconds": [
+     17.95,
+     120.0,
+     11.22
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 4040,
+     "constraints": 4140,
+     "nonzeros": 16040,
+     "integer_variables": 4040
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "10e89c9810881d44529ce2a9a3a7902afbdd62844e0ca7b5592e8bc56edb4ba0",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/facility-location-description/generator.py",
+    "bundle": "library/milp/facility-location-description/facility-location-description.zip",
+    "patterns": "library/milp/facility-location-description/patterns.json"
    }
   },
   {

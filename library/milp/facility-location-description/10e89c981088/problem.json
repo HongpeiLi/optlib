@@ -1,0 +1,8 @@
+{
+  "title": "Capacitated facility location",
+  "description": "Capacitated facility location: open facilities with fixed opening costs and capacities and assign every customer's demand to open facilities at minimum opening plus transportation cost. Each customer is served by exactly one facility.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+  "source_urls": [],
+  "allow_synthetic_data": true,
+  "parameters": {}
+}

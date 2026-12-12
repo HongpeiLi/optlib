@@ -22,7 +22,7 @@
   "problem": {
     "title": "Capacitated facility location",
     "description": "Capacitated facility location: open facilities with fixed opening costs and capacities and assign every customer's demand to open facilities at minimum opening plus transportation cost. Each customer is served by exactly one facility.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [],
     "allow_synthetic_data": true,
     "parameters": {}
@@ -30,40 +30,40 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "n_customers": 50,
-    "n_facilities": 16,
-    "reserve_percent": 25
+    "capacity_reserve": 0.55,
+    "num_customers": 100,
+    "num_facilities": 40
   },
   "collection": "milp",
   "parameter_schema": [
     {
-      "name": "n_customers",
-      "type": "integer",
-      "role": "size",
-      "description": "Number of customer delivery locations. The default matches the OR1 group in Table 1.",
-      "default": 50,
-      "minimum": 1,
-      "maximum": 400,
-      "adjustable": true
-    },
-    {
-      "name": "n_facilities",
-      "type": "integer",
-      "role": "size",
-      "description": "Number of candidate warehouses. The default matches the OR1 group in Table 1.",
-      "default": 16,
-      "minimum": 1,
-      "maximum": 128,
-      "adjustable": true
-    },
-    {
-      "name": "reserve_percent",
-      "type": "integer",
+      "name": "capacity_reserve",
+      "type": "number",
       "role": "difficulty",
-      "description": "Percentage of additional capacity above each site's baseline. Increasing it weakly relaxes capacity at fixed seed and sizes.",
-      "default": 25,
-      "minimum": 0,
-      "maximum": 100,
+      "description": "Extra dispatch capacity per warehouse as a fraction of average network load per candidate site. Smaller values tighten capacity.",
+      "default": 0.55,
+      "minimum": 0.1,
+      "maximum": 1.0,
+      "adjustable": true
+    },
+    {
+      "name": "num_customers",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of customers placing indivisible orders during the period.",
+      "default": 100,
+      "minimum": 4,
+      "maximum": 800,
+      "adjustable": true
+    },
+    {
+      "name": "num_facilities",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of candidate warehouses in the distribution region.",
+      "default": 40,
+      "minimum": 2,
+      "maximum": 320,
       "adjustable": true
     }
   ],
@@ -71,9 +71,9 @@
     {
       "name": "small",
       "profile": {
-        "n_customers": 25,
-        "n_facilities": 8,
-        "reserve_percent": 25
+        "capacity_reserve": 0.55,
+        "num_customers": 50,
+        "num_facilities": 20
       }
     }
   ],

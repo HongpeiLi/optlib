@@ -57,7 +57,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [energy-cost-aware-scheduling](energy-cost-aware-scheduling/2f40a45a6617/README.md) | Cloud task scheduling with time-varying electricity prices | Scheduling and timetabling | Synthetic | 4 | 973 | – | – |
 | [enlight-hard](enlight-hard/1093b68f78e0/README.md) | Minimum presses in the EnLight puzzle | Logic and puzzles | withdrawn | 1 | 2,592 | – | 0.9055 |
 | [evolomino-puzzle](evolomino-puzzle/39c278a0d673/README.md) | Evolomino puzzle | Logic and puzzles | withdrawn | 3 | 5,158 | – | – |
-| [facility-location-description](facility-location-description/cb219abb4215/README.md) | Single-source capacitated facility location | Location and layout | withdrawn | 3 | 752 | – | – |
+| [facility-location-description](facility-location-description/10e89c981088/README.md) | Single-source capacitated facility location | Location and layout | Synthetic | 3 | 656 | – | – |
 | [fhnw-binpack4-4](fhnw-binpack4-4/a1d364a6dce3/README.md) | Three-dimensional bin packing with upright boxes in one container | Packing, cutting and knapsack | Imitation | 1 | 444 | – | 0.9855 |
 | [fhnw-schedule-paira100](fhnw-schedule-paira100/8556cdef8651/README.md) | Continuous-time project selection and scheduling | Scheduling and timetabling | Synthetic | 3 | 189 | – | 0.8655 |
 | [fuel-break-treatment-prioritization](fuel-break-treatment-prioritization/853df9f9d3ee/README.md) | Fuel break treatment planning for wildfire containment | Production, supply chain and natural resources | withdrawn | 6 | 4,952 | – | – |

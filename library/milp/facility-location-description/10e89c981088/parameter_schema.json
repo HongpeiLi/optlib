@@ -1,0 +1,32 @@
+[
+  {
+    "name": "capacity_reserve",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Extra dispatch capacity per warehouse as a fraction of average network load per candidate site. Smaller values tighten capacity.",
+    "default": 0.28,
+    "minimum": 0.1,
+    "maximum": 1.0,
+    "adjustable": true
+  },
+  {
+    "name": "num_customers",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of customers placing indivisible orders during the period.",
+    "default": 40,
+    "minimum": 4,
+    "maximum": 800,
+    "adjustable": true
+  },
+  {
+    "name": "num_facilities",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of candidate warehouses in the distribution region.",
+    "default": 16,
+    "minimum": 2,
+    "maximum": 320,
+    "adjustable": true
+  }
+]

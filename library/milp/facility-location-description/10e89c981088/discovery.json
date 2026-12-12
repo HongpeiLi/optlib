@@ -1,0 +1,130 @@
+{
+  "research_plan": {
+    "queries": [
+      "An exact algorithm for the capacitated facility location problems with single sourcing Holmberg",
+      "single-source capacitated facility location test instance generation Holmberg customer demands facility capacities fixed costs transportation costs"
+    ],
+    "candidate_urls": [
+      "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/capinfo.html"
+    ],
+    "rationale": "The first query targets the formulation that assigns each customer's entire demand to one open facility. The second targets the generation rules for its test instances. The OR-Library page is a candidate source for benchmark data. Feasibility, a SCIP incumbent within the solve limit, and a positive gap after root cuts are user requirements to verify on the generated instances."
+  },
+  "search_results": [
+    {
+      "query": "An exact algorithm for the capacitated facility location problems with single sourcing Holmberg",
+      "results": [
+        {
+          "title": "An Enhanced Large Neighborhood Search Approach for the Capacitated Facility Location Problem with Incompatible Customers",
+          "year": "2026",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2605.28337v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "An Exact Algorithm for Large-scale Non-convex Quadratic Facility Location",
+          "year": "2021",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2107.09746v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "Integrality gaps for strengthened LP relaxations of Capacitated and Lower-Bounded Facility Location",
+          "year": "2013",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/1305.5998v2"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "Modeling and solving an integrated periodic vehicle routing and capacitated facility location problem in the context of solid waste collection",
+          "year": "2025",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2504.10648v1"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "single-source capacitated facility location test instance generation Holmberg customer demands facility capacities fixed costs transportation costs",
+      "results": [
+        {
+          "title": "A matheuristic algorithm for the single-source capacitated facility location problem and its variants",
+          "year": "2021",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2112.12974v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "Enhancing Kernel Search with Pattern Recognition: the Single-Source Capacitated Facility Location Problem",
+          "year": "2025",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2512.08576v1"
+          ],
+          "index": "arxiv"
+        },
+        {
+          "title": "A Solution Method for Single-Source Capacitated Facility Location Problems Under Decision-Dependent Demand Uncertainty",
+          "year": "2026",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2611.08090v1"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "An exact algorithm for the capacitated facility location problems with single sourcing Holmberg",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=An+exact+algorithm+for+the+capacitated+facility+location+problems+with+single+sourcing+Holmberg&per_page=5&select=dis"
+    },
+    {
+      "query": "An exact algorithm for the capacitated facility location problems with single sourcing Holmberg",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=An+exact+algorithm+for+the+capacitated+facility+location+problems+with+single+sourcing+Holmberg&limit=5&fields=t"
+    },
+    {
+      "query": "An exact algorithm for the capacitated facility location problems with single sourcing Holmberg",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20exact%20algorithm%20for%20the%20capacitated%20facili"
+    },
+    {
+      "query": "single-source capacitated facility location test instance generation Holmberg customer demands facility capacities fixed costs transportation costs",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=single-source+capacitated+facility+location+test+instance+generation+Holmberg+customer+demands+facility+capacities+fi"
+    },
+    {
+      "query": "single-source capacitated facility location test instance generation Holmberg customer demands facility capacities fixed costs transportation costs",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=single-source+capacitated+facility+location+test+instance+generation+Holmberg+customer+demands+facility+capaciti"
+    },
+    {
+      "query": "single-source capacitated facility location test instance generation Holmberg customer demands facility capacities fixed costs transportation costs",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/single-source%20capacitated%20facility%20location%20test%"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 2,
+  "grounding_status": "documents_retrieved"
+}
