@@ -1,0 +1,204 @@
+{
+  "problem": {
+    "title": "Boundary control of the 2-D heat equation with control and state bounds (TWOD)",
+    "description": "Heat equation on the unit square over [0,1], Crank-Nicolson in time with m steps and a 5-point stencil on an (n+1)^2 grid; the control u enters a Robin condition on one side, the other sides have homogeneous Robin conditions and the initial state is zero. Minimize the trapezoidal L2 distance of the final state to the target 0.5 x y + 0.25 plus 0.001 times a control-energy term, subject to 0 <= u <= 2 and 0 <= y <= 0.8. The benchmark instance QPLIB_9008 of Hans Mittelmann's Convex Continuous QPLIB benchmark is an instance of this problem; its data: Deterministic from Mittelmann's AMPL model twod.mod (twod_0.mod: n = m = 99); size via n and m.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. The benchmark instance QPLIB_9008 has 1,009,306 variables and 989,604 linear constraints. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF",
+      "http://plato.asu.edu/ftp/barrier/twod_0.mod",
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/00README",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Convex continuous quadratic program for parabolic boundary control",
+    "title": "TWOD — boundary control of the 2-D heat equation with control and state bounds",
+    "formulation_summary": "Choose the heat input along the noncorner nodes of the top edge of the unit square. The state evolves from zero to time 1 under a Crank–Nicolson discretization of the heat equation. The objective is a weighted sum of squares measuring terminal tracking error and control energy. For fixed spatial and temporal resolutions, the problem definition fixes the entire QP.",
+    "variables": [
+      {
+        "name": "y",
+        "indices": [
+          "k",
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "State at time k*dt and position (i*dx,j*dy), for k=0,...,m and i,j=0,...,n. Bounds are [0,0] at k=0 and [0,sa] otherwise. The solution field state[k][i][j] equals y[k,i,j], including all four corners at every level."
+      },
+      {
+        "name": "u",
+        "indices": [
+          "k",
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Heat input at time k*dt and position (i*dx,1), for k=1,...,m and i=1,...,n-1. Bounds are [0,ua]. The solution field control[k-1][i-1] equals u[k,i]."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "(dx*dy/8) sum_{i,j=0,...,n} w_i*w_j*(y[m,i,j]-yt[i,j])^2 + (a*dt*dx/4) sum_{k=1,...,m} sum_{i=1,...,n-1} v_k*u[k,i]^2, where w_0=w_n=1, w_r=2 for 0<r<n, v_m=1 and v_k=2 for 1<=k<m. Retain the constant in the tracking squares."
+    },
+    "constraints": [
+      {
+        "name": "heat",
+        "indices": [
+          "k",
+          "i",
+          "j"
+        ],
+        "expression": "(y[k+1,i,j]-y[k,i,j])/dt = (L[k,i,j]+L[k+1,i,j])/2 for 0<=k<m and 1<=i,j<n. Here L[k,i,j] abbreviates (y[k,i-1,j]+y[k,i+1,j]+y[k,i,j-1]+y[k,i,j+1]-4*y[k,i,j])/dx^2.",
+        "optional": false
+      },
+      {
+        "name": "top",
+        "indices": [
+          "k",
+          "i"
+        ],
+        "expression": "(3*y[k,i,n]-4*y[k,i,n-1]+y[k,i,n-2])/(2*dy)+y[k,i,n] = u[k,i] for 1<=k<=m and 1<=i<n.",
+        "optional": false
+      },
+      {
+        "name": "bottom",
+        "indices": [
+          "k",
+          "i"
+        ],
+        "expression": "(3*y[k,i,0]-4*y[k,i,1]+y[k,i,2])/(2*dy)+y[k,i,0] = 0 for 1<=k<=m and 1<=i<n.",
+        "optional": false
+      },
+      {
+        "name": "left",
+        "indices": [
+          "k",
+          "j"
+        ],
+        "expression": "(3*y[k,0,j]-4*y[k,1,j]+y[k,2,j])/(2*dx)+y[k,0,j] = 0 for 1<=k<=m and 1<=j<n.",
+        "optional": false
+      },
+      {
+        "name": "right",
+        "indices": [
+          "k",
+          "j"
+        ],
+        "expression": "(3*y[k,n,j]-4*y[k,n-1,j]+y[k,n-2,j])/(2*dx)+y[k,n,j] = 0 for 1<=k<=m and 1<=j<n.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "n": "Integer number of equal spatial intervals on each unit-square axis.",
+      "m": "Integer number of equal time intervals on [0,t].",
+      "t": "Final time, in model time units.",
+      "dx": "Distance between consecutive first-axis nodes, in unit-square coordinates.",
+      "dy": "Distance between consecutive second-axis nodes, in unit-square coordinates.",
+      "dt": "Time elapsed between consecutive state levels, in model time units.",
+      "yt": "Dense (n+1) by (n+1) array. Entry yt[i][j] is the terminal target in state units at (i*dx,j*dy).",
+      "a": "Coefficient of the half-squared boundary control norm.",
+      "ua": "Pointwise upper bound in control units.",
+      "sa": "Pointwise upper bound in state units.",
+      "feasibility_witness": "Flat mapping giving zero for every y_k_i_j and u_k_i, with each index replaced by its decimal value."
+    },
+    "parameter_schema": [
+      {
+        "name": "n",
+        "type": "integer",
+        "default": 16,
+        "minimum": 2,
+        "maximum": 128,
+        "role": "size",
+        "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative."
+      },
+      {
+        "name": "m",
+        "type": "integer",
+        "default": 16,
+        "minimum": 1,
+        "maximum": 128,
+        "role": "size",
+        "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight."
+      }
+    ],
+    "data_recipe": [
+      "1. Read n as the interval count for both spatial axes, with node indices 0 through n on each. [parameter: n]",
+      "2. Read m as the time-step count, with state levels 0 through m. [parameter: m]",
+      "3. Set the spatial spacings dx=1/n and dy=dx. [source: \"param dx := 1/n;\\nparam dy := dx;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod]",
+      "4. Set t=1 and dt=t/m. [source: \"param T default 1;\\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod]",
+      "5. Set a=0.001, ua=2 and sa=0.8. [source: \"param a := .001;\\nparam ua := 2;\\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod]",
+      "6. Evaluate the target at every grid node, including corners, as yt[i][j]=0.5*(i*dx)*(j*dy)+0.25. [source: \"param yt{i in 0..n,j in 0..n} := .5*i*dx*j*dy + .25;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod]",
+      "7. Record the zero state and zero control as the feasibility witness. Both sides of every heat and Robin equality then vanish, and every value meets its bounds. [assumed: zero input gives a deterministic feasible witness for the prescribed zero initial state]"
+    ],
+    "boundary_conditions": [
+      "Every initial state equals zero, including edge and corner states. Fixed variable bounds impose this condition.",
+      "At positive time levels, the top edge receives the controlled Robin condition. The bottom, left and right edges receive homogeneous Robin conditions. All four edge equations exclude the corners.",
+      "Positive-time corner states have only their pointwise bounds. The four final corner states also enter the tracking objective. The terminal target is a soft tracking target throughout the square.",
+      "The heat equations impose local diffusive balance. Boundary exchange permits total heat to change. There is no additional global heat conservation row or indicator variable."
+    ],
+    "assumptions": {
+      "source_supported": "The retrieved AMPL models specify the stencil, time averaging, edge orientation, quadrature weights, target, bounds and regularization. The barrier variant defaults to n=m=99.",
+      "user_specified": "Preserve every state and control in the problem definition. For a fixed profile, apply its explicit deterministic generation rule to every accepted seed from 0 through 2147483647.",
+      "synthetic_data": "None. Spatial and temporal resolutions are the only profile inputs.",
+      "inferred_model": "Encode the initial equalities as fixed bounds and retain all corner variables so the solution has the requested full state field. The profile defaults and ranges are engineering choices."
+    },
+    "evidence_links": [
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
+      "http://plato.asu.edu/ftp/barrier/twod_0.mod",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "limitations": [
+      "The task also requests distinct models for distinct seeds. At fixed n and m, that requirement conflicts with the explicit deterministic problem definition. All seeds therefore give the same TWOD instance at those resolutions.",
+      "At n=m=99, the declared fields give 1,000,000 states and 9,702 controls, or 1,009,702 variables. Fixing the initial state by bounds gives 989,604 linear rows. The task reports 1,009,306 variables for QPLIB_9008, and the retrieved CUTEst summary lists 1,009,801 for its large TWOD entry. The retrieved evidence does not establish the reason for the variable-count differences.",
+      "Solver runtime at the proposed default resolution has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "m",
+      "type": "integer",
+      "role": "size",
+      "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight.",
+      "default": 16,
+      "minimum": 1,
+      "maximum": 128,
+      "adjustable": true
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "role": "size",
+      "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative.",
+      "default": 16,
+      "minimum": 2,
+      "maximum": 128,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "011d632eb976bba7ecc5eafe21773848fdce6ab105d350a1c5cafd68f98c28f5",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": "same by definition",
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/qp/boundary-control-of-the-2-d-heat-equation-with-control-and-s/011d632eb976/config.json --generator library/qp/boundary-control-of-the-2-d-heat-equation-with-control-and-s/011d632eb976/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

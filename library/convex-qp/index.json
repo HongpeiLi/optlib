@@ -2294,19 +2294,19 @@
       "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
     },
     {
-      "id": "parabolic-boundary-control-2d/77eff30bdc4f",
+      "id": "parabolic-boundary-control-2d/011d632eb976",
       "family_id": "parabolic-boundary-control-2d",
-      "version": "77eff30bdc4f",
+      "version": "011d632eb976",
       "collection": "convex-qp",
       "title": "Boundary control of the 2-D heat equation with control and state bounds (TWOD)",
       "miplib_instance": null,
       "description": "Heat equation on the unit square over [0,1], Crank-Nicolson in time with m steps and a 5-point stencil on an (n+1)^2 grid; the control u enters a Robin condition on one side, the other sides have homogeneous Robin conditions and the initial state is zero. Minimize the trapezoidal L2 distance of the final state to the target 0.5 x y + 0.25 plus 0.001 times a control-energy term, subject to 0 <= u <= 2 and 0 <= y <= 0.8. The benchmark instance QPLIB_9008 of Hans Mittelmann's Convex Continuous QPLIB benchmark is an instance of this problem; its data: Deterministic from Mittelmann's AMPL model twod.mod (twod_0.mod: n = m = 99); size via n and m.",
-      "formulation_summary": "Discretize the unit square at nodes (i\u00b7dx,j\u00b7dy) and time at levels k\u00b7dt. Let I={0,...,n} and J={1,...,n\u22121}. At each interior node, define L(k,i,j)=(y[k,i\u22121,j]+y[k,i+1,j]+y[k,i,j\u22121]+y[k,i,j+1]\u22124y[k,i,j])/dx\u00b2. Define R(b,p,q,h)=b+(3b\u22124p+q)/(2h), where b is an edge state and p,q are its first and second inward neighbors. L and R abbreviate linear expressions. The objective is a positive-weighted sum of squares with a diagonal positive semidefinite Hessian.",
+      "formulation_summary": "Choose the heat input along the noncorner nodes of the top edge of the unit square. The state evolves from zero to time 1 under a Crank\u2013Nicolson discretization of the heat equation. The objective is a weighted sum of squares measuring terminal tracking error and control energy. For fixed spatial and temporal resolutions, the problem definition fixes the entire QP.",
       "problem_class": "control",
       "tags": [],
-      "created_utc": "2026-11-26T15:12:15.575303+00:00",
+      "created_utc": "2026-12-12T15:01:17.635374+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "77eff30bdc4f86d35f69b95bd1f3da5bbbac9fd557768d7f618230d23baeb6bd",
+      "generator_sha256": "011d632eb976bba7ecc5eafe21773848fdce6ab105d350a1c5cafd68f98c28f5",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -2314,9 +2314,9 @@
           "name": "m",
           "type": "integer",
           "role": "size",
-          "description": "Time intervals. Positive values specify the count directly. The generated data always contain the resolved positive count.",
-          "default": 28,
-          "minimum": 0,
+          "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight.",
+          "default": 17,
+          "minimum": 1,
           "maximum": 128,
           "adjustable": true
         },
@@ -2324,8 +2324,8 @@
           "name": "n",
           "type": "integer",
           "role": "size",
-          "description": "Spatial intervals per axis. Two intervals suffice for the second-order edge stencil.",
-          "default": 28,
+          "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative.",
+          "default": 22,
           "minimum": 2,
           "maximum": 128,
           "adjustable": true
@@ -2337,23 +2337,23 @@
           20261202
         ],
         "profile": {
-          "m": 0,
-          "n": 48
+          "m": 16,
+          "n": 16
         },
-        "usefulness": "passed",
+        "usefulness": "flagged",
         "tiers": {
-          "unsolved": 2
+          "trivial": 2
         },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 119905,
-            "constraints": 117457,
-            "nonzeros": 1092049,
+            "variables": 5153,
+            "constraints": 4560,
+            "nonzeros": 39120,
             "integer_variables": 0,
-            "quadratic_nonzeros": 4657
+            "quadratic_nonzeros": 529
           }
         ]
       },
@@ -2361,7 +2361,7 @@
       "definition": {
         "url": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
         "relation": "submitter",
-        "title": "two-dimensional parabolic boundary control problem",
+        "title": "twod.mod",
         "authors": [
           "Hans D Mittelmann"
         ],
@@ -2370,84 +2370,47 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "n",
-          "rule": "Read the required profile parameter n, convert it to an integer, and return it as the spatial interval count for both axes.",
+          "field": "n, m",
+          "rule": "The generator converts profile['n'] to the integer n, then converts profile['m'] to the integer m. It uses n spatial intervals on each axis and m time steps.",
           "basis": "parameter",
-          "evidence": "The sole input is the profile parameter n."
+          "evidence": "The profile parameters n and m supply the two counts directly."
         },
         {
-          "field": "m",
-          "rule": "If the profile contains m, convert it to an integer. If m is omitted, use the resolved n as specified by the AMPL model. Then, if the resulting m equals zero, replace it with n. This explicit-zero fallback is an assumption. Return the resolved count.",
-          "basis": "assumed",
-          "evidence": "Lines 35\u201336 of the generator treat zero as a request to use n. The model supports the omitted-m branch through its default declaration. \"param m default n;\nparam n1 := n-1;\" http://plato.asu.edu/ftp/barrier/twod_0.mod"
-        },
-        {
-          "field": "dx, dy, t",
-          "rule": "After defining the spatial node indices as 0 through n inclusive, compute dx = 1.0 / n, copy dx to dy, and set the terminal time t = 1.0.",
+          "field": "dx, dy",
+          "rule": "The generator sets the first-axis spacing to dx = 1/n and copies it to the second axis as dy = dx.",
           "basis": "source",
-          "evidence": "\"param dx := 1/n;\nparam dy := dx;\nparam T default 1;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+          "evidence": "Mittelmann's benchmark AMPL model states \"param dx := 1/n;\nparam dy := dx;\nparam T default 1;\nparam dt := T/m;\nparam h2 := dx^2;\" https://plato.asu.edu/ftp/barrier/twod_0.mod"
         },
         {
-          "field": "feasibility_witness",
-          "rule": "First assign 0.0 to every state key y_{k}_{i}_{j}, iterating in order over k = 0 through m, i = 0 through n, and j = 0 through n. Then add 0.0 for every top-edge control key u_{k}_{i}, iterating over k = 1 through m and i = 1 through n\u22121. Return this dictionary as the planted feasible assignment.",
-          "basis": "assumed",
-          "evidence": "The generator chooses the all-zero assignment. It agrees with ic, lies within both pairs of bounds, and makes both sides of every heat and Robin equality zero. The generator sets the target, coefficients, initial data, and bounds independently of the witness."
-        },
-        {
-          "field": "dt",
-          "rule": "Divide the terminal time t by the resolved time interval count m to obtain dt.",
+          "field": "t, dt",
+          "rule": "The generator fixes the final time at t = 1. When it assembles the returned data, it computes the duration of each time step as dt = t/m.",
           "basis": "source",
-          "evidence": "\"param dx := 1/n;\nparam dy := dx;\nparam T default 1;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+          "evidence": "Mittelmann's AMPL model states \"param T default 1;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
         },
         {
           "field": "yt",
-          "rule": "Build one row for each i from 0 through n. Within that row, for each j from 0 through n, compute the coordinates i\u00b7dx and j\u00b7dy and store yt[i][j] = 0.5\u00b7(i\u00b7dx)\u00b7(j\u00b7dy) + 0.25.",
+          "rule": "For each row i from 0 through n and each column j from 0 through n, in increasing order, the generator computes the coordinates x = i\u00b7dx and y = j\u00b7dy and sets yt[i][j] = 0.5\u00b7x\u00b7y + 0.25. This includes every edge and corner.",
           "basis": "source",
-          "evidence": "\"param yt{i in 0..n,j in 0..n} := .5*i*dx*j*dy + .25;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+          "evidence": "Mittelmann's AMPL model states \"param yt{i in 0..n,j in 0..n} := .5*i*dx*j*dy + .25;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
         },
         {
-          "field": "a",
-          "rule": "Set the scalar control-energy coefficient a = 0.001.",
-          "basis": "source",
-          "evidence": "\"param a := .001;\nparam ua := 2;\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+          "field": "feasibility_witness",
+          "rule": "The generator first assigns 0.0 to every state named y_{k}_{i}_{j}, with k from 0 through m and both i and j from 0 through n. It then adds 0.0 for every control named u_{k}_{i}, with k from 1 through m and i from 1 through n\u22121. These values satisfy the zero initial condition, the discrete heat equation, all four Robin boundary conditions, and the state and control bounds. No data field depends on the witness.",
+          "basis": "parameter",
+          "evidence": "The parameters n and m determine the witness indices. The generator fills each entry with the constant zero, which gives a feasible state and control for every supported grid."
         },
         {
-          "field": "ic",
-          "rule": "Build one row for each i from 0 through n and fill every entry ic[i][j] with 0.0 for j from 0 through n, including all boundary nodes.",
+          "field": "a, ua, sa",
+          "rule": "The generator sets the control-energy coefficient a to 0.001, the pointwise control upper bound ua to 2.0, and the pointwise state upper bound sa to 0.8.",
           "basis": "source",
-          "evidence": "\" DO I         0                        N\n DO J         0                        N\n XX TWOD-00   Y(0,I,J)  0.0\" https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF"
-        },
-        {
-          "field": "control_lower_bound",
-          "rule": "Set the uniform lower bound on top-edge control to 0.0.",
-          "basis": "source",
-          "evidence": "\"0 <= u <= 2   on (0,T)xGamma_1   (control constraint)\n#     0 <= y <= .8  on Q               (state constraint)\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
-        },
-        {
-          "field": "ua",
-          "rule": "Set the uniform upper bound on top-edge control to 2.0.",
-          "basis": "source",
-          "evidence": "\"param a := .001;\nparam ua := 2;\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
-        },
-        {
-          "field": "state_lower_bound",
-          "rule": "Set the uniform lower bound on state at every time level and spatial node to 0.0.",
-          "basis": "source",
-          "evidence": "\"0 <= u <= 2   on (0,T)xGamma_1   (control constraint)\n#     0 <= y <= .8  on Q               (state constraint)\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
-        },
-        {
-          "field": "sa",
-          "rule": "Set the uniform upper bound on state at every time level and spatial node to 0.8.",
-          "basis": "source",
-          "evidence": "\"param a := .001;\nparam ua := 2;\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+          "evidence": "Mittelmann's AMPL model states \"param a := .001;\nparam ua := 2;\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 2,
-        "reason": "The spatial and time step counts give a uniform grid on the unit square and evenly spaced times from zero to one. Each grid point starts at zero, with a target temperature of one quarter plus half the product of its coordinates. The state and control bounds and the control penalty are fixed, and nothing is random."
-      },
-      "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "The spatial and temporal resolutions determine a uniform grid on the unit square and equal time steps from 0 to 1. The terminal target at each grid point is 0.5xy + 0.25, and every seed gives the same instance at a fixed resolution."
+      }
     },
     {
       "id": "pde-augmented-system-qp/68f81f6d1ee9",

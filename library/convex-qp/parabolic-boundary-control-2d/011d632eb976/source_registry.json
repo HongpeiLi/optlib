@@ -1,12 +1,6 @@
 {
   "sources": [
     {
-      "url": "https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF",
-      "title": "***************************",
-      "kind": "html",
-      "sha256": "334c257e5ba030074e1d5958bbaea27474b510a8d1a1a2adc26a3ce4a1be612a"
-    },
-    {
       "url": "http://plato.asu.edu/ftp/barrier/twod_0.mod",
       "title": "param n default 99;",
       "kind": "html",

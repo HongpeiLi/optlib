@@ -1,0 +1,22 @@
+[
+  {
+    "name": "m",
+    "type": "integer",
+    "role": "size",
+    "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight.",
+    "default": 17,
+    "minimum": 1,
+    "maximum": 128,
+    "adjustable": true
+  },
+  {
+    "name": "n",
+    "type": "integer",
+    "role": "size",
+    "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative.",
+    "default": 22,
+    "minimum": 2,
+    "maximum": 128,
+    "adjustable": true
+  }
+]

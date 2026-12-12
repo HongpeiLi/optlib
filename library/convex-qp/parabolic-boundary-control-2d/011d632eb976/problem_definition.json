@@ -1,0 +1,131 @@
+{
+  "ready": true,
+  "source": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
+  "citation": {
+    "title": "twod.mod",
+    "authors": [
+      "Hans D Mittelmann"
+    ],
+    "year": 2000
+  },
+  "relation": "submitter",
+  "problem": "Choose a bounded heat input along the top edge of the unit square over time [0,1] to minimize the sum of terminal squared tracking error and control energy, subject to the discretized heat equation, zero initial state, Robin boundary conditions and pointwise state bounds.",
+  "data": {
+    "n": "Integer count of equal spatial intervals along each axis, giving (n+1)^2 spatial nodes indexed by (i,j), with i along the first axis and j along the second.",
+    "m": "Integer count of equal time steps, giving m+1 time levels indexed by k from 0 through m.",
+    "t": "Scalar final time, named T in AMPL, equal to 1 in the model's time units.",
+    "dx": "Spacing between adjacent first-axis coordinates, equal to 1/n in unit-square coordinates.",
+    "dy": "Spacing between adjacent second-axis coordinates, equal to dx.",
+    "dt": "Time elapsed per step, equal to t/m.",
+    "yt": "Terminal target in state units, denoted by target_state in the objective statement, indexed by (i,j) over all spatial nodes with value 0.5*(i*dx)*(j*dy)+0.25.",
+    "a": "Scalar regularization coefficient 0.001 multiplying the half-squared control norm.",
+    "ua": "Scalar upper bound of 2 in control units at every control index.",
+    "sa": "Scalar upper bound of 0.8 in state units at every state index."
+  },
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "n": {
+        "type": "integer",
+        "minimum": 2,
+        "default": 99,
+        "description": "Spatial intervals per axis. The minimum accommodates the three-node boundary derivative. The default follows the benchmark model twod_0.mod."
+      },
+      "m": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 99,
+        "description": "Time steps. The benchmark uses 99, and the AMPL source uses n when m is unspecified."
+      }
+    },
+    "description": "The defaults select the supplied benchmark scale. Solver runtime at this scale was not measured."
+  },
+  "solution": {
+    "state": "Continuous state y[k,i,j] at every time level k=0,...,m and every spatial node i,j=0,...,n, including all four corners.",
+    "control": "Continuous boundary input u[k,i] at time levels k=1,...,m and noncorner top-edge nodes (i,n), i=1,...,n-1."
+  },
+  "requirements": [
+    {
+      "statement": "For each step k=0,...,m-1 and each interior node i,j=1,...,n-1, the state increment divided by dt equals the arithmetic mean of the discrete Laplacians at levels k and k+1. At each level the Laplacian is the sum of the four axial neighbor values minus four times the center value, divided by dx squared.",
+      "quote": "s.t. pde{k in 0..m1, i in 1..n1, j in 1..n1}:\n     (y[k+1,i,j] - y[k,i,j])/dt = .5*(y[k,i,j-1]-4*y[k,i,j] + y[k,i,j+1]\n     + y[k,i-1,j] + y[k,i+1,j] + y[k+1,i-1,j] + y[k+1,i+1,j]\n     + y[k+1,i,j-1] - 4*y[k+1,i,j] + y[k+1,i,j+1])/h2;",
+      "source": ""
+    },
+    {
+      "statement": "At time level 0 the state equals 0 at every spatial node, including the edges and corners.",
+      "quote": "s.t. ic {i in 0..n, j in 0..n}: y[0,i,j] = 0;",
+      "source": ""
+    },
+    {
+      "statement": "At each level k=1,...,m and each noncorner top-edge node (i,n), the outward derivative plus the boundary state equals u[k,i]. The derivative is (3*y[k,i,n]-4*y[k,i,n-1]+y[k,i,n-2])/(2*dy).",
+      "quote": "s.t. bc1 {k in 1..m, i in 1..n1}: (y[k,i,n-2] - 4*y[k,i,n-1] + 3*y[k,i,n])/\n     (2*dy) + y[k,i,n] = u[k,i];",
+      "source": ""
+    },
+    {
+      "statement": "At each level k=1,...,m and each noncorner node on the bottom, left or right edge, the outward derivative plus the boundary state equals 0. On each edge the derivative is (3*b-4*p+q)/(2*h), where b is the boundary value, p and q are the values one and two nodes inward, and h is the spacing normal to that edge.",
+      "quote": "s.t. bc2 {k in 1..m, i in 1..n1}: (y[k,i,2] - 4*y[k,i,1] + 3*y[k,i,0])/(2*dy) +\n     y[k,i,0] = 0;\ns.t. bc3 {k in 1..m, j in 1..n1}: (y[k,2,j] - 4*y[k,1,j] + 3*y[k,0,j])/(2*dx) +\n     y[k,0,j] = 0;\ns.t. bc4 {k in 1..m, j in 1..n1}: (y[k,n-2,j] - 4*y[k,n-1,j] + 3*y[k,n,j])/\n     (2*dx) + y[k,n,j] = 0;",
+      "source": ""
+    },
+    {
+      "statement": "At every control index (k,i), the control is at least 0 and at most 2.",
+      "quote": "0 <= u <= 2   on (0,T)xGamma_1   (control constraint)",
+      "source": ""
+    },
+    {
+      "statement": "At every state index (k,i,j), the state is at least 0 and at most 0.8, including at the initial and final times and at the corners.",
+      "quote": "0 <= y <= .8  on Q               (state constraint)...s.t. sc{k in 0..m, i in 0..n, j in 0..n}: 0 <= y[k,i,j] <= sa;",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize (dx*dy/8) times the weighted sum of (state[m,i,j]-target_state[i,j]) squared, plus (0.001*dt*dx/4) times the weighted sum of control[k,i] squared. The spatial tracking weights are 1 at corners, 2 at other edge nodes and 4 at interior nodes. For each noncorner controlled node the control weight is 2 at levels 1 through m-1 and 1 at level m.",
+    "quote": "minimize f:\t.125*dx*dy*((y[m,0,0] - yt[0,0])^2 + (y[m,0,n]-yt[0,n])^2...+ 2* sum{j in 1..n1}...+ 4* sum{i in 1..n1,j in 1..n1} (y[m,i,j] - yt[i,j])^2)...+ .25*a*dt*dx*( 2* sum{k in 1..m1, i in 1..n1} u[k,i]^2 +\n  + sum {i in 1..n1} u[m,i]^2 );",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "For fixed n and m, the AMPL model and the task's specified unit time horizon fix every numerical datum. The request for distinct models from different seeds at the same sizes therefore conflicts with the documented TWOD construction.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "dx",
+        "dy"
+      ],
+      "rule": "Set dx to 1/n and dy to dx.",
+      "quote": "param dx := 1/n;\nparam dy := dx;",
+      "source": ""
+    },
+    {
+      "fields": [
+        "t",
+        "dt"
+      ],
+      "rule": "Use the default final time t of 1 and set dt to t/m.",
+      "quote": "param T default 1;\nparam dt := T/m;",
+      "source": ""
+    },
+    {
+      "fields": [
+        "a",
+        "ua",
+        "sa"
+      ],
+      "rule": "Set the control-energy coefficient a to 0.001, the control upper bound ua to 2 and the state upper bound sa to 0.8.",
+      "quote": "param a := .001;\nparam ua := 2;\nparam sa := .8;",
+      "source": ""
+    },
+    {
+      "fields": [
+        "yt"
+      ],
+      "rule": "Set yt[i,j] to 0.5*(i*dx)*(j*dy)+0.25 for every i and j from 0 through n.",
+      "quote": "param yt{i in 0..n,j in 0..n} := .5*i*dx*j*dy + .25;",
+      "source": ""
+    }
+  ],
+  "deterministic": true,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

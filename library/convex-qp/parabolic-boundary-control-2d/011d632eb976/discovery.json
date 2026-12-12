@@ -1,0 +1,53 @@
+{
+  "research_plan": {
+    "queries": [
+      "Mittelmann TWOD two-dimensional heat equation Robin boundary control terminal tracking state bounds",
+      "Mittelmann TWOD QPLIB_9008 benchmark generation twod_0 spatial grid time steps n m 99"
+    ],
+    "candidate_urls": [
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/00README",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "rationale": "Use Mittelmann’s README and the first query to identify the defining document. Check the controlled edge, Robin conditions, terminal target, quadrature weights and bounds to distinguish TWOD from related heat-control problems. Use the second query and the QPLIB summary to trace QPLIB_9008 to its benchmark construction and verify the reported grid parameters and model dimensions. The task describes the reference data as deterministic, so any seed-dependent variation needs a separate, explicit synthetic assumption."
+  },
+  "search_results": [
+    {
+      "query": "Mittelmann TWOD two-dimensional heat equation Robin boundary control terminal tracking state bounds",
+      "results": []
+    },
+    {
+      "query": "Mittelmann TWOD QPLIB_9008 benchmark generation twod_0 spatial grid time steps n m 99",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Mittelmann TWOD two-dimensional heat equation Robin boundary control terminal tracking state bounds",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Mittelmann%20TWOD%20two-dimensional%20heat%20equation%20R"
+    },
+    {
+      "query": "Mittelmann TWOD QPLIB_9008 benchmark generation twod_0 spatial grid time steps n m 99",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mittelmann+TWOD+QPLIB_9008+benchmark+generation+twod_0+spatial+grid+time+steps+n+m+99&limit=5&fields=title%2Cyea"
+    },
+    {
+      "query": "Mittelmann TWOD QPLIB_9008 benchmark generation twod_0 spatial grid time steps n m 99",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Mittelmann%20TWOD%20QPLIB_9008%20benchmark%20generation%2"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 4,
+  "grounding_status": "documents_retrieved"
+}

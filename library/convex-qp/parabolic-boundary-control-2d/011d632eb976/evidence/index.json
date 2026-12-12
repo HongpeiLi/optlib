@@ -1,14 +1,5 @@
 [
   {
-    "url": "https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF",
-    "resolved_url": "https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF",
-    "kind": "html",
-    "title": "***************************",
-    "sha256": "334c257e5ba030074e1d5958bbaea27474b510a8d1a1a2adc26a3ce4a1be612a",
-    "bytes": 6125,
-    "snapshot_included": false
-  },
-  {
     "url": "http://plato.asu.edu/ftp/barrier/twod_0.mod",
     "resolved_url": "https://plato.asu.edu/ftp/barrier/twod_0.mod",
     "kind": "html",

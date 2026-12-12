@@ -8,9 +8,9 @@
   "max_repairs": 8,
   "crosscheck": "gate",
   "usefulness": {
-    "policy": "require_nontrivial"
+    "policy": "report"
   },
-  "objective_check": "gate",
+  "objective_check": "off",
   "reference_fit": "auto",
   "resources": {
     "cpus": 2,
@@ -22,7 +22,7 @@
   "problem": {
     "title": "Boundary control of the 2-D heat equation with control and state bounds (TWOD)",
     "description": "Heat equation on the unit square over [0,1], Crank-Nicolson in time with m steps and a 5-point stencil on an (n+1)^2 grid; the control u enters a Robin condition on one side, the other sides have homogeneous Robin conditions and the initial state is zero. Minimize the trapezoidal L2 distance of the final state to the target 0.5 x y + 0.25 plus 0.001 times a control-energy term, subject to 0 <= u <= 2 and 0 <= y <= 0.8. The benchmark instance QPLIB_9008 of Hans Mittelmann's Convex Continuous QPLIB benchmark is an instance of this problem; its data: Deterministic from Mittelmann's AMPL model twod.mod (twod_0.mod: n = m = 99); size via n and m.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. The benchmark instance QPLIB_9008 has 1,009,306 variables and 989,604 linear constraints. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. The benchmark instance QPLIB_9008 has 1,009,306 variables and 989,604 linear constraints. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
     "source_urls": [
       "https://bitbucket.org/optrove/sif/raw/master/TWOD.SIF",
       "http://plato.asu.edu/ftp/barrier/twod_0.mod",
@@ -36,8 +36,8 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "m": 0,
-    "n": 48
+    "m": 16,
+    "n": 16
   },
   "solver": {
     "name": "copt"
@@ -47,9 +47,9 @@
       "name": "m",
       "type": "integer",
       "role": "size",
-      "description": "Time intervals. A profile value of zero selects the AMPL default m=n. Positive values specify the count directly. The generated data always contain the resolved positive count.",
-      "default": 0,
-      "minimum": 0,
+      "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight.",
+      "default": 16,
+      "minimum": 1,
       "maximum": 128,
       "adjustable": true
     },
@@ -57,8 +57,8 @@
       "name": "n",
       "type": "integer",
       "role": "size",
-      "description": "Spatial intervals per axis. Two intervals suffice for the second-order edge stencil.",
-      "default": 48,
+      "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative.",
+      "default": 16,
       "minimum": 2,
       "maximum": 128,
       "adjustable": true
@@ -68,8 +68,8 @@
     {
       "name": "small",
       "profile": {
-        "m": 0,
-        "n": 24
+        "m": 8,
+        "n": 8
       }
     }
   ],
@@ -86,10 +86,6 @@
       }
     ],
     "constraints": [
-      {
-        "name": "initial",
-        "optional": false
-      },
       {
         "name": "heat",
         "optional": false

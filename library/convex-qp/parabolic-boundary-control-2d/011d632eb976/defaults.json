@@ -1,0 +1,528 @@
+{
+  "generator_sha256": "011d632eb976bba7ecc5eafe21773848fdce6ab105d350a1c5cafd68f98c28f5",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:05:47+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "n": 16,
+    "m": 16
+  },
+  "chosen": {
+    "set": {
+      "n": 22,
+      "m": 17
+    },
+    "variables": 9879,
+    "constraints": 8925,
+    "median_seconds": 1.85,
+    "seconds": [
+      1.85,
+      1.86,
+      1.78
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 5153,
+          "constraints": 4560,
+          "build_seconds": 0.11,
+          "status": "optimal",
+          "seconds": 0.615623950958252,
+          "objective": 0.0023227371365382443,
+          "dual_bound": 0.0023227371365382443,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 5153,
+          "constraints": 4560,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 0.6202459335327148,
+          "objective": 0.0023227371365382443,
+          "dual_bound": 0.0023227371365382443,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 5153,
+          "constraints": 4560,
+          "build_seconds": 0.11,
+          "status": "optimal",
+          "seconds": 0.6128220558166504,
+          "objective": 0.0023227371365382443,
+          "dual_bound": 0.0023227371365382443,
+          "gap": null,
+          "nodes": 19
+        }
+      ],
+      "variables": 5153,
+      "constraints": 4560,
+      "seconds": [
+        0.62,
+        0.62,
+        0.61
+      ],
+      "median_seconds": 0.62,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 15,
+        "m": 28
+      },
+      "rationale": "At 7,816 variables, this setting tests whether 28 coupled time steps and 392 boundary controls with overlapping effects on the terminal temperature make the smaller spatial grid slow enough.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7816,
+          "constraints": 7056,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 1.038205862045288,
+          "objective": 0.0022749829207393407,
+          "dual_bound": 0.0022749829207393407,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 7816,
+          "constraints": 7056,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 1.0383849143981934,
+          "objective": 0.0022749829207393407,
+          "dual_bound": 0.0022749829207393407,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 7816,
+          "constraints": 7056,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 1.0371379852294922,
+          "objective": 0.0022749829207393407,
+          "dual_bound": 0.0022749829207393407,
+          "gap": null,
+          "nodes": 19
+        }
+      ],
+      "variables": 7816,
+      "constraints": 7056,
+      "seconds": [
+        1.04,
+        1.04,
+        1.04
+      ],
+      "median_seconds": 1.04,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 20,
+        "m": 19
+      },
+      "rationale": "At 9,181 variables, the two spatial dimensions and the time dimension have similar lengths, which can increase fill during sparse factorization of the coupled heat equations.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9181,
+          "constraints": 8303,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 1.6020269393920898,
+          "objective": 0.002306662710482202,
+          "dual_bound": 0.002306662710482202,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 9181,
+          "constraints": 8303,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 1.6065690517425537,
+          "objective": 0.002306662710482202,
+          "dual_bound": 0.002306662710482202,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 9181,
+          "constraints": 8303,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 1.600841999053955,
+          "objective": 0.002306662710482202,
+          "dual_bound": 0.002306662710482202,
+          "gap": null,
+          "nodes": 19
+        }
+      ],
+      "variables": 9181,
+      "constraints": 8303,
+      "seconds": [
+        1.6,
+        1.61,
+        1.6
+      ],
+      "median_seconds": 1.6,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 26,
+        "m": 12
+      },
+      "rationale": "At 9,777 variables, each time step couples 625 interior temperatures, and the stencil coefficient n\u00b2/(2m) rises from 8 at the current default to about 28, testing sensitivity to stronger diffusion coupling.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9777,
+          "constraints": 8700,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 1.7157490253448486,
+          "objective": 0.00238421778485548,
+          "dual_bound": 0.00238421778485548,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 2,
+          "variables": 9777,
+          "constraints": 8700,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 1.711319923400879,
+          "objective": 0.00238421778485548,
+          "dual_bound": 0.00238421778485548,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 3,
+          "variables": 9777,
+          "constraints": 8700,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 1.6964919567108154,
+          "objective": 0.00238421778485548,
+          "dual_bound": 0.00238421778485548,
+          "gap": null,
+          "nodes": 18
+        }
+      ],
+      "variables": 9777,
+      "constraints": 8700,
+      "seconds": [
+        1.72,
+        1.71,
+        1.7
+      ],
+      "median_seconds": 1.71,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 22,
+        "m": 17
+      },
+      "rationale": "At 9,879 variables, 17 coupled time steps each contain 441 interior temperatures, testing sparse factorization on a nearly balanced grid close to the variable cap.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9879,
+          "constraints": 8925,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 1.8457789421081543,
+          "objective": 0.0023258618313206497,
+          "dual_bound": 0.0023258618313206497,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 2,
+          "variables": 9879,
+          "constraints": 8925,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 1.8566219806671143,
+          "objective": 0.0023258618313206497,
+          "dual_bound": 0.0023258618313206497,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 3,
+          "variables": 9879,
+          "constraints": 8925,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 1.7820830345153809,
+          "objective": 0.0023258618313206497,
+          "dual_bound": 0.0023258618313206497,
+          "gap": null,
+          "nodes": 18
+        }
+      ],
+      "variables": 9879,
+      "constraints": 8925,
+      "seconds": [
+        1.85,
+        1.86,
+        1.78
+      ],
+      "median_seconds": 1.85,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 48,
+        "m": 2
+      },
+      "rationale": "At 7,297 state and control variables, the diffusion coefficient reaches 576 while the coefficient on the temperature increment stays at one, testing whether this disparity slows the solve on just two time steps.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7297,
+          "constraints": 4794,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.3458421230316162,
+          "objective": 0.003507404025174618,
+          "dual_bound": 0.003507404025174618,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 2,
+          "variables": 7297,
+          "constraints": 4794,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.3475320339202881,
+          "objective": 0.003507404025174618,
+          "dual_bound": 0.003507404025174618,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 3,
+          "variables": 7297,
+          "constraints": 4794,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.34634995460510254,
+          "objective": 0.003507404025174618,
+          "dual_bound": 0.003507404025174618,
+          "gap": null,
+          "nodes": 11
+        }
+      ],
+      "variables": 7297,
+      "constraints": 4794,
+      "seconds": [
+        0.35,
+        0.35,
+        0.35
+      ],
+      "median_seconds": 0.35,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 33,
+        "m": 7
+      },
+      "rationale": "At 9,472 variables, each step couples 1,024 interior temperatures to the next layer, testing whether strong diffusion coupling persists across enough layers to make factorization expensive.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9472,
+          "constraints": 8064,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.0689759254455566,
+          "objective": 0.0025314959606819176,
+          "dual_bound": 0.0025314959606819176,
+          "gap": null,
+          "nodes": 16
+        },
+        {
+          "seed": 2,
+          "variables": 9472,
+          "constraints": 8064,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.108651876449585,
+          "objective": 0.0025314959606819176,
+          "dual_bound": 0.0025314959606819176,
+          "gap": null,
+          "nodes": 16
+        },
+        {
+          "seed": 3,
+          "variables": 9472,
+          "constraints": 8064,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.1090209484100342,
+          "objective": 0.0025314959606819176,
+          "dual_bound": 0.0025314959606819176,
+          "gap": null,
+          "nodes": 16
+        }
+      ],
+      "variables": 9472,
+      "constraints": 8064,
+      "seconds": [
+        1.07,
+        1.11,
+        1.11
+      ],
+      "median_seconds": 1.11,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 18,
+        "m": 25
+      },
+      "rationale": "At 9,811 variables, 425 boundary controls act through only 17 spatial input locations, so controls at successive times can have similar effects on the terminal tracking objective.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9811,
+          "constraints": 8925,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 1.642867088317871,
+          "objective": 0.0022884842213074102,
+          "dual_bound": 0.0022884842213074102,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 9811,
+          "constraints": 8925,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 1.621217966079712,
+          "objective": 0.0022884842213074102,
+          "dual_bound": 0.0022884842213074102,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 3,
+          "variables": 9811,
+          "constraints": 8925,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 1.6586589813232422,
+          "objective": 0.0022884842213074102,
+          "dual_bound": 0.0022884842213074102,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 9811,
+      "constraints": 8925,
+      "seconds": [
+        1.64,
+        1.62,
+        1.66
+      ],
+      "median_seconds": 1.64,
+      "solved": 3
+    },
+    {
+      "set": {
+        "n": 30,
+        "m": 9
+      },
+      "rationale": "At 9,871 variables, nine steps couple layers of 841 interior temperatures with a diffusion coefficient of 50, testing a combination of broad spatial layers and sustained temporal coupling near the cap.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9871,
+          "constraints": 8613,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 1.535417079925537,
+          "objective": 0.0024462336496779563,
+          "dual_bound": 0.0024462336496779563,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 2,
+          "variables": 9871,
+          "constraints": 8613,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 1.4993250370025635,
+          "objective": 0.0024462336496779563,
+          "dual_bound": 0.0024462336496779563,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 3,
+          "variables": 9871,
+          "constraints": 8613,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 1.4285781383514404,
+          "objective": 0.0024462336496779563,
+          "dual_bound": 0.0024462336496779563,
+          "gap": null,
+          "nodes": 18
+        }
+      ],
+      "variables": 9871,
+      "constraints": 8613,
+      "seconds": [
+        1.54,
+        1.5,
+        1.43
+      ],
+      "median_seconds": 1.5,
+      "solved": 3
+    }
+  ]
+}

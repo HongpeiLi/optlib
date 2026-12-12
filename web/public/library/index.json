@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 11
+   "count": 12
   },
   {
    "id": "nonconvex-qp",
@@ -87732,6 +87732,723 @@
     "generator": "library/convex-qp/multiperiod-dc-opf-storage/generator.py",
     "bundle": "library/convex-qp/multiperiod-dc-opf-storage/multiperiod-dc-opf-storage.zip",
     "patterns": "library/convex-qp/multiperiod-dc-opf-storage/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "parabolic-boundary-control-2d",
+   "version": "011d632eb976",
+   "title": "Boundary control of the two-dimensional heat equation",
+   "summary": "Choose the heat input $u_{k,i}$ along the top edge of the unit square to minimize the weighted sum of squared deviations of the final temperature $y_{m,i,j}$ from the target $d_{i,j}$ plus a penalty on control energy. Starting from zero, the temperature $y_{k,i,j}$ follows the discretized heat equation with Robin boundary conditions. Pointwise bounds require $0\\le u_{k,i}\\le\\bar{u}$ and $0\\le y_{k,i,j}\\le\\bar{y}$.",
+   "problem": "A Crank\u2013Nicolson time step couples five-point spatial stencils at consecutive time levels. At each positive time level, the control sets the right-hand side of a Robin condition at the noncorner nodes of the top edge, while the other three edges have homogeneous Robin conditions at their noncorner nodes. The convex quadratic objective uses trapezoidal weights for terminal tracking error and control energy. All four corner temperatures enter the terminal tracking cost, although no heat or boundary equation involves them.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "(dx * dy / 8) * sum_{i in N, j in N} w[i] * w[j] * (y[m,i,j] - yt[i,j])^2 + (a * dt * dx / 4) * sum_{k in K, i in I} v[k] * u[k,i]^2",
+     "latex": "\\frac{h\\ell}{8}\\sum_{i\\in N}\\sum_{j\\in N}w_{i}w_{j}\\left(y_{m,i,j}-d_{i,j}\\right)^{2}+\\frac{a\\tau h}{4}\\sum_{k\\in K}\\sum_{i\\in I}v_{k}u_{k,i}^{2}"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "k",
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Temperature at time k * dt and position (i * dx, j * dy), for k = 0,...,m and i,j in N. It is fixed at zero for k = 0 and lies in [0, sa] for k in K.",
+      "symbol": "y_{k,i,j}",
+      "domain": "0\\le y_{k,i,j}\\le\\begin{cases}0 & k=0\\\\ \\bar{y} & k\\in K\\end{cases}",
+      "forall": "k\\in\\{0\\}\\cup K,\\ i\\in N,\\ j\\in N"
+     },
+     {
+      "name": "u",
+      "indices": [
+       "k",
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Boundary heat input at time k * dt and top-edge position (i * dx, 1), for k in K and i in I. It lies in [0, ua].",
+      "symbol": "u_{k,i}",
+      "domain": "0\\le u_{k,i}\\le\\bar{u}",
+      "forall": "k\\in K,\\ i\\in I"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "heat",
+      "indices": [
+       "k",
+       "i",
+       "j"
+      ],
+      "expression": "y[k+1,i,j] - y[k,i,j] = (dt / (2 * dx^2)) * sum_{r in {k,k+1}} (y[r,i-1,j] + y[r,i+1,j] + y[r,i,j-1] + y[r,i,j+1] - 4 * y[r,i,j]), for k = 0,...,m-1 and i,j in I.",
+      "optional": false,
+      "rows": [
+       "y_{k+1,i,j}-y_{k,i,j}=\\frac{\\tau}{2h^{2}}\\sum_{r\\in\\{k,k+1\\}}\\left(y_{r,i-1,j}+y_{r,i+1,j}+y_{r,i,j-1}+y_{r,i,j+1}-4y_{r,i,j}\\right)"
+      ],
+      "forall": "k\\in\\{0,\\ldots,m-1\\},\\ i\\in I,\\ j\\in I",
+      "condition": ""
+     },
+     {
+      "name": "top",
+      "indices": [
+       "k",
+       "i"
+      ],
+      "expression": "(3 * y[k,i,n] - 4 * y[k,i,n-1] + y[k,i,n-2]) / (2 * dy) + y[k,i,n] = u[k,i], for k in K and i in I.",
+      "optional": false,
+      "rows": [
+       "\\frac{3y_{k,i,n}-4y_{k,i,n-1}+y_{k,i,n-2}}{2\\ell}+y_{k,i,n}=u_{k,i}"
+      ],
+      "forall": "k\\in K,\\ i\\in I",
+      "condition": ""
+     },
+     {
+      "name": "bottom",
+      "indices": [
+       "k",
+       "i"
+      ],
+      "expression": "(3 * y[k,i,0] - 4 * y[k,i,1] + y[k,i,2]) / (2 * dy) + y[k,i,0] = 0, for k in K and i in I.",
+      "optional": false,
+      "rows": [
+       "\\frac{3y_{k,i,0}-4y_{k,i,1}+y_{k,i,2}}{2\\ell}+y_{k,i,0}=0"
+      ],
+      "forall": "k\\in K,\\ i\\in I",
+      "condition": ""
+     },
+     {
+      "name": "left",
+      "indices": [
+       "k",
+       "j"
+      ],
+      "expression": "(3 * y[k,0,j] - 4 * y[k,1,j] + y[k,2,j]) / (2 * dx) + y[k,0,j] = 0, for k in K and j in I.",
+      "optional": false,
+      "rows": [
+       "\\frac{3y_{k,0,j}-4y_{k,1,j}+y_{k,2,j}}{2h}+y_{k,0,j}=0"
+      ],
+      "forall": "k\\in K,\\ j\\in I",
+      "condition": ""
+     },
+     {
+      "name": "right",
+      "indices": [
+       "k",
+       "j"
+      ],
+      "expression": "(3 * y[k,n,j] - 4 * y[k,n-1,j] + y[k,n-2,j]) / (2 * dx) + y[k,n,j] = 0, for k in K and j in I.",
+      "optional": false,
+      "rows": [
+       "\\frac{3y_{k,n,j}-4y_{k,n-1,j}+y_{k,n-2,j}}{2h}+y_{k,n,j}=0"
+      ],
+      "forall": "k\\in K,\\ j\\in I",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "h",
+      "meaning": "Horizontal grid spacing",
+      "field": "dx"
+     },
+     {
+      "symbol": "\\ell",
+      "meaning": "Vertical grid spacing",
+      "field": "dy"
+     },
+     {
+      "symbol": "N",
+      "meaning": "All spatial indices from zero through n",
+      "field": ""
+     },
+     {
+      "symbol": "w_{i}",
+      "meaning": "Spatial weight from n: one at indices zero and n, two elsewhere",
+      "field": ""
+     },
+     {
+      "symbol": "m",
+      "meaning": "Number of time steps",
+      "field": "m"
+     },
+     {
+      "symbol": "d_{i,j}",
+      "meaning": "Target terminal temperature at each grid node",
+      "field": "yt"
+     },
+     {
+      "symbol": "a",
+      "meaning": "Control energy coefficient",
+      "field": "a"
+     },
+     {
+      "symbol": "\\tau",
+      "meaning": "Time step length",
+      "field": "dt"
+     },
+     {
+      "symbol": "K",
+      "meaning": "Positive time indices from one through m",
+      "field": ""
+     },
+     {
+      "symbol": "I",
+      "meaning": "Interior spatial indices from one through n minus one",
+      "field": ""
+     },
+     {
+      "symbol": "v_{k}",
+      "meaning": "Time weight from m: one at step m, two at earlier positive steps",
+      "field": ""
+     },
+     {
+      "symbol": "\\bar{y}",
+      "meaning": "Positive-time temperature upper bound",
+      "field": "sa"
+     },
+     {
+      "symbol": "\\bar{u}",
+      "meaning": "Boundary heat input upper bound",
+      "field": "ua"
+     },
+     {
+      "symbol": "n",
+      "meaning": "Number of intervals on each spatial axis",
+      "field": "n"
+     }
+    ],
+    "data": "1. 1. Use the integer parameter n, default 16 and range 2 through 128, as the number of equal intervals on each spatial axis. Set dx = dy = 1/n. The node indices are N = {0,...,n}, and the interior indices are I = {1,...,n-1}. The grid has (n+1)^2 nodes. 2. 2. Use the integer parameter m, default 16 and range 1 through 128, as the number of equal time steps. Set the final time t = 1 and the step length dt = t/m. The state has m+1 time levels, and the control uses the m positive levels K = {1,...,m}. 3. 3. At every grid node, set the terminal target yt[i,j] = 0.25 + 0.5 * (i * dx) * (j * dy). Target values range from 0.25 on the left and bottom edges to 0.75 at the top right corner. 4. 4. Set the control-energy coefficient a = 0.001, the input upper bound ua = 2, and the positive-time temperature upper bound sa = 0.8. Both lower bounds and the initial temperature are zero. 5. 5. For terminal tracking, use the spatial weight w[i] = 1 at i = 0 or n and w[i] = 2 at each interior index, applying the same weights on both axes. For control energy, use v[m] = 1 and v[k] = 2 for 1 <= k < m. All data are deterministic, so every seed produces the same instance for a given n and m.",
+    "data_rules": [
+     {
+      "field": "n, m",
+      "rule": "The generator converts profile['n'] to the integer n, then converts profile['m'] to the integer m. It uses n spatial intervals on each axis and m time steps.",
+      "basis": "parameter",
+      "evidence": "The profile parameters n and m supply the two counts directly."
+     },
+     {
+      "field": "dx, dy",
+      "rule": "The generator sets the first-axis spacing to dx = 1/n and copies it to the second axis as dy = dx.",
+      "basis": "source",
+      "evidence": "Mittelmann's benchmark AMPL model states \"param dx := 1/n;\nparam dy := dx;\nparam T default 1;\nparam dt := T/m;\nparam h2 := dx^2;\" https://plato.asu.edu/ftp/barrier/twod_0.mod"
+     },
+     {
+      "field": "t, dt",
+      "rule": "The generator fixes the final time at t = 1. When it assembles the returned data, it computes the duration of each time step as dt = t/m.",
+      "basis": "source",
+      "evidence": "Mittelmann's AMPL model states \"param T default 1;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+     },
+     {
+      "field": "yt",
+      "rule": "For each row i from 0 through n and each column j from 0 through n, in increasing order, the generator computes the coordinates x = i\u00b7dx and y = j\u00b7dy and sets yt[i][j] = 0.5\u00b7x\u00b7y + 0.25. This includes every edge and corner.",
+      "basis": "source",
+      "evidence": "Mittelmann's AMPL model states \"param yt{i in 0..n,j in 0..n} := .5*i*dx*j*dy + .25;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "The generator first assigns 0.0 to every state named y_{k}_{i}_{j}, with k from 0 through m and both i and j from 0 through n. It then adds 0.0 for every control named u_{k}_{i}, with k from 1 through m and i from 1 through n\u22121. These values satisfy the zero initial condition, the discrete heat equation, all four Robin boundary conditions, and the state and control bounds. No data field depends on the witness.",
+      "basis": "parameter",
+      "evidence": "The parameters n and m determine the witness indices. The generator fills each entry with the constant zero, which gives a feasible state and control for every supported grid."
+     },
+     {
+      "field": "a, ua, sa",
+      "rule": "The generator sets the control-energy coefficient a to 0.001, the pointwise control upper bound ua to 2.0, and the pointwise state upper bound sa to 0.8.",
+      "basis": "source",
+      "evidence": "Mittelmann's AMPL model states \"param a := .001;\nparam ua := 2;\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+     }
+    ],
+    "sources": [
+     "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
+     "http://plato.asu.edu/ftp/barrier/twod_0.mod",
+     "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "n",
+     "description": "Number of equal spatial intervals on each axis of the unit square."
+    },
+    {
+     "name": "m",
+     "description": "Number of equal time steps from zero to the final time."
+    },
+    {
+     "name": "t",
+     "description": "Final time in model time units."
+    },
+    {
+     "name": "dx",
+     "description": "First-axis grid spacing in unit-square coordinates."
+    },
+    {
+     "name": "dy",
+     "description": "Second-axis grid spacing in unit-square coordinates."
+    },
+    {
+     "name": "dt",
+     "description": "Duration of one step in model time units."
+    },
+    {
+     "name": "yt",
+     "description": "yt[i][j] is the terminal target in state units at (i*dx, j*dy), including edges and corners."
+    },
+    {
+     "name": "a",
+     "description": "Regularization coefficient converting the integrated squared boundary input to terminal tracking cost units."
+    },
+    {
+     "name": "ua",
+     "description": "Pointwise upper bound on the boundary input in control units."
+    },
+    {
+     "name": "sa",
+     "description": "Pointwise upper bound on the state in state units."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "state",
+     "description": "state[k][i][j] is the state in state units at time k*dt and position (i*dx, j*dy), including all endpoints."
+    },
+    {
+     "name": "control",
+     "description": "control[k-1][i-1] is the input in control units at time k*dt and top-edge position (i*dx, 1), for 1 <= k <= m and 1 <= i < n."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The spatial and temporal resolutions determine a uniform grid on the unit square and equal time steps from 0 to 1. The terminal target at each grid point is 0.5xy + 0.25, and every seed gives the same instance at a fixed resolution."
+   },
+   "reference": {
+    "citation": "Mittelmann (2000)",
+    "authors": [
+     "Mittelmann"
+    ],
+    "year": 2000,
+    "title": "twod.mod",
+    "venue": "",
+    "url": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+   },
+   "definition": {
+    "title": "twod.mod",
+    "authors": [
+     "Hans D Mittelmann"
+    ],
+    "year": 2000,
+    "relation": "submitter",
+    "url": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
+    "citation": "Mittelmann (2000)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "m",
+     "role": "size",
+     "type": "integer",
+     "default": 17,
+     "minimum": 1,
+     "maximum": 128,
+     "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight.",
+     "adjustable": true
+    },
+    {
+     "name": "n",
+     "role": "size",
+     "type": "integer",
+     "default": 22,
+     "minimum": 2,
+     "maximum": 128,
+     "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "m",
+     "n"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "m": 2,
+       "n": 3
+      },
+      "variables": 52,
+      "constraints": 24,
+      "nonzeros": 132,
+      "pattern": true,
+      "quadratic_nonzeros": 20
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "m": 4,
+       "n": 6
+      },
+      "variables": 265,
+      "constraints": 180,
+      "nonzeros": 1260,
+      "pattern": true,
+      "quadratic_nonzeros": 69
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "m": 8,
+       "n": 11
+      },
+      "variables": 1376,
+      "constraints": 1120,
+      "nonzeros": 9040,
+      "pattern": true,
+      "quadratic_nonzeros": 224
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "m": 13,
+       "n": 16
+      },
+      "variables": 4241,
+      "constraints": 3705,
+      "nonzeros": 31785,
+      "pattern": true,
+      "quadratic_nonzeros": 484
+     },
+     {
+      "factor": 1,
+      "set": {
+       "m": 17,
+       "n": 22
+      },
+      "variables": 9879,
+      "constraints": 8925,
+      "nonzeros": 79611,
+      "pattern": true,
+      "quadratic_nonzeros": 886
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "m": 26,
+       "n": 33
+      },
+      "variables": 32044,
+      "constraints": 29952,
+      "nonzeros": 277056,
+      "pattern": true,
+      "quadratic_nonzeros": 1988
+     },
+     {
+      "factor": 2,
+      "set": {
+       "m": 34,
+       "n": 44
+      },
+      "variables": 72337,
+      "constraints": 68714,
+      "nonzeros": 647666,
+      "pattern": true,
+      "quadratic_nonzeros": 3487
+     },
+     {
+      "factor": 3,
+      "set": {
+       "m": 51,
+       "n": 66
+      },
+      "variables": 236743,
+      "constraints": 228735,
+      "nonzeros": 2194540,
+      "pattern": true,
+      "quadratic_nonzeros": 7804
+     },
+     {
+      "factor": 4,
+      "set": {
+       "m": 68,
+       "n": 88
+      },
+      "variables": 552465,
+      "constraints": 538356,
+      "nonzeros": 5223828,
+      "pattern": true,
+      "quadratic_nonzeros": 13837
+     },
+     {
+      "factor": 6,
+      "set": {
+       "m": 102,
+       "n": 132
+      },
+      "variables": 1835329,
+      "constraints": 1803870,
+      "nonzeros": 17691340,
+      "pattern": true,
+      "quadratic_nonzeros": 31051
+     }
+    ],
+    "formula": {
+     "variables": "(m + 1) * (n + 1)**2 + m * (n - 1)",
+     "constraints": "m * ((n - 1)**2 + 4 * (n - 1))",
+     "nonzeros": "m * ((9 if m == 2 * n**2 else 10) * (n - 1)**2 + 13 * (n - 1))",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "var": "m"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "m"
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "n"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "var": "m"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 4.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "var": "m"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "m"
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "op": "**",
+                   "args": [
+                    {
+                     "var": "n"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 9.0
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "n"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 13.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0015
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 9879,
+    "constraints": 8925,
+    "median_seconds": 1.85,
+    "seconds": [
+     1.85,
+     1.86,
+     1.78
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 5153,
+     "constraints": 4560,
+     "nonzeros": 39120,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 529
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "011d632eb976bba7ecc5eafe21773848fdce6ab105d350a1c5cafd68f98c28f5",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/convex-qp/parabolic-boundary-control-2d/generator.py",
+    "bundle": "library/convex-qp/parabolic-boundary-control-2d/parabolic-boundary-control-2d.zip",
+    "patterns": "library/convex-qp/parabolic-boundary-control-2d/patterns.json"
    }
   },
   {

@@ -1,0 +1,119 @@
+{
+  "id": "parabolic-boundary-control-2d/011d632eb976",
+  "family_id": "parabolic-boundary-control-2d",
+  "version": "011d632eb976",
+  "collection": "convex-qp",
+  "title": "Boundary control of the 2-D heat equation with control and state bounds (TWOD)",
+  "miplib_instance": null,
+  "description": "Heat equation on the unit square over [0,1], Crank-Nicolson in time with m steps and a 5-point stencil on an (n+1)^2 grid; the control u enters a Robin condition on one side, the other sides have homogeneous Robin conditions and the initial state is zero. Minimize the trapezoidal L2 distance of the final state to the target 0.5 x y + 0.25 plus 0.001 times a control-energy term, subject to 0 <= u <= 2 and 0 <= y <= 0.8. The benchmark instance QPLIB_9008 of Hans Mittelmann's Convex Continuous QPLIB benchmark is an instance of this problem; its data: Deterministic from Mittelmann's AMPL model twod.mod (twod_0.mod: n = m = 99); size via n and m.",
+  "formulation_summary": "Choose the heat input along the noncorner nodes of the top edge of the unit square. The state evolves from zero to time 1 under a Crank\u2013Nicolson discretization of the heat equation. The objective is a weighted sum of squares measuring terminal tracking error and control energy. For fixed spatial and temporal resolutions, the problem definition fixes the entire QP.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-12T15:01:17.635374+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "011d632eb976bba7ecc5eafe21773848fdce6ab105d350a1c5cafd68f98c28f5",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "m",
+      "type": "integer",
+      "role": "size",
+      "description": "Time steps over the fixed unit time interval. At m=1 the sole control level receives the terminal quadrature weight.",
+      "default": 17,
+      "minimum": 1,
+      "maximum": 128,
+      "adjustable": true
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "role": "size",
+      "description": "Spatial intervals along each axis. The minimum supplies the three nodes needed by each one-sided derivative.",
+      "default": 22,
+      "minimum": 2,
+      "maximum": 128,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "m": 16,
+      "n": 16
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "near_duplicates",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 5153,
+        "constraints": 4560,
+        "nonzeros": 39120,
+        "integer_variables": 0,
+        "quadratic_nonzeros": 529
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod",
+    "relation": "submitter",
+    "title": "twod.mod",
+    "authors": [
+      "Hans D Mittelmann"
+    ],
+    "year": 2000
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "n, m",
+      "rule": "The generator converts profile['n'] to the integer n, then converts profile['m'] to the integer m. It uses n spatial intervals on each axis and m time steps.",
+      "basis": "parameter",
+      "evidence": "The profile parameters n and m supply the two counts directly."
+    },
+    {
+      "field": "dx, dy",
+      "rule": "The generator sets the first-axis spacing to dx = 1/n and copies it to the second axis as dy = dx.",
+      "basis": "source",
+      "evidence": "Mittelmann's benchmark AMPL model states \"param dx := 1/n;\nparam dy := dx;\nparam T default 1;\nparam dt := T/m;\nparam h2 := dx^2;\" https://plato.asu.edu/ftp/barrier/twod_0.mod"
+    },
+    {
+      "field": "t, dt",
+      "rule": "The generator fixes the final time at t = 1. When it assembles the returned data, it computes the duration of each time step as dt = t/m.",
+      "basis": "source",
+      "evidence": "Mittelmann's AMPL model states \"param T default 1;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+    },
+    {
+      "field": "yt",
+      "rule": "For each row i from 0 through n and each column j from 0 through n, in increasing order, the generator computes the coordinates x = i\u00b7dx and y = j\u00b7dy and sets yt[i][j] = 0.5\u00b7x\u00b7y + 0.25. This includes every edge and corner.",
+      "basis": "source",
+      "evidence": "Mittelmann's AMPL model states \"param yt{i in 0..n,j in 0..n} := .5*i*dx*j*dy + .25;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "The generator first assigns 0.0 to every state named y_{k}_{i}_{j}, with k from 0 through m and both i and j from 0 through n. It then adds 0.0 for every control named u_{k}_{i}, with k from 1 through m and i from 1 through n\u22121. These values satisfy the zero initial condition, the discrete heat equation, all four Robin boundary conditions, and the state and control bounds. No data field depends on the witness.",
+      "basis": "parameter",
+      "evidence": "The parameters n and m determine the witness indices. The generator fills each entry with the constant zero, which gives a feasible state and control for every supported grid."
+    },
+    {
+      "field": "a, ua, sa",
+      "rule": "The generator sets the control-energy coefficient a to 0.001, the pointwise control upper bound ua to 2.0, and the pointwise state upper bound sa to 0.8.",
+      "basis": "source",
+      "evidence": "Mittelmann's AMPL model states \"param a := .001;\nparam ua := 2;\nparam sa := .8;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/twod.mod"
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "The spatial and temporal resolutions determine a uniform grid on the unit square and equal time steps from 0 to 1. The terminal target at each grid point is 0.5xy + 0.25, and every seed gives the same instance at a fixed resolution."
+  }
+}
