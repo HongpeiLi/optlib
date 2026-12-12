@@ -1,0 +1,284 @@
+{
+  "problem": {
+    "title": "Assigning and scheduling student-company interviews at a conference (CSPLib 062)",
+    "description": "Match students to companies for interviews at a conference and schedule them (CSPLib problem 062, proposed by Helmut Simonis for the ACP Summer School 2016). Each student states a preference from 1 (very interested) to 5 (not at all) for each of 15 companies and should get three interviews with different companies (fewer when the student gave fewer preferences better than 4, none when all are 5); each company must receive between a lower and an upper number of interviews. The conference runs five days with four sessions each (20 sessions); each student is available in five given sessions and has at most one interview per session; a company performs at most a given number of interviews in parallel per session (two); interviews take place in suites, at most one interview per suite and session, each suite used at all costing 200 per week; a company pays its daily rate for every day between its first and last interview; and a student's regret, the sum of its assigned preferences minus the sum of its best possible ones, is at most one. Minimize the sum of the students' assigned preferences plus the companies' attendance costs plus the suite rental (the Day 3 and Day 4 versions of the problem). An integer program with binary student-company-session assignments, suite use, and first and last interview day variables for every company. Data: The CSPLib data: preference files test2.csv, test100.csv, test200.csv and test400.csv (up to 400 students), student session availability files slots*.csv, and company files with lower and upper bounds, daily rates and parallel interviews (Tables 4 and 5: bounds such as 5-10, 3-6 and 10-20, daily rates 5 to 30, two parallel interviews). Instances: 50 to 400 students with random preferences skewed toward popular companies, five random available sessions each, and company bounds scaled to the number of students.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://www.csplib.org/Problems/prob062/"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "student_company_interview_scheduling",
+    "title": "Assigning and scheduling student-company interviews at a conference (CSPLib 062)",
+    "formulation_summary": "Choose interviews in each student's available sessions. Each company selects its exact attendance interval, including intervening days without interviews. Suites are interchangeable. Session loads and the weekly interview total give an exact compact formulation of suite assignment, including schedules that use more suites than their peak load.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "type": "binary",
+        "description": "One if student i interviews company j in available session t. Omitted unavailable assignments are zero. All ratings remain eligible, subject to regret."
+      },
+      {
+        "name": "used",
+        "indices": [
+          "r"
+        ],
+        "type": "binary",
+        "description": "One if suite r hosts an interview during the week. Candidate identifiers are 1 through suite_limit when finite, otherwise 1 through the total required interviews K."
+      },
+      {
+        "name": "span",
+        "indices": [
+          "j",
+          "a",
+          "b"
+        ],
+        "type": "binary",
+        "description": "One if company j's first interview occurs on day a and its last on day b, for 1 <= a <= b <= 5."
+      },
+      {
+        "name": "first",
+        "indices": [
+          "j"
+        ],
+        "type": "integer",
+        "description": "Earliest interview day, bounded 0 to 5, with zero for an idle company."
+      },
+      {
+        "name": "last",
+        "indices": [
+          "j"
+        ],
+        "type": "integer",
+        "description": "Latest interview day, bounded 0 to 5, with zero for an idle company."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum(i,j,t) preferences[i][j]*x[i,j,t] + sum(j) daily_rates[j]*(last[j]-first[j]+sum(a,b) span[j,a,b]) + 200*sum(r) used[r]"
+    },
+    "constraints": [
+      {
+        "name": "count",
+        "indices": [
+          "i"
+        ],
+        "expression": "sum(j,t) x[i,j,t] = k[i], where k[i] = min(3, number of ratings below 4 for i).",
+        "optional": false
+      },
+      {
+        "name": "distinct",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "sum(t) x[i,j,t] <= 1.",
+        "optional": false
+      },
+      {
+        "name": "studentcapacity",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "expression": "sum(j) x[i,j,t] <= 1 for each available session.",
+        "optional": false
+      },
+      {
+        "name": "minimum",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum(i,t) x[i,j,t] >= lower_bounds[j].",
+        "optional": false
+      },
+      {
+        "name": "maximum",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum(i,t) x[i,j,t] <= upper_bounds[j].",
+        "optional": false
+      },
+      {
+        "name": "parallel",
+        "indices": [
+          "j",
+          "t"
+        ],
+        "expression": "sum(i) x[i,j,t] <= parallel_limits[j] for sessions with available students.",
+        "optional": false
+      },
+      {
+        "name": "regret",
+        "indices": [
+          "i"
+        ],
+        "expression": "sum(j,t) preferences[i][j]*x[i,j,t] <= 1 + sum of i's k[i] lowest ratings.",
+        "optional": false
+      },
+      {
+        "name": "occupancy",
+        "indices": [
+          "t"
+        ],
+        "expression": "sum(i,j) x[i,j,t] <= sum(r) used[r] for sessions with available students.",
+        "optional": false
+      },
+      {
+        "name": "weeklyuse",
+        "indices": [],
+        "expression": "sum(r) used[r] <= K, where K = sum(i) k[i].",
+        "optional": false
+      },
+      {
+        "name": "interval",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum(a,b) span[j,a,b] <= 1.",
+        "optional": false
+      },
+      {
+        "name": "attendance",
+        "indices": [
+          "j",
+          "d"
+        ],
+        "expression": "H[j,d] <= 4*parallel_limits[j]*sum(a<=d<=b) span[j,a,b], where H[j,d] sums assignments to j on day d.",
+        "optional": false
+      },
+      {
+        "name": "opening",
+        "indices": [
+          "j",
+          "d"
+        ],
+        "expression": "sum(b>=d) span[j,d,b] <= H[j,d].",
+        "optional": false
+      },
+      {
+        "name": "closing",
+        "indices": [
+          "j",
+          "d"
+        ],
+        "expression": "sum(a<=d) span[j,a,d] <= H[j,d].",
+        "optional": false
+      },
+      {
+        "name": "earliest",
+        "indices": [
+          "j"
+        ],
+        "expression": "first[j] = sum(a,b) a*span[j,a,b].",
+        "optional": false
+      },
+      {
+        "name": "latest",
+        "indices": [
+          "j"
+        ],
+        "expression": "last[j] = sum(a,b) b*span[j,a,b].",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_students": "Student count N. Student indices are zero-based.",
+      "num_companies": "Company count 15. Company indices are zero-based in Table 5 order.",
+      "preferences": "Integer rating [student][company], 1 through 5, lower preferred.",
+      "session_days": "Calendar day 1 through 5 at list position t-1 for session identifier t.",
+      "available_sessions": "Five distinct session identifiers 1 through 20 per student.",
+      "lower_bounds": "Minimum weekly interviews per company.",
+      "upper_bounds": "Maximum weekly interviews per company.",
+      "daily_rates": "Attendance cost units per calendar day per company.",
+      "parallel_limits": "Simultaneous interviews permitted per company per session.",
+      "suite_limit": "Weekly suite inventory, 12 for Day 3 and null for Day 4.",
+      "weekly_suite_cost": "200 cost units per distinct occupied suite per week.",
+      "feasibility_witness": "Flat mapping from every declared model variable name to its planted integer value."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_students",
+        "type": "integer",
+        "default": 50,
+        "minimum": 50,
+        "maximum": 400,
+        "role": "size",
+        "description": "Students attending the conference. Generate the Day 3 scenario at 50 and the expanded Day 4 scenario above 50."
+      }
+    ],
+    "data_recipe": [
+      "1. Create N students. [parameter: num_students]",
+      "2. Create the 15 companies in Table 5 order. Copy its Lower, Upper, DailyRate and Parallel columns as baseline records. Use the daily rates unchanged at every size. [source: \"The data from yesterday are in the file company.csv shown in Table 5.\" https://www.csplib.org/Problems/prob062/]",
+      "3. Set session_days[t-1] = 1 + floor((t-1)/4). [source: \"The conference is run over five days (Mon-Fri), with four time periods on each day. The sessions are numbered from 1 (Monday, early morning), to 20 (Friday, late afternoon).\" https://www.csplib.org/Problems/prob062/]",
+      "4. Set weekly rental to 200 and Day 3 inventory to 12. Leave Day 4 inventory null. [source: \"All interviews are scheduled in a set of suites, with each suite costing 200 units per week.\" \"There are at most 12 suites available.\" \"We also may need more than 12 suites to schedule all the interviews.\" https://www.csplib.org/Problems/prob062/]",
+      "5. Shuffle students into batches of up to 50. For each batch design 50 provisional student positions with three interviews each. Randomly partition companies into three disjoint groups with baseline lower-bound multisets (10,10,5,3,3), (10,10,5,3,3), (10,5,5,5,3). Within each group start quotas at baseline lower bounds and distribute the remaining units to reach 50, choosing uniformly among companies still below their baseline upper bounds. Shuffle company order and allocate consecutive runs of positions of those lengths. Position h thus has one company from each group. For a partial batch retain a uniformly sampled subset of positions of the required size. [assumed: capacity-based popularity gives heterogeneous demand and a feasible reference allocation]",
+      "6. Split positions 0–49 into consecutive blocks of 20, 20 and 10. In each block independently permute the 20 session labels and draw three distinct cyclic shifts. For group g assign position h the permuted label at ((h mod 20)+shift[g]) mod 20. Each student has distinct times. Each company run has length at most 20 and crosses at most two blocks, hence uses at most two simultaneous interviews per batch. Each session receives at most nine interviews per batch. [assumed: random session permutations plant legal bookings without retries]",
+      "7. In shuffled student order give each a 10% chance to request removal of a uniformly chosen one to three planted interviews. Remove requested bookings only while their company's total stays at least its baseline lower bound at N=50, or zero otherwise. Complete each student's surviving times uniformly without replacement to five distinct sessions. [assumed: conditional random availability and occasional limited interest preserve the bookings]",
+      "8. For three-booking students choose a personal best rating q uniformly from 1 and 2. Give planted companies q, then with probability one half raise one planted rating by one. For each other company sample an integer q through 5 with weight 1 at each score except q, whose weight is its baseline lower bound divided by 5. For fewer bookings assign retained companies independent uniform ratings 1–3 and others independent uniform ratings 4–5. The required count equals the planted count and regret is at most one. [assumed: ties and shared popular companies create competing low-regret schedules]",
+      "9. At N=50 retain the Table 5 bounds and parallel limits. Otherwise, for company j with planted total T and peak P, use min(T,floor(N*baselineLower/50)), max(T,ceil(N*baselineUpper/50)) and max(2,P) as its lower bound, upper bound and parallel limit. [assumed: expanded company records scale with enrollment and staffing accommodates the planted bookings]",
+      "10. Encode every planted x, each company's actual interval and endpoints, and used suites 1 through the largest planted session load. Fill every other integer or binary value with zero. [assumed: this gives a checkable incumbent independently of optimization]"
+    ],
+    "boundary_conditions": {
+      "time": "One Monday–Friday conference. No prior or subsequent bookings. A one-day interval costs one daily rate. Idle companies cost zero. Empty best-rating sums equal zero.",
+      "conservation": "There are exactly K interviews. Each consumes one student place, one company place and one suite in its session.",
+      "solution_fields": "Return exactly interview_assignments, interview_suite, suite_used, first_interview_day and last_interview_day. Decode assignments including implicit zeros. For suite identifiers, concatenate interviews in session order, ordered within session by student and company. Cycle through the selected suite identifiers continuously across session boundaries. Occupancy prevents repeats within a session and weeklyuse ensures every selected suite is visited. For K=0 assign no suites. Report endpoints for interviewing companies. In reverse, copy assignments and suite indicators and derive the unique company intervals and endpoints from interview dates. Suite identities within a session may be permuted without affecting cost."
+    },
+    "assumptions": {
+      "source_supported": "Day 3 and Day 4 use hard company bounds, unit regret, inclusive attendance costs and weekly suite rental. Day 4 reads company-specific parallel capacity.",
+      "user_specified": "Use 50–400 students, popularity-skewed synthetic preferences, five random available sessions and scaled company bounds. Target an incumbent and branching at the default.",
+      "synthetic_data": "Student records and expanded company records are generated. Table 5 supplies the baseline company data.",
+      "inferred_model": "Enrollment selects the synthetic scenario. Availability is conditional on planted bookings. Anonymous suite capacity and exact company interval selection preserve the stated decisions and costs."
+    },
+    "evidence_links": [
+      "https://www.csplib.org/Problems/prob062/"
+    ],
+    "limitations": [
+      "The retrieved page lists the CSV files. Their individual records were not retrieved.",
+      "Default incumbent discovery time and a positive gap after root cuts require computational validation. The feasibility witness establishes feasibility only."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_students",
+      "type": "integer",
+      "role": "size",
+      "description": "Students attending the conference. Generate the Day 3 scenario at 50 and the expanded Day 4 scenario above 50.",
+      "default": 50,
+      "minimum": 50,
+      "maximum": 400,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "3d87346469f4205542fea772c6a81f54ae36061c2d6aed493056fbba633367de",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "witness_only_for_some",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "inconclusive",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/assigning-and-scheduling-student-company-interviews-at-a-con/3d87346469f4/config.json --generator library/milp/assigning-and-scheduling-student-company-interviews-at-a-con/3d87346469f4/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

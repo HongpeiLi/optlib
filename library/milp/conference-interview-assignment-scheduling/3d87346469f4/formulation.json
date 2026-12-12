@@ -1,0 +1,419 @@
+{
+  "generator_sha256": "3d87346469f4205542fea772c6a81f54ae36061c2d6aed493056fbba633367de",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T18:05:33+00:00",
+  "title": "Student interview assignment and scheduling at a conference",
+  "summary": "Assign student $i$ to $k_{i}$ distinct companies in separate sessions from $A_{i}$, with a preference total at most one point above their best possible total $h_{i}$. Schedule $L_{j}$ to $U_{j}$ interviews per company $j$, at most $P_{j}$ simultaneously, with one interview per suite at a time. Minimize assigned scores $p_{i,j}$ plus daily charges $c_{j}$ from first interview day $f_{j}$ through last $\\ell_{j}$ and weekly rent $w$ per suite.",
+  "formulation_summary": "Each student attends as many interviews as they have companies rated better than four, up to three, with at most one interview per session and one per company. Companies meet weekly interview quotas and limit how many interviews they conduct simultaneously. A company with interviews pays its daily rate from its first interview day through its last, including idle days in between, and each rented suite accommodates one interview per session. The objective adds assigned preference scores, attendance costs and suite rentals, while each student's score may exceed the sum of their best ratings by at most one point.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{i in I, j in J, t in A_i} p[i,j] * x[i,j,t] + sum_{j in J} c[j] * (last[j] - first[j] + sum_{(a,b) in B} span[j,a,b]) + w * sum_{r in R} used[r]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "type": "binary",
+      "description": "Equals one if student i interviews company j in session t. There is a variable for every company and every session in the student's availability set A_i, regardless of the company's rating."
+    },
+    {
+      "name": "used",
+      "indices": [
+        "r"
+      ],
+      "type": "binary",
+      "description": "Equals one if suite r in R is rented for the week. The sum of these variables gives the number of suites available in each session."
+    },
+    {
+      "name": "span",
+      "indices": [
+        "j",
+        "a",
+        "b"
+      ],
+      "type": "binary",
+      "description": "Equals one if company j holds its first interview on day a and its last on day b, for (a,b) in B. A single-day visit has a = b."
+    },
+    {
+      "name": "first",
+      "indices": [
+        "j"
+      ],
+      "type": "integer",
+      "description": "First interview day of company j, bounded from zero to five. Zero denotes a company with no interviews."
+    },
+    {
+      "name": "last",
+      "indices": [
+        "j"
+      ],
+      "type": "integer",
+      "description": "Last interview day of company j, bounded from zero to five. Zero denotes a company with no interviews."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "count",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{j in J, t in A_i} x[i,j,t] = k[i] for i in I",
+      "optional": false
+    },
+    {
+      "name": "distinct",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "sum_{t in A_i} x[i,j,t] <= 1 for i in I, j in J",
+      "optional": false
+    },
+    {
+      "name": "studentcapacity",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "sum_{j in J} x[i,j,t] <= 1 for i in I, t in A_i",
+      "optional": false
+    },
+    {
+      "name": "regret",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{j in J, t in A_i} p[i,j] * x[i,j,t] <= best[i] + 1 for i in I",
+      "optional": false
+    },
+    {
+      "name": "minimum",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{i in I, t in A_i} x[i,j,t] >= L[j] for j in J",
+      "optional": false
+    },
+    {
+      "name": "maximum",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{i in I, t in A_i} x[i,j,t] <= U[j] for j in J",
+      "optional": false
+    },
+    {
+      "name": "parallel",
+      "indices": [
+        "j",
+        "t"
+      ],
+      "expression": "sum_{i in I_t} x[i,j,t] <= P[j] for j in J, t in T with nonempty I_t",
+      "optional": false
+    },
+    {
+      "name": "occupancy",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum_{i in I_t, j in J} x[i,j,t] <= sum_{r in R} used[r] for t in T with nonempty I_t",
+      "optional": false
+    },
+    {
+      "name": "weeklyuse",
+      "indices": [],
+      "expression": "sum_{r in R} used[r] <= K when R is nonempty. The row is absent when enrollment exceeds 50 and K = 0.",
+      "optional": true
+    },
+    {
+      "name": "interval",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{(a,b) in B} span[j,a,b] <= 1 for j in J",
+      "optional": false
+    },
+    {
+      "name": "attendance",
+      "indices": [
+        "j",
+        "d"
+      ],
+      "expression": "sum_{t in T_d, i in I_t} x[i,j,t] <= 4 * P[j] * sum_{(a,b) in B with a <= d <= b} span[j,a,b] for j in J and each day d with at least one available student",
+      "optional": false
+    },
+    {
+      "name": "opening",
+      "indices": [
+        "j",
+        "d"
+      ],
+      "expression": "sum_{b in D with b >= d} span[j,d,b] <= sum_{t in T_d, i in I_t} x[i,j,t] for j in J, d in D",
+      "optional": false
+    },
+    {
+      "name": "closing",
+      "indices": [
+        "j",
+        "d"
+      ],
+      "expression": "sum_{a in D with a <= d} span[j,a,d] <= sum_{t in T_d, i in I_t} x[i,j,t] for j in J, d in D",
+      "optional": false
+    },
+    {
+      "name": "earliest",
+      "indices": [
+        "j"
+      ],
+      "expression": "first[j] = sum_{(a,b) in B} a * span[j,a,b] for j in J",
+      "optional": false
+    },
+    {
+      "name": "latest",
+      "indices": [
+        "j"
+      ],
+      "expression": "last[j] = sum_{(a,b) in B} b * span[j,a,b] for j in J",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set N from the integer size parameter num_students, which ranges from 50 to 400 and defaults to 50. Students form I = {0,...,N-1} and companies form J = {0,...,14}. Days D = {1,...,5} each contain four consecutive sessions from T = {1,...,20}. Session t falls on day 1 + floor((t-1)/4), T_d contains the sessions on day d, and B contains all 15 day pairs (a,b) with 1 <= a <= b <= 5. The seed controls all random draws. 2. 2. Use the fixed company records in CSPLib Table 5 order. For companies 0 through 14, the baseline lower quotas L0 are [5,5,3,10,10,10,5,10,10,3,3,3,3,5,5]. Each baseline upper quota U0[j] equals 2 * L0[j]. Daily rates c are [20,20,10,30,30,30,10,10,20,5,5,5,5,10,10], and every baseline parallel limit is two. The weekly rental w is 200 per suite. 3. 3. Construct synthetic student records by uniformly shuffling the students and taking consecutive batches of up to 50. For each batch, create 50 positions. Shuffle the companies within each baseline lower-quota class and draw without replacement to form three disjoint groups with quota patterns (10,10,5,3,3), (10,10,5,3,3) and (10,5,5,5,3). In each group, start every company's count at its lower quota. Until the group total reaches 50, increment one company chosen uniformly from those below their upper quota. Uniformly shuffle the five companies and give each a consecutive run of positions equal to its count. Each position now has one company from each group. 4. 4. Split positions 0 through 49 into consecutive blocks of 20, 20 and 10. Independently for each block, uniformly permute the 20 session labels and draw three distinct shifts uniformly without replacement from 0 through 19, one per group. At position h, the provisional booking for each group takes the label at zero-based index (h + shift) modulo 20. Match a full batch's students to positions in order. For a partial batch, draw an ordered sample of distinct positions uniformly without replacement. 5. 5. Count each company's provisional bookings across all batches. Visit students in shuffled order. Independently with probability 0.1, draw an integer uniformly from one through three and sample that many of the student's three bookings uniformly without replacement. Process them in sampled order, removing a booking and updating the company total only if the total before removal exceeds L0[j] at N = 50 or exceeds zero at N > 50. 6. 6. For each student i, retain the sessions of their remaining bookings and sample uniformly without replacement from the other sessions until there are five. Sort these five sessions to obtain A_i. Define I_t as the students whose A_i contains t. 7. 7. Generate preference scores p[i,j], with one best and five worst. For a student with three remaining bookings, draw q uniformly from {1,2} and give all three booked companies score q. With probability one half, raise one uniformly chosen booked company's score to q + 1. Independently for each other company j, draw a score from q through five with weight L0[j]/5 on q and weight one on each higher score, normalizing by the sum of the weights. For a student with fewer than three bookings, independently draw each booked company's score uniformly from {1,2,3} and each other company's score uniformly from {4,5}. 8. 8. Set k[i] to the smaller of three and the number of companies with p[i,j] < 4. Set best[i] to the sum of the k[i] lowest scores across all companies, counting ties and taking an empty sum as zero. Set K = sum_{i in I} k[i]. At N = 50, the suite inventory is 12 and R = {1,...,12}. Above 50 there is no specified inventory ceiling, and the model uses K candidate suites, numbered from one to K. 9. 9. At N = 50, set weekly company quotas L[j] = L0[j] and U[j] = U0[j], and parallel limits P[j] = 2. Above 50, let v[j] be the company's remaining booking total and m[j] its largest remaining booking count in any one session. Set L[j] = min(v[j], floor(N * L0[j]/50)), U[j] = max(v[j], ceil(N * U0[j]/50)), and P[j] = max(2, m[j]). Daily rates and the weekly suite price apply at every size.",
+  "changes": [
+    "The model omits the attendance row for a company and day when no student is available that day. The opening and closing rows still apply.",
+    "The model omits the weeklyuse row when the candidate suite set is empty."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{i \\in I}\\sum_{j \\in J}\\sum_{t \\in A_{i}} p_{i,j} x_{i,j,t} + \\sum_{j \\in J} c_{j}\\left(\\ell_{j} - f_{j} + \\sum_{(a,b) \\in B} z_{j,a,b}\\right) + w \\sum_{r \\in R} u_{r}",
+    "variables": {
+      "x": {
+        "symbol": "x_{i,j,t}",
+        "domain": "x_{i,j,t} \\in \\{0,1\\}",
+        "forall": "i \\in I,\\ j \\in J,\\ t \\in A_{i}"
+      },
+      "used": {
+        "symbol": "u_{r}",
+        "domain": "u_{r} \\in \\{0,1\\}",
+        "forall": "r \\in R"
+      },
+      "span": {
+        "symbol": "z_{j,a,b}",
+        "domain": "z_{j,a,b} \\in \\{0,1\\}",
+        "forall": "j \\in J,\\ (a,b) \\in B"
+      },
+      "first": {
+        "symbol": "f_{j}",
+        "domain": "f_{j} \\in \\{0,1,2,3,4,5\\}",
+        "forall": "j \\in J"
+      },
+      "last": {
+        "symbol": "\\ell_{j}",
+        "domain": "\\ell_{j} \\in \\{0,1,2,3,4,5\\}",
+        "forall": "j \\in J"
+      }
+    },
+    "constraints": {
+      "count": {
+        "rows": [
+          "\\sum_{j \\in J}\\sum_{t \\in A_{i}} x_{i,j,t} = k_{i}"
+        ],
+        "forall": "i \\in I",
+        "condition": ""
+      },
+      "distinct": {
+        "rows": [
+          "\\sum_{t \\in A_{i}} x_{i,j,t} \\le 1"
+        ],
+        "forall": "i \\in I,\\ j \\in J",
+        "condition": ""
+      },
+      "studentcapacity": {
+        "rows": [
+          "\\sum_{j \\in J} x_{i,j,t} \\le 1"
+        ],
+        "forall": "i \\in I,\\ t \\in A_{i}",
+        "condition": ""
+      },
+      "regret": {
+        "rows": [
+          "\\sum_{j \\in J}\\sum_{t \\in A_{i}} p_{i,j} x_{i,j,t} \\le h_{i} + 1"
+        ],
+        "forall": "i \\in I",
+        "condition": ""
+      },
+      "minimum": {
+        "rows": [
+          "\\sum_{i \\in I}\\sum_{t \\in A_{i}} x_{i,j,t} \\ge L_{j}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "maximum": {
+        "rows": [
+          "\\sum_{i \\in I}\\sum_{t \\in A_{i}} x_{i,j,t} \\le U_{j}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "parallel": {
+        "rows": [
+          "\\sum_{i \\in I_{t}} x_{i,j,t} \\le P_{j}"
+        ],
+        "forall": "j \\in J,\\ t \\in T \\text{ with } I_{t} \\ne \\varnothing",
+        "condition": ""
+      },
+      "occupancy": {
+        "rows": [
+          "\\sum_{i \\in I_{t}}\\sum_{j \\in J} x_{i,j,t} \\le \\sum_{r \\in R} u_{r}"
+        ],
+        "forall": "t \\in T \\text{ with } I_{t} \\ne \\varnothing",
+        "condition": ""
+      },
+      "weeklyuse": {
+        "rows": [
+          "\\sum_{r \\in R} u_{r} \\le K"
+        ],
+        "forall": "",
+        "condition": "when $R \\ne \\varnothing$"
+      },
+      "interval": {
+        "rows": [
+          "\\sum_{(a,b) \\in B} z_{j,a,b} \\le 1"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "attendance": {
+        "rows": [
+          "\\sum_{t \\in T_{d}}\\sum_{i \\in I_{t}} x_{i,j,t} \\le 4 P_{j} \\sum_{\\substack{(a,b) \\in B \\\\ a \\le d \\le b}} z_{j,a,b}"
+        ],
+        "forall": "j \\in J,\\ d \\in D \\text{ with } \\bigcup_{t \\in T_{d}} I_{t} \\ne \\varnothing",
+        "condition": ""
+      },
+      "opening": {
+        "rows": [
+          "\\sum_{\\substack{b \\in D \\\\ b \\ge d}} z_{j,d,b} \\le \\sum_{t \\in T_{d}}\\sum_{i \\in I_{t}} x_{i,j,t}"
+        ],
+        "forall": "j \\in J,\\ d \\in D",
+        "condition": ""
+      },
+      "closing": {
+        "rows": [
+          "\\sum_{\\substack{a \\in D \\\\ a \\le d}} z_{j,a,d} \\le \\sum_{t \\in T_{d}}\\sum_{i \\in I_{t}} x_{i,j,t}"
+        ],
+        "forall": "j \\in J,\\ d \\in D",
+        "condition": ""
+      },
+      "earliest": {
+        "rows": [
+          "f_{j} = \\sum_{(a,b) \\in B} a z_{j,a,b}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "latest": {
+        "rows": [
+          "\\ell_{j} = \\sum_{(a,b) \\in B} b z_{j,a,b}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Set of students indexed from zero",
+        "field": "num_students"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Set of companies indexed from zero",
+        "field": "num_companies"
+      },
+      {
+        "symbol": "A_{i}",
+        "meaning": "Sessions available to student i",
+        "field": "available_sessions"
+      },
+      {
+        "symbol": "p_{i,j}",
+        "meaning": "Preference score student i gives company j",
+        "field": "preferences"
+      },
+      {
+        "symbol": "c_{j}",
+        "meaning": "Daily attendance rate for company j",
+        "field": "daily_rates"
+      },
+      {
+        "symbol": "B",
+        "meaning": "All pairs of interview days with the first day at or before the last",
+        "field": ""
+      },
+      {
+        "symbol": "w",
+        "meaning": "Weekly rental cost per suite",
+        "field": "weekly_suite_cost"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Candidate suites numbered from one through the suite limit at 50 students, or through the total required interview count above 50 students",
+        "field": ""
+      },
+      {
+        "symbol": "k_{i}",
+        "meaning": "Number of companies student i rates below four, capped at three",
+        "field": ""
+      },
+      {
+        "symbol": "h_{i}",
+        "meaning": "Sum of the k lowest preference scores for student i, using that student's required interview count k and counting ties separately",
+        "field": ""
+      },
+      {
+        "symbol": "L_{j}",
+        "meaning": "Weekly minimum interviews for company j",
+        "field": "lower_bounds"
+      },
+      {
+        "symbol": "U_{j}",
+        "meaning": "Weekly maximum interviews for company j",
+        "field": "upper_bounds"
+      },
+      {
+        "symbol": "I_{t}",
+        "meaning": "Students whose available sessions include session t",
+        "field": ""
+      },
+      {
+        "symbol": "P_{j}",
+        "meaning": "Maximum simultaneous interviews for company j",
+        "field": "parallel_limits"
+      },
+      {
+        "symbol": "T",
+        "meaning": "All sessions in the session calendar",
+        "field": "session_days"
+      },
+      {
+        "symbol": "K",
+        "meaning": "Sum of required interview counts across all students",
+        "field": ""
+      },
+      {
+        "symbol": "T_{d}",
+        "meaning": "Sessions assigned to day d",
+        "field": "session_days"
+      },
+      {
+        "symbol": "D",
+        "meaning": "Interview days one through five in the session calendar",
+        "field": "session_days"
+      }
+    ]
+  }
+}

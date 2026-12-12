@@ -1,0 +1,137 @@
+{
+  "id": "conference-interview-assignment-scheduling/3d87346469f4",
+  "family_id": "conference-interview-assignment-scheduling",
+  "version": "3d87346469f4",
+  "collection": "milp",
+  "title": "Assigning and scheduling student-company interviews at a conference (CSPLib 062)",
+  "miplib_instance": null,
+  "description": "Match students to companies for interviews at a conference and schedule them (CSPLib problem 062, proposed by Helmut Simonis for the ACP Summer School 2016). Each student states a preference from 1 (very interested) to 5 (not at all) for each of 15 companies and should get three interviews with different companies (fewer when the student gave fewer preferences better than 4, none when all are 5); each company must receive between a lower and an upper number of interviews. The conference runs five days with four sessions each (20 sessions); each student is available in five given sessions and has at most one interview per session; a company performs at most a given number of interviews in parallel per session (two); interviews take place in suites, at most one interview per suite and session, each suite used at all costing 200 per week; a company pays its daily rate for every day between its first and last interview; and a student's regret, the sum of its assigned preferences minus the sum of its best possible ones, is at most one. Minimize the sum of the students' assigned preferences plus the companies' attendance costs plus the suite rental (the Day 3 and Day 4 versions of the problem). An integer program with binary student-company-session assignments, suite use, and first and last interview day variables for every company. Data: The CSPLib data: preference files test2.csv, test100.csv, test200.csv and test400.csv (up to 400 students), student session availability files slots*.csv, and company files with lower and upper bounds, daily rates and parallel interviews (Tables 4 and 5: bounds such as 5-10, 3-6 and 10-20, daily rates 5 to 30, two parallel interviews). Instances: 50 to 400 students with random preferences skewed toward popular companies, five random available sessions each, and company bounds scaled to the number of students.",
+  "formulation_summary": "Choose interviews in each student's available sessions. Each company selects its exact attendance interval, including intervening days without interviews. Suites are interchangeable. Session loads and the weekly interview total give an exact compact formulation of suite assignment, including schedules that use more suites than their peak load.",
+  "problem_class": "scheduling",
+  "tags": [],
+  "created_utc": "2026-12-12T18:03:02.925264+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "3d87346469f4205542fea772c6a81f54ae36061c2d6aed493056fbba633367de",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_students",
+      "type": "integer",
+      "role": "size",
+      "description": "Students attending the conference. Generate the Day 3 scenario at 50 and the expanded Day 4 scenario above 50.",
+      "default": 50,
+      "minimum": 50,
+      "maximum": 400,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_students": 50
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "unsolved": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "inconclusive",
+    "dimensions": [
+      {
+        "variables": 4017,
+        "constraints": 1721,
+        "nonzeros": 43182,
+        "integer_variables": 4017
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://www.csplib.org/Problems/prob062/",
+    "relation": "submitter",
+    "title": "062: Interview Assignment Problem",
+    "authors": [
+      "Helmut Simonis"
+    ],
+    "year": 2016
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_students",
+      "rule": "Convert the profile parameter num_students to an integer and return it as n. Student records use indices 0 through n\u22121.",
+      "basis": "parameter",
+      "evidence": "The num_students parameter determines the field directly."
+    },
+    {
+      "field": "num_companies",
+      "rule": "Count the company rows in CSPLib Table 5. The result is 15. All company-indexed fields use those rows in table order, with indices starting at zero.",
+      "basis": "source",
+      "evidence": "The CSPLib problem statement gives the company count. \"with 15 companies participating, and up to 400 students that should be\nassigned.\" https://www.csplib.org/Problems/prob062/"
+    },
+    {
+      "field": "session_days",
+      "rule": "Number sessions t from 1 through 20 and set session_days[t\u22121] to 1 + \u230a(t\u22121)/4\u230b. Days 1 through 5 represent Monday through Friday.",
+      "basis": "source",
+      "evidence": "\"The conference is run over five days (Mon-Fri), with four time periods on each day. The sessions are numbered from 1 (Monday, early morning), to 20 (Friday, late afternoon).\" https://www.csplib.org/Problems/prob062/"
+    },
+    {
+      "field": "available_sessions",
+      "rule": "Initialize one pseudorandom generator with seed, uniformly shuffle the student indices, and take consecutive batches of at most B = 50 students. For each batch, including a short final batch, construct B candidate booking rows as follows. Pool the companies by their Table 5 lower bound and shuffle each pool. Form three disjoint company groups by taking one company at a time from the ends of the indicated pools, using the lower-bound patterns (10,10,5,3,3), (10,10,5,3,3), and (10,5,5,5,3), in that order. Within each group, start every company's count at its Table 5 lower bound. Until the group total reaches B, choose uniformly among group members still below their Table 5 upper bound and add one to the chosen count. Put the group members in a uniformly random order and write each company index consecutively as many times as its count specifies. This gives one sequence of length B per group. Next, divide the B positions into consecutive blocks of at most 20. For each block, draw a fresh uniform permutation L of session labels 1 through 20 and an ordered uniform sample of three distinct shifts from 0 through 19. At zero-based batch position h, pair the company at position h of each group's sequence with session L[(h + shift) mod 20], using that group's shift and zero-based indexing into L. Each row now has three distinct companies and three distinct sessions. Give a full batch its rows in position order. For a short batch, draw as many distinct positions as there are students, uniformly without replacement, and give the rows to the students in draw order. After all batches, count the bookings for each company. Visit students in the original shuffled order. With probability 0.1 per student, draw k uniformly from {1,2,3} and sample k of that student's bookings uniformly without replacement. Consider them in draw order. Remove a booking and immediately decrement its company's count only if the current count exceeds the deletion floor. The floor is the company's Table 5 lower bound when n = B and zero otherwise. Keep any booking that fails this test, without drawing a replacement. Finally, visit students in index order. Keep all surviving booked sessions, sample enough distinct sessions uniformly from the remaining labels 1 through 20 to reach five, and sort the five labels in increasing order. For each student, draw the preference row immediately after completing the availability row.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies five available sessions per student. The batching, company groups, count allocation, session shifts, deletion draws, and sampling of extra sessions are synthetic choices that keep a feasible schedule inside the availability records."
+    },
+    {
+      "field": "preferences",
+      "rule": "Use the companies in the student's surviving planted bookings. If three bookings survive, draw q uniformly from {1,2} and initially give every company score q. With probability 0.5, choose one of the three booked companies uniformly and increase its score by one. Then visit the unbooked companies in index order. For each, draw a score from {q,\u2026,5}, giving score q weight equal to that company's Table 5 lower bound divided by 5 and giving each higher score weight 1. Normalize the weights separately for each company. If fewer than three bookings survive, visit all companies in index order and draw each score independently and uniformly from {1,2,3} for a booked company or {4,5} for an unbooked company. This also applies to an empty booking row. The planted interview count equals the smaller of three and the number of scores below 4. The planted preference sum exceeds the sum of that many best scores by at most one.",
+      "basis": "assumed",
+      "evidence": "The problem statement defines the rating scale, interview count, and regret limit. The conditional draws and the use of Table 5 lower bounds as popularity weights are synthetic choices that satisfy those requirements."
+    },
+    {
+      "field": "lower_bounds, upper_bounds",
+      "rule": "Start with the Table 5 lower bounds (5,5,3,10,10,10,5,10,10,3,3,3,3,5,5) and upper bounds (10,10,6,20,20,20,10,20,20,6,6,6,6,10,10), in company order. For n = num_students equal to the batch width B = 50, return these columns directly. For n > B, let T\u2c7c be company j's surviving planted booking count after all deletions. Return min(T\u2c7c, \u230an \u00d7 lower\u2c7c/B\u230b) as its lower bound and max(T\u2c7c, \u2308n \u00d7 upper\u2c7c/B\u2309) as its upper bound. Both calculations use the original table entries.",
+      "basis": "assumed",
+      "evidence": "Table 5 of the CSPLib problem statement supplies the starting bounds. Proportional scaling, rounding outward, and adjusting each bound to include the surviving planted count are synthetic rules for the expanded conference."
+    },
+    {
+      "field": "daily_rates",
+      "rule": "Copy the DailyRate entry from each company row of Table 5, in order. The rates are (20,20,10,30,30,30,10,10,20,5,5,5,5,10,10) cost units per attendance day for every num_students value.",
+      "basis": "source",
+      "evidence": "Table 5 of the CSPLib problem statement identifies the DailyRate column and its entries. \"Company\nDisappointment\nLower\nUpper\nDailyRate\nParallel\nAIMMS\n10\n5\n10\n20\n2\nSAS\n10\n5\n10\n20\n2\nKeelvar\n10\n3\n6\n10\n2\nMicrosoft\n10\n10\n20\n30\n2\nGoogle\n20\n10\n20\n30\n2\nIBM\n10\n10\n20\n30\n2\nCadence\n5\n5\n10\n10\n2\nQuintiq\n10\n10\n20\n10\n2\nSiemens\n10\n10\n20\n20\n2\nCosling\n5\n3\n6\n5\n2\nCOSYTEC\n5\n3\n6\n5\n2\nLocalSolver\n5\n3\n6\n5\n2\nN-side\n5\n3\n6\n5\n2\nUTRC-I\n5\n5\n10\n10\n2\nZoomer\n5\n5\n10\n10\n2\" https://www.csplib.org/Problems/prob062/"
+    },
+    {
+      "field": "parallel_limits",
+      "rule": "Start every company at its Table 5 limit of two interviews per session. Count surviving planted bookings separately for each company and each of the 20 sessions. When num_students exceeds the batch width of 50, return the larger of two and that company's largest single-session count. Otherwise return two for every company.",
+      "basis": "assumed",
+      "evidence": "The CSPLib problem statement gives two parallel interviews per company in Table 5. Raising an expanded conference's limit to cover the company's planted peak is a synthetic capacity rule."
+    },
+    {
+      "field": "suite_limit",
+      "rule": "Return 12 when num_students equals the batch width of 50. For the expanded conference, return null to indicate that the data impose no suite ceiling.",
+      "basis": "assumed",
+      "evidence": "The CSPLib problem statement gives a 12-suite ceiling for Day 3 and says Day 4 may need more suites. Representing the expanded inventory with no specified ceiling is an assumption."
+    },
+    {
+      "field": "weekly_suite_cost",
+      "rule": "Set the rental price to 200 cost units for each suite used at any time during the week.",
+      "basis": "source",
+      "evidence": "\"All interviews are\nscheduled in a set of suites, with each suite costing 200 units per\nweek.\" https://www.csplib.org/Problems/prob062/"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Use every surviving planted student\u2013company\u2013session booking. Sum the company loads within each session and take the largest of the 20 sums as the peak. Create suite indicators for suite_limit suites when that field is numeric, or for as many suites as there are surviving bookings when it is null. Set used_r to 1 for one-based suite indices r up to the peak and to 0 for the rest. Initialize x_i_j_t to 0 for every student i, every company j, and every t in available_sessions[i], then set it to 1 for each surviving booking. For each company j, initialize first_j and last_j to 0. For its first booking, set both to session_days[t\u22121]. For each subsequent booking, update them to the minimum and maximum day seen. An idle company retains two zeros. For every pair 1 \u2264 a \u2264 b \u2264 5, set span_j_a_b to 1 exactly when (a,b) equals (first_j,last_j), and to 0 otherwise. Return the assignment, endpoint, span, and suite indicators together in one dictionary.",
+      "basis": "assumed",
+      "evidence": "The witness encodes the synthetic bookings that also shape available_sessions, preferences, and company capacities. Its dependence on those random bookings makes the field synthetic. The encoding itself uses num_companies, available_sessions, session_days, suite_limit, and the surviving bookings without another draw."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Each student starts with up to three bookings, which guide the random preference ratings and determine which sessions to include before drawing the rest of the student\u2019s five available sessions. For conferences with more than 50 students, company interview bounds scale with enrollment and widen as needed to cover the bookings, while each company\u2019s parallel interview limit rises to its busiest booked session if that session has more than two interviews."
+  }
+}

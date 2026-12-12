@@ -1,0 +1,460 @@
+{
+  "generator_sha256": "3d87346469f4205542fea772c6a81f54ae36061c2d6aed493056fbba633367de",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T18:23:32+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 4017,
+    "constraints": 1721,
+    "median_seconds": 120.0,
+    "seconds": [
+      120.0,
+      120.0,
+      120.0
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4017,
+          "constraints": 1721,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.000736,
+          "objective": 2510.0,
+          "dual_bound": 1984.5,
+          "gap": 0.26480221718316954,
+          "nodes": 148
+        },
+        {
+          "seed": 2,
+          "variables": 4017,
+          "constraints": 1721,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.000237,
+          "objective": 2245.0,
+          "dual_bound": 1912.0,
+          "gap": 0.174163179916318,
+          "nodes": 121
+        },
+        {
+          "seed": 3,
+          "variables": 4017,
+          "constraints": 1721,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.000301,
+          "objective": 1983.0,
+          "dual_bound": 1691.1052631578948,
+          "gap": 0.17260589461890383,
+          "nodes": 115
+        }
+      ],
+      "variables": 4017,
+      "constraints": 1721,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 51
+      },
+      "rationale": "The smallest expanded conference introduces one interchangeable suite indicator per required interview, while the rental cost still rewards reducing peak occupancy by even one suite.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4220,
+          "constraints": 1743,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000293,
+          "objective": 2096.0,
+          "dual_bound": 1891.875,
+          "gap": 0.10789560621076974,
+          "nodes": 105
+        },
+        {
+          "seed": 2,
+          "variables": 4223,
+          "constraints": 1743,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000268,
+          "objective": 2315.0,
+          "dual_bound": 1952.2039473684213,
+          "gap": 0.18583921680961113,
+          "nodes": 107
+        },
+        {
+          "seed": 3,
+          "variables": 4219,
+          "constraints": 1743,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000319,
+          "objective": 2073.0,
+          "dual_bound": 1878.625,
+          "gap": 0.10346663117971922,
+          "nodes": 186
+        }
+      ],
+      "variables": 4220,
+      "constraints": 1743,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 52
+      },
+      "rationale": "The two-student partial batch retains the one-point regret limit, so moving interviews away from a peak session can require changing several students\u2019 company choices to preserve weekly quotas.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4292,
+          "constraints": 1765,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.001146,
+          "objective": 2142.0,
+          "dual_bound": 1838.25,
+          "gap": 0.16523867809057527,
+          "nodes": 107
+        },
+        {
+          "seed": 2,
+          "variables": 4301,
+          "constraints": 1765,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000352,
+          "objective": 2323.0,
+          "dual_bound": 1984.1578947368423,
+          "gap": 0.17077376057720353,
+          "nodes": 147
+        },
+        {
+          "seed": 3,
+          "variables": 4301,
+          "constraints": 1765,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.00023,
+          "objective": 2310.0,
+          "dual_bound": 1991.532894736842,
+          "gap": 0.15991054232887258,
+          "nodes": 51
+        }
+      ],
+      "variables": 4301,
+      "constraints": 1765,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 53
+      },
+      "rationale": "The three-student partial batch retains the company-span relaxation, where fractional span choices can cover interviews on several days even though an integer schedule must pay for one continuous interval per active company.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4373,
+          "constraints": 1787,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.001171,
+          "objective": null,
+          "dual_bound": 1976.6250000000002,
+          "gap": null,
+          "nodes": 42
+        },
+        {
+          "seed": 2,
+          "variables": 4379,
+          "constraints": 1787,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000309,
+          "objective": 2255.0,
+          "dual_bound": 1991.0,
+          "gap": 0.13259668508287292,
+          "nodes": 137
+        },
+        {
+          "seed": 3,
+          "variables": 4375,
+          "constraints": 1787,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.001071,
+          "objective": 2454.0,
+          "dual_bound": 1943.0000000000002,
+          "gap": 0.26299536798764783,
+          "nodes": 95
+        }
+      ],
+      "variables": 4375,
+      "constraints": 1787,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 54
+      },
+      "rationale": "At the smallest unmeasured size, moving an interview out of a peak session to save 200 units on suite rent can require a company change that fits both the student's one-point regret budget and the companies' weekly quotas.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4460,
+          "constraints": 1809,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.003468,
+          "objective": 2537.0,
+          "dual_bound": 2099.0,
+          "gap": 0.20867079561696045,
+          "nodes": 116
+        },
+        {
+          "seed": 2,
+          "variables": 4457,
+          "constraints": 1809,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000642,
+          "objective": 2388.0,
+          "dual_bound": 2026.625,
+          "gap": 0.17831369888361193,
+          "nodes": 98
+        },
+        {
+          "seed": 3,
+          "variables": 4457,
+          "constraints": 1809,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000698,
+          "objective": 2504.0,
+          "dual_bound": 2058.0,
+          "gap": 0.21671525753158405,
+          "nodes": 84
+        }
+      ],
+      "variables": 4457,
+      "constraints": 1809,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 55
+      },
+      "rationale": "The generator favors top-score ties at companies with higher interview minima, so many equally rated assignments compete for the same company-session capacity.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4529,
+          "constraints": 1831,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000798,
+          "objective": 2351.0,
+          "dual_bound": 2032.968241402792,
+          "gap": 0.15643715042875395,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 4535,
+          "constraints": 1831,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000753,
+          "objective": null,
+          "dual_bound": 2096.25,
+          "gap": null,
+          "nodes": 115
+        },
+        {
+          "seed": 3,
+          "variables": 4531,
+          "constraints": 1831,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000267,
+          "objective": 2291.0,
+          "dual_bound": 2089.2500000000005,
+          "gap": 0.09656575326073927,
+          "nodes": 25
+        }
+      ],
+      "variables": 4531,
+      "constraints": 1831,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 56
+      },
+      "rationale": "The LP relaxation can cover lightly loaded days with fractional attendance spans, while an integer schedule pays the full daily rate from each company's first interview through its last.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4607,
+          "constraints": 1853,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000582,
+          "objective": 2597.0,
+          "dual_bound": 2038.2500000000002,
+          "gap": 0.27413222126824466,
+          "nodes": 71
+        },
+        {
+          "seed": 2,
+          "variables": 4613,
+          "constraints": 1853,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000299,
+          "objective": 2365.0,
+          "dual_bound": 2142.875,
+          "gap": 0.10365746952108733,
+          "nodes": 100
+        },
+        {
+          "seed": 3,
+          "variables": 4613,
+          "constraints": 1853,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000354,
+          "objective": 2325.0,
+          "dual_bound": 2125.5,
+          "gap": 0.09386026817219478,
+          "nodes": 108
+        }
+      ],
+      "variables": 4613,
+      "constraints": 1853,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_students": 57
+      },
+      "rationale": "Concentrating a company's interviews into fewer days reduces attendance charges but can raise peak suite demand when students have only five available sessions.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4691,
+          "constraints": 1875,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.000936,
+          "objective": 2744.0,
+          "dual_bound": 2193.4539473684213,
+          "gap": 0.25099503606724544,
+          "nodes": 71
+        },
+        {
+          "seed": 2,
+          "variables": 4686,
+          "constraints": 1875,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.000273,
+          "objective": 2270.0,
+          "dual_bound": 2117.7916666666665,
+          "gap": 0.07187124953272875,
+          "nodes": 114
+        },
+        {
+          "seed": 3,
+          "variables": 4687,
+          "constraints": 1875,
+          "build_seconds": 0.08,
+          "status": "time_limit",
+          "seconds": 120.001153,
+          "objective": null,
+          "dual_bound": 2136.6666666666665,
+          "gap": null,
+          "nodes": 16
+        }
+      ],
+      "variables": 4687,
+      "constraints": 1875,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_students",
+    "type": "integer",
+    "role": "size",
+    "description": "Students attending the conference. Generate the Day 3 scenario at 50 and the expanded Day 4 scenario above 50.",
+    "default": 50,
+    "minimum": 50,
+    "maximum": 400,
+    "adjustable": true
+  }
+]

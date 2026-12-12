@@ -1,0 +1,129 @@
+{
+  "ready": true,
+  "source": "https://www.csplib.org/Problems/prob062/",
+  "citation": {
+    "title": "062: Interview Assignment Problem",
+    "authors": [
+      "Helmut Simonis"
+    ],
+    "year": 2016
+  },
+  "relation": "submitter",
+  "problem": "Choose which companies each student interviews with, and assign each interview to a session and suite, to minimize total preference, attendance, and suite rental costs subject to interview counts, availability, capacity, and a regret limit of one per student.",
+  "data": {
+    "num_students": "Number of students indexing the preference and availability records. The task requests 50 to 400 students for synthetic instances.",
+    "num_companies": "Number of participating companies, 15 in the specification. Company indices follow the same order in all company data and preference columns.",
+    "preferences": "Integer preference score indexed by student, then company, from 1 for very interested to 5 for not at all interested.",
+    "session_days": "Conference day indexed by session. Sessions 1 through 20 are grouped chronologically into five days of four sessions each.",
+    "available_sessions": "Five distinct session indices per student, indexed by student, then by position in that student's availability list.",
+    "lower_bounds": "Minimum number of interviews over the conference, in interviews per company, indexed by company.",
+    "upper_bounds": "Maximum number of interviews over the conference, in interviews per company, indexed by company.",
+    "daily_rates": "Attendance cost in cost units per calendar day, indexed by company.",
+    "parallel_limits": "Maximum simultaneous interviews, in interviews per session, indexed by company. Day 3 uses two for each company. Day 4 reads each company's value from its record.",
+    "suite_limit": "Maximum number of available suites. Day 3 specifies 12. Day 4 allows additional suites and gives no numerical ceiling, so this field can be null for that version.",
+    "weekly_suite_cost": "Rental price of one suite for the conference week, fixed at 200 cost units."
+  },
+  "solution": {
+    "interview_assignments": "Binary, indexed by student, company, and session. One selects an interview between that student and company in that session.",
+    "interview_suite": "Integer suite identifier for each selected interview. Within a session, the identifiers can equivalently be assigned after the interviews and rented suites have been chosen.",
+    "suite_used": "Binary, indexed by suite. One indicates that the suite hosts at least one interview during the week and incurs the full rental price.",
+    "first_interview_day": "Integer from 1 to 5 per company with interviews, equal to the day of its earliest interview.",
+    "last_interview_day": "Integer from 1 to 5 per company with interviews, equal to the day of its latest interview."
+  },
+  "requirements": [
+    {
+      "statement": "For each student, let k be the smaller of three and the number of companies the student rated 1, 2, or 3. Schedule at least k and at most k interviews for that student. This gives zero interviews when all ratings are 4 or 5.",
+      "quote": "we reduce the number of interviews to the minimum of three and the number of preferences given with a value less than 4.",
+      "source": ""
+    },
+    {
+      "statement": "Schedule at most one interview for each student-company pair over the conference.",
+      "quote": "Each student should have three interviews during the conference, with different companies.",
+      "source": ""
+    },
+    {
+      "statement": "For every company, schedule at least its lower bound and at most its upper bound of interviews over the conference.",
+      "quote": "we now have to plan for all companies getting between their lower and their upper bound of interviews, we can no longer disappoint them.",
+      "source": ""
+    },
+    {
+      "statement": "Schedule at most zero interviews for a student in each session outside that student's five listed sessions.",
+      "quote": "The students can indicate five of these twenty slots, when they are available for interviews. They are not available during any other period.",
+      "source": ""
+    },
+    {
+      "statement": "Schedule at most one interview per student per session.",
+      "quote": "Students can only have one interview during one session",
+      "source": ""
+    },
+    {
+      "statement": "Schedule at most two interviews per company per session on Day 3. On Day 4, schedule at most the company's input parallel limit per session.",
+      "quote": "Companies can perform two interviews in one session. ... We’ve added a field to tell how many interviews the company can perform in parallel in each session.",
+      "source": ""
+    },
+    {
+      "statement": "Assign each selected interview to exactly one suite and schedule at most one interview per suite per session.",
+      "quote": "All interviews are scheduled in a set of suites ... each suite can hold only one interview at a time.",
+      "source": ""
+    },
+    {
+      "statement": "Use at most 12 suites over the week on Day 3. Day 4 permits more than 12.",
+      "quote": "There are at most 12 suites available. ... We also may need more than 12 suites to schedule all the interviews.",
+      "source": ""
+    },
+    {
+      "statement": "For each student requiring k interviews, the sum of assigned ratings minus the sum of that student's k lowest ratings must be at most one. Both sums are zero for k equal to zero.",
+      "quote": "This is the difference between the sum of the assigned preferences, and the three best indicated preferences. ... the maximal preference regret for each student is one.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum of the preference scores of all selected interviews, plus each interviewing company's daily rate times its last interview day minus its first interview day plus one (the inclusive number of days), plus 200 times the number of distinct suites used during the week.",
+    "quote": "each suite costing 200 units per week. ... if even just one interview is scheduled in a suite, then the complete weekly rate has to be paid. ... the company has to pay for all days between their earliest and the latest interview. ... The objective now consists of the sum of the preference cost for the students, the attendance cost for the companies, and the rental cost for the interview suites.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "student preference record",
+      "field": "preferences",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each student has one rating for each company. Each rating is an integer of at least 1 and at most 5, with lower scores indicating greater interest.",
+          "quote": "can express a preference to interview with each company, with values ranging from 1 (very interested) to 5 (not at all interested).",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "student availability record",
+      "field": "available_sessions",
+      "made_of": "sessions",
+      "conditions": [
+        {
+          "statement": "Each record contains five distinct sessions from the conference's 20 sessions.",
+          "quote": "The students can indicate five of these twenty slots, when they are available for interviews.",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The specification defines regret using the three best ratings. For a student requiring fewer interviews, using the best ratings for the required count is an inferred interpretation. The task supplies the synthetic popularity skew, random availability, and scaling of company bounds, while the source supplies benchmark files without a sampling procedure or a numerical Day 4 suite ceiling.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "session_days"
+      ],
+      "rule": "Number the 20 sessions chronologically from Monday early morning to Friday late afternoon, with four consecutive sessions on each of five days.",
+      "quote": "The conference is run over five days (Mon-Fri), with four time periods on each day. The sessions are numbered from 1 (Monday, early morning), to 20 (Friday, late afternoon).",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

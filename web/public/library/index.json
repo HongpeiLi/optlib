@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 73
+   "count": 74
   },
   {
    "id": "convex-qp",
@@ -23114,6 +23114,1015 @@
     "generator": "library/milp/comp07-2idx/generator.py",
     "bundle": "library/milp/comp07-2idx/comp07-2idx.zip",
     "patterns": "library/milp/comp07-2idx/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "conference-interview-assignment-scheduling",
+   "version": "3d87346469f4",
+   "title": "Student interview assignment and scheduling at a conference",
+   "summary": "Assign student $i$ to $k_{i}$ distinct companies in separate sessions from $A_{i}$, with a preference total at most one point above their best possible total $h_{i}$. Schedule $L_{j}$ to $U_{j}$ interviews per company $j$, at most $P_{j}$ simultaneously, with one interview per suite at a time. Minimize assigned scores $p_{i,j}$ plus daily charges $c_{j}$ from first interview day $f_{j}$ through last $\\ell_{j}$ and weekly rent $w$ per suite.",
+   "problem": "Each student attends as many interviews as they have companies rated better than four, up to three, with at most one interview per session and one per company. Companies meet weekly interview quotas and limit how many interviews they conduct simultaneously. A company with interviews pays its daily rate from its first interview day through its last, including idle days in between, and each rented suite accommodates one interview per session. The objective adds assigned preference scores, attendance costs and suite rentals, while each student's score may exceed the sum of their best ratings by at most one point.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{i in I, j in J, t in A_i} p[i,j] * x[i,j,t] + sum_{j in J} c[j] * (last[j] - first[j] + sum_{(a,b) in B} span[j,a,b]) + w * sum_{r in R} used[r]",
+     "latex": "\\sum_{i \\in I}\\sum_{j \\in J}\\sum_{t \\in A_{i}} p_{i,j} x_{i,j,t} + \\sum_{j \\in J} c_{j}\\left(\\ell_{j} - f_{j} + \\sum_{(a,b) \\in B} z_{j,a,b}\\right) + w \\sum_{r \\in R} u_{r}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "type": "binary",
+      "description": "Equals one if student i interviews company j in session t. There is a variable for every company and every session in the student's availability set A_i, regardless of the company's rating.",
+      "symbol": "x_{i,j,t}",
+      "domain": "x_{i,j,t} \\in \\{0,1\\}",
+      "forall": "i \\in I,\\ j \\in J,\\ t \\in A_{i}"
+     },
+     {
+      "name": "used",
+      "indices": [
+       "r"
+      ],
+      "type": "binary",
+      "description": "Equals one if suite r in R is rented for the week. The sum of these variables gives the number of suites available in each session.",
+      "symbol": "u_{r}",
+      "domain": "u_{r} \\in \\{0,1\\}",
+      "forall": "r \\in R"
+     },
+     {
+      "name": "span",
+      "indices": [
+       "j",
+       "a",
+       "b"
+      ],
+      "type": "binary",
+      "description": "Equals one if company j holds its first interview on day a and its last on day b, for (a,b) in B. A single-day visit has a = b.",
+      "symbol": "z_{j,a,b}",
+      "domain": "z_{j,a,b} \\in \\{0,1\\}",
+      "forall": "j \\in J,\\ (a,b) \\in B"
+     },
+     {
+      "name": "first",
+      "indices": [
+       "j"
+      ],
+      "type": "integer",
+      "description": "First interview day of company j, bounded from zero to five. Zero denotes a company with no interviews.",
+      "symbol": "f_{j}",
+      "domain": "f_{j} \\in \\{0,1,2,3,4,5\\}",
+      "forall": "j \\in J"
+     },
+     {
+      "name": "last",
+      "indices": [
+       "j"
+      ],
+      "type": "integer",
+      "description": "Last interview day of company j, bounded from zero to five. Zero denotes a company with no interviews.",
+      "symbol": "\\ell_{j}",
+      "domain": "\\ell_{j} \\in \\{0,1,2,3,4,5\\}",
+      "forall": "j \\in J"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "count",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{j in J, t in A_i} x[i,j,t] = k[i] for i in I",
+      "optional": false,
+      "rows": [
+       "\\sum_{j \\in J}\\sum_{t \\in A_{i}} x_{i,j,t} = k_{i}"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "distinct",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "sum_{t in A_i} x[i,j,t] <= 1 for i in I, j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in A_{i}} x_{i,j,t} \\le 1"
+      ],
+      "forall": "i \\in I,\\ j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "studentcapacity",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "sum_{j in J} x[i,j,t] <= 1 for i in I, t in A_i",
+      "optional": false,
+      "rows": [
+       "\\sum_{j \\in J} x_{i,j,t} \\le 1"
+      ],
+      "forall": "i \\in I,\\ t \\in A_{i}",
+      "condition": ""
+     },
+     {
+      "name": "regret",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{j in J, t in A_i} p[i,j] * x[i,j,t] <= best[i] + 1 for i in I",
+      "optional": false,
+      "rows": [
+       "\\sum_{j \\in J}\\sum_{t \\in A_{i}} p_{i,j} x_{i,j,t} \\le h_{i} + 1"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "minimum",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{i in I, t in A_i} x[i,j,t] >= L[j] for j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I}\\sum_{t \\in A_{i}} x_{i,j,t} \\ge L_{j}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "maximum",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{i in I, t in A_i} x[i,j,t] <= U[j] for j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I}\\sum_{t \\in A_{i}} x_{i,j,t} \\le U_{j}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "parallel",
+      "indices": [
+       "j",
+       "t"
+      ],
+      "expression": "sum_{i in I_t} x[i,j,t] <= P[j] for j in J, t in T with nonempty I_t",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I_{t}} x_{i,j,t} \\le P_{j}"
+      ],
+      "forall": "j \\in J,\\ t \\in T \\text{ with } I_{t} \\ne \\varnothing",
+      "condition": ""
+     },
+     {
+      "name": "occupancy",
+      "indices": [
+       "t"
+      ],
+      "expression": "sum_{i in I_t, j in J} x[i,j,t] <= sum_{r in R} used[r] for t in T with nonempty I_t",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I_{t}}\\sum_{j \\in J} x_{i,j,t} \\le \\sum_{r \\in R} u_{r}"
+      ],
+      "forall": "t \\in T \\text{ with } I_{t} \\ne \\varnothing",
+      "condition": ""
+     },
+     {
+      "name": "weeklyuse",
+      "indices": [],
+      "expression": "sum_{r in R} used[r] <= K when R is nonempty. The row is absent when enrollment exceeds 50 and K = 0.",
+      "optional": true,
+      "rows": [
+       "\\sum_{r \\in R} u_{r} \\le K"
+      ],
+      "forall": "",
+      "condition": "when $R \\ne \\varnothing$"
+     },
+     {
+      "name": "interval",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{(a,b) in B} span[j,a,b] <= 1 for j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{(a,b) \\in B} z_{j,a,b} \\le 1"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "attendance",
+      "indices": [
+       "j",
+       "d"
+      ],
+      "expression": "sum_{t in T_d, i in I_t} x[i,j,t] <= 4 * P[j] * sum_{(a,b) in B with a <= d <= b} span[j,a,b] for j in J and each day d with at least one available student",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in T_{d}}\\sum_{i \\in I_{t}} x_{i,j,t} \\le 4 P_{j} \\sum_{\\substack{(a,b) \\in B \\\\ a \\le d \\le b}} z_{j,a,b}"
+      ],
+      "forall": "j \\in J,\\ d \\in D \\text{ with } \\bigcup_{t \\in T_{d}} I_{t} \\ne \\varnothing",
+      "condition": ""
+     },
+     {
+      "name": "opening",
+      "indices": [
+       "j",
+       "d"
+      ],
+      "expression": "sum_{b in D with b >= d} span[j,d,b] <= sum_{t in T_d, i in I_t} x[i,j,t] for j in J, d in D",
+      "optional": false,
+      "rows": [
+       "\\sum_{\\substack{b \\in D \\\\ b \\ge d}} z_{j,d,b} \\le \\sum_{t \\in T_{d}}\\sum_{i \\in I_{t}} x_{i,j,t}"
+      ],
+      "forall": "j \\in J,\\ d \\in D",
+      "condition": ""
+     },
+     {
+      "name": "closing",
+      "indices": [
+       "j",
+       "d"
+      ],
+      "expression": "sum_{a in D with a <= d} span[j,a,d] <= sum_{t in T_d, i in I_t} x[i,j,t] for j in J, d in D",
+      "optional": false,
+      "rows": [
+       "\\sum_{\\substack{a \\in D \\\\ a \\le d}} z_{j,a,d} \\le \\sum_{t \\in T_{d}}\\sum_{i \\in I_{t}} x_{i,j,t}"
+      ],
+      "forall": "j \\in J,\\ d \\in D",
+      "condition": ""
+     },
+     {
+      "name": "earliest",
+      "indices": [
+       "j"
+      ],
+      "expression": "first[j] = sum_{(a,b) in B} a * span[j,a,b] for j in J",
+      "optional": false,
+      "rows": [
+       "f_{j} = \\sum_{(a,b) \\in B} a z_{j,a,b}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "latest",
+      "indices": [
+       "j"
+      ],
+      "expression": "last[j] = sum_{(a,b) in B} b * span[j,a,b] for j in J",
+      "optional": false,
+      "rows": [
+       "\\ell_{j} = \\sum_{(a,b) \\in B} b z_{j,a,b}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "I",
+      "meaning": "Set of students indexed from zero",
+      "field": "num_students"
+     },
+     {
+      "symbol": "J",
+      "meaning": "Set of companies indexed from zero",
+      "field": "num_companies"
+     },
+     {
+      "symbol": "A_{i}",
+      "meaning": "Sessions available to student i",
+      "field": "available_sessions"
+     },
+     {
+      "symbol": "p_{i,j}",
+      "meaning": "Preference score student i gives company j",
+      "field": "preferences"
+     },
+     {
+      "symbol": "c_{j}",
+      "meaning": "Daily attendance rate for company j",
+      "field": "daily_rates"
+     },
+     {
+      "symbol": "B",
+      "meaning": "All pairs of interview days with the first day at or before the last",
+      "field": ""
+     },
+     {
+      "symbol": "w",
+      "meaning": "Weekly rental cost per suite",
+      "field": "weekly_suite_cost"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Candidate suites numbered from one through the suite limit at 50 students, or through the total required interview count above 50 students",
+      "field": ""
+     },
+     {
+      "symbol": "k_{i}",
+      "meaning": "Number of companies student i rates below four, capped at three",
+      "field": ""
+     },
+     {
+      "symbol": "h_{i}",
+      "meaning": "Sum of the k lowest preference scores for student i, using that student's required interview count k and counting ties separately",
+      "field": ""
+     },
+     {
+      "symbol": "L_{j}",
+      "meaning": "Weekly minimum interviews for company j",
+      "field": "lower_bounds"
+     },
+     {
+      "symbol": "U_{j}",
+      "meaning": "Weekly maximum interviews for company j",
+      "field": "upper_bounds"
+     },
+     {
+      "symbol": "I_{t}",
+      "meaning": "Students whose available sessions include session t",
+      "field": ""
+     },
+     {
+      "symbol": "P_{j}",
+      "meaning": "Maximum simultaneous interviews for company j",
+      "field": "parallel_limits"
+     },
+     {
+      "symbol": "T",
+      "meaning": "All sessions in the session calendar",
+      "field": "session_days"
+     },
+     {
+      "symbol": "K",
+      "meaning": "Sum of required interview counts across all students",
+      "field": ""
+     },
+     {
+      "symbol": "T_{d}",
+      "meaning": "Sessions assigned to day d",
+      "field": "session_days"
+     },
+     {
+      "symbol": "D",
+      "meaning": "Interview days one through five in the session calendar",
+      "field": "session_days"
+     }
+    ],
+    "data": "1. 1. Set N from the integer size parameter num_students, which ranges from 50 to 400 and defaults to 50. Students form I = {0,...,N-1} and companies form J = {0,...,14}. Days D = {1,...,5} each contain four consecutive sessions from T = {1,...,20}. Session t falls on day 1 + floor((t-1)/4), T_d contains the sessions on day d, and B contains all 15 day pairs (a,b) with 1 <= a <= b <= 5. The seed controls all random draws. 2. 2. Use the fixed company records in CSPLib Table 5 order. For companies 0 through 14, the baseline lower quotas L0 are [5,5,3,10,10,10,5,10,10,3,3,3,3,5,5]. Each baseline upper quota U0[j] equals 2 * L0[j]. Daily rates c are [20,20,10,30,30,30,10,10,20,5,5,5,5,10,10], and every baseline parallel limit is two. The weekly rental w is 200 per suite. 3. 3. Construct synthetic student records by uniformly shuffling the students and taking consecutive batches of up to 50. For each batch, create 50 positions. Shuffle the companies within each baseline lower-quota class and draw without replacement to form three disjoint groups with quota patterns (10,10,5,3,3), (10,10,5,3,3) and (10,5,5,5,3). In each group, start every company's count at its lower quota. Until the group total reaches 50, increment one company chosen uniformly from those below their upper quota. Uniformly shuffle the five companies and give each a consecutive run of positions equal to its count. Each position now has one company from each group. 4. 4. Split positions 0 through 49 into consecutive blocks of 20, 20 and 10. Independently for each block, uniformly permute the 20 session labels and draw three distinct shifts uniformly without replacement from 0 through 19, one per group. At position h, the provisional booking for each group takes the label at zero-based index (h + shift) modulo 20. Match a full batch's students to positions in order. For a partial batch, draw an ordered sample of distinct positions uniformly without replacement. 5. 5. Count each company's provisional bookings across all batches. Visit students in shuffled order. Independently with probability 0.1, draw an integer uniformly from one through three and sample that many of the student's three bookings uniformly without replacement. Process them in sampled order, removing a booking and updating the company total only if the total before removal exceeds L0[j] at N = 50 or exceeds zero at N > 50. 6. 6. For each student i, retain the sessions of their remaining bookings and sample uniformly without replacement from the other sessions until there are five. Sort these five sessions to obtain A_i. Define I_t as the students whose A_i contains t. 7. 7. Generate preference scores p[i,j], with one best and five worst. For a student with three remaining bookings, draw q uniformly from {1,2} and give all three booked companies score q. With probability one half, raise one uniformly chosen booked company's score to q + 1. Independently for each other company j, draw a score from q through five with weight L0[j]/5 on q and weight one on each higher score, normalizing by the sum of the weights. For a student with fewer than three bookings, independently draw each booked company's score uniformly from {1,2,3} and each other company's score uniformly from {4,5}. 8. 8. Set k[i] to the smaller of three and the number of companies with p[i,j] < 4. Set best[i] to the sum of the k[i] lowest scores across all companies, counting ties and taking an empty sum as zero. Set K = sum_{i in I} k[i]. At N = 50, the suite inventory is 12 and R = {1,...,12}. Above 50 there is no specified inventory ceiling, and the model uses K candidate suites, numbered from one to K. 9. 9. At N = 50, set weekly company quotas L[j] = L0[j] and U[j] = U0[j], and parallel limits P[j] = 2. Above 50, let v[j] be the company's remaining booking total and m[j] its largest remaining booking count in any one session. Set L[j] = min(v[j], floor(N * L0[j]/50)), U[j] = max(v[j], ceil(N * U0[j]/50)), and P[j] = max(2, m[j]). Daily rates and the weekly suite price apply at every size.",
+    "data_rules": [
+     {
+      "field": "num_students",
+      "rule": "Convert the profile parameter num_students to an integer and return it as n. Student records use indices 0 through n\u22121.",
+      "basis": "parameter",
+      "evidence": "The num_students parameter determines the field directly."
+     },
+     {
+      "field": "num_companies",
+      "rule": "Count the company rows in CSPLib Table 5. The result is 15. All company-indexed fields use those rows in table order, with indices starting at zero.",
+      "basis": "source",
+      "evidence": "The CSPLib problem statement gives the company count. \"with 15 companies participating, and up to 400 students that should be\nassigned.\" https://www.csplib.org/Problems/prob062/"
+     },
+     {
+      "field": "session_days",
+      "rule": "Number sessions t from 1 through 20 and set session_days[t\u22121] to 1 + \u230a(t\u22121)/4\u230b. Days 1 through 5 represent Monday through Friday.",
+      "basis": "source",
+      "evidence": "\"The conference is run over five days (Mon-Fri), with four time periods on each day. The sessions are numbered from 1 (Monday, early morning), to 20 (Friday, late afternoon).\" https://www.csplib.org/Problems/prob062/"
+     },
+     {
+      "field": "available_sessions",
+      "rule": "Initialize one pseudorandom generator with seed, uniformly shuffle the student indices, and take consecutive batches of at most B = 50 students. For each batch, including a short final batch, construct B candidate booking rows as follows. Pool the companies by their Table 5 lower bound and shuffle each pool. Form three disjoint company groups by taking one company at a time from the ends of the indicated pools, using the lower-bound patterns (10,10,5,3,3), (10,10,5,3,3), and (10,5,5,5,3), in that order. Within each group, start every company's count at its Table 5 lower bound. Until the group total reaches B, choose uniformly among group members still below their Table 5 upper bound and add one to the chosen count. Put the group members in a uniformly random order and write each company index consecutively as many times as its count specifies. This gives one sequence of length B per group. Next, divide the B positions into consecutive blocks of at most 20. For each block, draw a fresh uniform permutation L of session labels 1 through 20 and an ordered uniform sample of three distinct shifts from 0 through 19. At zero-based batch position h, pair the company at position h of each group's sequence with session L[(h + shift) mod 20], using that group's shift and zero-based indexing into L. Each row now has three distinct companies and three distinct sessions. Give a full batch its rows in position order. For a short batch, draw as many distinct positions as there are students, uniformly without replacement, and give the rows to the students in draw order. After all batches, count the bookings for each company. Visit students in the original shuffled order. With probability 0.1 per student, draw k uniformly from {1,2,3} and sample k of that student's bookings uniformly without replacement. Consider them in draw order. Remove a booking and immediately decrement its company's count only if the current count exceeds the deletion floor. The floor is the company's Table 5 lower bound when n = B and zero otherwise. Keep any booking that fails this test, without drawing a replacement. Finally, visit students in index order. Keep all surviving booked sessions, sample enough distinct sessions uniformly from the remaining labels 1 through 20 to reach five, and sort the five labels in increasing order. For each student, draw the preference row immediately after completing the availability row.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies five available sessions per student. The batching, company groups, count allocation, session shifts, deletion draws, and sampling of extra sessions are synthetic choices that keep a feasible schedule inside the availability records."
+     },
+     {
+      "field": "preferences",
+      "rule": "Use the companies in the student's surviving planted bookings. If three bookings survive, draw q uniformly from {1,2} and initially give every company score q. With probability 0.5, choose one of the three booked companies uniformly and increase its score by one. Then visit the unbooked companies in index order. For each, draw a score from {q,\u2026,5}, giving score q weight equal to that company's Table 5 lower bound divided by 5 and giving each higher score weight 1. Normalize the weights separately for each company. If fewer than three bookings survive, visit all companies in index order and draw each score independently and uniformly from {1,2,3} for a booked company or {4,5} for an unbooked company. This also applies to an empty booking row. The planted interview count equals the smaller of three and the number of scores below 4. The planted preference sum exceeds the sum of that many best scores by at most one.",
+      "basis": "assumed",
+      "evidence": "The problem statement defines the rating scale, interview count, and regret limit. The conditional draws and the use of Table 5 lower bounds as popularity weights are synthetic choices that satisfy those requirements."
+     },
+     {
+      "field": "lower_bounds, upper_bounds",
+      "rule": "Start with the Table 5 lower bounds (5,5,3,10,10,10,5,10,10,3,3,3,3,5,5) and upper bounds (10,10,6,20,20,20,10,20,20,6,6,6,6,10,10), in company order. For n = num_students equal to the batch width B = 50, return these columns directly. For n > B, let T\u2c7c be company j's surviving planted booking count after all deletions. Return min(T\u2c7c, \u230an \u00d7 lower\u2c7c/B\u230b) as its lower bound and max(T\u2c7c, \u2308n \u00d7 upper\u2c7c/B\u2309) as its upper bound. Both calculations use the original table entries.",
+      "basis": "assumed",
+      "evidence": "Table 5 of the CSPLib problem statement supplies the starting bounds. Proportional scaling, rounding outward, and adjusting each bound to include the surviving planted count are synthetic rules for the expanded conference."
+     },
+     {
+      "field": "daily_rates",
+      "rule": "Copy the DailyRate entry from each company row of Table 5, in order. The rates are (20,20,10,30,30,30,10,10,20,5,5,5,5,10,10) cost units per attendance day for every num_students value.",
+      "basis": "source",
+      "evidence": "Table 5 of the CSPLib problem statement identifies the DailyRate column and its entries. \"Company\nDisappointment\nLower\nUpper\nDailyRate\nParallel\nAIMMS\n10\n5\n10\n20\n2\nSAS\n10\n5\n10\n20\n2\nKeelvar\n10\n3\n6\n10\n2\nMicrosoft\n10\n10\n20\n30\n2\nGoogle\n20\n10\n20\n30\n2\nIBM\n10\n10\n20\n30\n2\nCadence\n5\n5\n10\n10\n2\nQuintiq\n10\n10\n20\n10\n2\nSiemens\n10\n10\n20\n20\n2\nCosling\n5\n3\n6\n5\n2\nCOSYTEC\n5\n3\n6\n5\n2\nLocalSolver\n5\n3\n6\n5\n2\nN-side\n5\n3\n6\n5\n2\nUTRC-I\n5\n5\n10\n10\n2\nZoomer\n5\n5\n10\n10\n2\" https://www.csplib.org/Problems/prob062/"
+     },
+     {
+      "field": "parallel_limits",
+      "rule": "Start every company at its Table 5 limit of two interviews per session. Count surviving planted bookings separately for each company and each of the 20 sessions. When num_students exceeds the batch width of 50, return the larger of two and that company's largest single-session count. Otherwise return two for every company.",
+      "basis": "assumed",
+      "evidence": "The CSPLib problem statement gives two parallel interviews per company in Table 5. Raising an expanded conference's limit to cover the company's planted peak is a synthetic capacity rule."
+     },
+     {
+      "field": "suite_limit",
+      "rule": "Return 12 when num_students equals the batch width of 50. For the expanded conference, return null to indicate that the data impose no suite ceiling.",
+      "basis": "assumed",
+      "evidence": "The CSPLib problem statement gives a 12-suite ceiling for Day 3 and says Day 4 may need more suites. Representing the expanded inventory with no specified ceiling is an assumption."
+     },
+     {
+      "field": "weekly_suite_cost",
+      "rule": "Set the rental price to 200 cost units for each suite used at any time during the week.",
+      "basis": "source",
+      "evidence": "\"All interviews are\nscheduled in a set of suites, with each suite costing 200 units per\nweek.\" https://www.csplib.org/Problems/prob062/"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Use every surviving planted student\u2013company\u2013session booking. Sum the company loads within each session and take the largest of the 20 sums as the peak. Create suite indicators for suite_limit suites when that field is numeric, or for as many suites as there are surviving bookings when it is null. Set used_r to 1 for one-based suite indices r up to the peak and to 0 for the rest. Initialize x_i_j_t to 0 for every student i, every company j, and every t in available_sessions[i], then set it to 1 for each surviving booking. For each company j, initialize first_j and last_j to 0. For its first booking, set both to session_days[t\u22121]. For each subsequent booking, update them to the minimum and maximum day seen. An idle company retains two zeros. For every pair 1 \u2264 a \u2264 b \u2264 5, set span_j_a_b to 1 exactly when (a,b) equals (first_j,last_j), and to 0 otherwise. Return the assignment, endpoint, span, and suite indicators together in one dictionary.",
+      "basis": "assumed",
+      "evidence": "The witness encodes the synthetic bookings that also shape available_sessions, preferences, and company capacities. Its dependence on those random bookings makes the field synthetic. The encoding itself uses num_companies, available_sessions, session_days, suite_limit, and the surviving bookings without another draw."
+     }
+    ],
+    "sources": [
+     "https://www.csplib.org/Problems/prob062/"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_students",
+     "description": "Number of students, indexed from zero in all student records."
+    },
+    {
+     "name": "num_companies",
+     "description": "Number of companies, indexed from zero in CSPLib Table 5 order."
+    },
+    {
+     "name": "preferences",
+     "description": "preferences[i][j] is student i's integer rating of company j, from 1 (most interested) to 5 (least interested)."
+    },
+    {
+     "name": "session_days",
+     "description": "session_days[t-1] is the calendar day, Monday 1 through Friday 5, of session t, numbered 1 through 20."
+    },
+    {
+     "name": "available_sessions",
+     "description": "available_sessions[i] lists the five distinct session identifiers in which student i is available."
+    },
+    {
+     "name": "lower_bounds",
+     "description": "lower_bounds[j] is the minimum number of interviews company j must conduct during the week."
+    },
+    {
+     "name": "upper_bounds",
+     "description": "upper_bounds[j] is the maximum number of interviews company j may conduct during the week."
+    },
+    {
+     "name": "daily_rates",
+     "description": "daily_rates[j] is company j's attendance price in cost units per calendar day."
+    },
+    {
+     "name": "parallel_limits",
+     "description": "parallel_limits[j] is the maximum number of interviews company j can conduct in one session."
+    },
+    {
+     "name": "suite_limit",
+     "description": "Number of suites available for the week, or null for the expanded conference with no specified ceiling."
+    },
+    {
+     "name": "weekly_suite_cost",
+     "description": "Rental price in cost units for one suite used during the conference week."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "interview_assignments",
+     "description": "Sparse binary assignments as selected [student, company, session] triples. Every omitted triple has value zero."
+    },
+    {
+     "name": "interview_suite",
+     "description": "List aligned with interview_assignments giving the one-based suite identifier of each selected interview."
+    },
+    {
+     "name": "suite_used",
+     "description": "suite_used[r-1] is one if suite r hosts any interview, otherwise zero. The list covers the inventory, or the required interview total for unlimited inventory."
+    },
+    {
+     "name": "first_interview_day",
+     "description": "first_interview_day[j] is company j's earliest interview day, from 1 to 5, or zero if idle."
+    },
+    {
+     "name": "last_interview_day",
+     "description": "last_interview_day[j] is company j's latest interview day, from 1 to 5, or zero if idle."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Each student starts with up to three bookings, which guide the random preference ratings and determine which sessions to include before drawing the rest of the student\u2019s five available sessions. For conferences with more than 50 students, company interview bounds scale with enrollment and widen as needed to cover the bookings, while each company\u2019s parallel interview limit rises to its busiest booked session if that session has more than two interviews."
+   },
+   "reference": {
+    "citation": "Simonis (2016)",
+    "authors": [
+     "Simonis"
+    ],
+    "year": 2016,
+    "title": "062: Interview Assignment Problem",
+    "venue": "",
+    "url": "https://www.csplib.org/Problems/prob062/"
+   },
+   "definition": {
+    "title": "062: Interview Assignment Problem",
+    "authors": [
+     "Helmut Simonis"
+    ],
+    "year": 2016,
+    "relation": "submitter",
+    "url": "https://www.csplib.org/Problems/prob062/",
+    "citation": "Simonis (2016)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "num_students",
+     "role": "size",
+     "type": "integer",
+     "default": 50,
+     "minimum": 50,
+     "maximum": 400,
+     "description": "Students attending the conference. Generate the Day 3 scenario at 50 and the expanded Day 4 scenario above 50.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_students"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_students": 50
+      },
+      "variables": 4017,
+      "constraints": 1721,
+      "nonzeros": 43182,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_students": 75
+      },
+      "variables": 6095,
+      "constraints": 2271,
+      "nonzeros": 68049,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_students": 100
+      },
+      "variables": 8041,
+      "constraints": 2821,
+      "nonzeros": 90144,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_students": 150
+      },
+      "variables": 11926,
+      "constraints": 3921,
+      "nonzeros": 134229,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_students": 200
+      },
+      "variables": 15811,
+      "constraints": 5021,
+      "nonzeros": 178587,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_students": 300
+      },
+      "variables": 23602,
+      "constraints": 7221,
+      "nonzeros": 267177,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_students": 400
+      },
+      "variables": 31374,
+      "constraints": 9421,
+      "nonzeros": 355053,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_students": 600
+      },
+      "variables": 46934,
+      "constraints": 13821,
+      "nonzeros": 531939,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_students": 800
+      },
+      "variables": 62493,
+      "constraints": 18221,
+      "nonzeros": 708678,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_students": 1200
+      },
+      "variables": 93656,
+      "constraints": 27021,
+      "nonzeros": 1063101,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "num_students": 1600
+      },
+      "variables": 124728,
+      "constraints": 35821,
+      "nonzeros": 1415613,
+      "pattern": true
+     },
+     {
+      "factor": 48,
+      "set": {
+       "num_students": 2400
+      },
+      "variables": 186951,
+      "constraints": 53421,
+      "nonzeros": 2122296,
+      "pattern": true
+     },
+     {
+      "factor": 64,
+      "set": {
+       "num_students": 3200
+      },
+      "variables": 249228,
+      "constraints": 71021,
+      "nonzeros": 2830113,
+      "pattern": true
+     },
+     {
+      "factor": 96,
+      "set": {
+       "num_students": 4800
+      },
+      "variables": 373703,
+      "constraints": 106221,
+      "nonzeros": 4244088,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "75 * num_students + 15 * (15 + 2) + (12 if num_students == 50 else 2.8 * num_students)",
+     "constraints": "22 * num_students + 1 + 20 + 15 * (2 + 20 + 3 + 3 * 5)",
+     "nonzeros": "11 * 75 * num_students + 21 * (12 if num_students == 50 else 2.8 * num_students) + 15 * (15 + 16 + 16 + 35 + 15 + 15)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 75.0
+            },
+            {
+             "var": "num_students"
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 15.0
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "num": 15.0
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "==",
+           "args": [
+            {
+             "var": "num_students"
+            },
+            {
+             "num": 50.0
+            }
+           ]
+          },
+          {
+           "num": 12.0
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.8
+            },
+            {
+             "var": "num_students"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 22.0
+              },
+              {
+               "var": "num_students"
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "num": 20.0
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 15.0
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "num": 20.0
+                }
+               ]
+              },
+              {
+               "num": 3.0
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 3.0
+              },
+              {
+               "num": 5.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 11.0
+              },
+              {
+               "num": 75.0
+              }
+             ]
+            },
+            {
+             "var": "num_students"
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 21.0
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "num_students"
+                },
+                {
+                 "num": 50.0
+                }
+               ]
+              },
+              {
+               "num": 12.0
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.8
+                },
+                {
+                 "var": "num_students"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 15.0
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "num": 15.0
+                    },
+                    {
+                     "num": 16.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 16.0
+                  }
+                 ]
+                },
+                {
+                 "num": 35.0
+                }
+               ]
+              },
+              {
+               "num": 15.0
+              }
+             ]
+            },
+            {
+             "num": 15.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0008,
+      "constraints": 0.0,
+      "nonzeros": 0.0013
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 4017,
+    "constraints": 1721,
+    "median_seconds": 120.0,
+    "seconds": [
+     120.0,
+     120.0,
+     120.0
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "unsolved": 2
+    },
+    "crosscheck": "inconclusive",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 4017,
+     "constraints": 1721,
+     "nonzeros": 43182,
+     "integer_variables": 4017
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "3d87346469f4205542fea772c6a81f54ae36061c2d6aed493056fbba633367de",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/conference-interview-assignment-scheduling/generator.py",
+    "bundle": "library/milp/conference-interview-assignment-scheduling/conference-interview-assignment-scheduling.zip",
+    "patterns": "library/milp/conference-interview-assignment-scheduling/patterns.json"
    }
   },
   {

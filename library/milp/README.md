@@ -46,7 +46,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [clinical-rotation-scheduling](clinical-rotation-scheduling/34b909126e02/README.md) | Clinical rotation assignment and scheduling for medical students | Scheduling and timetabling | Scenario | 3 | 1,677 | – | – |
 | [cmflsp50-24-8-8](cmflsp50-24-8-8/f18c237c7ea0/README.md) | Capacitated multi-family lot sizing | Production, supply chain and natural resources | Imitation | 2 | 16,392 | – | 0.9929 |
 | [comp07-2idx](comp07-2idx/3d8f21f9a649/README.md) | Curriculum-based course timetabling | Scheduling and timetabling | Synthetic | 2 | – | – | 0.846 |
-| [conference-interview-assignment-scheduling](conference-interview-assignment-scheduling/ac3e50f5e5ca/README.md) | Student interview assignment and scheduling | Scheduling and timetabling | withdrawn | 1 | 1,317 | – | – |
+| [conference-interview-assignment-scheduling](conference-interview-assignment-scheduling/3d87346469f4/README.md) | Student interview assignment and scheduling at a conference | Scheduling and timetabling | Synthetic | 1 | – | – | – |
 | [county-clustering-districting](county-clustering-districting/0e295d9cac19/README.md) | Maximum county clustering for political districting | Graph problems | Scenario | 4 | 812 | – | – |
 | [csched007](csched007/ad4abea3c3ea/README.md) | Cumulative scheduling with minimum total weighted waiting time | Scheduling and timetabling | withdrawn | 1 | 851 | – | 0.9511 |
 | [cutting-stock-description](cutting-stock-description/f2a027b9e05b/README.md) | One-dimensional cutting stock | Packing, cutting and knapsack | Synthetic | 7 | 3,845 | yes | – |

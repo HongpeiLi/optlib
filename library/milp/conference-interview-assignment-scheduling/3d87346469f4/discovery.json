@@ -1,0 +1,104 @@
+{
+  "research_plan": {
+    "queries": [
+      "CSPLib 062 Simonis student company interview scheduling Day 3 Day 4 regret suite rental attendance cost",
+      "CSPLib 062 interview scheduling test instance generation test100.csv slots student preferences company bounds"
+    ],
+    "candidate_urls": [
+      "https://www.csplib.org/Problems/prob062/"
+    ],
+    "rationale": "Start with the supplied CSPLib specification. Use the first query to locate Simonis’s Day 3 and Day 4 materials and check which interview requirements and cost terms apply to each version. Use the second to find the benchmark files and any documented rules for generating preferences, selecting available sessions, and scaling company bounds. Record any generation rules absent from those sources as synthetic assumptions."
+  },
+  "search_results": [
+    {
+      "query": "CSPLib 062 Simonis student company interview scheduling Day 3 Day 4 regret suite rental attendance cost",
+      "results": []
+    },
+    {
+      "query": "CSPLib 062 interview scheduling test instance generation test100.csv slots student preferences company bounds",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "CSPLib 062 Simonis student company interview scheduling Day 3 Day 4 regret suite rental attendance cost",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CSPLib+062+Simonis+student+company+interview+scheduling+Day+3+Day+4+regret+suite+rental+attendance+cost&per_page=5&se"
+    },
+    {
+      "query": "CSPLib 062 Simonis student company interview scheduling Day 3 Day 4 regret suite rental attendance cost",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CSPLib+062+Simonis+student+company+interview+scheduling+Day+3+Day+4+regret+suite+rental+attendance+cost&limit=5&"
+    },
+    {
+      "query": "CSPLib 062 Simonis student company interview scheduling Day 3 Day 4 regret suite rental attendance cost",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CSPLib%20062%20Simonis%20student%20company%20interview%20"
+    },
+    {
+      "query": "CSPLib 062 interview scheduling test instance generation test100.csv slots student preferences company bounds",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CSPLib+062+interview+scheduling+test+instance+generation+test100+csv+slots+student+preferences+company+bounds&per_pag"
+    },
+    {
+      "query": "CSPLib 062 interview scheduling test instance generation test100.csv slots student preferences company bounds",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CSPLib+062+interview+scheduling+test+instance+generation+test100+csv+slots+student+preferences+company+bounds&li"
+    },
+    {
+      "query": "CSPLib 062 interview scheduling test instance generation test100.csv slots student preferences company bounds",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CSPLib%20062%20interview%20scheduling%20test%20instance%2"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "062: Interview Assignment Problem Simonis"
+        ],
+        "candidate_urls": []
+      },
+      "search_results": [
+        {
+          "query": "062: Interview Assignment Problem Simonis",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "062: Interview Assignment Problem Simonis",
+          "index": "openalex",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=062+Interview+Assignment+Problem+Simonis&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access%2Cbest"
+        },
+        {
+          "query": "062: Interview Assignment Problem Simonis",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=062+Interview+Assignment+Problem+Simonis&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+        },
+        {
+          "query": "062: Interview Assignment Problem Simonis",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/062%20Interview%20Assignment%20Problem%20Simonis/rows/5 ("
+        }
+      ],
+      "retrieved": []
+    }
+  ]
+}
