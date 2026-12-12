@@ -1,0 +1,165 @@
+{
+  "problem": {
+    "title": "Minimum control effort to bring a vehicle to rest at the origin (Betts-Huffman UBH1)",
+    "description": "Choose the acceleration components of a vehicle over a fixed horizon, discretized by the trapezoidal rule on N grid points, to bring it from a given position and velocity to the origin with zero velocity, minimizing the integral of the squared control magnitude. Linear dynamics give linear equality constraints; convex QP. The benchmark instance UBH1 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: number of grid points N, horizon, initial state (Betts & Huffman problem 1, unscaled).",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF",
+      "https://www.doc.ic.ac.uk/~im/00README.QP",
+      "https://plato.asu.edu/ftp/qpbench_logs/CUTE/UBH1.hgs"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Box-constrained minimum-energy control of a three-axis double integrator",
+    "title": "Minimum control effort to bring a vehicle to rest at the origin (Betts–Huffman UBH1)",
+    "formulation_summary": "Choose position, velocity and acceleration on a uniform grid. Each interval couples its two endpoints through trapezoidal integration, independently on each axis. The objective sums squared acceleration with positive quadrature weights. Let N be the number of grid points, m=N−1, T the horizon, h=k=T/m and L the acceleration limit. At the published size, the formulation has 18,009 continuous variables, 12,000 equality rows and 48,000 linear matrix nonzeros, matching the retrieved UBH1 solver log. Seed 0 at the default size reproduces the published physical data.",
+    "variables": [
+      {
+        "name": "p",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "type": "continuous",
+        "description": "Position on axis i=1,2,3 at grid point t=0,…,m. Fix both endpoints as specified below. For interior points use bounds ±(|P_i|+T Vmax_i), where P_i is initial position and Vmax_i=|V_i|+TL for initial velocity V_i."
+      },
+      {
+        "name": "v",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "type": "continuous",
+        "description": "Velocity on axis i=1,2,3 at grid point t=0,…,m. Fix both endpoints as specified below. Interior bounds are ±Vmax_i."
+      },
+      {
+        "name": "u",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "type": "continuous",
+        "description": "Acceleration on axis i=1,2,3 at grid point t=0,…,m, with bounds [−L,L] at every point including both endpoints."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "(h/2) Σ_{i=1}^3 Σ_{t=1}^m (u[i,t−1]^2 + u[i,t]^2). The endpoint weights are h/2 and the interior weights are h. The Hessian is diagonal and positive semidefinite."
+    },
+    "constraints": [
+      {
+        "name": "displacement",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "expression": "p[i,t] − p[i,t−1] = (h/2)(v[i,t−1] + v[i,t]) for i=1,2,3 and t=1,…,m.",
+        "optional": false
+      },
+      {
+        "name": "impulse",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "expression": "v[i,t] − v[i,t−1] = (h/2)(u[i,t−1] + u[i,t]) for i=1,2,3 and t=1,…,m.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "fields": {
+        "num_grid_points": "Integer count N of time points including both endpoints.",
+        "num_axes": "Integer count of spatial axes, fixed at three.",
+        "horizon": "Elapsed time T from the initial point at time zero to the final point, in model time units.",
+        "initial_position": "Three real initial position components in model length units. List entry i−1 gives P_i.",
+        "initial_velocity": "Three real initial velocity components in model length units per time unit. List entry i−1 gives V_i.",
+        "acceleration_limit": "Common absolute component limit L, in model length units per squared time unit.",
+        "k": "Common interval duration h, in model time units.",
+        "feasibility_witness": "Flat dictionary of numeric trajectory values keyed by the exact variable names p_i_t, v_i_t and u_i_t, with numeric axis and grid indices."
+      },
+      "solution_fields": {
+        "position": "Position in model length units. Entry [i−1][t] gives p[i,t].",
+        "velocity": "Velocity in model length units per time unit. Entry [i−1][t] gives v[i,t].",
+        "acceleration": "Acceleration in model length units per squared time unit. Entry [i−1][t] gives u[i,t]."
+      },
+      "solution_mapping": "Each solution field is a three-by-N list in axis and chronological order. The forward and inverse mappings copy every component directly between its list entry and its named variable."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_grid_points",
+        "type": "integer",
+        "default": 2001,
+        "minimum": 3,
+        "maximum": 16009,
+        "role": "size",
+        "description": "Number of grid points at which vehicle states and controls are chosen. The default gives the published 2,000 intervals. Three points permit independent control of terminal position and velocity on each axis."
+      }
+    ],
+    "data_recipe": [
+      "1. Take N from the profile and form the uniform grid with m=N−1 intervals. [parameter: num_grid_points]",
+      "2. Set the initial time to zero and T=1000. [source: \"param t0 := 0.0;\\nparam tf := 1000.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod]",
+      "3. Set num_axes=3 and L=1. [source: \"var u{i in 1..3, t in 0..n} >= -1.0, <= 1.0, := 0.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod]",
+      "4. Use 1000 as the reference position on each axis and use initial velocities −10, 10 and −10 in axis order for every instance. [source: \"fix y[1,0] := 1000.0;\\nfix y[2,0] := 1000.0;\\nfix y[3,0] := 1000.0;\\nfix y[4,0] := -10.0;\\nfix y[5,0] := 10.0;\\nfix y[6,0] := -10.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod]",
+      "5. For seed 0 use the reference position. For other seeds, select a nearby launch position injectively. Form r=(2654435761 × seed) modulo 2^31. Split r from least to most significant into signed two's-complement fields of 11, 10 and 10 bits, giving q_i in axis order. Set P_i=1000+q_i/16+j_i/128, where a local generator initialized with the seed draws one integer j_i uniformly from 0 through 7 per axis. The odd multiplier permutes the seed space. The jitter is smaller than the spacing between cells, and all coordinates are exactly representable in binary. Distinct seeds therefore give different fixed initial positions. [assumed: nearby launch positions supply the requested distinct synthetic scenarios while retaining the benchmark horizon, initial velocities and actuator limits]",
+      "6. Set k=T/m. Grid point t has time tk. [source: \"param k := (tf-t0)/n;\\n\\nvar y{i in 1..6, t in 0..n} := 0.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod]",
+      "7. Construct the witness separately on each axis. Let B_i=6(P_i+TV_i/2)/(T²(1−1/m²)). At s=t/m take u[i,t]=−V_i/T+B_i(2s−1) and v[i,t]=V_i(1−s)+TB_i(s²−s). Starting at P_i, integrate these velocities with the displacement equality and store the full trajectory. Use exact endpoint data at t=0 and t=m. The trapezoidal mean of s²−s on this grid is −(1−1/m²)/6, so the total displacement is −P_i. The velocity differences satisfy the impulse equalities, and |V_i|/T+|B_i|<0.059 throughout the declared range. [assumed: an affine acceleration profile gives a feasible witness for the discrete dynamics at every supported grid size]"
+    ],
+    "boundary_conditions": [
+      "Use equal lower and upper bounds to fix p[i,0]=P_i, v[i,0]=V_i, p[i,m]=0 and v[i,m]=0. Both endpoint accelerations are decisions.",
+      "On each axis, the interval balances sum to total displacement −P_i and total velocity change −V_i. The three axes have independent component limits. There are no indicators."
+    ],
+    "assumptions": {
+      "source_supported": "The retrieved AMPL model specifies all physical data for the published instance, both trapezoidal balances, the endpoint fixes and the control-only quadratic objective. Its n counts intervals.",
+      "user_specified": "The generator accepts a variable grid size and must map every supported seed to a distinct mathematical instance at a fixed profile.",
+      "synthetic_data": "Seed 0 retains UBH1's initial state. Other seeds change only the three initial position components. These launch positions are synthetic.",
+      "inferred_model": "The finite interior state bounds follow from the source dynamics. Each velocity increment has magnitude at most hL, and each position increment has magnitude at most h Vmax_i. The bounds therefore preserve every feasible trajectory."
+    },
+    "evidence_links": [
+      "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+      "https://plato.asu.edu/ftp/qpbench_logs/CUTE/UBH1.hgs",
+      "https://content.scirp.org/pdf/ajor_2015090214360917.pdf"
+    ],
+    "limitations": [
+      "Exact UBH1 is deterministic at fixed N. The seed-uniqueness requirement is met through the explicitly synthetic launch positions.",
+      "The default follows the published benchmark size. The retrieved computational table reports solver-dependent times for UBH1, including 34.54 and 62.83 seconds. Runtime in the target harness remains unmeasured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_grid_points",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of grid points at which vehicle states and controls are chosen. The default gives the published 2,000 intervals. Three points permit independent control of terminal position and velocity on each axis.",
+      "default": 2001,
+      "minimum": 3,
+      "maximum": 16009,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "d772e4e5b921465291fea253ca904c80469195255fcb1ea27e9f6d07685365c7",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/qp/minimum-control-effort-to-bring-a-vehicle-to-rest-at-the-ori/d772e4e5b921/config.json --generator library/qp/minimum-control-effort-to-bring-a-vehicle-to-rest-at-the-ori/d772e4e5b921/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

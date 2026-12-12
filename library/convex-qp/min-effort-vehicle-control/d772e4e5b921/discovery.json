@@ -1,0 +1,401 @@
+{
+  "research_plan": {
+    "queries": [
+      "Betts Huffman problem 1 vehicle acceleration minimum squared control effort terminal position velocity",
+      "CUTEr UBH1 unscaled Betts Huffman problem 1 trapezoidal grid horizon initial conditions instance generation",
+      "A Repository of Convex Quadratic Programming Problems Maros"
+    ],
+    "candidate_urls": [
+      "https://www.doc.ic.ac.uk/~im/00README.QP"
+    ],
+    "rationale": "The first search targets the original control problem to verify the dynamics, endpoint conditions, and objective. The second targets the UBH1 discretization and its data, especially how N determines the grid spacing and which horizon and initial state define the unscaled instance. The repository paper and README can help trace benchmark provenance. Any seeded changes to documented benchmark values should be identified as synthetic variants."
+  },
+  "search_results": [
+    {
+      "query": "Betts Huffman problem 1 vehicle acceleration minimum squared control effort terminal position velocity",
+      "results": []
+    },
+    {
+      "query": "CUTEr UBH1 unscaled Betts Huffman problem 1 trapezoidal grid horizon initial conditions instance generation",
+      "results": []
+    },
+    {
+      "query": "A Repository of Convex Quadratic Programming Problems Maros",
+      "results": [
+        {
+          "title": "A New Heuristic for the Convex Quadratic Programming Problem",
+          "year": 2015,
+          "doi": "https://doi.org/10.4236/ajor.2015.55031",
+          "urls": [
+            "https://content.scirp.org/pdf/ajor_2015090214360917.pdf",
+            "https://doi.org/10.4236/ajor.2015.55031"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "An interior point-proximal method of multipliers for convex quadratic programming",
+          "year": 2020,
+          "doi": "https://doi.org/10.1007/s10589-020-00240-9",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10589-020-00240-9.pdf",
+            "https://doi.org/10.1007/s10589-020-00240-9",
+            "https://www.research.ed.ac.uk/files/174251471/ProxIPM_22oct20.pdf",
+            "https://discovery.dundee.ac.uk/en/publications/b93dfe5b-d4b1-4218-85de-83ebd6dadc25",
+            "https://kclpure.kcl.ac.uk/portal/en/publications/ef59521c-f67e-4f75-b5f7-0e7d74927a8f",
+            "https://arxiv.org/pdf/1904.10369",
+            "http://arxiv.org/abs/1904.10369"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "On a primal-dual Newton proximal method for convex quadratic programs",
+          "year": 2022,
+          "doi": "https://doi.org/10.1007/s10589-021-00342-y",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10589-021-00342-y.pdf",
+            "https://doi.org/10.1007/s10589-021-00342-y",
+            "https://hdl.handle.net/10419/306269"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "A Practical and Optimal First-Order Method for Large-Scale Convex Quadratic Programming",
+          "year": 2025,
+          "doi": "https://doi.org/10.1007/s10107-025-02241-0",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10107-025-02241-0.pdf",
+            "https://doi.org/10.1007/s10107-025-02241-0",
+            "https://arxiv.org/pdf/2311.07710",
+            "http://arxiv.org/abs/2311.07710",
+            "https://dspace.mit.edu/bitstream/1721.1/163600/1/10107_2025_Article_2241.pdf",
+            "https://hdl.handle.net/1721.1/163600"
+          ],
+          "index": "openalex"
+        }
+      ]
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Betts Huffman problem 1 vehicle acceleration minimum squared control effort terminal position velocity",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Betts+Huffman+problem+1+vehicle+acceleration+minimum+squared+control+effort+terminal+position+velocity&limit=5&f"
+    },
+    {
+      "query": "Betts Huffman problem 1 vehicle acceleration minimum squared control effort terminal position velocity",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Betts%20Huffman%20problem%201%20vehicle%20acceleration%20"
+    },
+    {
+      "query": "CUTEr UBH1 unscaled Betts Huffman problem 1 trapezoidal grid horizon initial conditions instance generation",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CUTEr+UBH1+unscaled+Betts+Huffman+problem+1+trapezoidal+grid+horizon+initial+conditions+instance+generation&limi"
+    },
+    {
+      "query": "CUTEr UBH1 unscaled Betts Huffman problem 1 trapezoidal grid horizon initial conditions instance generation",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CUTEr%20UBH1%20unscaled%20Betts%20Huffman%20problem%201%2"
+    },
+    {
+      "query": "A Repository of Convex Quadratic Programming Problems Maros",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=A+Repository+of+Convex+Quadratic+Programming+Problems+Maros&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAcce"
+    },
+    {
+      "query": "A Repository of Convex Quadratic Programming Problems Maros",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20Repository%20of%20Convex%20Quadratic%20Programming%20"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 9,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "Sparse Nonlinear Programming Test Problems (Release 1.0) Betts",
+          "A Collection of Optimal Control Test Problems Betts"
+        ],
+        "candidate_urls": [
+          "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "Sparse Nonlinear Programming Test Problems (Release 1.0) Betts",
+          "results": [
+            {
+              "title": "Amplify: A Lightweight Library for Reproducible Nonlinear Programming Problems in Robotics",
+              "year": 2026,
+              "doi": "https://doi.org/10.48550/arxiv.2609.28377",
+              "urls": [
+                "https://arxiv.org/pdf/2609.28377",
+                "https://arxiv.org/abs/2609.28377"
+              ],
+              "index": "openalex"
+            }
+          ]
+        },
+        {
+          "query": "A Collection of Optimal Control Test Problems Betts",
+          "results": [
+            {
+              "title": "SQP-methods for solving optimal control problems with control and state constraints: adjoint variables, sensitivity analysis and real-time control",
+              "year": 2000,
+              "doi": "https://doi.org/10.1016/s0377-0427(00)00305-8",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0377042700003058/pdf",
+                "https://doi.org/10.1016/s0377-0427(00)00305-8"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A Shooting Algorithm for Optimal Control Problems with Singular Arcs",
+              "year": 2013,
+              "doi": "https://doi.org/10.1007/s10957-012-0254-8",
+              "urls": [
+                "https://arxiv.org/pdf/1206.0839",
+                "http://arxiv.org/abs/1206.0839",
+                "https://inria.hal.science/inria-00631332"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "L2 Norm-Based Control Regularization for Solving Optimal Control Problems",
+              "year": 2023,
+              "doi": "https://doi.org/10.1109/access.2023.3331382",
+              "urls": [
+                "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10313288.pdf",
+                "https://doi.org/10.1109/access.2023.3331382"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Implicit methods for efficient musculoskeletal simulation and optimal control",
+              "year": 2011,
+              "doi": "https://doi.org/10.1016/j.piutam.2011.04.027",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S2210983811000289/pdf",
+                "https://doi.org/10.1016/j.piutam.2011.04.027",
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC3217276/"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Development of a post-optimality analysis algorithm for optimal control problems",
+              "year": 2007,
+              "doi": "https://doi.org/10.18419/opus-3740",
+              "urls": [
+                "http://nbn-resolving.de/urn:nbn:de:bsz:93-opus-30519",
+                "https://doi.org/10.18419/opus-3740"
+              ],
+              "index": "openalex"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "Sparse Nonlinear Programming Test Problems (Release 1.0) Betts",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Sparse+Nonlinear+Programming+Test+Problems+Release+1+0+Betts&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAcc"
+        },
+        {
+          "query": "Sparse Nonlinear Programming Test Problems (Release 1.0) Betts",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Sparse%20Nonlinear%20Programming%20Test%20Problems%20Rele"
+        },
+        {
+          "query": "A Collection of Optimal Control Test Problems Betts",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=A+Collection+of+Optimal+Control+Test+Problems+Betts&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+        },
+        {
+          "query": "A Collection of Optimal Control Test Problems Betts",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20Collection%20of%20Optimal%20Control%20Test%20Problems"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF"
+        },
+        {
+          "url": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10313288.pdf",
+          "error": "HTTPError",
+          "reason": "502 Server Error: Bad Gateway for url: https://ieeexplore.ieee.org/ielx7/6287639/6514899/10313288.pdf?tag=1&tag=1&tag=1"
+        },
+        {
+          "url": "https://www.sciencedirect.com/science/article/pii/S0377042700003058/pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.sciencedirect.com/science/article/pii/S0377042700003058/pdf"
+        }
+      ],
+      "retrieved": [
+        "https://arxiv.org/pdf/2609.28377",
+        "https://arxiv.org/pdf/1206.0839"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "ubh1.mod Yurttan",
+          "Optimal control of the double integrator with minimum total variation Kaya"
+        ],
+        "candidate_urls": [
+          "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+          "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF",
+          "https://arxiv.org/abs/1901.00491"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "ubh1.mod Yurttan",
+          "results": []
+        },
+        {
+          "query": "Optimal control of the double integrator with minimum total variation Kaya",
+          "results": [
+            {
+              "title": "Optimal Control of the Double Integrator with Minimum Total Variation",
+              "year": 2020,
+              "doi": "https://doi.org/10.1007/s10957-020-01671-4",
+              "urls": [
+                "https://arxiv.org/pdf/1901.00491",
+                "http://arxiv.org/abs/1901.00491"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Constraint Splitting and Projection Methods for Optimal Control of Double Integrator",
+              "year": 2019,
+              "doi": "https://doi.org/10.1007/978-3-030-25939-6_2",
+              "urls": [
+                "https://arxiv.org/pdf/1804.03767",
+                "https://arxiv.org/abs/1804.03767"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A Primal--Dual Penalty Algorithm and Optimal Control of the Double Integrator",
+              "year": 2026,
+              "doi": "https://doi.org/10.48550/arxiv.2606.06756",
+              "urls": [
+                "https://arxiv.org/pdf/2606.06756",
+                "https://arxiv.org/abs/2606.06756"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "On Integer Optimal Control with Total Variation Regularization on Multidimensional Domains",
+              "year": 2023,
+              "doi": "https://doi.org/10.1137/22m152116x",
+              "urls": [
+                "https://arxiv.org/pdf/2212.12226",
+                "http://arxiv.org/abs/2212.12226"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Domain Decomposition for Integer Optimal Control with Total Variation Regularization",
+              "year": 2025,
+              "doi": "https://doi.org/10.1137/24m170466x",
+              "urls": [
+                "https://arxiv.org/pdf/2410.15672",
+                "http://arxiv.org/abs/2410.15672"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Optimal Control of the Double Integrator with Minimum Total Variation",
+              "year": 2019,
+              "doi": "https://doi.org/10.1007/s10957-020-01671-4",
+              "urls": [
+                "https://arxiv.org/pdf/1901.00491"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Optimal Control of the Double Integrator with Minimum Total Variation",
+              "year": 2020,
+              "doi": "https://doi.org/10.1007/s10957-020-01671-4",
+              "urls": [
+                "https://arxiv.org/pdf/1901.00491"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Optimal control of the double integrator with minimum total variation",
+              "year": "2019",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/1901.00491v2"
+              ],
+              "index": "arxiv"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "ubh1.mod Yurttan",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=ubh1+mod+Yurttan&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+        },
+        {
+          "query": "ubh1.mod Yurttan",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/ubh1%20mod%20Yurttan/rows/5 (Caused by NewConnectionError"
+        },
+        {
+          "query": "Optimal control of the double integrator with minimum total variation Kaya",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Optimal%20control%20of%20the%20double%20integrator%20with"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF"
+        }
+      ],
+      "duplicate_documents": [
+        {
+          "url": "https://arxiv.org/pdf/1901.00491v2",
+          "resolved_url": "https://arxiv.org/pdf/1901.00491v2",
+          "sha256": "0197df375967140e0d687109c3b1d1f0ca08f4834c9a136aa029d55a53232359"
+        }
+      ],
+      "retrieved": [
+        "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+        "https://arxiv.org/pdf/1901.00491",
+        "https://arxiv.org/pdf/1804.03767",
+        "https://arxiv.org/pdf/2606.06756"
+      ]
+    }
+  ]
+}

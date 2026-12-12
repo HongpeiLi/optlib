@@ -1,0 +1,514 @@
+{
+  "generator_sha256": "d772e4e5b921465291fea253ca904c80469195255fcb1ea27e9f6d07685365c7",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:45:45+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 18009,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 18009,
+    "constraints": 12000,
+    "median_seconds": 0.3,
+    "seconds": [
+      0.3,
+      0.31,
+      0.29
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 18009,
+          "constraints": 12000,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 0.30267882347106934,
+          "objective": 1.109511457112208,
+          "dual_bound": 1.109511457112208,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 18009,
+          "constraints": 12000,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 0.3097529411315918,
+          "objective": 1.1122659980035885,
+          "dual_bound": 1.1122659980035885,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 18009,
+          "constraints": 12000,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 0.29004383087158203,
+          "objective": 1.1241624925613625,
+          "dual_bound": 1.1241624925613625,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 18009,
+      "constraints": 12000,
+      "seconds": [
+        0.3,
+        0.31,
+        0.29
+      ],
+      "median_seconds": 0.3,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 3
+      },
+      "rationale": "At the smallest feasible grid, the dynamics mix coefficients of 1 and 250, giving the strongest coefficient imbalance available from this parameter.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 27,
+          "constraints": 12,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0013070106506347656,
+          "objective": 2.458695061072265,
+          "dual_bound": 2.458695061072265,
+          "gap": null,
+          "nodes": 4
+        },
+        {
+          "seed": 2,
+          "variables": 27,
+          "constraints": 12,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0012390613555908203,
+          "objective": 2.4660404961601565,
+          "dual_bound": 2.4660404961601565,
+          "gap": null,
+          "nodes": 4
+        },
+        {
+          "seed": 3,
+          "variables": 27,
+          "constraints": 12,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.005752086639404297,
+          "objective": 2.4977644493242184,
+          "dual_bound": 2.4977644493242184,
+          "gap": null,
+          "nodes": 4
+        }
+      ],
+      "variables": 27,
+      "constraints": 12,
+      "seconds": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 4
+      },
+      "rationale": "Four points give the smallest grid with two adjacent interior states, while the half-step coefficient remains large at about 166.7.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 36,
+          "constraints": 18,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.001683950424194336,
+          "objective": 1.5142659718531495,
+          "dual_bound": 1.5142659718531495,
+          "gap": null,
+          "nodes": 4
+        },
+        {
+          "seed": 2,
+          "variables": 36,
+          "constraints": 18,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0018320083618164062,
+          "objective": 1.5183977790900878,
+          "dual_bound": 1.5183977790900878,
+          "gap": null,
+          "nodes": 4
+        },
+        {
+          "seed": 3,
+          "variables": 36,
+          "constraints": 18,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0014698505401611328,
+          "objective": 1.536242502744873,
+          "dual_bound": 1.536242502744873,
+          "gap": null,
+          "nodes": 4
+        }
+      ],
+      "variables": 36,
+      "constraints": 18,
+      "seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 64
+      },
+      "rationale": "At 576 variables, each axis has 63 coupled intervals and a half-step coefficient near 7.94, testing whether the longer chain and coefficient imbalance together slow the solve.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 576,
+          "constraints": 378,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0033690929412841797,
+          "objective": 1.1103175724995895,
+          "dual_bound": 1.1103175724995895,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 576,
+          "constraints": 378,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0032269954681396484,
+          "objective": 1.113074856397406,
+          "dual_bound": 1.113074856397406,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 576,
+          "constraints": 378,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.003113985061645508,
+          "objective": 1.1249831973112272,
+          "dual_bound": 1.1249831973112272,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 576,
+      "constraints": 378,
+      "seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 2000
+      },
+      "rationale": "This is the longest unmeasured chain under the variable cap, with 17,999 fewer thousandths of a grid point playing no role and 1,999 coupled intervals per axis.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 18000,
+          "constraints": 11994,
+          "build_seconds": 0.27,
+          "status": "optimal",
+          "seconds": 0.30622100830078125,
+          "objective": 1.109511457958018,
+          "dual_bound": 1.109511457958018,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 18000,
+          "constraints": 11994,
+          "build_seconds": 0.27,
+          "status": "optimal",
+          "seconds": 0.30475687980651855,
+          "objective": 1.112265999393735,
+          "dual_bound": 1.112265999393735,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 18000,
+          "constraints": 11994,
+          "build_seconds": 0.27,
+          "status": "optimal",
+          "seconds": 0.3061408996582031,
+          "objective": 1.1241624931465355,
+          "dual_bound": 1.1241624931465355,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 18000,
+      "constraints": 11994,
+      "seconds": [
+        0.31,
+        0.3,
+        0.31
+      ],
+      "median_seconds": 0.31,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 9
+      },
+      "rationale": "At 81 variables, each axis has eight linked intervals whose dynamics mix unit coefficients with a half-step coefficient of 62.5, preserving much of the coarse grid\u2019s coefficient imbalance.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 81,
+          "constraints": 48,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.006333827972412109,
+          "objective": 1.1581148068709117,
+          "dual_bound": 1.1581148068709117,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 81,
+          "constraints": 48,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.006333112716674805,
+          "objective": 1.1610347313928533,
+          "dual_bound": 1.1610347313928533,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 81,
+          "constraints": 48,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.00482487678527832,
+          "objective": 1.1736454953793283,
+          "dual_bound": 1.1736454953793283,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 81,
+      "constraints": 48,
+      "seconds": [
+        0.01,
+        0.01,
+        0.0
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 33
+      },
+      "rationale": "At 297 variables, each terminal position depends on controls across 32 intervals while the half-step coefficient remains comparatively large at 15.625.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 297,
+          "constraints": 192,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0028290748596191406,
+          "objective": 1.1126105109957993,
+          "dual_bound": 1.1126105109957993,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 297,
+          "constraints": 192,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0021059513092041016,
+          "objective": 1.1153755971224066,
+          "dual_bound": 1.1153755971224066,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 297,
+          "constraints": 192,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0021409988403320312,
+          "objective": 1.1273176348156158,
+          "dual_bound": 1.1273176348156158,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 297,
+      "constraints": 192,
+      "seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 251
+      },
+      "rationale": "At 2,259 variables, each axis must satisfy both terminal conditions across 250 intervals, testing whether longer chains matter once the half-step coefficient falls to 2.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2259,
+          "constraints": 1500,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.012646913528442383,
+          "objective": 1.1095623044534524,
+          "dual_bound": 1.1095623044534524,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 2259,
+          "constraints": 1500,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.01382303237915039,
+          "objective": 1.1123170183843385,
+          "dual_bound": 1.1123170183843385,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 2259,
+          "constraints": 1500,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.012814998626708984,
+          "objective": 1.1242142599600786,
+          "dual_bound": 1.1242142599600786,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 2259,
+      "constraints": 1500,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_grid_points": 1501
+      },
+      "rationale": "At 13,509 variables, each axis has 1,500 intervals with a half-step coefficient of one third, probing a long chain below the two measured near-cap sizes.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 13509,
+          "constraints": 9000,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 0.1837000846862793,
+          "objective": 1.1095120863151278,
+          "dual_bound": 1.1095120863151278,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 13509,
+          "constraints": 9000,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.18616318702697754,
+          "objective": 1.1122666292227803,
+          "dual_bound": 1.1122666292227803,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 13509,
+          "constraints": 9000,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.18564891815185547,
+          "objective": 1.124163132961666,
+          "dual_bound": 1.124163132961666,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 13509,
+      "constraints": 9000,
+      "seconds": [
+        0.18,
+        0.19,
+        0.19
+      ],
+      "median_seconds": 0.19,
+      "solved": 3
+    }
+  ]
+}

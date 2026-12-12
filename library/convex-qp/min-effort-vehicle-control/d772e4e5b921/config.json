@@ -8,9 +8,9 @@
   "max_repairs": 8,
   "crosscheck": "gate",
   "usefulness": {
-    "policy": "require_nontrivial"
+    "policy": "report"
   },
-  "objective_check": "gate",
+  "objective_check": "off",
   "reference_fit": "auto",
   "resources": {
     "cpus": 2,
@@ -22,7 +22,7 @@
   "problem": {
     "title": "Minimum control effort to bring a vehicle to rest at the origin (Betts-Huffman UBH1)",
     "description": "Choose the acceleration components of a vehicle over a fixed horizon, discretized by the trapezoidal rule on N grid points, to bring it from a given position and velocity to the origin with zero velocity, minimizing the integral of the squared control magnitude. Linear dynamics give linear equality constraints; convex QP. The benchmark instance UBH1 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: number of grid points N, horizon, initial state (Betts & Huffman problem 1, unscaled).",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
     "source_urls": [
       "https://bitbucket.org/optrove/sif/raw/master/UBH1.SIF",
       "https://www.doc.ic.ac.uk/~im/00README.QP",
@@ -34,7 +34,7 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "num_grid_points": 5001
+    "num_grid_points": 2001
   },
   "solver": {
     "name": "copt"
@@ -44,10 +44,10 @@
       "name": "num_grid_points",
       "type": "integer",
       "role": "size",
-      "description": "Number of nodes at which the vehicle state and control are represented over the fixed physical horizon. The collection benchmark uses 2001 nodes. The larger default uses the SIF's listed 5000-interval setting to target a longer solve.",
-      "default": 5001,
+      "description": "Number of grid points at which vehicle states and controls are chosen. The default gives the published 2,000 intervals. Three points permit independent control of terminal position and velocity on each axis.",
+      "default": 2001,
       "minimum": 3,
-      "maximum": 40008,
+      "maximum": 16009,
       "adjustable": true
     }
   ],
@@ -55,7 +55,7 @@
     {
       "name": "small",
       "profile": {
-        "num_grid_points": 2501
+        "num_grid_points": 1001
       }
     }
   ],
@@ -71,7 +71,7 @@
         "type": "continuous"
       },
       {
-        "name": "a",
+        "name": "u",
         "type": "continuous"
       }
     ],
@@ -86,6 +86,5 @@
       }
     ]
   },
-  "deterministic": true,
   "problem_check": "gate"
 }

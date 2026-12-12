@@ -1,0 +1,89 @@
+{
+  "ready": true,
+  "source": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+  "citation": {
+    "title": "ubh1.mod",
+    "authors": [
+      "Hande Y. Benson"
+    ],
+    "year": 2001
+  },
+  "relation": "other",
+  "problem": "Choose the three acceleration components of a vehicle at each point of a uniform time grid to bring it from its given position and velocity to rest at the origin by a fixed final time, subject to componentwise acceleration bounds and trapezoidal dynamics, while minimizing the trapezoidal approximation to the integral of squared acceleration magnitude.",
+  "data": {
+    "num_grid_points": "Number N of time points, including both endpoints, indexed from 0 to N−1. The published UBH1 model uses N = 2001 because its parameter n = 2000 counts intervals.",
+    "num_axes": "Fixed count of three spatial axes, indexed 1, 2, 3 in the order used for position, velocity and acceleration.",
+    "horizon": "Elapsed time from the initial to the final grid point, equal to 1000 model time units in UBH1, with initial time zero.",
+    "initial_position": "Given position at grid point 0, in model length units, ordered by axis. UBH1 uses [1000, 1000, 1000].",
+    "initial_velocity": "Given velocity at grid point 0, in model length units per time unit, ordered by axis. UBH1 uses [−10, 10, −10].",
+    "acceleration_limit": "Common bound on the absolute value of each acceleration component, equal to 1 model length unit per squared time unit.",
+    "k": "Common duration of a grid interval in model time units, denoted h in the requirements and objective. The source defines k = (tf−t0)/n, equal to horizon divided by N−1."
+  },
+  "solution": {
+    "position": "Real-valued position at each grid point, indexed by axis then grid point, in model length units.",
+    "velocity": "Real-valued velocity at each grid point, indexed by axis then grid point, in model length units per time unit.",
+    "acceleration": "Real-valued control at each grid point, indexed by axis then grid point, in model length units per squared time unit."
+  },
+  "requirements": [
+    {
+      "statement": "At grid point 0, the absolute difference between each position component and its given initial value is at most 0, and the absolute difference between each velocity component and its given initial value is at most 0.",
+      "quote": "fix y[1,0] := 1000.0;\nfix y[2,0] := 1000.0;\nfix y[3,0] := 1000.0;\nfix y[4,0] := -10.0;\nfix y[5,0] := 10.0;\nfix y[6,0] := -10.0;",
+      "source": ""
+    },
+    {
+      "statement": "On each axis and each interval, the absolute difference between the position change and h times the mean of the two endpoint velocities is at most 0.",
+      "quote": "subject to cons1{i in 1..3, t in 1..n}:\n\ty[i,t] - y[i,t-1] - k*y[i+3,t-1]/2 - k*y[i+3,t]/2 = 0;",
+      "source": ""
+    },
+    {
+      "statement": "On each axis and each interval, the absolute difference between the velocity change and h times the mean of the two endpoint accelerations is at most 0.",
+      "quote": "subject to cons2{i in 1..3, t in 1..n}:\n\ty[i+3,t] - y[i+3,t-1] - k*u[i,t-1]/2 - k*u[i,t]/2 = 0;",
+      "source": ""
+    },
+    {
+      "statement": "At every grid point, each acceleration component is at least −1 and at most 1.",
+      "quote": "var y{i in 1..6, t in 0..n} := 0.0;\nvar u{i in 1..3, t in 0..n} >= -1.0, <= 1.0, := 0.0;",
+      "source": ""
+    },
+    {
+      "statement": "At grid point N−1, the absolute value of each position component is at most 0 and the absolute value of each velocity component is at most 0.",
+      "quote": "fix y[6,0] := -10.0;\nfix {i in 1..6} y[i,n] := 0.0;",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Sum h times the mean of the squared acceleration magnitudes at the endpoints of each interval. Equivalently, the first and last grid points each have weight h/2 and each interior grid point has weight h.",
+    "quote": "minimize f:\n\tsum {i in 1..3, t in 1..n} k*(u[i,t]^2+u[i,t-1]^2)/2;",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "Benson's executable AMPL model identifies the benchmark as Betts and Huffman's unscaled problem 1 and fixes all its numerical data. It gives no sampling rule for alternative initial conditions and no physical unit names.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "k"
+      ],
+      "rule": "Divide the elapsed time by the number of intervals to obtain the common step size. With N grid points there are N−1 intervals.",
+      "quote": "param k := (tf-t0)/n;\n\nvar y{i in 1..6, t in 0..n} := 0.0;",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "num_grid_points": {
+      "type": "integer",
+      "minimum": 3,
+      "default": 65537,
+      "description": "Synthetic size parameter counting both endpoints. The default gives 589833 scalar trajectory variables and 393216 dynamics equalities. It targets a solve lasting several seconds or longer. Runtime at this size is unverified. Use 2001 grid points and seed 0 to recover the published data."
+    }
+  },
+  "synthetic_data": {
+    "fields": [
+      "initial_position"
+    ],
+    "rule": "For an integer seed s from 0 through 2147483647, take b1 = s mod 2048, b2 = floor(s/2048) mod 1024 and b3 = floor(s/2097152). Set initial_position to [1000 + b1/128, 1000 + b2/128, 1000 + b3/128]. Keep the published horizon, initial velocity, control bounds and terminal state.",
+    "justification": "This inferred range keeps each coordinate within 16 length units of the published initial position, a perturbation below 1.6 percent. The three integers retain all 31 seed bits, so every seed gives distinct initial-position equalities at any supported grid size. Each coordinate has an exact finite decimal representation and can be serialized without rounding."
+  }
+}

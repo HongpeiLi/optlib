@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 9
+   "count": 10
   },
   {
    "id": "nonconvex-qp",
@@ -85404,6 +85404,549 @@
     "generator": "library/convex-qp/mean-variance-portfolio/generator.py",
     "bundle": "library/convex-qp/mean-variance-portfolio/mean-variance-portfolio.zip",
     "patterns": "library/convex-qp/mean-variance-portfolio/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "min-effort-vehicle-control",
+   "version": "d772e4e5b921",
+   "title": "Minimum control effort to bring a vehicle to rest at the origin",
+   "summary": "Choose accelerations $u_{i,t}$ along three axes to bring a vehicle from initial position $a_i$ and velocity $b_i$ to rest at the origin at a fixed time. The objective minimizes the trapezoidal sum of squared accelerations $\\sum_{i\\in I}\\sum_{t\\in G}w_t u_{i,t}^2$. Position $p_{i,t}$ and velocity $v_{i,t}$ follow trapezoidal updates and satisfy interior bounds, while $|u_{i,t}|\\le L$ holds at every grid point.",
+   "problem": "Position, velocity and acceleration are continuous decisions at each point of a uniform time grid. On each axis, displacement equals the interval duration times the average endpoint velocity, and the change in velocity equals the duration times the average endpoint acceleration. The initial state is fixed, the final position and velocity are zero, and acceleration is bounded at every grid point. The convex quadratic objective sums squared acceleration across all three axes using trapezoidal weights.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{i in I} sum_{t in G} w_t * u[i,t]^2",
+     "latex": "\\sum_{i \\in I} \\sum_{t \\in G} w_{t} u_{i,t}^{2}"
+    },
+    "variables": [
+     {
+      "name": "p",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Position on axis i in I at grid point t in G. It is fixed at P_i at launch and at zero at arrival. At interior points its bounds are [-Pmax_i, Pmax_i].",
+      "symbol": "p_{i,t}",
+      "domain": "p_{i,t} \\in \\begin{cases} \\{a_{i}\\} & t = 0 \\\\ \\left[-\\bar{p}_{i}, \\bar{p}_{i}\\right] & 0 < t < n-1 \\\\ \\{0\\} & t = n-1 \\end{cases}",
+      "forall": "i \\in I,\\ t \\in G"
+     },
+     {
+      "name": "v",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Velocity on axis i in I at grid point t in G. It is fixed at V_i at launch and at zero at arrival. At interior points its bounds are [-Vmax_i, Vmax_i].",
+      "symbol": "v_{i,t}",
+      "domain": "v_{i,t} \\in \\begin{cases} \\{b_{i}\\} & t = 0 \\\\ \\left[-\\bar{v}_{i}, \\bar{v}_{i}\\right] & 0 < t < n-1 \\\\ \\{0\\} & t = n-1 \\end{cases}",
+      "forall": "i \\in I,\\ t \\in G"
+     },
+     {
+      "name": "u",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Acceleration on axis i in I at grid point t in G, with bounds [-L, L] at every point, including launch and arrival.",
+      "symbol": "u_{i,t}",
+      "domain": "-L \\le u_{i,t} \\le L",
+      "forall": "i \\in I,\\ t \\in G"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "displacement",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "p[i,t] - p[i,t-1] = (k/2) * (v[i,t-1] + v[i,t]) for i in I and t in J",
+      "optional": false,
+      "rows": [
+       "p_{i,t} - p_{i,t-1} = \\frac{k}{2} \\left(v_{i,t-1} + v_{i,t}\\right)"
+      ],
+      "forall": "i \\in I,\\ t \\in J",
+      "condition": ""
+     },
+     {
+      "name": "impulse",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "v[i,t] - v[i,t-1] = (k/2) * (u[i,t-1] + u[i,t]) for i in I and t in J",
+      "optional": false,
+      "rows": [
+       "v_{i,t} - v_{i,t-1} = \\frac{k}{2} \\left(u_{i,t-1} + u_{i,t}\\right)"
+      ],
+      "forall": "i \\in I,\\ t \\in J",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "I",
+      "meaning": "Axis indices from one through the number of axes",
+      "field": "num_axes"
+     },
+     {
+      "symbol": "G",
+      "meaning": "Grid point indices from zero through the number of grid points minus one",
+      "field": "num_grid_points"
+     },
+     {
+      "symbol": "w_{t}",
+      "meaning": "Half the interval duration at the first and last grid points, and the full interval duration at each interior point",
+      "field": ""
+     },
+     {
+      "symbol": "a_{i}",
+      "meaning": "Initial position on axis i",
+      "field": "initial_position"
+     },
+     {
+      "symbol": "\\bar{p}_{i}",
+      "meaning": "Absolute initial position plus the horizon times the interior speed bound on axis i",
+      "field": ""
+     },
+     {
+      "symbol": "n",
+      "meaning": "Number of grid points",
+      "field": "num_grid_points"
+     },
+     {
+      "symbol": "b_{i}",
+      "meaning": "Initial velocity on axis i",
+      "field": "initial_velocity"
+     },
+     {
+      "symbol": "\\bar{v}_{i}",
+      "meaning": "Absolute initial velocity on axis i plus the horizon times the acceleration limit",
+      "field": ""
+     },
+     {
+      "symbol": "L",
+      "meaning": "Acceleration magnitude limit on each axis",
+      "field": "acceleration_limit"
+     },
+     {
+      "symbol": "k",
+      "meaning": "Duration of each grid interval",
+      "field": "k"
+     },
+     {
+      "symbol": "J",
+      "meaning": "Interval right endpoints, comprising all grid point indices except zero",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set N from the integer size parameter num_grid_points, which ranges from 3 to 16009 and defaults to 2001. There are m = N - 1 intervals. The grid points are G = {0, ..., m}, and the intervals are indexed by their right endpoints J = {1, ..., m}. Set num_axes to 3, giving the axis set I = {1, 2, 3}. 2. 2. Use the benchmark horizon T = 1000, initial_velocity vector V = (-10, 10, -10) in axis order, and acceleration_limit L = 1 on each axis. Time starts at zero. Set the interval duration k = T/m, so grid point t occurs at time t * k. 3. 3. Set initial_position to the benchmark vector P = (1000, 1000, 1000) for seed 0. For each other supported integer seed from 1 through 2^31 - 1, compute r = (2654435761 * seed) modulo 2^31. Read r from least to most significant bit in fields of 11, 10 and 10 bits. Interpret each field as a signed two's-complement integer q_i. The first ranges from -1024 to 1023 and the other two from -512 to 511. 4. 4. For each nonzero seed, initialize a pseudorandom generator with that seed and draw one integer j_i uniformly from 0 through 7 for each axis in order. Set P_i = 1000 + q_i/16 + j_i/128. These synthetic launch positions give every supported seed a distinct initial state. The initial velocity, horizon and acceleration limit are common to all seeds. 5. 5. Fix the launch position and velocity to P_i and V_i and the arrival position and velocity to zero. Derive the symmetric interior state bounds from Vmax_i = |V_i| + T * L and Pmax_i = |P_i| + T * Vmax_i. Use k/2 as the coefficient on each endpoint value in the two interval balances. Set the objective weight w_t to k/2 at t = 0 and t = m, and to k at every interior point.",
+    "data_rules": [
+     {
+      "field": "num_grid_points",
+      "rule": "Convert the profile parameter num_grid_points to an integer N. The grid includes both endpoints, with points indexed from 0 through N \u2212 1.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_grid_points supplies N directly."
+     },
+     {
+      "field": "horizon",
+      "rule": "Set the elapsed time to 1000.0 model time units, corresponding to a start time of 0.0 and an end time of 1000.0.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model sets both times. \"param t0 := 0.0;\nparam tf := 1000.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+     },
+     {
+      "field": "num_axes",
+      "rule": "Set the number of spatial axes to 3. Axis i has position component i, velocity component i + 3 in the published state vector, and acceleration component i.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model indexes the three velocity equations and their acceleration components together. \"subject to cons2{i in 1..3, t in 1..n}:\n\ty[i+3,t] - y[i+3,t-1] - k*u[i,t-1]/2 - k*u[i,t]/2 = 0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+     },
+     {
+      "field": "initial_position",
+      "rule": "For seed 0, return [1000.0, 1000.0, 1000.0] immediately, with no draw. For any other seed, initialize Python\u2019s random.Random with seed and set P = (2654435761 \u00d7 seed) mod 2\u00b3\u00b9. Process the three axes in order with bit widths b = 11, 10, 10. On each axis, set M = 2\u1d47, take c = P mod M, and replace P with \u230aP/M\u230b for the next axis. If c \u2265 M/2, subtract M from c. Draw one integer j uniformly from 0 through 7 inclusive from the seeded generator. Append 1000.0 + c/16 + j/128 as the launch position on that axis.",
+      "basis": "assumed",
+      "evidence": "The UBH1 AMPL model supplies the seed-zero positions. The problem statement requires distinct models across seeds. The multiplier, bit widths, signed offsets, and uniform within-cell draws are synthetic choices for varying those positions. \"fix y[1,0] := 1000.0;\nfix y[2,0] := 1000.0;\nfix y[3,0] := 1000.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+     },
+     {
+      "field": "initial_velocity",
+      "rule": "Set the launch velocities on axes 1, 2, and 3 to \u221210.0, +10.0, and \u221210.0, respectively, for every seed.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model fixes the three launch velocities in axis order. \"fix y[4,0] := -10.0;\nfix y[5,0] := 10.0;\nfix y[6,0] := -10.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+     },
+     {
+      "field": "acceleration_limit",
+      "rule": "Set the maximum absolute acceleration to 1.0. Each acceleration component ranges from \u22121.0 to +1.0 inclusive at every grid point.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model sets the component bounds. \"var u{i in 1..3, t in 0..n} >= -1.0, <= 1.0, := 0.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+     },
+     {
+      "field": "k",
+      "rule": "Divide horizon by num_grid_points \u2212 1 to obtain the duration k of each grid interval.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model uses n intervals indexed by their n + 1 endpoints. \"param k := (tf-t0)/n;\n\nvar y{i in 1..6, t in 0..n} := 0.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Set m = num_grid_points \u2212 1, H = horizon, and h = k/2. For each axis i from 1 through num_axes, take p\u2080 and v\u2080 from entry i \u2212 1 of initial_position and initial_velocity. Initialize the running position to p\u2080, compute A = 6(p\u2080 + Hv\u2080/2)/(H\u00b2(1 \u2212 1/m\u00b2)), and set the previous velocity to v\u2080. At each grid point t from 0 through m, set s = t/m, compute acceleration u = \u2212v\u2080/H + A(2s \u2212 1), then compute velocity v = (1 \u2212 s)(v\u2080 \u2212 HAs). For t > 0, add h times the sum of the previous velocity and v to the running position. Store the running position under p_{i}_{t}, except at t = m, where the stored position is exactly 0.0. Store v and u under v_{i}_{t} and u_{i}_{t}, then set the previous velocity to v for the next point.",
+      "basis": "parameter",
+      "evidence": "The witness depends deterministically on num_grid_points, num_axes, horizon, k, initial_position, and initial_velocity. The affine acceleration profile is a generator choice. Its amplitude enforces the terminal position under trapezoidal integration, and the velocity formula gives zero terminal velocity."
+     }
+    ],
+    "sources": [
+     "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+     "https://plato.asu.edu/ftp/qpbench_logs/CUTE/UBH1.hgs",
+     "https://content.scirp.org/pdf/ajor_2015090214360917.pdf"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_grid_points",
+     "description": "Number N of time points indexed from 0 through N-1, including both endpoints."
+    },
+    {
+     "name": "num_axes",
+     "description": "Number of spatial axes, ordered 1, 2, 3."
+    },
+    {
+     "name": "horizon",
+     "description": "Elapsed time from launch at time zero to arrival, in model time units."
+    },
+    {
+     "name": "initial_position",
+     "description": "Entry [i-1] is the launch position on axis i in model length units."
+    },
+    {
+     "name": "initial_velocity",
+     "description": "Entry [i-1] is the launch velocity on axis i in model length units per time unit."
+    },
+    {
+     "name": "acceleration_limit",
+     "description": "Maximum absolute acceleration on each axis in model length units per squared time unit."
+    },
+    {
+     "name": "k",
+     "description": "Duration of each of the N-1 grid intervals in model time units."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "position",
+     "description": "Entry [i-1][t] is position on axis i at grid point t in model length units."
+    },
+    {
+     "name": "velocity",
+     "description": "Entry [i-1][t] is velocity on axis i at grid point t in model length units per time unit."
+    },
+    {
+     "name": "acceleration",
+     "description": "Entry [i-1][t] is acceleration on axis i at grid point t in model length units per squared time unit."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The vehicle starts at (1000, 1000, 1000) for seed zero. Other seeds vary the starting coordinates, while all instances use the same initial velocity and acceleration limits and divide the fixed 1000-unit horizon into equal time steps."
+   },
+   "reference": {
+    "citation": "Benson (2001)",
+    "authors": [
+     "Benson"
+    ],
+    "year": 2001,
+    "title": "ubh1.mod",
+    "venue": "",
+    "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+   },
+   "definition": {
+    "title": "ubh1.mod",
+    "authors": [
+     "Hande Y. Benson"
+    ],
+    "year": 2001,
+    "relation": "other",
+    "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+    "citation": "Benson (2001)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "num_grid_points",
+     "role": "size",
+     "type": "integer",
+     "default": 2001,
+     "minimum": 3,
+     "maximum": 16009,
+     "description": "Number of grid points at which vehicle states and controls are chosen. Three points permit independent control of terminal position and velocity on each axis.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_grid_points"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_grid_points": 250
+      },
+      "variables": 2250,
+      "constraints": 1494,
+      "nonzeros": 5976,
+      "pattern": true,
+      "quadratic_nonzeros": 750
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_grid_points": 500
+      },
+      "variables": 4500,
+      "constraints": 2994,
+      "nonzeros": 11976,
+      "pattern": true,
+      "quadratic_nonzeros": 1500
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_grid_points": 1000
+      },
+      "variables": 9000,
+      "constraints": 5994,
+      "nonzeros": 23976,
+      "pattern": true,
+      "quadratic_nonzeros": 3000
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_grid_points": 1501
+      },
+      "variables": 13509,
+      "constraints": 9000,
+      "nonzeros": 36000,
+      "pattern": true,
+      "quadratic_nonzeros": 4503
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_grid_points": 2001
+      },
+      "variables": 18009,
+      "constraints": 12000,
+      "nonzeros": 48000,
+      "pattern": true,
+      "quadratic_nonzeros": 6003
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_grid_points": 3002
+      },
+      "variables": 27018,
+      "constraints": 18006,
+      "nonzeros": 72024,
+      "pattern": true,
+      "quadratic_nonzeros": 9006
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_grid_points": 4002
+      },
+      "variables": 36018,
+      "constraints": 24006,
+      "nonzeros": 96024,
+      "pattern": true,
+      "quadratic_nonzeros": 12006
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_grid_points": 6003
+      },
+      "variables": 54027,
+      "constraints": 36012,
+      "nonzeros": 144048,
+      "pattern": true,
+      "quadratic_nonzeros": 18009
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_grid_points": 8004
+      },
+      "variables": 72036,
+      "constraints": 48018,
+      "nonzeros": 192072,
+      "pattern": true,
+      "quadratic_nonzeros": 24012
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_grid_points": 12006
+      },
+      "variables": 108054,
+      "constraints": 72030,
+      "nonzeros": 288120,
+      "pattern": true,
+      "quadratic_nonzeros": 36018
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_grid_points": 16008
+      },
+      "variables": 144072,
+      "constraints": 96042,
+      "nonzeros": 384168,
+      "pattern": true,
+      "quadratic_nonzeros": 48024
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_grid_points": 24012
+      },
+      "variables": 216108,
+      "constraints": 144066,
+      "nonzeros": 576264,
+      "pattern": true,
+      "quadratic_nonzeros": 72036
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_grid_points": 32016
+      },
+      "variables": 288144,
+      "constraints": 192090,
+      "nonzeros": 768360,
+      "pattern": true,
+      "quadratic_nonzeros": 96048
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_grid_points": 48024
+      },
+      "variables": 432216,
+      "constraints": 288138,
+      "nonzeros": 1152552,
+      "pattern": true,
+      "quadratic_nonzeros": 144072
+     }
+    ],
+    "formula": {
+     "variables": "9 * num_grid_points",
+     "constraints": "6 * (num_grid_points - 1)",
+     "nonzeros": "24 * (num_grid_points - 1)",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "num": 9.0
+        },
+        {
+         "var": "num_grid_points"
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "num": 6.0
+        },
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "num_grid_points"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "num": 24.0
+        },
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "num_grid_points"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 18009,
+    "constraints": 12000,
+    "median_seconds": 0.3,
+    "seconds": [
+     0.3,
+     0.31,
+     0.29
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 18009,
+     "constraints": 12000,
+     "nonzeros": 48000,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 6003
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "d772e4e5b921465291fea253ca904c80469195255fcb1ea27e9f6d07685365c7",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/convex-qp/min-effort-vehicle-control/generator.py",
+    "bundle": "library/convex-qp/min-effort-vehicle-control/min-effort-vehicle-control.zip",
+    "patterns": "library/convex-qp/min-effort-vehicle-control/patterns.json"
    }
   },
   {

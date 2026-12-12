@@ -1,0 +1,100 @@
+{
+  "semantic_checks": [
+    "The model uses three independent axes, N grid points and N−1 intervals. Position, velocity and acceleration are continuous at every point.",
+    "Equal lower and upper bounds fix all three initial positions, all three initial velocities, all three terminal positions and all three terminal velocities. Both endpoint accelerations remain decisions within the component limits.",
+    "Both trapezoidal equalities cover every interval, including the interval ending at N−1. The objective minimizes squared acceleration with positive weights, so its Hessian is positive semidefinite.",
+    "The solution mappings at L0122–L0136 preserve every position, velocity and acceleration value in axis-then-time order."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Use a uniform grid over the fixed horizon.",
+      "executable_code": "L0078: 'k': horizon / (n - 1). L0094–L0099 read the point count and set `m = n - 1`, `step = data['k']` and `half_step = step / 2`.",
+      "reason": "Each interval has duration T/(N−1), and index m is the final grid point."
+    },
+    {
+      "requirement": "Fix initial position and velocity to their respective input components.",
+      "executable_code": "L0085–L0086: `if t == 0:` followed by `return initial, initial`. L0102–L0103 select `p0` and `v0` at `[i - 1]`. L0108–L0111 pass each through `_state_bounds` and apply the returned bounds to its variable.",
+      "reason": "On every axis, the position bounds coincide at P_i and the velocity bounds coincide at V_i."
+    },
+    {
+      "requirement": "Fix terminal position and velocity to zero on each axis.",
+      "executable_code": "L0087–L0088: `if t == last:` followed by `return 0.0, 0.0`. L0107–L0111 create both state variables for `t in range(n)` and pass `m` as `last` for each.",
+      "reason": "The loop reaches t=N−1 and both final variables receive zero lower and upper bounds. Terminal rest at the origin is explicit."
+    },
+    {
+      "requirement": "Integrate velocity and acceleration by the trapezoidal rule on every axis and interval.",
+      "executable_code": "L0101: `for i in range(1, data['num_axes'] + 1):`. L0115–L0117: `for t in range(1, n):`, `model.addCons(p[t] - p[t-1] == half_step * (v[t-1] + v[t]), name=f'displacement_{i}_{t}')`, `model.addCons(v[t] - v[t-1] == half_step * (u[t-1] + u[t]), name=f'impulse_{i}_{t}')`.",
+      "reason": "Each change equals the interval duration times the mean of the correct two endpoint values on the same axis."
+    },
+    {
+      "requirement": "Bound each acceleration component by ±1 and preserve all reachable interior states.",
+      "executable_code": "L0077 sets `acceleration_limit` to 1.0. L0097 reads it. L0112 creates each control with `vtype='C', lb=-limit, ub=limit`. L0104–L0105 set `vmax = abs(v0) + horizon * limit` and `pmax = abs(p0) + horizon * vmax`. L0089 and L0108–L0111 apply the symmetric interior bounds.",
+      "reason": "Each velocity increment has magnitude at most hL. Summing over at most N−1 intervals bounds speed on each axis by vmax. Each position increment then has magnitude at most h·vmax, giving the stated position bound."
+    },
+    {
+      "requirement": "Minimize the trapezoidal integral of squared acceleration magnitude.",
+      "executable_code": "L0113–L0114: `weight = half_step if t in (0, m) else step` and `effort.append(weight * (u[t] * u[t]))`. L0118: `set_nonlinear_objective(model, quicksum(effort), 'minimize')`.",
+      "reason": "Every endpoint square contributes h/2 and every interior square contributes h on each axis. These are exactly the coefficients obtained by summing the interval costs."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "Seed 0 uses the published launch position. Other seeds vary only the initial position, as authorized by the specification. The odd multiplier at L0033 permutes the 31-bit seeds, and the jitter at L0041 is at most 7/128, below the 1/16 spacing between cells. Distinct seeds therefore yield distinct fixed positions.",
+    "The finite interior state bounds are inferred from the dynamics and actuator limit. They preserve every feasible trajectory."
+  ],
+  "notes": "The smallest grid gives a concrete endpoint check. With N=3 and seed 0, axis 1 starts at position 1000 and velocity −10. Summing the two displacement rows with final position and velocity fixed to zero gives 250(−10 + 2v[1]) = −1000, so the middle velocity must be 3. The two impulse rows then require the successive acceleration sums to be 13/250 and −3/250. Both endpoint controls participate with the required signs.",
+  "source_alignment": "The retrieved Princeton UBH1 AMPL model specifies the endpoint fixes, component limits, trapezoidal balances and control-only objective implemented here. Its 2,000 intervals correspond to 2,001 grid points. The resulting 18,009 trajectory variables, 12,000 balance rows and 48,000 linear matrix entries agree with the retrieved HiGHS log.",
+  "harness_checked_notes": [
+    "This review inspected the supplied executable expressions. Numerical witness residuals, QPS roundtrip and solver runtime were not measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Betts–Huffman UBH1 minimizes trapezoidal squared acceleration effort over a uniform time grid, with three componentwise-bounded controls and trapezoidal position and velocity dynamics that take the vehicle from its given initial state to rest at the origin.",
+    "checks": [
+      {
+        "requirement": "Generate three axes and a uniform grid spanning the fixed horizon.",
+        "executable_code": "L0069–L0078 set N from the size parameter, use three axes and horizon 1000, and compute k = 1000/(N−1). L0095–L0099 use that value as the step. The default N = 2001 at L0007 gives 2000 intervals of duration 0.5.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Recover the published initial state and distinguish the requested seeded instances.",
+        "executable_code": "L0029–L0042 and L0075–L0076 give seed zero position [1000, 1000, 1000] and use velocity [−10, 10, −10] for every seed. Other seeds generate synthetic initial positions. The odd multiplier permutes the 31-bit seeds modulo 2³¹. The three signed cells retain all 31 bits, and floor(16 × (position[i] − 1000)) recovers each cell because the added jitter is at most 7/128. Thus distinct seeds give distinct initial-position bounds, including the zero-seed case.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Fix the given initial state and the zero terminal state on every axis, with each acceleration component in [−1, 1] at every point.",
+        "executable_code": "L0084–L0089 and L0101–L0112 create continuous position, velocity and acceleration variables for all three axes and all N points. Equal lower and upper bounds fix position and velocity to their input components at t = 0 and to zero at t = N−1. L0077 and L0112 bound each acceleration independently by −1 and 1, including both endpoints.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce both trapezoidal dynamics equations on every axis and interval.",
+        "executable_code": "For each axis at L0101 and every t from 1 through N−1 at L0115, L0116 sets p[t] − p[t−1] = k(v[t−1] + v[t])/2, and L0117 sets v[t] − v[t−1] = k(u[t−1] + u[t])/2. These loops build all 6(N−1) scalar dynamics equalities.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Preserve all feasible intermediate states when applying derived bounds.",
+        "executable_code": "L0104–L0111 bound intermediate velocity by vmax = |v0| + 1000 and position by pmax = |p0| + 1000·vmax in absolute value. L0112 and L0117 imply |v[t] − v[t−1]| ≤ k, so |v[t]| ≤ |v0| + t·k ≤ vmax. L0116 then gives |p[t] − p[t−1]| ≤ k·vmax, so |p[t]| ≤ |p0| + t·k·vmax ≤ pmax. Both bounds follow from the required dynamics.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the trapezoidal sum of squared acceleration magnitudes.",
+        "executable_code": "L0101, L0107 and L0113–L0118 minimize the sum of u[i,t]² over every axis and point with weight k/2 at each endpoint and k at each interior point. This counts each interval's two endpoint squares with weight k/2 apiece. The products are direct squares of continuous controls, with no binary or logical terms to linearize.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Control choices must affect effort, and the supplied initial state must affect the solution.",
+        "executable_code": "For seed zero and N = 3, L0116–L0117 allow first-axis velocities [−10, 3, 0] and positions [1000, −750, 0]. Both control triples [0.052, 0, −0.012] and [0.042, 0.010, −0.022] produce those states. Holding the other axes fixed, L0113–L0114 give different first-axis efforts of 0.712 and 0.612. Across seeds, L0102 and L0108–L0110 fix distinct initial positions, so a single trajectory cannot solve every instance.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Represent each solution by its position, velocity and acceleration on every axis and grid point.",
+        "executable_code": "L0026 and L0122–L0136 map each p, v and u variable to its corresponding field at [i−1][t] and back across the full axis and time ranges. L0092–L0119 build the model from the physical inputs independently of the feasibility witness.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

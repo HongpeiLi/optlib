@@ -1,0 +1,120 @@
+{
+  "id": "min-effort-vehicle-control/d772e4e5b921",
+  "family_id": "min-effort-vehicle-control",
+  "version": "d772e4e5b921",
+  "collection": "convex-qp",
+  "title": "Minimum control effort to bring a vehicle to rest at the origin (Betts-Huffman UBH1)",
+  "miplib_instance": null,
+  "description": "Choose the acceleration components of a vehicle over a fixed horizon, discretized by the trapezoidal rule on N grid points, to bring it from a given position and velocity to the origin with zero velocity, minimizing the integral of the squared control magnitude. Linear dynamics give linear equality constraints; convex QP. The benchmark instance UBH1 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: number of grid points N, horizon, initial state (Betts & Huffman problem 1, unscaled).",
+  "formulation_summary": "Choose position, velocity and acceleration on a uniform grid. Each interval couples its two endpoints through trapezoidal integration, independently on each axis. The objective sums squared acceleration with positive quadrature weights. Let N be the number of grid points, m=N\u22121, T the horizon, h=k=T/m and L the acceleration limit. At the published size, the formulation has 18,009 continuous variables, 12,000 equality rows and 48,000 linear matrix nonzeros, matching the retrieved UBH1 solver log. Seed 0 at the default size reproduces the published physical data.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-12T14:41:53.175930+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "d772e4e5b921465291fea253ca904c80469195255fcb1ea27e9f6d07685365c7",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_grid_points",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of grid points at which vehicle states and controls are chosen. Three points permit independent control of terminal position and velocity on each axis.",
+      "default": 2001,
+      "minimum": 3,
+      "maximum": 16009,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_grid_points": 2001
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "near_duplicates",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 18009,
+        "constraints": 12000,
+        "nonzeros": 48000,
+        "integer_variables": 0,
+        "quadratic_nonzeros": 6003
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+    "relation": "other",
+    "title": "ubh1.mod",
+    "authors": [
+      "Hande Y. Benson"
+    ],
+    "year": 2001
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_grid_points",
+      "rule": "Convert the profile parameter num_grid_points to an integer N. The grid includes both endpoints, with points indexed from 0 through N \u2212 1.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_grid_points supplies N directly."
+    },
+    {
+      "field": "horizon",
+      "rule": "Set the elapsed time to 1000.0 model time units, corresponding to a start time of 0.0 and an end time of 1000.0.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model sets both times. \"param t0 := 0.0;\nparam tf := 1000.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+    },
+    {
+      "field": "num_axes",
+      "rule": "Set the number of spatial axes to 3. Axis i has position component i, velocity component i + 3 in the published state vector, and acceleration component i.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model indexes the three velocity equations and their acceleration components together. \"subject to cons2{i in 1..3, t in 1..n}:\n\ty[i+3,t] - y[i+3,t-1] - k*u[i,t-1]/2 - k*u[i,t]/2 = 0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+    },
+    {
+      "field": "initial_position",
+      "rule": "For seed 0, return [1000.0, 1000.0, 1000.0] immediately, with no draw. For any other seed, initialize Python\u2019s random.Random with seed and set P = (2654435761 \u00d7 seed) mod 2\u00b3\u00b9. Process the three axes in order with bit widths b = 11, 10, 10. On each axis, set M = 2\u1d47, take c = P mod M, and replace P with \u230aP/M\u230b for the next axis. If c \u2265 M/2, subtract M from c. Draw one integer j uniformly from 0 through 7 inclusive from the seeded generator. Append 1000.0 + c/16 + j/128 as the launch position on that axis.",
+      "basis": "assumed",
+      "evidence": "The UBH1 AMPL model supplies the seed-zero positions. The problem statement requires distinct models across seeds. The multiplier, bit widths, signed offsets, and uniform within-cell draws are synthetic choices for varying those positions. \"fix y[1,0] := 1000.0;\nfix y[2,0] := 1000.0;\nfix y[3,0] := 1000.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+    },
+    {
+      "field": "initial_velocity",
+      "rule": "Set the launch velocities on axes 1, 2, and 3 to \u221210.0, +10.0, and \u221210.0, respectively, for every seed.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model fixes the three launch velocities in axis order. \"fix y[4,0] := -10.0;\nfix y[5,0] := 10.0;\nfix y[6,0] := -10.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+    },
+    {
+      "field": "acceleration_limit",
+      "rule": "Set the maximum absolute acceleration to 1.0. Each acceleration component ranges from \u22121.0 to +1.0 inclusive at every grid point.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model sets the component bounds. \"var u{i in 1..3, t in 0..n} >= -1.0, <= 1.0, := 0.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+    },
+    {
+      "field": "k",
+      "rule": "Divide horizon by num_grid_points \u2212 1 to obtain the duration k of each grid interval.",
+      "basis": "source",
+      "evidence": "The UBH1 AMPL model uses n intervals indexed by their n + 1 endpoints. \"param k := (tf-t0)/n;\n\nvar y{i in 1..6, t in 0..n} := 0.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Set m = num_grid_points \u2212 1, H = horizon, and h = k/2. For each axis i from 1 through num_axes, take p\u2080 and v\u2080 from entry i \u2212 1 of initial_position and initial_velocity. Initialize the running position to p\u2080, compute A = 6(p\u2080 + Hv\u2080/2)/(H\u00b2(1 \u2212 1/m\u00b2)), and set the previous velocity to v\u2080. At each grid point t from 0 through m, set s = t/m, compute acceleration u = \u2212v\u2080/H + A(2s \u2212 1), then compute velocity v = (1 \u2212 s)(v\u2080 \u2212 HAs). For t > 0, add h times the sum of the previous velocity and v to the running position. Store the running position under p_{i}_{t}, except at t = m, where the stored position is exactly 0.0. Store v and u under v_{i}_{t} and u_{i}_{t}, then set the previous velocity to v for the next point.",
+      "basis": "parameter",
+      "evidence": "The witness depends deterministically on num_grid_points, num_axes, horizon, k, initial_position, and initial_velocity. The affine acceleration profile is a generator choice. Its amplitude enforces the terminal position under trapezoidal integration, and the velocity formula gives zero terminal velocity."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "The vehicle starts at (1000, 1000, 1000) for seed zero. Other seeds vary the starting coordinates, while all instances use the same initial velocity and acceleration limits and divide the fixed 1000-unit horizon into equal time steps."
+  }
+}

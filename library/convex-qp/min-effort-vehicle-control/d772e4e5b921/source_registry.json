@@ -1,0 +1,59 @@
+{
+  "sources": [
+    {
+      "url": "https://www.doc.ic.ac.uk/~im/00README.QP",
+      "title": "This file is 00readme.qp describing an available set of convex quadratic",
+      "kind": "html",
+      "sha256": "cde81a616bbcb6379190ce845295be034c6676ca247e4484d5d8b7ead0daf4ce"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/qpbench_logs/CUTE/UBH1.hgs",
+      "title": "Running HiGHS 1.15.1 (git hash: n/a): Copyright (c) 2026 under MIT licence terms",
+      "kind": "html",
+      "sha256": "a1c4f7c2e0c65c2402cb59efe2b1c7d6ce70205014c677842f5c008083dd799f"
+    },
+    {
+      "url": "https://content.scirp.org/pdf/ajor_2015090214360917.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "93afc011abb4e28d88a634369dc074e30ad29a0839ae022a268f4a6d88b051d3"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2609.28377",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "6b9aaf0578e9705bba0c9f2884f29047630861f0a39d30f075eef08940b44e5f"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1206.0839",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "9284ea87515292c53dfdf03c51d3cbbe5b9608f9816dd9d7066305031efb3163"
+    },
+    {
+      "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/ubh1.mod",
+      "title": "# AMPL Model by Hande Y. Benson",
+      "kind": "html",
+      "sha256": "9bea4122f2839144e658255e755005a6525bf0a19506a4ddd4a767c3a8e1eb72"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1901.00491",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "0197df375967140e0d687109c3b1d1f0ca08f4834c9a136aa029d55a53232359"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1804.03767",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "7331591ea0fcc8bf6d0595c5ab4fa288521edc818348414e3af6ece109835f1d"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2606.06756",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "ed17a50f0b6f82a6c11c5e9b3d603119542fe3f87efe6ad2d6b2dec9fab6d386"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

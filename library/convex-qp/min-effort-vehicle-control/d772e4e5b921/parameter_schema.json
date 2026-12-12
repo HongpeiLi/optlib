@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_grid_points",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of grid points at which vehicle states and controls are chosen. Three points permit independent control of terminal position and velocity on each axis.",
+    "default": 2001,
+    "minimum": 3,
+    "maximum": 16009,
+    "adjustable": true
+  }
+]

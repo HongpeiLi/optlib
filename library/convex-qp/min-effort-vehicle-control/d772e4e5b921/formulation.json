@@ -1,0 +1,157 @@
+{
+  "generator_sha256": "d772e4e5b921465291fea253ca904c80469195255fcb1ea27e9f6d07685365c7",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:43:15+00:00",
+  "title": "Minimum control effort to bring a vehicle to rest at the origin",
+  "summary": "Choose accelerations $u_{i,t}$ along three axes to bring a vehicle from initial position $a_i$ and velocity $b_i$ to rest at the origin at a fixed time. The objective minimizes the trapezoidal sum of squared accelerations $\\sum_{i\\in I}\\sum_{t\\in G}w_t u_{i,t}^2$. Position $p_{i,t}$ and velocity $v_{i,t}$ follow trapezoidal updates and satisfy interior bounds, while $|u_{i,t}|\\le L$ holds at every grid point.",
+  "formulation_summary": "Position, velocity and acceleration are continuous decisions at each point of a uniform time grid. On each axis, displacement equals the interval duration times the average endpoint velocity, and the change in velocity equals the duration times the average endpoint acceleration. The initial state is fixed, the final position and velocity are zero, and acceleration is bounded at every grid point. The convex quadratic objective sums squared acceleration across all three axes using trapezoidal weights.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{i in I} sum_{t in G} w_t * u[i,t]^2"
+  },
+  "variables": [
+    {
+      "name": "p",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Position on axis i in I at grid point t in G. It is fixed at P_i at launch and at zero at arrival. At interior points its bounds are [-Pmax_i, Pmax_i]."
+    },
+    {
+      "name": "v",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Velocity on axis i in I at grid point t in G. It is fixed at V_i at launch and at zero at arrival. At interior points its bounds are [-Vmax_i, Vmax_i]."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Acceleration on axis i in I at grid point t in G, with bounds [-L, L] at every point, including launch and arrival."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "displacement",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "p[i,t] - p[i,t-1] = (k/2) * (v[i,t-1] + v[i,t]) for i in I and t in J",
+      "optional": false
+    },
+    {
+      "name": "impulse",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "v[i,t] - v[i,t-1] = (k/2) * (u[i,t-1] + u[i,t]) for i in I and t in J",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set N from the integer size parameter num_grid_points, which ranges from 3 to 16009 and defaults to 2001. There are m = N - 1 intervals. The grid points are G = {0, ..., m}, and the intervals are indexed by their right endpoints J = {1, ..., m}. Set num_axes to 3, giving the axis set I = {1, 2, 3}. 2. 2. Use the benchmark horizon T = 1000, initial_velocity vector V = (-10, 10, -10) in axis order, and acceleration_limit L = 1 on each axis. Time starts at zero. Set the interval duration k = T/m, so grid point t occurs at time t * k. 3. 3. Set initial_position to the benchmark vector P = (1000, 1000, 1000) for seed 0. For each other supported integer seed from 1 through 2^31 - 1, compute r = (2654435761 * seed) modulo 2^31. Read r from least to most significant bit in fields of 11, 10 and 10 bits. Interpret each field as a signed two's-complement integer q_i. The first ranges from -1024 to 1023 and the other two from -512 to 511. 4. 4. For each nonzero seed, initialize a pseudorandom generator with that seed and draw one integer j_i uniformly from 0 through 7 for each axis in order. Set P_i = 1000 + q_i/16 + j_i/128. These synthetic launch positions give every supported seed a distinct initial state. The initial velocity, horizon and acceleration limit are common to all seeds. 5. 5. Fix the launch position and velocity to P_i and V_i and the arrival position and velocity to zero. Derive the symmetric interior state bounds from Vmax_i = |V_i| + T * L and Pmax_i = |P_i| + T * Vmax_i. Use k/2 as the coefficient on each endpoint value in the two interval balances. Set the objective weight w_t to k/2 at t = 0 and t = m, and to k at every interior point.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{i \\in I} \\sum_{t \\in G} w_{t} u_{i,t}^{2}",
+    "variables": {
+      "p": {
+        "symbol": "p_{i,t}",
+        "domain": "p_{i,t} \\in \\begin{cases} \\{a_{i}\\} & t = 0 \\\\ \\left[-\\bar{p}_{i}, \\bar{p}_{i}\\right] & 0 < t < n-1 \\\\ \\{0\\} & t = n-1 \\end{cases}",
+        "forall": "i \\in I,\\ t \\in G"
+      },
+      "v": {
+        "symbol": "v_{i,t}",
+        "domain": "v_{i,t} \\in \\begin{cases} \\{b_{i}\\} & t = 0 \\\\ \\left[-\\bar{v}_{i}, \\bar{v}_{i}\\right] & 0 < t < n-1 \\\\ \\{0\\} & t = n-1 \\end{cases}",
+        "forall": "i \\in I,\\ t \\in G"
+      },
+      "u": {
+        "symbol": "u_{i,t}",
+        "domain": "-L \\le u_{i,t} \\le L",
+        "forall": "i \\in I,\\ t \\in G"
+      }
+    },
+    "constraints": {
+      "displacement": {
+        "rows": [
+          "p_{i,t} - p_{i,t-1} = \\frac{k}{2} \\left(v_{i,t-1} + v_{i,t}\\right)"
+        ],
+        "forall": "i \\in I,\\ t \\in J",
+        "condition": ""
+      },
+      "impulse": {
+        "rows": [
+          "v_{i,t} - v_{i,t-1} = \\frac{k}{2} \\left(u_{i,t-1} + u_{i,t}\\right)"
+        ],
+        "forall": "i \\in I,\\ t \\in J",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Axis indices from one through the number of axes",
+        "field": "num_axes"
+      },
+      {
+        "symbol": "G",
+        "meaning": "Grid point indices from zero through the number of grid points minus one",
+        "field": "num_grid_points"
+      },
+      {
+        "symbol": "w_{t}",
+        "meaning": "Half the interval duration at the first and last grid points, and the full interval duration at each interior point",
+        "field": ""
+      },
+      {
+        "symbol": "a_{i}",
+        "meaning": "Initial position on axis i",
+        "field": "initial_position"
+      },
+      {
+        "symbol": "\\bar{p}_{i}",
+        "meaning": "Absolute initial position plus the horizon times the interior speed bound on axis i",
+        "field": ""
+      },
+      {
+        "symbol": "n",
+        "meaning": "Number of grid points",
+        "field": "num_grid_points"
+      },
+      {
+        "symbol": "b_{i}",
+        "meaning": "Initial velocity on axis i",
+        "field": "initial_velocity"
+      },
+      {
+        "symbol": "\\bar{v}_{i}",
+        "meaning": "Absolute initial velocity on axis i plus the horizon times the acceleration limit",
+        "field": ""
+      },
+      {
+        "symbol": "L",
+        "meaning": "Acceleration magnitude limit on each axis",
+        "field": "acceleration_limit"
+      },
+      {
+        "symbol": "k",
+        "meaning": "Duration of each grid interval",
+        "field": "k"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Interval right endpoints, comprising all grid point indices except zero",
+        "field": ""
+      }
+    ]
+  }
+}
