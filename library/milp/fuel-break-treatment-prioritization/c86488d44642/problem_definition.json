@@ -1,0 +1,208 @@
+{
+  "ready": true,
+  "source": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0313591&type=printable",
+  "citation": {
+    "title": "An optimization model to prioritize fuel treatments within a landscape fuel break network",
+    "authors": [
+      "Dung Nguyen",
+      "Yu Wei",
+      "Erin J. Belval",
+      "Matthew P. Thompson",
+      "Benjamin M. Gannon",
+      "Jesse D. Young",
+      "Christopher D. O’Connor",
+      "David E. Calkin"
+    ],
+    "year": 2024
+  },
+  "relation": "other",
+  "problem": "Choose which fuel break segments to treat within a budget to maximize the total footprint area or Wildland Urban Interface area protected across simulated fires, crediting a fire only when its footprint is split by the network, every break defining its ignition polygon is treated, and flame length along those breaks is at most the escape threshold.",
+  "data": {
+    "num_breaks": "Number of candidate fuel break segments, indexed by i.",
+    "fuel_break_segments": "Line geometry of each candidate fuel break, indexed by i, in a common projected coordinate system with distances in meters.",
+    "treatment_costs": "Investment required to treat each break i sufficiently to support suppression, in the same units as the budget. The test cases use segment length in kilometers.",
+    "budget": "Maximum total treatment investment for one scenario, in kilometers of treated break in the test cases.",
+    "num_fires": "Number of simulated fires in the selected sample, indexed by j. Each retained footprint intersects at least one candidate break.",
+    "fire_footprints": "Polygon of the area burned by each simulated fire j before containment, in the common spatial coordinates.",
+    "ignition_points": "Ignition location of each simulated fire j, as an (x, y) point in the footprint coordinate system.",
+    "ignition_polygons": "For each fire j, the smallest polygon enclosing its ignition point among the pieces produced by splitting its footprint with the network, or null if the footprint is not split.",
+    "boundary_breaks": "For each fire j, the distinct segment indices i defining its ignition polygon before the flame-length test, or an empty list if there is no ignition polygon.",
+    "max_flame_lengths": "Maximum simulated flame length in feet along each ignition-polygon break, indexed first by fire j and then by segment i in boundary_breaks[j].",
+    "escape_flame_length": "Scenario threshold in feet for successful suppression, with infinity denoting the paper's scenario allowing any flame length.",
+    "required_breaks": "For each fire j, the set S_j of segment indices required for containment, equal to boundary_breaks[j] if the fire qualifies and empty otherwise.",
+    "boundary_break_counts": "For each fire j, the number M_j of distinct breaks defining its ignition polygon, obtained from boundary_breaks[j]. The containment inequality uses this count only if required_breaks[j] is nonempty.",
+    "wui_area_raster": "Spatially referenced Wildland Urban Interface raster indexed by row and column, with each cell value giving hectares of WUI within that cell. Used for the WUI objective.",
+    "protection_metric": "One scenario-wide choice of protected area measure, either total footprint area avoided from burning or WUI area avoided from burning.",
+    "protected_values": "For each eligible fire j, the hectares of the selected measure in its footprint outside its ignition polygon, giving objective coefficient V_j. An ineligible fire contributes zero for every treatment decision."
+  },
+  "solution": {
+    "treated_breaks": "Binary by segment i, equal to 1 if the segment is selected for treatment.",
+    "contained_fires": "Binary by fire j, equal to 1 if the solution claims containment of that fire within its ignition polygon."
+  },
+  "requirements": [
+    {
+      "statement": "Total investment in selected breaks is at most budget, counting treatment_costs[i] once for each selected segment i.",
+      "quote": "the total length of the selected breaks for treatment could not exceed a predefined budget limit B",
+      "source": ""
+    },
+    {
+      "statement": "For each fire j with nonempty required_breaks[j], contained_fires[j] is at most the number of treated breaks in that set divided by boundary_break_counts[j]. Thus claiming containment requires treatment of at least M_j of its M_j defining breaks.",
+      "quote": "fire is successfully contained only when all fuel breaks that constitute the ignition polygon are treated",
+      "source": ""
+    },
+    {
+      "statement": "For each fire whose footprint the network does not split into an ignition polygon, contained_fires[j] is at most 0.",
+      "quote": "Eq (3) is created only for the case when a fire ignition polygon exists for fire j (i.e., the fire is fully split by a set of fuel breaks in the FBN)",
+      "source": ""
+    },
+    {
+      "statement": "Containment requires a maximum flame length of at most escape_flame_length along every defining break. For each fire exceeding that threshold on any such break, contained_fires[j] is at most 0.",
+      "quote": "when the highest flame length value exceeds FL, the fire is assumed to escape the ignition polygon regardless of treatment",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "statement": "Maximize the sum over fires j of protected_values[j] times contained_fires[j], using the same protection metric for every fire. Protected area is counted separately for each simulated fire, including where different fires overlap.",
+    "quote": "Two policy preference scenarios that define the objective functions: maximizing either the total AFB or the total AWB across all fires.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "candidate fuel break segment",
+      "field": "fuel_break_segments",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each candidate is a linear feature of the preidentified network and constitutes one treatment decision unit.",
+          "quote": "In this model, each potential fuel break serves as a treatment decision unit.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "simulated fire footprint in the modeled sample",
+      "field": "fire_footprints",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each footprint is a polygon with a corresponding ignition point.",
+          "quote": "The resulting dataset includes fire footprints (polygons vector), their corresponding ignition locations (points vector)",
+          "source": ""
+        },
+        {
+          "statement": "Each footprint retained for modeling encounters at least one network break. An intersection alone does not establish that the break splits the footprint.",
+          "quote": "only 53,906 fires (or 43,121 when excluding large fires) that encountered (touched) at least one fuel break",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "ignition polygon",
+      "field": "ignition_polygons",
+      "made_of": "fire_footprints, fuel_break_segments",
+      "conditions": [
+        {
+          "statement": "The polygon is the smallest piece enclosing the fire's ignition point after network breaks split that fire's footprint into multiple polygons.",
+          "quote": "when a fire can be split by a set of fuel breaks into multiple polygons, the smallest polygon enclosing the fire’s ignition point (also called the “ignition polygon”) is identified",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "set of breaks required to contain a fire",
+      "field": "required_breaks",
+      "made_of": "fuel_break_segments",
+      "conditions": [
+        {
+          "statement": "A nonempty set contains all breaks defining that fire's ignition polygon. The set is empty if there is no such polygon or the suppression condition fails on any defining break.",
+          "quote": "the set of fuel breaks that constitutes the ignition polygon of fire j. If the user-defined condition F is not met for fire j, Sj will be set to;",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The paper uses a mapped network, FSIM fires and a WUI raster. The task's proposed synthetic network, heavy-tailed elliptical footprints and random flame lengths are stand-ins whose distributions the paper does not specify.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "ignition_points"
+      ],
+      "rule": "Use the point ignition location supplied with each simulated fire footprint.",
+      "quote": "The resulting dataset includes fire footprints (polygons vector), their corresponding ignition locations (points vector) and flame lengths (raster with 270-meter cell size).",
+      "source": ""
+    },
+    {
+      "fields": [
+        "fire_footprints"
+      ],
+      "rule": "Intersect the simulated footprints with the network and exclude fires that encounter no fuel break.",
+      "quote": "We intersected all 259,654 fire footprints with the FBN and identified 205,748 footprints (79%) that have no interaction with the FBN (i.e., they do not encounter at least one fuel break). These 205,748 fires were excluded from all models",
+      "source": ""
+    },
+    {
+      "fields": [
+        "num_fires"
+      ],
+      "rule": "The all-fires scenario keeps the full intersecting sample. The no-large-fires scenario excludes the largest 20% by footprint size.",
+      "quote": "Two methods of selecting fire samples for modeling: “all fires”, and “no large fires” where 20% fires of the largest sizes were excluded.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "ignition_polygons",
+        "boundary_breaks",
+        "boundary_break_counts"
+      ],
+      "rule": "Split each footprint using the network, identify the smallest resulting polygon enclosing its ignition point, then extract and count its defining fuel breaks.",
+      "quote": "the smallest polygon enclosing the fire’s ignition point (also called the “ignition polygon”) is identified....Information of the fuel breaks defining the ignition polygon was extracted for use as model inputs",
+      "source": ""
+    },
+    {
+      "fields": [
+        "max_flame_lengths"
+      ],
+      "rule": "Use flame-length raster cells overlapping the ignition-polygon boundary to find the highest flame length along it. The fire qualifies for containment when this maximum is at most the escape threshold.",
+      "quote": "we intersected the ignition polygon with the flame-length raster to identify raster cells overlapping the polygon’s boundary...From these cells, we selected the one with the highest flame length value to compare to a predefined flame length threshold...If this highest flame length value does not exceed FL, the fire is qualified for containment",
+      "source": ""
+    },
+    {
+      "fields": [
+        "escape_flame_length"
+      ],
+      "rule": "Section 2.2 gives 2, 4 and 8 feet as threshold settings. The computational scenario design in Section 3 reports 4 feet, 8 feet and infinity.",
+      "quote": "a constant flame length threshold FL (also called the “escape flame length”) of either 2 feet, 4 feet or 8 feet was used as a parameter to define F...Three threshold values for the escape flame length (FL): 4 FT, 8 FT, and infinity (INF) were selected",
+      "source": ""
+    },
+    {
+      "fields": [
+        "treatment_costs"
+      ],
+      "rule": "Set each break's treatment cost equal to its length.",
+      "quote": "the treatment cost for each break (CF i ) is equal to the length of that break",
+      "source": ""
+    },
+    {
+      "fields": [
+        "budget"
+      ],
+      "rule": "Set the budget to a share of total network length, using ten levels from 10% through 100% in steps of 10 percentage points.",
+      "quote": "Ten different budgets (B): 10–100% of the total FBN’s length....B is the maximum total length of fuel breaks that can be invested in (e.g., 10%, 20%, 30% of the network length).",
+      "source": ""
+    },
+    {
+      "fields": [
+        "protected_values"
+      ],
+      "rule": "For the total-area objective, use the footprint area outside the ignition polygon. For the WUI objective, overlay that outside area with the WUI raster and sum the WUI hectares in the cells identified within it.",
+      "quote": "the footprint area outside of the ignition polygon (i.e., the pink areas in Fig 3A) represent the avoided fire area burned (AFB)...we overlayed the AFB with the WUI map to identify which cells fall within the AFB (i.e., the green cells in Fig 3A), and sum their raster values to calculate the WUI area protected from burning",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

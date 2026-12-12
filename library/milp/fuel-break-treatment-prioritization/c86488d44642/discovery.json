@@ -1,0 +1,65 @@
+{
+  "research_plan": {
+    "queries": [
+      "An optimization model to prioritize fuel treatments within a landscape fuel break network Nguyen",
+      "Nguyen Southern California fuel break test instances FSim ignition polygons flame length WUI area"
+    ],
+    "candidate_urls": [
+      "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0313591&type=printable"
+    ],
+    "rationale": "The exact-title query and supplied PLOS ONE URL target the publication identified in the task. Section 2.2 is the place to check the treatment budget, the requirement to treat every break around an ignition polygon, and the handling of fires that cannot be contained. The second query targets the construction of the test instances, particularly how simulated fires and fuel break geometry determine containment eligibility and protected area. The proposed synthetic generator is a user-permitted fallback whose assumptions should be documented separately."
+  },
+  "search_results": [
+    {
+      "query": "An optimization model to prioritize fuel treatments within a landscape fuel break network Nguyen",
+      "results": []
+    },
+    {
+      "query": "Nguyen Southern California fuel break test instances FSim ignition polygons flame length WUI area",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "An optimization model to prioritize fuel treatments within a landscape fuel break network Nguyen",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=An+optimization+model+to+prioritize+fuel+treatments+within+a+landscape+fuel+break+network+Nguyen&per_page=5&select=di"
+    },
+    {
+      "query": "An optimization model to prioritize fuel treatments within a landscape fuel break network Nguyen",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=An+optimization+model+to+prioritize+fuel+treatments+within+a+landscape+fuel+break+network+Nguyen&limit=5&fields="
+    },
+    {
+      "query": "An optimization model to prioritize fuel treatments within a landscape fuel break network Nguyen",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20optimization%20model%20to%20prioritize%20fuel%20trea"
+    },
+    {
+      "query": "Nguyen Southern California fuel break test instances FSim ignition polygons flame length WUI area",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Nguyen+Southern+California+fuel+break+test+instances+FSim+ignition+polygons+flame+length+WUI+area&per_page=5&select=d"
+    },
+    {
+      "query": "Nguyen Southern California fuel break test instances FSim ignition polygons flame length WUI area",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Nguyen+Southern+California+fuel+break+test+instances+FSim+ignition+polygons+flame+length+WUI+area&limit=5&fields"
+    },
+    {
+      "query": "Nguyen Southern California fuel break test instances FSim ignition polygons flame length WUI area",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Nguyen%20Southern%20California%20fuel%20break%20test%20in"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved"
+}

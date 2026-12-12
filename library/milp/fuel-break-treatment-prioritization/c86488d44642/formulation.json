@@ -1,0 +1,122 @@
+{
+  "generator_sha256": "c86488d446426db10a2a81a61c5434fd6cf6dc184c1b0df0f828ca7f6c4b2712",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T19:24:46+00:00",
+  "title": "Fuel break treatment selection for wildfire containment",
+  "summary": "Choose fuel break treatments $x_{i}$ within a length budget $B$ to maximize protected area $\\sum_{j \\in J} v_{j} y_{j}$ across simulated wildfires. Containment $y_{j}=1$ requires the network to split the fire\u2019s footprint and every segment in the ignition polygon\u2019s boundary $S_{j}$ to be treated and meet the flame length limit. The benefit $v_{j}$ counts hectares outside that polygon, either across all land or within the wildland\u2013urban interface alone.",
+  "formulation_summary": "A binary decision for each fuel break selects the segments to treat, and their combined length must fit the budget. A second binary decision records a containment claim for each retained fire. An unsplit footprint or a failed flame length test fixes the claim to zero. For each eligible fire, one inequality requires treatment of every defining segment before the fire can contribute its protected hectares to the objective, with benefits counted separately across fires.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_{j in J} V_j * y_j"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i"
+      ],
+      "type": "binary",
+      "description": "For segment i in I, x_i is one if the segment is treated and zero otherwise. The same decision applies to every fire."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "j"
+      ],
+      "type": "binary",
+      "description": "For fire j in J, y_j is one if containment is claimed and zero otherwise. Its upper bound is zero when S_j is empty and one otherwise."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "budget",
+      "indices": [],
+      "expression": "sum_{i in I} C_i * x_i <= B",
+      "optional": false
+    },
+    {
+      "name": "contain",
+      "indices": [
+        "j"
+      ],
+      "expression": "M_j * y_j <= sum_{i in S_j} x_i for each j in J with nonempty S_j. This family is empty if every S_j is empty.",
+      "optional": true
+    }
+  ],
+  "data_recipe": "1. 1. Use seed for the random draws. Set N = break_count (24 to 3072, default 384) and let q be the largest integer with 2*q*(q+1) <= N. Build a synthetic q by q rectangular mesh from the origin, drawing each column width and row height independently and uniformly from [0.7, 1.3] relative units. Set L = 1000*5021/2341 meters, using the reported network length and segment count. Scale both axes by the same factor so that the total edge length is N*L. Select N - 2*q*(q+1) distinct mesh edges uniformly without replacement and split each once at a fraction drawn uniformly from [0.35, 0.65]. Adjacent faces share segment identifiers. The resulting set I contains N candidate segments, including perimeter segments. 2. 2. Set C_i to the distance between the endpoints of segment i in meters divided by 1000. Set B = (budget_level/10) * sum_{i in I} C_i kilometers. The integer budget_level ranges from 1 to 10 and defaults to 4, giving a budget of 40 percent of total network length. 3. 3. Let W and H be the landscape width and height. Place four synthetic settlement centers at (0.08W, u1*H), (0.92W, u2*H), (u3*W, 0.08H) and (u4*W, 0.92H), with independent draws u1 through u4 uniform on [0.35, 0.65]. Build a wildland urban interface raster from the origin with 30-meter cells, ceil(W/30) columns and ceil(H/30) rows. A cell center within 0.4L of a settlement has developed fraction 0.8, one within 1.2L has fraction at least 0.25, and one outside all disks has fraction zero. Take the highest applicable fraction and multiply by 0.09 hectares per cell. 4. 4. Set K = encounter_count (20 to 53906, default 6000). Create round(0.88*K) crossing events, K - round(0.88*K) touches and round(K*205748/53906) misses, then shuffle their order. Both round operations use nearest-integer rounding with ties to even. For each crossing or touch, select an internal mesh edge with probability proportional to 1 + 2*exp(-d/L), where d is the distance from its midpoint to the nearest settlement. Choose either adjacent face with equal probability. For a miss, choose a face uniformly from the q*q faces. 5. 5. For every event, draw U uniformly on [0, 1) and set the semiminor axis to 0.2L / sqrt(1 - U*(1 - (0.2/2.5)^2)). This is a truncated Pareto draw of shape two on the scale from 0.2L to 2.5L. Multiply it by an independent uniform draw on [1, 2.5] for the semimajor axis. Form the footprint from 24 equally spaced angular samples on the unit circle, scaled by the two axes and rotated by an independent angle uniform on [0, 2*pi). The ellipse center is the ignition point. 6. 6. For a crossing, move the center from the chosen edge midpoint into the selected face along the edge normal. The distance is a uniform draw on [0.02, 0.09] times the smaller of the semiminor axis and the face width in that direction. Clip the footprint to the landscape. For a touch or miss, start at the face center and shrink the footprint uniformly just enough that its maximum absolute offset in each coordinate is at most 0.22 times the corresponding face width. Leave a miss centered. For a touch, translate the footprint so its vertex farthest toward the selected edge lands at the edge midpoint. 7. 7. Discard a footprint if its coordinate bounds lie strictly inside its ignition face on all four sides. Retain crossings and point touches. For each encounter, draw a synthetic flame field on a 270-meter square raster with origin (0, 0). Draw severity h uniformly on [0.5, 7.5] feet and independent phases a and b uniformly on [0, 2*pi). At column c and row r the flame length is h*(1 + 0.15*sin(0.31*c + a) + 0.15*cos(0.23*r + b)) feet. If exclude_large is true, discard the floor(K/5) encounters with largest footprint area after landscape clipping, discarding earlier events first at ties. Otherwise keep all encounters, the default. J indexes the remaining fires in simulation order and has size K or K - floor(K/5), respectively for the full or reduced sample. 8. 8. A retained footprint is split if its bounds extend strictly beyond any side of its ignition face. For a split fire j, intersect the footprint with that face to obtain its ignition polygon. Let D_j contain each distinct candidate segment that overlaps the polygon boundary along a positive length, including perimeter segments. For an unsplit fire, D_j is empty. Set M_j = |D_j|. For each segment in D_j, take the maximum flame length over all closed raster cells touching the overlapping portion, including its endpoints and cells on both sides of a raster grid line. 9. 9. The integer threshold_case selects 2 feet, 4 feet, 8 feet or an unlimited threshold at settings 0, 1, 2 and 3, respectively. The default is 2, selecting 8 feet. Set S_j = D_j if D_j is nonempty and every segment maximum is at or below the threshold. Otherwise set S_j to the empty set. 10. 10. Set V_j to zero for a fire with empty S_j. For an eligible fire, use_wui selects the benefit measure. When false, the default, V_j is the footprint area minus the ignition polygon area in square meters, divided by 10000 to give hectares. When true, sum developed hectares for raster cells whose centers lie in or on each polygon. Subtract the ignition polygon sum from the footprint sum and take the maximum of that difference and zero.",
+  "changes": [
+    "The settlement-distance weights apply to both crossings and touches. A touch places its extremal vertex at the chosen edge midpoint.",
+    "Crossing centers use a normal offset between 2 and 9 percent of the smaller of the semiminor axis and face width. Touch and miss footprints use a coordinatewise extent limit of 22 percent of face width before placement.",
+    "The flame raster uses 270-meter cells. Flame fields are drawn for encounters before the optional largest-fire exclusion.",
+    "Encounter and split tests use the footprint bounds relative to the ignition face. For these convex footprints and rectangular faces, the bounds distinguish strict interior placement, contact and crossing."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{j \\in J} v_{j} y_{j}",
+    "variables": {
+      "x": {
+        "symbol": "x_{i}",
+        "domain": "x_{i} \\in \\{0,1\\}",
+        "forall": "i \\in I"
+      },
+      "y": {
+        "symbol": "y_{j}",
+        "domain": "y_{j} \\in \\{0,1\\},\\quad y_{j} \\le \\min\\{1,\\lvert S_{j} \\rvert\\}",
+        "forall": "j \\in J"
+      }
+    },
+    "constraints": {
+      "budget": {
+        "rows": [
+          "\\sum_{i \\in I} c_{i} x_{i} \\le B"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "contain": {
+        "rows": [
+          "m_{j} y_{j} \\le \\sum_{i \\in S_{j}} x_{i}"
+        ],
+        "forall": "j \\in J \\text{ with } S_{j} \\ne \\varnothing",
+        "condition": "This family has rows when at least one retained fire has a nonempty required segment set."
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "J",
+        "meaning": "Index set of retained fires",
+        "field": "num_fires"
+      },
+      {
+        "symbol": "v_{j}",
+        "meaning": "Protected hectares credited for containing fire j",
+        "field": "protected_values"
+      },
+      {
+        "symbol": "I",
+        "meaning": "Index set of candidate fuel break segments",
+        "field": "num_breaks"
+      },
+      {
+        "symbol": "S_{j}",
+        "meaning": "Segments required to contain fire j, empty when the fire is ineligible",
+        "field": "required_breaks"
+      },
+      {
+        "symbol": "c_{i}",
+        "meaning": "Treatment length of segment i in kilometers",
+        "field": "treatment_costs"
+      },
+      {
+        "symbol": "B",
+        "meaning": "Treatment budget in kilometers",
+        "field": "budget"
+      },
+      {
+        "symbol": "m_{j}",
+        "meaning": "Number of defining boundary segments for fire j before the flame length test",
+        "field": "boundary_break_counts"
+      }
+    ]
+  }
+}

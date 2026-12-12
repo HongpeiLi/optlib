@@ -1,0 +1,253 @@
+{
+  "generator_sha256": "c86488d446426db10a2a81a61c5434fd6cf6dc184c1b0df0f828ca7f6c4b2712",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T19:27:46+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 6384,
+    "constraints": 4972,
+    "median_seconds": 14.26,
+    "seconds": [
+      11.14,
+      14.26,
+      19.11
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 6384,
+          "constraints": 4961,
+          "build_seconds": 1.08,
+          "status": "optimal",
+          "seconds": 11.135981,
+          "objective": 845096.2217279362,
+          "dual_bound": 845096.2217279362,
+          "gap": 0.0,
+          "nodes": 7
+        },
+        {
+          "seed": 2,
+          "variables": 6384,
+          "constraints": 4972,
+          "build_seconds": 1.09,
+          "status": "optimal",
+          "seconds": 14.25667,
+          "objective": 906900.8368720291,
+          "dual_bound": 906900.8368720291,
+          "gap": 0.0,
+          "nodes": 262
+        },
+        {
+          "seed": 3,
+          "variables": 6384,
+          "constraints": 4982,
+          "build_seconds": 1.07,
+          "status": "optimal",
+          "seconds": 19.112261,
+          "objective": 806402.8812654074,
+          "dual_bound": 806402.8812654074,
+          "gap": 0.0,
+          "nodes": 79
+        }
+      ],
+      "variables": 6384,
+      "constraints": 4972,
+      "seconds": [
+        11.14,
+        14.26,
+        19.11
+      ],
+      "median_seconds": 14.26,
+      "solved": 3
+    },
+    {
+      "set": {
+        "break_count": 312,
+        "encounter_count": 1400,
+        "budget_level": 3,
+        "threshold_case": 3
+      },
+      "rationale": "The 30% budget makes fires with overlapping boundaries compete for treatment length, while the unlimited flame threshold keeps high-value fires with several required segments eligible.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1712,
+          "constraints": 1233,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 2.318226,
+          "objective": 223339.08434237025,
+          "dual_bound": 223339.08434237025,
+          "gap": 0.0,
+          "nodes": 34
+        },
+        {
+          "seed": 2,
+          "variables": 1712,
+          "constraints": 1233,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 1.580789,
+          "objective": 218778.13845495798,
+          "dual_bound": 218778.13845495798,
+          "gap": 0.0,
+          "nodes": 42
+        },
+        {
+          "seed": 3,
+          "variables": 1712,
+          "constraints": 1233,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 1.455158,
+          "objective": 188112.94537880126,
+          "dual_bound": 188112.94537880138,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 1712,
+      "constraints": 1233,
+      "seconds": [
+        2.32,
+        1.58,
+        1.46
+      ],
+      "median_seconds": 1.58,
+      "solved": 3
+    },
+    {
+      "set": {
+        "break_count": 416,
+        "encounter_count": 2400,
+        "budget_level": 4,
+        "threshold_case": 3
+      },
+      "rationale": "The generator subdivides 52 of the 364 grid edges, so a fire spanning a subdivision needs both segments even though the containment relaxation can award partial credit for treating just one.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2816,
+          "constraints": 2113,
+          "build_seconds": 0.43,
+          "status": "optimal",
+          "seconds": 0.43872,
+          "objective": 457835.02273666573,
+          "dual_bound": 457835.02273666573,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 2816,
+          "constraints": 2113,
+          "build_seconds": 0.4,
+          "status": "optimal",
+          "seconds": 0.839312,
+          "objective": 476212.3349109178,
+          "dual_bound": 476212.3349109178,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 2816,
+          "constraints": 2113,
+          "build_seconds": 0.41,
+          "status": "optimal",
+          "seconds": 5.983477,
+          "objective": 466332.4481779899,
+          "dual_bound": 466332.4481779899,
+          "gap": 0.0,
+          "nodes": 203
+        }
+      ],
+      "variables": 2816,
+      "constraints": 2113,
+      "seconds": [
+        0.44,
+        0.84,
+        5.98
+      ],
+      "median_seconds": 0.84,
+      "solved": 3
+    },
+    {
+      "set": {
+        "break_count": 480,
+        "encounter_count": 3600,
+        "budget_level": 4,
+        "threshold_case": 3
+      },
+      "rationale": "On the 15-by-15 grid, large fires can share required edges with fires in neighboring cells, making the value of a treatment depend on which other edges fit within the 40% budget.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4080,
+          "constraints": 3169,
+          "build_seconds": 0.63,
+          "status": "optimal",
+          "seconds": 0.936102,
+          "objective": 612492.9932145588,
+          "dual_bound": 612492.9932145588,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 4080,
+          "constraints": 3169,
+          "build_seconds": 0.65,
+          "status": "optimal",
+          "seconds": 6.193077,
+          "objective": 725417.869139903,
+          "dual_bound": 725417.869139903,
+          "gap": 0.0,
+          "nodes": 486
+        },
+        {
+          "seed": 3,
+          "variables": 4080,
+          "constraints": 3169,
+          "build_seconds": 0.66,
+          "status": "optimal",
+          "seconds": 1.46176,
+          "objective": 700141.6686927016,
+          "dual_bound": 700141.6686927016,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 4080,
+      "constraints": 3169,
+      "seconds": [
+        0.94,
+        6.19,
+        1.46
+      ],
+      "median_seconds": 1.46,
+      "solved": 3
+    }
+  ]
+}

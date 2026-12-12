@@ -1,0 +1,58 @@
+[
+  {
+    "name": "break_count",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of candidate treatment segments.",
+    "default": 384,
+    "minimum": 24,
+    "maximum": 3072,
+    "adjustable": true
+  },
+  {
+    "name": "budget_level",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Budget in tenths of total network length.",
+    "default": 4,
+    "minimum": 1,
+    "maximum": 10,
+    "adjustable": true
+  },
+  {
+    "name": "encounter_count",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of intersecting fires before the optional largest-fire exclusion.",
+    "default": 6000,
+    "minimum": 20,
+    "maximum": 53906,
+    "adjustable": true
+  },
+  {
+    "name": "exclude_large",
+    "type": "boolean",
+    "role": "data",
+    "description": "Exclude the largest fifth of encountering fires.",
+    "default": false,
+    "adjustable": true
+  },
+  {
+    "name": "threshold_case",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Indices 0 through 3 select 2 ft, 4 ft, 8 ft and INF respectively.",
+    "default": 2,
+    "minimum": 0,
+    "maximum": 3,
+    "adjustable": true
+  },
+  {
+    "name": "use_wui",
+    "type": "boolean",
+    "role": "data",
+    "description": "Select AWB when true and AFB otherwise.",
+    "default": false,
+    "adjustable": true
+  }
+]

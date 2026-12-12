@@ -1,0 +1,277 @@
+{
+  "problem": {
+    "title": "Fuel break treatment prioritization against simulated wildfires (Nguyen et al.)",
+    "description": "A landscape has a network of fuel breaks (line segments) and a large set of simulated wildfires, each with an ignition point and a footprint. Treating fuel break i costs C_i and lets suppression hold a fire along it: a fire j whose ignition point lies in a polygon enclosed by fuel breaks (its ignition polygon, bounded by the set S_j of M_j breaks) is contained there when every break of S_j is treated and its flame length along those breaks stays below an escape threshold, and then the value V_j of its footprint outside the polygon (area, or Wildland Urban Interface area) is protected. Nguyen, Wei, Belval, Thompson, Gannon, Young, O'Connor and Calkin (An optimization model to prioritize fuel treatments within a landscape fuel break network, PLOS ONE 2024, Section 2.2) formulate the mixed integer program maximize sum_j V_j y_j subject to sum_i C_i x_i <= B (the budget) and y_j <= (1/M_j) sum_{i in S_j} x_i for every fire with a nonempty S_j, x_i and y_j binary; a fire whose flame length exceeds the threshold along a break of its ignition polygon, or whose footprint the network does not split, has S_j empty and cannot be contained. Data: Their test cases: four national forests in Southern California (about 3.4 million hectares) with an existing network of 2,341 fuel break segments (5,021 km); 259,654 fires simulated by FSIM in 5000 replicates of the fire season, of which the 53,906 that intersect the network are kept; escape flame length thresholds of 2, 4 or 8 feet; ten budgets of 10% to 100% of the network's total length (C_i the segment length); objectives of total protected area or Wildland Urban Interface area. Synthetic stand-in: a planar network of fuel break segments dividing a landscape into polygons (a perturbed grid or a Voronoi diagram), fires with random ignition points and elliptical footprints of heavy-tailed size, a random maximum flame length per fire along each break, V_j the footprint area outside the ignition polygon; hundreds to thousands of breaks and thousands to tens of thousands of fires.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0313591&type=printable"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Budgeted fuel break network treatment with all-break containment requirements",
+    "title": "Fuel break treatment prioritization against simulated wildfires (Nguyen et al.)",
+    "formulation_summary": "Choose one treatment plan shared by all simulated fires. For fire j, let D_j be the distinct breaks defining its ignition polygon and M_j=|D_j|. Set S_j=D_j when the footprint is split and every defining break passes the flame-length test. Otherwise set S_j empty. Use the paper's optimization model with its Section 3 length budget. Each fire earns its own protected hectares, including hectares also protected in other simulations.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "i"
+        ],
+        "type": "binary",
+        "description": "One if candidate segment i is treated. The decision applies across the entire fire sample."
+      },
+      {
+        "name": "y",
+        "indices": [
+          "j"
+        ],
+        "type": "binary",
+        "description": "One if containment is claimed for fire j. Set its upper bound to zero when S_j is empty and one otherwise."
+      }
+    ],
+    "objective": {
+      "sense": "maximize",
+      "expression": "sum_j protected_values[j] * y[j]"
+    },
+    "constraints": [
+      {
+        "name": "budget",
+        "indices": [],
+        "expression": "sum_i treatment_costs[i] * x[i] <= budget",
+        "optional": false
+      },
+      {
+        "name": "contain",
+        "indices": [
+          "j"
+        ],
+        "expression": "boundary_break_counts[j] * y[j] <= sum_{i in required_breaks[j]} x[i], for each j with nonempty required_breaks[j]. This family is empty when no fire qualifies.",
+        "optional": true
+      }
+    ],
+    "data_schema": {
+      "conventions": "All indices are zero-based. Coordinates are local projected meters. Each polygon is an ordered vertex ring with implicit closure.",
+      "num_breaks": "Number of candidate segments.",
+      "fuel_break_segments": "By i, two [x,y] endpoints of one treatment unit.",
+      "treatment_costs": "By i, Euclidean segment length in kilometers.",
+      "budget": "Kilometers available for treatment.",
+      "num_fires": "Number of fires after encounter filtering and scenario selection.",
+      "fire_footprints": "By j, simulated burned polygon before containment.",
+      "ignition_points": "By j, the [x,y] ignition delivered with that footprint.",
+      "ignition_polygons": "By j, the split piece containing the ignition, or null for an unsplit footprint.",
+      "boundary_breaks": "By j, sorted distinct segment indices defining the ignition polygon, empty for an unsplit footprint.",
+      "boundary_break_counts": "By j, cardinality of boundary_breaks[j] before flame testing.",
+      "flame_rasters": "By j, a compact 270 m raster description giving its grid origin and fire-specific parameters for the deterministic cell-value formula in the recipe. Values are feet.",
+      "max_flame_lengths": "By j, list of maxima in feet in the same order as boundary_breaks[j].",
+      "escape_flame_length": "Scenario threshold in feet, with the string INF representing infinity in finite JSON.",
+      "required_breaks": "By j, all defining segment indices if eligible, otherwise an empty list.",
+      "wui_area_raster": "30 m raster with southwest origin, dimensions, and increasing south-to-north rows. Each row stores nonzero constant runs [first_column,past_last_column,hectares_per_cell]. Omitted cells have zero WUI hectares.",
+      "protection_metric": "One string, AFB for total area or AWB for WUI area.",
+      "protected_values": "By j, eligible protected hectares of the selected metric, zero for an ineligible fire.",
+      "feasibility_witness": "Flat mapping from every x_i and y_j variable name to zero.",
+      "solution_fields": {
+        "treated_breaks": "Binary list in segment order, copied to and from x.",
+        "contained_fires": "Binary list in retained fire order, copied to and from y, preserving each claim even when its value is zero."
+      }
+    },
+    "parameter_schema": [
+      {
+        "name": "break_count",
+        "type": "integer",
+        "default": 384,
+        "minimum": 24,
+        "maximum": 3072,
+        "role": "size",
+        "description": "Number of candidate treatment segments."
+      },
+      {
+        "name": "encounter_count",
+        "type": "integer",
+        "default": 6000,
+        "minimum": 20,
+        "maximum": 53906,
+        "role": "size",
+        "description": "Number of intersecting fires before the optional largest-fire exclusion."
+      },
+      {
+        "name": "budget_level",
+        "type": "integer",
+        "default": 4,
+        "minimum": 1,
+        "maximum": 10,
+        "role": "difficulty",
+        "description": "Budget in tenths of total network length."
+      },
+      {
+        "name": "threshold_case",
+        "type": "integer",
+        "default": 2,
+        "minimum": 0,
+        "maximum": 3,
+        "role": "difficulty",
+        "description": "Indices 0 through 3 select 2 ft, 4 ft, 8 ft and INF respectively."
+      },
+      {
+        "name": "exclude_large",
+        "type": "boolean",
+        "default": false,
+        "minimum": false,
+        "maximum": true,
+        "role": "data",
+        "description": "Exclude the largest fifth of encountering fires."
+      },
+      {
+        "name": "use_wui",
+        "type": "boolean",
+        "default": false,
+        "minimum": false,
+        "maximum": true,
+        "role": "data",
+        "description": "Select AWB when true and AFB otherwise."
+      }
+    ],
+    "data_recipe": [
+      "1. For N=break_count choose the largest q with 2q(q+1)<=N. Build a q by q rectangular mesh with independently varied row heights and column widths uniform on [0.7,1.3] relative units. Split N-2q(q+1) distinct randomly chosen edges once, at a fraction uniform on [0.35,0.65]. Neighboring faces share the same candidate IDs. [assumed: irregular corridor spacing and independently maintainable segments along shared boundaries]",
+      "2. Rescale both coordinate axes by one factor so mean segment length is 5021/2341 km. [source: reported network length and segment count]",
+      "3. Measure each segment in kilometers and set its treatment cost equal to its length. [source: treatment cost rule]",
+      "4. Set B=(budget_level/10) times total measured length. [source: ten budget levels from 10% through 100%]",
+      "5. Place four settlement centers near different landscape margins. Represent developed fringes by nested disks with radii 0.4 and 1.2 mean segment lengths and WUI fractions 0.8 and 0.25 respectively. Assign each 30 m cell the highest applicable fraction at its center times 0.09 ha. [assumed: clustered development near forest edges, using the paper's WUI cell size and units]",
+      "6. Construct encounter_count encountering events, approximately 88% crossing and the remainder tangent. Add round(encounter_count*205748/53906) nonencounters. [fitted: reported missed and encountering fires and full-treatment containment under INF]",
+      "7. Use rotated 24-vertex elliptical footprints. For crossing events choose an internal mesh edge with weight 1+2 exp(-d/L), where d is distance to the nearest settlement and L is mean segment length. Use semiminor axis L times a Pareto draw of shape 2 bounded by truncation to [0.2,2.5], and aspect ratio uniform on [1,2.5]. Place the ignition and ellipse center just inside either adjacent face, within one tenth of both the semiminor axis and face width of the edge midpoint. Clip to the landscape. For tangencies, scale an ellipse to fit in one face and translate its unique extremal vertex onto the interior of a shared edge. For misses, scale it strictly inside a face. These placements require no retries. [assumed: heavy-tailed, spatially clustered synthetic fires with controlled geometric encounters]",
+      "8. Carry each simulated ignition with its own footprint. [source: paired ignition and footprint data]",
+      "9. Intersect footprints with segments, retaining crossings and touches. [source: exclude fires with no network encounter]",
+      "10. Keep all encounters or discard the largest floor(encounter_count/5) by polygon area, breaking ties by simulation order. [source: all-fires and no-large-fires samples]",
+      "11. Split each footprint at the network. A split requires multiple positive-area pieces. Select the piece containing the ignition, which for this convex footprint and rectangular mesh is its intersection with the ignition face. Collect and count every distinct candidate segment sharing a positive-length portion of this piece's boundary, including segments on the landscape perimeter where the footprint was clipped. A point contact contributes no defining segment. [source: extract all fuel breaks defining the ignition polygon; inferred geometric convention: positive-length boundary overlap]",
+      "12. For each fire draw severity h uniformly on [0.5,7.5] ft and two phases a,b uniformly on [0,2π). At raster column c and row r use h*(1+0.15*sin(0.31*c+a)+0.15*cos(0.23*r+b)). Store h,a,b and a common origin. [assumed: positive spatially correlated flame lengths with event-specific weather variation]",
+      "13. Take the maximum over cells touching each defining break's portion on the ignition-polygon boundary. Keep D_j as S_j exactly when nonempty and every maximum is <= the selected threshold. [source: boundary raster maximum and inclusive flame threshold]",
+      "14. Map threshold_case to 2 ft, 4 ft, 8 ft or INF in that order. [source: flame-length settings in Sections 2.2 and 3]",
+      "15. For eligible fires compute AFB as the polygon area difference divided by 10000, or AWB by summing WUI cells with centers in the footprint outside the ignition polygon. Set ineligible values to zero. [source: protected footprint area or WUI overlay; assumed raster membership convention: cell center]",
+      "16. Record the empty treatment plan and empty containment claims as the complete binary witness. Its investment is zero and each containment row reads 0<=0. [assumed: use the universally feasible baseline as the checked incumbent candidate]"
+    ],
+    "boundary_conditions": [
+      "One investment period, with no initial or terminal state variables or flow conservation equations. Each selected segment consumes its length once, irrespective of the number of fires it serves.",
+      "Equality with the flame threshold passes. A point touch alone cannot split a footprint. Full treatment of an eligible boundary permits either containment claim. A positive protected value rewards claiming it."
+    ],
+    "assumptions": {
+      "source_supported": "Sections 2.2 and 3 support the binary aggregate containment inequality, length budget, per-fire benefits, raster preprocessing and scenario choices. The rule-based comparison fixes decisions separately.",
+      "user_specified": "Use synthetic spatial inputs where needed, preserve both solution indicators, and target default instances with an incumbent and a positive gap after root cuts.",
+      "synthetic_data": "The mesh, settlement fringes, elliptical events and flame fields are synthetic. Network scale and encounter strata follow reported aggregate statistics.",
+      "inferred_model": "Fix ineligible claim indicators to zero by bounds. Use cell-center membership for WUI, closed-cell intersection for flame maxima and a deterministic rounding convention for the largest fifth. Geometry is preprocessed before optimization."
+    },
+    "evidence_links": [
+      "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0313591&type=printable"
+    ],
+    "limitations": [
+      "The retrieved article supplies the formulation and benchmark statistics. The synthetic recipe does not reproduce the original GIS layers or FSIM events.",
+      "Shared boundaries and a 40% default budget create competing treatment choices. SCIP incumbent timing and a surviving post-cut root gap require measurement on generated defaults and have not been verified."
+    ],
+    "amendments": [
+      {
+        "attempt": 1,
+        "reason": "source_conflict",
+        "data_recipe": [
+          "1. For N=break_count choose the largest q with 2q(q+1)<=N. Build a q by q rectangular mesh with independently varied row heights and column widths uniform on [0.7,1.3] relative units. Split N-2q(q+1) distinct randomly chosen edges once, at a fraction uniform on [0.35,0.65]. Neighboring faces share the same candidate IDs. [assumed: irregular corridor spacing and independently maintainable segments along shared boundaries]",
+          "2. Rescale both coordinate axes by one factor so mean segment length is 5021/2341 km. [source: reported network length and segment count]",
+          "3. Measure each segment in kilometers and set its treatment cost equal to its length. [source: treatment cost rule]",
+          "4. Set B=(budget_level/10) times total measured length. [source: ten budget levels from 10% through 100%]",
+          "5. Place four settlement centers near different landscape margins. Represent developed fringes by nested disks with radii 0.4 and 1.2 mean segment lengths and WUI fractions 0.8 and 0.25 respectively. Assign each 30 m cell the highest applicable fraction at its center times 0.09 ha. [assumed: clustered development near forest edges, using the paper's WUI cell size and units]",
+          "6. Construct encounter_count encountering events, approximately 88% crossing and the remainder tangent. Add round(encounter_count*205748/53906) nonencounters. [fitted: reported missed and encountering fires and full-treatment containment under INF]",
+          "7. Use rotated 24-vertex elliptical footprints. For crossing events choose an internal mesh edge with weight 1+2 exp(-d/L), where d is distance to the nearest settlement and L is mean segment length. Use semiminor axis L times a Pareto draw of shape 2 bounded by truncation to [0.2,2.5], and aspect ratio uniform on [1,2.5]. Place the ignition and ellipse center just inside either adjacent face, within one tenth of both the semiminor axis and face width of the edge midpoint. Clip to the landscape. For tangencies, scale an ellipse to fit in one face and translate its unique extremal vertex onto the interior of a shared edge. For misses, scale it strictly inside a face. These placements require no retries. [assumed: heavy-tailed, spatially clustered synthetic fires with controlled geometric encounters]",
+          "8. Carry each simulated ignition with its own footprint. [source: paired ignition and footprint data]",
+          "9. Intersect footprints with segments, retaining crossings and touches. [source: exclude fires with no network encounter]",
+          "10. Keep all encounters or discard the largest floor(encounter_count/5) by polygon area, breaking ties by simulation order. [source: all-fires and no-large-fires samples]",
+          "11. Split each footprint at the network. A split requires multiple positive-area pieces. Select the piece containing the ignition, which for this convex footprint and rectangular mesh is its intersection with the ignition face. Collect and count every distinct candidate segment sharing a positive-length portion of this piece's boundary, including segments on the landscape perimeter where the footprint was clipped. A point contact contributes no defining segment. [source: extract all fuel breaks defining the ignition polygon; inferred geometric convention: positive-length boundary overlap]",
+          "12. For each fire draw severity h uniformly on [0.5,7.5] ft and two phases a,b uniformly on [0,2π). At raster column c and row r use h*(1+0.15*sin(0.31*c+a)+0.15*cos(0.23*r+b)). Store h,a,b and a common origin. [assumed: positive spatially correlated flame lengths with event-specific weather variation]",
+          "13. Take the maximum over cells touching each defining break's portion on the ignition-polygon boundary. Keep D_j as S_j exactly when nonempty and every maximum is <= the selected threshold. [source: boundary raster maximum and inclusive flame threshold]",
+          "14. Map threshold_case to 2 ft, 4 ft, 8 ft or INF in that order. [source: flame-length settings in Sections 2.2 and 3]",
+          "15. For eligible fires compute AFB as the polygon area difference divided by 10000, or AWB by summing WUI cells with centers in the footprint outside the ignition polygon. Set ineligible values to zero. [source: protected footprint area or WUI overlay; assumed raster membership convention: cell center]",
+          "16. Record the empty treatment plan and empty containment claims as the complete binary witness. Its investment is zero and each containment row reads 0<=0. [assumed: use the universally feasible baseline as the checked incumbent candidate]"
+        ]
+      }
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "break_count",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of candidate treatment segments.",
+      "default": 384,
+      "minimum": 24,
+      "maximum": 3072,
+      "adjustable": true
+    },
+    {
+      "name": "budget_level",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Budget in tenths of total network length.",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 10,
+      "adjustable": true
+    },
+    {
+      "name": "encounter_count",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of intersecting fires before the optional largest-fire exclusion.",
+      "default": 6000,
+      "minimum": 20,
+      "maximum": 53906,
+      "adjustable": true
+    },
+    {
+      "name": "exclude_large",
+      "type": "boolean",
+      "role": "data",
+      "description": "Exclude the largest fifth of encountering fires.",
+      "default": false,
+      "adjustable": true
+    },
+    {
+      "name": "threshold_case",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Indices 0 through 3 select 2 ft, 4 ft, 8 ft and INF respectively.",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 3,
+      "adjustable": true
+    },
+    {
+      "name": "use_wui",
+      "type": "boolean",
+      "role": "data",
+      "description": "Select AWB when true and AFB otherwise.",
+      "default": false,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "c86488d446426db10a2a81a61c5434fd6cf6dc184c1b0df0f828ca7f6c4b2712",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/fuel-break-treatment-prioritization-against-simulated-wildfi/c86488d44642/config.json --generator library/milp/fuel-break-treatment-prioritization-against-simulated-wildfi/c86488d44642/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

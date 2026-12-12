@@ -60,7 +60,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [facility-location-description](facility-location-description/10e89c981088/README.md) | Single-source capacitated facility location | Location and layout | Synthetic | 3 | 656 | – | – |
 | [fhnw-binpack4-4](fhnw-binpack4-4/a1d364a6dce3/README.md) | Three-dimensional bin packing with upright boxes in one container | Packing, cutting and knapsack | Imitation | 1 | 444 | – | 0.9855 |
 | [fhnw-schedule-paira100](fhnw-schedule-paira100/8556cdef8651/README.md) | Continuous-time project selection and scheduling | Scheduling and timetabling | Synthetic | 3 | 189 | – | 0.8655 |
-| [fuel-break-treatment-prioritization](fuel-break-treatment-prioritization/853df9f9d3ee/README.md) | Fuel break treatment planning for wildfire containment | Production, supply chain and natural resources | withdrawn | 6 | 4,952 | – | – |
+| [fuel-break-treatment-prioritization](fuel-break-treatment-prioritization/c86488d44642/README.md) | Fuel break treatment selection for wildfire containment | Production, supply chain and natural resources | Scenario | 6 | 6,384 | – | – |
 | [generalized-assignment-description](generalized-assignment-description/560531e6c7d0/README.md) | Generalized assignment | Covering, partitioning and assignment | Synthetic | 3 | 320 | – | – |
 | [gmu-35-40](gmu-35-40/5c730bd30e05/README.md) | Timber harvest scheduling with limits on contiguous opening size | Production, supply chain and natural resources | Scenario | 2 | 145 | – | 0.9426 |
 | [graphdraw-domain](graphdraw-domain/e8cbd694c1a0/README.md) | Rectangular symbol placement for graph drawing | Location and layout | Imitation | 1 | 254 | – | 0.9999 |
