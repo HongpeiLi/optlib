@@ -1,0 +1,334 @@
+{
+  "generator_sha256": "2f87c1e2e95127039090ae33afaee7c22f38b9e9f437800a52497242971251ce",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T22:15:00+00:00",
+  "title": "Offshore wind turbine placement and cable routing with wake effects",
+  "summary": "Choose turbine sites $y_{i}$ and cable routes $x_{u,v}$ to minimize total turbine, foundation and cable costs. The selected cables must form a tree connecting every installed turbine to the substation $r$. Turbines must be at least $D$ apart, and their combined annual production must meet the quota $Q$ after pairwise wake losses $a_{i,j}$ are deducted.",
+  "formulation_summary": "Each available cable can be selected in either direction, and its cost includes turbine installation when it enters a candidate site. Each installed turbine has one incoming cable and consumes one unit of flow from the substation. Attachment and depth constraints keep the cables in a rooted tree. Close site pairs cannot both be installed, and each installed pair contributes both directions of wake loss to the annual energy quota calculation.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{(u,v) in A} (c[u,v] + B[v]) * x[u,v]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "u",
+        "v"
+      ],
+      "type": "binary",
+      "description": "One if the cable on arc (u,v) in A is selected, oriented from parent u to child v."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "i"
+      ],
+      "type": "binary",
+      "description": "One if a turbine is installed at candidate site i in S."
+    },
+    {
+      "name": "f",
+      "indices": [
+        "u",
+        "v"
+      ],
+      "type": "continuous",
+      "description": "Connectivity flow on arc (u,v) in A, bounded between zero and M and measured in units of turbine demand."
+    },
+    {
+      "name": "m",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Wake activation between zero and one for each candidate pair i < j. It must equal one when both turbines are installed and may be zero otherwise."
+    },
+    {
+      "name": "loss",
+      "indices": [],
+      "type": "continuous",
+      "description": "Wake-loss allowance deducted from gross production, in MWh per year. Its bounds are zero and sum_{i in S} q[i]."
+    },
+    {
+      "name": "depth",
+      "indices": [
+        "v"
+      ],
+      "type": "continuous",
+      "description": "Tree order at node v in V. It is fixed to zero at the root and lies between zero and N - 1 elsewhere. It increases by at least one along each selected arc."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "quota",
+      "indices": [],
+      "expression": "sum_{i in S} q[i] * y[i] - loss >= Q",
+      "optional": false
+    },
+    {
+      "name": "interference",
+      "indices": [],
+      "expression": "loss >= sum_{i,j in S: i < j and I[i,j] + I[j,i] > 0} (I[i,j] + I[j,i]) * m[i,j]",
+      "optional": false
+    },
+    {
+      "name": "activation",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "m[i,j] >= y[i] + y[j] - 1 for i,j in S with i < j",
+      "optional": false
+    },
+    {
+      "name": "spacing",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "y[i] + y[j] <= 1 for i,j in S with i < j and d[i,j] < D_min. This family is empty when every pair is at least D_min apart.",
+      "optional": true
+    },
+    {
+      "name": "balance",
+      "indices": [
+        "v"
+      ],
+      "expression": "sum_{u: (u,v) in A} f[u,v] - sum_{w: (v,w) in A} f[v,w] = -sum_{i in S} y[i] at v = r, and = y[i] at v = s[i]",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "u",
+        "v"
+      ],
+      "expression": "f[u,v] <= M * x[u,v] for (u,v) in A",
+      "optional": false
+    },
+    {
+      "name": "installation",
+      "indices": [
+        "u",
+        "v"
+      ],
+      "expression": "x[u,v] <= y[i] for (u,v) in A with v = s[i]",
+      "optional": false
+    },
+    {
+      "name": "parent",
+      "indices": [
+        "v"
+      ],
+      "expression": "sum_{u: (u,v) in A} x[u,v] = 0 at v = r, and = y[i] at v = s[i]",
+      "optional": false
+    },
+    {
+      "name": "attachment",
+      "indices": [
+        "u",
+        "v"
+      ],
+      "expression": "x[u,v] <= y[i] for (u,v) in A with u = s[i]",
+      "optional": false
+    },
+    {
+      "name": "order",
+      "indices": [
+        "u",
+        "v"
+      ],
+      "expression": "depth[v] >= depth[u] + 1 - N * (1 - x[u,v]) for (u,v) in A",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n from num_sites, an integer from 24 to 500 with default 60. Use the instance seed for random draws. Choose synthetic area A, B or C uniformly. Their rectangular survey grids have 6 by 5, 12 by 7 and 9 by 9 cells, respectively, in columns by rows. Cell centers are (1800 * col, 1800 * row) meters with zero-based column and row numbers. Each cell contains all 36 combinations of offsets -150, -90, -30, 30, 90 and 150 meters on the two axes. Number positions from zero in row-major order, first by cell and then within cell. The three catalogs contain 1080, 3024 and 2916 positions. 2. 2. Place the sole substation r = 0 at the coordinate-wise mean of the full area catalog. Choose the reference turbine count t uniformly from the eligible counts. All areas allow 10 and 20. Areas B and C also allow 40. Allow 60 in B when n >= 200 and in C when n = 500. For n < 100, retain 10 and retain another eligible count only if ceil(1.35 * t) < n and 4 * t <= n. At the default size, t is 10 in every area. 3. 3. Draw the prevailing downwind bearing uniformly from 45 to 90 degrees clockwise from north. Use eight sector bearings b = 22.5 + 45 * k degrees for k = 0 through 7. Give each sector weight 1 + 0.55 * cos(b - prevailing), using angles in radians for the cosine, and normalize the eight weights to sum to one. Within each sector, assign fractions 0.3, 0.5 and 0.2 to wind speeds 7, 10 and 15 meters per second, respectively. The annual hours H in a bin equal 8760 times its normalized sector weight times its speed fraction. 4. 4. Use a synthetic 15 MW power curve P. Output is zero below 3 meters per second and at or above 25. From 3 up to 12 it is 15 * (speed^3 - 27) / (12^3 - 27) MW, and from 12 up to 25 it is 15 MW. Every site has the same interference-free annual yield g = sum over wind bins of H * P(speed), in MWh. Set q[i] = g and the annual energy quota Q = t * g. 5. 5. Compute directed wake losses under this fixed wind rose, both to screen candidate draws and to price their energy losses in the quota. For displacement (east,north) from site i to site j and sector bearing b, the downstream distance is a = east * sin(b) + north * cos(b), and the crosswind distance is h = abs(east * cos(b) - north * sin(b)). Use zero deficit for a <= 0. Otherwise the Jensen wake radius is R = 120 + 0.05 * a meters. Let F be the intersection area of disks of radii R and 120 meters with centers h meters apart, divided by the area of the 120-meter rotor disk. The speed deficit fraction is z = (1 - sqrt(0.2)) * (120 / R)^2 * F. Set I[i,j] to the sum over bins of H * (P(speed) - P(speed * (1 - z))), in MWh per year lost at j due to i. Set I[i,i] = 0. 6. 6. Draw n distinct catalog positions uniformly without replacement, keeping their draw order. Represent each occupied cell by its sampled position nearest the substation, taking the first sampled position in a tie. Join representatives and the substation at distances up to 3200 meters. Visit reachable representatives breadth first from the substation, breaking neighbor ties by row-major cell order. Accept the entire ordered draw if some prefix of k visited sites has k * g minus the sum of all directed wake losses within that prefix at least Q. The scan stops at the first qualifying prefix with k >= ceil(1.35 * t), or accepts a shorter qualifying prefix if no such longer prefix occurs. Distinct cells give these representatives at least 1500 meters of separation. 7. 7. Try up to four fresh draws, stopping at the first acceptance. If all four fail, use the seed modulo 32 as a zero-based index into the fixed shuffle keys [32, 34, 35, 47, 56, 74, 112, 122, 135, 142, 165, 184, 209, 225, 226, 233, 241, 304, 319, 322, 340, 352, 355, 367, 384, 409, 412, 414, 420, 431, 450, 482]. Shuffle the full catalog index order with that key and take its first n positions unchanged. The reserve uses the same production test on its first 24, 80, 100 or 200 positions for t equal to 10, 20, 40 or 60, respectively. 8. 8. Index the accepted sites by S = {0,...,n - 1} in sample order and assign site i the graph node s[i] = i + 1. The vertex set V consists of the root and the n candidate nodes, with no additional routing nodes. Set N = |V| = n + 1 for tree ordering and M = n + 1 for flow capacity. Compute d[i,j] as the Euclidean distance between candidate sites in meters. Set D_min = 1200 meters, five rotor diameters. 9. 9. Offer every unordered pair of distinct nodes in V at Euclidean distance at most 3200 meters as a cable edge. Store edges in increasing endpoint order. The arc set A contains both orientations of each edge. In either direction, c[u,v] is 504 times the edge length in kilometers, in thousands of euros. 10. 10. For a candidate at coordinates (east,north), set X = (east + 180) / (1800 * (columns - 1) + 360) and Y = (north + 180) / (1800 * (rows - 1) + 360). Synthetic water depth is 22 + 12 * X + 4 * sin(2 * pi * Y) meters. Set the turbine and foundation cost B[s[i]] to 15000 + 230 times the water depth, in thousands of euros, and set B[r] = 0. Charging B[v] on the selected arc entering v charges each installed turbine exactly once.",
+  "changes": [
+    "The attachment row for an arc leaving a candidate uses that site's installation indicator directly. The parent equation equates this indicator to the incoming cable count, so the row is equivalent to the specified form.",
+    "The final sampling recipe supersedes the earlier amendments that planted sites, exchanged sample entries or adjusted wind speeds. The code fixes the wind rose before sampling and accepts or replaces whole draws."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{(u,v) \\in A} \\left(c_{u,v} + b_{v}\\right) x_{u,v}",
+    "variables": {
+      "x": {
+        "symbol": "x_{u,v}",
+        "domain": "x_{u,v} \\in \\{0,1\\}",
+        "forall": "(u,v) \\in A"
+      },
+      "y": {
+        "symbol": "y_{i}",
+        "domain": "y_{i} \\in \\{0,1\\}",
+        "forall": "i \\in S"
+      },
+      "f": {
+        "symbol": "f_{u,v}",
+        "domain": "0 \\le f_{u,v} \\le M",
+        "forall": "(u,v) \\in A"
+      },
+      "m": {
+        "symbol": "m_{i,j}",
+        "domain": "0 \\le m_{i,j} \\le 1",
+        "forall": "i,j \\in S \\text{ with } i < j"
+      },
+      "loss": {
+        "symbol": "\\ell",
+        "domain": "0 \\le \\ell \\le \\sum_{i \\in S} q_{i}",
+        "forall": ""
+      },
+      "depth": {
+        "symbol": "h_{v}",
+        "domain": "0 \\le h_{v} \\le \\begin{cases} 0 & v = r \\\\ N - 1 & v \\ne r \\end{cases}",
+        "forall": "v \\in V"
+      }
+    },
+    "constraints": {
+      "quota": {
+        "rows": [
+          "\\sum_{i \\in S} q_{i} y_{i} - \\ell \\ge Q"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "interference": {
+        "rows": [
+          "\\ell \\ge \\sum_{\\substack{i,j \\in S,\\ i < j \\\\ a_{i,j} + a_{j,i} > 0}} \\left(a_{i,j} + a_{j,i}\\right) m_{i,j}"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "activation": {
+        "rows": [
+          "m_{i,j} \\ge y_{i} + y_{j} - 1"
+        ],
+        "forall": "i,j \\in S \\text{ with } i < j",
+        "condition": ""
+      },
+      "spacing": {
+        "rows": [
+          "y_{i} + y_{j} \\le 1"
+        ],
+        "forall": "i,j \\in S \\text{ with } i < j \\text{ and } d_{i,j} < D",
+        "condition": "When at least one pair of candidate sites is closer than $D$."
+      },
+      "balance": {
+        "rows": [
+          "\\sum_{u\\, :\\, (u,r) \\in A} f_{u,r} - \\sum_{w\\, :\\, (r,w) \\in A} f_{r,w} = -\\sum_{i \\in S} y_{i}",
+          "\\sum_{u\\, :\\, (u,s_{i}) \\in A} f_{u,s_{i}} - \\sum_{w\\, :\\, (s_{i},w) \\in A} f_{s_{i},w} = y_{i}"
+        ],
+        "forall": "i \\in S \\text{ for the second row}",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "f_{u,v} \\le M x_{u,v}"
+        ],
+        "forall": "(u,v) \\in A",
+        "condition": ""
+      },
+      "installation": {
+        "rows": [
+          "x_{u,v} \\le y_{i}"
+        ],
+        "forall": "(u,v) \\in A,\\ i \\in S \\text{ with } v = s_{i}",
+        "condition": ""
+      },
+      "parent": {
+        "rows": [
+          "\\sum_{u\\, :\\, (u,r) \\in A} x_{u,r} = 0",
+          "\\sum_{u\\, :\\, (u,s_{i}) \\in A} x_{u,s_{i}} = y_{i}"
+        ],
+        "forall": "i \\in S \\text{ for the second row}",
+        "condition": ""
+      },
+      "attachment": {
+        "rows": [
+          "x_{u,v} \\le y_{i}"
+        ],
+        "forall": "(u,v) \\in A,\\ i \\in S \\text{ with } u = s_{i}",
+        "condition": ""
+      },
+      "order": {
+        "rows": [
+          "h_{v} \\ge h_{u} + 1 - N \\left(1 - x_{u,v}\\right)"
+        ],
+        "forall": "(u,v) \\in A",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "A",
+        "meaning": "Directed arcs obtained by taking both orientations of each available cable edge",
+        "field": "cable_edges"
+      },
+      {
+        "symbol": "c_{u,v}",
+        "meaning": "Cable edge cost in either direction, in thousands of euros",
+        "field": "edge_costs"
+      },
+      {
+        "symbol": "b_{v}",
+        "meaning": "Turbine and foundation cost at the destination node, in thousands of euros, with zero cost at the root",
+        "field": "turbine_costs"
+      },
+      {
+        "symbol": "S",
+        "meaning": "Zero-based candidate site indices in sample order",
+        "field": "num_potential_terminals"
+      },
+      {
+        "symbol": "M",
+        "meaning": "Arc flow capacity, equal to the number of candidate sites plus one",
+        "field": ""
+      },
+      {
+        "symbol": "q_{i}",
+        "meaning": "Annual energy yield at site i before wake losses, in MWh",
+        "field": "annual_energy_yields"
+      },
+      {
+        "symbol": "r",
+        "meaning": "Substation root node",
+        "field": "root"
+      },
+      {
+        "symbol": "N",
+        "meaning": "Total node count, equal to the number of candidate sites plus one",
+        "field": ""
+      },
+      {
+        "symbol": "V",
+        "meaning": "Set consisting of the root and all candidate site nodes",
+        "field": ""
+      },
+      {
+        "symbol": "Q",
+        "meaning": "Annual energy quota in MWh",
+        "field": "energy_quota"
+      },
+      {
+        "symbol": "a_{i,j}",
+        "meaning": "Annual wake loss at site j caused by site i, in MWh",
+        "field": "pairwise_interferences"
+      },
+      {
+        "symbol": "d_{i,j}",
+        "meaning": "Distance between candidate sites i and j, in meters",
+        "field": "site_distances"
+      },
+      {
+        "symbol": "D",
+        "meaning": "Minimum turbine separation in meters",
+        "field": "minimum_distance"
+      },
+      {
+        "symbol": "s_{i}",
+        "meaning": "Graph node representing candidate site i",
+        "field": "potential_terminals"
+      }
+    ]
+  }
+}

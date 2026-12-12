@@ -1,0 +1,98 @@
+{
+  "semantic_checks": [
+    "The selected cables form one tree directed away from the root. Every fixed terminal and installed turbine belongs to that tree, and an unbuilt turbine site has no selected incident cable.",
+    "The model minimizes cable and installation cost. Each selected physical edge is charged once, and each built turbine is charged once on its unique entering arc.",
+    "The spacing test uses strict inequality. The quota deducts both directed wake losses for each installed pair and excludes self-interference.",
+    "The formulation is a bounded MILP. L0272 and L0295 make turbine and arc decisions binary. L0273–L0274, L0279 and L0296 give finite bounds to every continuous variable.",
+    "The five solution fields preserve candidate order, both orientations in cable-edge order, and lexicographic unordered-pair order. Encoding reconstructs a valid depth certificate from the selected arcs (L0066–L0069, L0337–L0371)."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Fix the root boundary and supply all terminal demand.",
+      "executable_code": "L0273 sets `lb=0, ub=0 if v == root else size - 1`. L0311–L0315 compute incoming selections and net inflow, set `demand = 1 - len(fixed) - quicksum(y)`, and set `parent[v] = 0` at the root. L0328–L0329 impose both equalities.",
+      "reason": "Root depth and incoming arc count are zero. Root outflow equals the number of other fixed terminals plus the number of installed turbines. The design covers one annual period and has no initial or final inventory."
+    },
+    {
+      "requirement": "Enforce parent counts and flow balance at every nonroot vertex.",
+      "executable_code": "L0298–L0300 append each arc to `incoming[v]`, `inflow[v]` and `outflow[u]`. L0311–L0329 impose `p == parent[v]` at terminals, `p <= 1` at Steiner nodes, and `net == demand` at every vertex.",
+      "reason": "Each nonroot fixed terminal has one parent and consumes one unit. At a candidate, both quantities equal its installation binary. A Steiner node has at most one parent and consumes zero. For an isolated vertex, both incidence sums equal zero because every edge is bidirected and the fallback `depth[root]` is fixed to zero."
+    },
+    {
+      "requirement": "Select a connected, acyclic tree of available cables.",
+      "executable_code": "L0292–L0295 create both orientations of each listed edge. L0307 imposes `depth[v] >= depth[u] + 1 - size * (1 - x)`. L0330–L0332 impose `x <= parent[u]` for each nonroot tail.",
+      "reason": "Every selected arc leaving a nonroot node requires that node to have a parent. Following parents strictly decreases depth, so the chain terminates at the root. This also excludes opposite orientations of one edge. For an inactive arc, the depth inequality is redundant throughout the bounds [0, |V|−1]."
+    },
+    {
+      "requirement": "Link arc use to installation and bound connectivity flow.",
+      "executable_code": "L0270 sets `limit = len(fixed) + len(sites)`. L0296 bounds flow by zero and `limit`. L0302–L0306 impose `x <= y[index[v]]` at candidate heads and `f <= limit * x` on every arc.",
+      "reason": "An inactive arc carries zero flow. An unbuilt site can neither receive a selected arc nor originate one under the attachment row. Subtree demand is at most `limit - 1`, so every required tree fits the flow bound."
+    },
+    {
+      "requirement": "Enforce separation and account for every directed wake loss in the quota.",
+      "executable_code": "L0275 subtracts `loss` from selected gross yield. L0278–L0286 iterate over `combinations(range(len(sites)), 2)`, impose `m >= y[i] + y[j] - 1`, test `data['site_distances'][i][j] < data['minimum_distance']`, and aggregate `wake[i][j] + wake[j][i]`.",
+      "reason": "Two installed turbines force their activation to one. Every other pair can take zero. All coefficients are nonnegative, so increasing an activation or the loss allowance can only tighten the quota. Choosing the binary products and actual aggregate loss represents every design meeting the physical quota."
+    },
+    {
+      "requirement": "Minimize the physical tree's total investment.",
+      "executable_code": "L0301–L0305 start with `cost = data['edge_costs'][e]`, add `data['turbine_costs'][index[v]]` for a candidate head, and append `cost * x`. L0333 sets the objective to `'minimize'`.",
+      "reason": "The same edge cost applies in either direction. The parent equality charges the installation cost exactly once per built site, including sites that forward flow to other turbines."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user permits synthetic data. The survey catalogs, wind bins, power curve, foundation cost surface, 3200 m cable radius and feasibility conditioning are documented synthetic choices.",
+    "The specification adds parent, attachment and depth constraints to enforce the physical tree for every feasible selection. A physical tree admits these constraints by assigning each included vertex its distance from the root in edges.",
+    "The specified upper bound of one on pair activation preserves every physical design through the canonical choice of binary pair products."
+  ],
+  "notes": "Depth at an unused node may vary within its bounds. Encoding it as zero preserves the represented design. The loss allowance may exceed actual wake loss when quota slack permits, as the definition explicitly allows.",
+  "source_alignment": "The supplied excerpts support the tree, cost, net-production and spacing requirements in Definition 3.1, the entering-arc cost shift in (3), the wake linearization in (16)–(18), and uncapacitated FLOW in (19)–(27). Section 5.3 supports the 1200 m separation and stated 504 kEUR/km cable rate. The implementation uses synthetic survey and wind inputs as authorized.",
+  "harness_checked_notes": [
+    "L0235–L0248 check the planted layout's production, spacing and reachability and construct its binary witness. Harness execution results were not supplied.",
+    "Incumbent time and a positive gap after root cuts at the default size remain unverified. Both require solver measurements."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The quota Steiner tree problem with interference minimizes cable and turbine installation costs over trees containing every substation and exactly the chosen turbine sites, subject to minimum turbine spacing and an annual energy quota after all directed pairwise wake losses.",
+    "checks": [
+      {
+        "requirement": "Generate candidate sites, place the substation at the full survey mean, and use zero additional Steiner nodes.",
+        "executable_code": "L0052–L0056 and L0197–L0203 construct a synthetic survey for the selected area and average each coordinate over the entire catalog before sampling. L0182–L0194 select distinct catalog entries by random sampling or a shuffled prefix. L0216–L0220 and L0249–L0257 assign node 0 to the substation and nodes 1 through n to the sampled sites, with an empty Steiner list. The feasibility screening selects a sample. L0263–L0272 create a free binary decision for every site in that sample.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate positive site costs and interference-free yields, a reference-production quota, and directed Jensen wake losses.",
+        "executable_code": "L0227–L0233 compute each installation cost as 15000 + 230 times synthetic water depth, which is positive throughout the survey. L0086–L0109 integrate a 15 MW power curve over 8 bearings and 3 speed bins. L0204–L0215 multiply that positive annual yield by an area- and size-eligible reference count, using 10 at the default 60 sites. L0112–L0140 compute downstream wake expansion, rotor overlap, speed deficit and annual power loss. At the generated speeds of 7, 10 and 15 m/s, reducing speed cannot increase power, so every coefficient is nonnegative. L0232–L0233 evaluate every ordered distinct pair and set the diagonal to zero. The survey, depth function and wind bins are synthetic inputs permitted by the task.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Make both cable orientations available and enforce 1200 m separation for every built pair.",
+        "executable_code": "L0059–L0063 and L0220–L0225 enumerate every unordered node pair within 3200 m and price its connection at 504 kEUR times its length in kilometers. L0292–L0296 create both orientations of every returned edge. L0234 and L0255 supply Euclidean site distances and the 1200 m threshold. L0278–L0282 inspect every unordered site pair. Below 1200 m the row admits binary choices 00, 01 and 10 and excludes 11. At exactly 1200 m or farther it imposes no exclusion.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Deduct both directed losses for each installed pair and enforce the net annual energy quota.",
+        "executable_code": "L0278–L0286 impose 0 ≤ m ≤ 1 and m ≥ y[i] + y[j] − 1 for every i < j. For 11 these bounds force m = 1. For 10 and 01 the lower bound is 0. For 00 the variable bound gives a lower bound of 0. In all three inactive cases m = 0 is feasible, and a larger value can only tighten the quota. The coefficient of m is I[i,j] + I[j,i], with only zero coefficients omitted. L0274–L0275 require selected gross yield minus loss to reach the quota. Consequently a layout has a feasible auxiliary assignment exactly when its physical net yield reaches the quota. The upper bound on loss is redundant because the quota is positive and selected gross yield is at most sum(gross).",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Use bounded flow on selected arcs to connect every required terminal to the root.",
+        "executable_code": "L0270, L0292–L0306 and L0311–L0329 give each arc nonnegative flow. With x = 0 its flow is zero, and with x = 1 it can carry up to |T_f| + |T_p| units. At a turbine head, y = 0 forces x = 0 and y = 1 permits either arc choice. Inflow minus outflow equals y at a turbine, 1 at a nonroot substation and 0 at a Steiner node. The root supplies |T_f| − 1 + sum(y). Every rooted tree can route one unit to each demanding terminal within the arc bound, since even the entire demand is at most |T_f| + |T_p| − 1. For an isolated vertex the bidirected construction makes both incidence lists empty, so using the fixed zero root depth gives the correct net flow.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "The physical cables must form one tree, and every permitted tree must remain representable.",
+        "executable_code": "L0311–L0332 require zero incoming selected arcs at the root, exactly y at a turbine, exactly one at each other fixed terminal and at most one at a Steiner node. An outgoing arc selected at a nonroot node requires a parent there. L0271–L0273 and L0307 require depth to increase by at least one when x = 1, excluding cycles. When x = 0 the right-hand side is at most zero because depth[u] ≤ |V| − 1. Following parents from any selected arc therefore reaches the root. Conversely, orienting any permitted tree away from the root and assigning hop depths satisfies every row, including on a path of |V| − 1 edges.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the cable cost of the tree plus one installation cost per built turbine.",
+        "executable_code": "L0301–L0305 and L0333 minimize the sum over both orientations of each available edge of x times the edge cost plus, inside the same coefficient, the installation cost of its head when the head is a turbine. The parent and depth rows ensure each selected physical edge is charged once and each built turbine has exactly one entering arc. The objective therefore charges the chosen lengths and sites. The positive quota excludes the all-zero layout.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

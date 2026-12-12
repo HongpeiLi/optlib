@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_sites",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of candidate turbine positions sampled from the survey catalog.",
+    "default": 34,
+    "minimum": 24,
+    "maximum": 500,
+    "adjustable": true
+  }
+]

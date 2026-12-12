@@ -1,0 +1,318 @@
+{
+  "problem": {
+    "title": "Wind farm turbine placement and cable routing with wake interference (Pedersen-Lindner-Rehfeldt-Koch)",
+    "description": "Given substations (the fixed terminals T_f), potential turbine positions (the potential terminals T_p, with turbine and foundation costs b_i and interference-free annual energy yields q_i), cable connections E with costs c_e, interferences I_ij >= 0 (the yield that turbine j loses from the wake of turbine i if i is built), a minimum distance D_min and an energy quota Q, choose turbines and a cable tree connecting them to the substations at least cable and turbine cost such that the total yield after interference, sum over chosen i of (q_i - sum over chosen j != i of I_ji), is at least Q and no two chosen turbines are closer than D_min: the quota Steiner tree problem with interference of Pedersen, Lindner, Rehfeldt and Koch (Integrated wind farm design: optimizing turbine placement and cable routing with wake effects, 2025, Definition 3.1). Their flow formulation FLOW (Section 3.4, (19)-(27)) on the bidirected graph, with the turbine cost shifted onto the arcs entering a turbine (3): binary arc variables x_a, binary turbine variables y_i, flows f_a >= 0 with f_a <= M x_a and M = |T_f| + |T_p|; flow balance (22) equal to 0 at Steiner nodes, 1 at fixed terminals other than the root and y_i at potential terminals; x_a <= y_i on the arcs entering a potential terminal; y_i + y_j <= 1 for pairs closer than D_min; and the quota sum_i q_i y_i - I_tot >= Q with I_tot >= sum_{i != j} I_ji y_j y_i. The bilinear products are linearized with McCormick variables m_ij >= y_i + y_j - 1, m_ij >= 0, as in their (16)-(18), which makes the model a MILP; minimize sum_a c_a x_a. Data: Their benchmark (Section 5.3): three offshore areas A, B and C of the dataset of Cazzaro and Pisinger (2022), with 100, 200 or 500 potential positions sampled at random (20 instances each, trivially infeasible samples removed); one substation at the mean of the positions; 15 MW turbines with a rotor diameter of 240 m and position-dependent turbine and foundation costs; D_min five rotor diameters (1200 m); cable cost 504 k EUR per km, the mean of 430, 480 and 610; quotas equal to the interference-free annual production of 10, 20, 40 or 60 turbines; interference as the sum of pairwise interferences under Jensen's wake model with real wind measurements; no additional Steiner nodes. Synthetic areas: positions sampled in a polygon of tens of square kilometres, a wind rose of a few sectors and Jensen's wake model for the pairwise losses, cable edges between positions within a few kilometres.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://arxiv.org/pdf/2501.07203"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Quota Steiner tree with directed pairwise interference",
+    "title": "Offshore wind farm turbine placement and cable routing",
+    "formulation_summary": "Use Section 3.4 FLOW on both orientations of each physical cable edge. A built turbine consumes one unit of connectivity flow and pays its installation cost on its entering arc. One continuous activation per unordered turbine pair accounts for both directed wake losses. Parent and depth rows make every feasible cable selection a rooted tree, including selections with zero-cost edges or unused flow capacity.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "u",
+          "v"
+        ],
+        "type": "binary",
+        "description": "One exactly when cable {u,v} is selected and directed from u to v away from the root."
+      },
+      {
+        "name": "y",
+        "indices": [
+          "i"
+        ],
+        "type": "binary",
+        "description": "One exactly when the turbine at candidate index i is installed."
+      },
+      {
+        "name": "f",
+        "indices": [
+          "u",
+          "v"
+        ],
+        "type": "continuous",
+        "description": "Connectivity flow on arc (u,v), in terminal-demand units, between 0 and M=|Tf|+|Tp|."
+      },
+      {
+        "name": "m",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Wake activation for i<j, between 0 and 1. Its minimum feasible value is the product y_i y_j."
+      },
+      {
+        "name": "loss",
+        "indices": [],
+        "type": "continuous",
+        "description": "Aggregate wake-loss allowance in MWh/year, between 0 and sum_i q_i."
+      },
+      {
+        "name": "depth",
+        "indices": [
+          "v"
+        ],
+        "type": "continuous",
+        "description": "Tree-order certificate between 0 and |V|−1, fixed to zero at the root."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_(u,v) (c_{uv} + B_v) x_uv, where c_{uv} is the underlying undirected edge cost and B_v is the turbine installation cost at v if v is a candidate, zero otherwise."
+    },
+    "constraints": [
+      {
+        "name": "quota",
+        "indices": [],
+        "expression": "sum_i q_i y_i − loss ≥ Q.",
+        "optional": false
+      },
+      {
+        "name": "interference",
+        "indices": [],
+        "expression": "loss ≥ sum_{i<j} (I_ij + I_ji) m_ij.",
+        "optional": false
+      },
+      {
+        "name": "activation",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "m_ij ≥ y_i + y_j − 1 for every i<j.",
+        "optional": false
+      },
+      {
+        "name": "spacing",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "y_i + y_j ≤ 1 for i<j with d_ij < D_min. Empty if all pairs meet minimum separation.",
+        "optional": true
+      },
+      {
+        "name": "balance",
+        "indices": [
+          "v"
+        ],
+        "expression": "Incoming f minus outgoing f equals y_i at candidate v=Tp[i], 1 at each nonroot fixed terminal, and 0 at each Steiner node. At the root it equals −(|Tf|−1+sum_i y_i).",
+        "optional": false
+      },
+      {
+        "name": "capacity",
+        "indices": [
+          "u",
+          "v"
+        ],
+        "expression": "f_uv ≤ M x_uv on every arc.",
+        "optional": false
+      },
+      {
+        "name": "installation",
+        "indices": [
+          "u",
+          "v"
+        ],
+        "expression": "x_uv ≤ y_i on every arc entering v=Tp[i].",
+        "optional": false
+      },
+      {
+        "name": "parent",
+        "indices": [
+          "v"
+        ],
+        "expression": "Let p_v be the sum of incoming x. Set p_root=0, p_v=1 at other fixed terminals, p_v=y_i at v=Tp[i], and p_v≤1 at Steiner nodes.",
+        "optional": false
+      },
+      {
+        "name": "attachment",
+        "indices": [
+          "u",
+          "v"
+        ],
+        "expression": "x_uv ≤ p_u for every arc with u distinct from the root.",
+        "optional": false
+      },
+      {
+        "name": "order",
+        "indices": [
+          "u",
+          "v"
+        ],
+        "expression": "depth_v ≥ depth_u + 1 − |V|(1−x_uv) on every arc.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_fixed_terminals": "Number of substations, equal to length of fixed_terminals.",
+      "num_potential_terminals": "Number of candidate sites, equal to length of potential_terminals.",
+      "num_steiner_nodes": "Number of optional routing nodes, equal to length of steiner_nodes.",
+      "num_cable_edges": "Number of undirected connections, equal to length of cable_edges.",
+      "fixed_terminals": "Ordered substation node IDs.",
+      "potential_terminals": "Ordered turbine node IDs. Site indices i,j are positions in this list.",
+      "steiner_nodes": "Ordered optional routing node IDs, disjoint from the two terminal lists.",
+      "root": "Fixed-terminal node ID.",
+      "node_coordinates": "String node ID to [east,north] in meters.",
+      "substation_coordinates": "Substation [east,north] coordinates in fixed_terminals order, meters.",
+      "cable_edges": "Undirected endpoint ID pairs [u,v], u<v, each stored once in lexicographic order.",
+      "cable_cost_per_km": "Common cable rate in kEUR/km.",
+      "edge_costs": "Cable investment in kEUR, in cable_edges order.",
+      "turbine_costs": "Turbine plus foundation investment in kEUR, in candidate order.",
+      "annual_energy_yields": "Gross annual MWh per turbine in candidate order.",
+      "pairwise_interferences": "Matrix in MWh/year. Entry [i][j] is production lost at j due to i. Diagonal zero.",
+      "site_distances": "Euclidean distances in meters in candidate order on both axes.",
+      "minimum_distance": "Minimum installed turbine separation in meters.",
+      "energy_quota": "Required net MWh/year.",
+      "area": "Synthetic area class A, B or C.",
+      "available_positions": "Full survey catalog of [east,north] positions in meters, grouped by survey cell.",
+      "sample_indices": "Catalog indices of selected positions in candidate order.",
+      "wind_rose": "Final [downwind bearing in degrees clockwise from north, speed in m/s, annual time fraction] records.",
+      "reference_count": "Number of interference-free reference turbines defining the quota.",
+      "feasibility_witness": "Flat numeric assignment of every x_u_v and y_i by exact model name."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_sites",
+        "type": "integer",
+        "default": 60,
+        "minimum": 24,
+        "maximum": 500,
+        "role": "size",
+        "description": "Number of candidate turbine positions sampled from the survey catalog."
+      }
+    ],
+    "data_recipe": [
+      "1. Read n from the integer num_sites parameter, ranging from 24 through 500.",
+      "2. Draw A, B or C uniformly. Construct the full synthetic catalog using respectively 6 by 5, 12 by 7 or 9 by 9 cells, with centers 1800 m apart and one zone per area. Enumerate cells rowwise and enumerate the 6 by 6 positions in each cell rowwise using offsets -150, -90, -30, 30, 90 and 150 m on each axis. The area alone determines the catalog.",
+      "3. Use reference counts 10 and 20 for A, add 40 for B and C, and add 60 for B at n >= 200 or C at n = 500. Below 100 sites retain 10 and any other eligible count t satisfying ceil(1.35t) < n and 4t <= n. Draw t uniformly from the retained counts.",
+      "4. Set the sole substation, node 0, to the coordinate-wise mean of the full area catalog. Use zero additional routing nodes.",
+      "5. Before drawing candidate positions, fix the synthetic annual wind scenario. Use eight 45-degree sectors represented by their midpoints, 22.5 through 337.5 degrees clockwise from north. Draw the prevailing downwind bearing uniformly from 45 through 90 degrees. Sector weights are proportional to 1 + 0.55 cos(bearing - prevailing), with angles converted to radians. Within every sector use fractions 0.3, 0.5 and 0.2 at speeds 7, 10 and 15 m/s, respectively.",
+      "6. Use a synthetic 15 MW power curve with zero production below 3 m/s, interpolation in cubed speed to rated power at 12 m/s, rated power up to cutout, and zero production at and above 25 m/s. Annualize over 8760 hours. Set the quota to t times interference-free annual production under the fixed rose.",
+      "7. Draw all n catalog positions uniformly without replacement. In each occupied cell use the sampled position nearest the substation as its representative, breaking ties by sample order. Traverse reachable representatives breadth first from the substation using the 3200 m cable radius and row-major cell order. Test connected prefixes for net production, preferring a feasible prefix reaching ceil(1.35t) sites when available. Accept the entire draw in its original order when a prefix provides a certificate. Otherwise discard the whole proposal. This synthetic acceptance test is sufficient for feasibility and makes no claim that every uncertified proposal is infeasible.",
+      "8. Try at most four fresh proposals. If necessary, the user seed selects a reserve from 32 ordinary, independently replayable full-catalog shuffles screened in advance. Take the first n entries unchanged. The first 24, 80, 100 or 200 entries already contain a certified prefix layout for reference counts 10, 20, 40 or 60, respectively. The certificate remains available at every larger eligible size. Assign node IDs 1 through n in final sample order.",
+      "9. Compute Euclidean site separations in meters. Require at least 1200 m between installed turbines, equivalent to five 240 m rotor diameters. Offer every undirected node pair at distance at most 3200 m and charge 504 kEUR per kilometer of Euclidean cable.",
+      "10. Normalize east and north coordinates to X and Y over the rectangular cell-center extent with a 180 m margin on each side. Use synthetic water depth h = 22 + 12X + 4sin(2πY) meters and installation cost 15000 + 230h kEUR including the foundation.",
+      "11. Compute every directed loss under the fixed rose. For downstream displacement s > 0, the Jensen wake radius is 120 + 0.05s meters. Multiply the centerline deficit (1 - sqrt(1 - 0.8))(120/Rw)^2 by the rotor/wake overlap fraction, using absolute crosswind displacement for disk-center separation. Annualize the free and reduced power difference over wind bins. Upstream and diagonal losses are zero.",
+      "12. Build a breadth-first tree on the certified turbines and root using final cable edges, visiting neighbors in node-ID order. Check spacing, reachability and net output against the returned coefficients. Store every turbine and directed cable binary by exact model name in feasibility_witness."
+    ],
+    "boundary_conditions": [
+      "This is a static annual design. The root supplies all terminal demand. Every included nonroot node has one parent, and increasing depth precludes cycles. An unbuilt site has no incident selected cable.",
+      "Solution fields are exactly build_turbine (candidate-order y), select_cable_arc and arc_flow (two entries per edge, stored orientation first), pair_activation (i<j in lexicographic order), and total_interference (scalar). Decode the corresponding variables directly. Encode the same decisions and use tree distance from the root for depth, zero at unused nodes.",
+      "Canonical continuous values use subtree demand for flow, y_i y_j for pair activation and the actual aggregate wake loss for total interference. Nonnegative losses make this linearization exact for turbine selection."
+    ],
+    "assumptions": {
+      "source_supported": "Definition 3.1, equations (3), (16)–(27), and Section 5.3 establish the objective, directed losses, FLOW balances, benchmark sizes and physical conventions.",
+      "user_specified": "Use linearized uncapacitated FLOW, permit synthetic offshore data, maintain feasibility, and target an incumbent with a positive gap after root cuts at default size.",
+      "synthetic_data": "Survey geometry, cost surface, cable radius, wind bins, wake constants, power curve, quota-class interpolation and feasibility conditioning are synthetic.",
+      "inferred_model": "Parent, attachment and depth rows enforce the physical tree for every feasible assignment. Bounding m by one preserves every physical design through its canonical pair products."
+    },
+    "evidence_links": [
+      "https://arxiv.org/pdf/2501.07203"
+    ],
+    "limitations": [
+      "The retrieved material provides benchmark rules. The original survey coordinates, site cost tables and wind measurements were unavailable here, so generated instances are synthetic.",
+      "Default incumbent time and the gap after SCIP root cuts require measurement on the generated module under the configured solve limit. The feasibility witness alone verifies neither performance condition."
+    ],
+    "amendments": [
+      {
+        "attempt": 1,
+        "reason": "source_conflict",
+        "data_recipe": [
+          "1. Read n from the integer num_sites parameter, which ranges from 24 through 500.",
+          "2. Draw the area class uniformly from A, B, and C. Construct its entire synthetic survey catalog before choosing the quota. Use a single rectangular zone for each class, representing the larger zone for A and C. Use 6 columns by 5 rows for A, 12 by 7 for B, and 9 by 9 for C, with cell centers 1800 m apart on both axes. Each cell has a fixed 6 by 6 survey grid with offsets of -150, -90, -30, 30, 90, and 150 m on each axis. Enumerate both cells and their positions rowwise. These dimensions and survey positions are synthetic. The area alone fixes the catalog across seeds, sample sizes, and quota settings.",
+          "3. Use reference counts 10 and 20 for A, add 40 for B and C, and add 60 for B at n >= 200 and C at n = 500. For n < 100 retain 10 and any other eligible count t satisfying ceil(1.35t) < n and 4t <= n. Draw t uniformly from the retained counts. Reserve K = ceil(1.35t) cells, beginning at column floor(columns/2) and row floor(rows/2), with zero-based indices. Repeatedly choose uniformly from unreserved cells sharing a side with the current set. Reserve one uniformly sampled catalog position in each of the K cells. Sample the remaining n-K candidates uniformly without replacement from all other positions in the full area catalog. Shuffle the combined sample and assign node IDs 1 through n. This synthetic conditioning supplies a connected, sufficiently spaced planting while allowing additional candidates anywhere in the selected zone.",
+          "4. Place the sole substation, node 0, at the coordinate-wise mean of all positions in the selected area's full catalog.",
+          "5. Use zero additional Steiner nodes.",
+          "6. Compute Euclidean distances in meters and use a minimum turbine separation of 1200 m, five diameters of the 240 m rotor.",
+          "7. Offer every undirected node pair at distance at most 3200 m. Charge 504 kEUR per kilometer of Euclidean cable length. The connection radius is synthetic.",
+          "8. Normalize east and north coordinates to X and Y over the area's rectangular cell-center extent with a 180 m margin on each side. Use synthetic depth h = 22 + 12X + 4sin(2πY) meters and installation cost 15000 + 230h kEUR, including the foundation.",
+          "9. Use eight compass sectors with weights proportional to 1 + 0.55cos(bearing - prevailing), with angles converted to radians and prevailing downwind bearing uniformly drawn from 45 through 90 degrees. Within each sector assign time fractions 0.3, 0.5, and 0.2 to speeds 7, 10, and 15 m/s. Use a synthetic 15 MW power curve with zero power below 3 m/s, interpolation in speed cubed up to rated power at 12 m/s, rated output up to cutout at 25 m/s, and zero power at and above cutout. Annualize using 8760 hours.",
+          "10. For each directed pair and wind sector with downstream displacement s > 0, use Jensen wake radius Rw = 120 + 0.05s meters. Multiply the centerline deficit (1 - sqrt(1 - 0.8))(120/Rw)^2 by rotor/wake disk overlap divided by rotor area. Disk-center separation is the absolute crosswind displacement. Annualize the power difference between free and reduced wind speed over the final wind bins. Upstream deficit and diagonal loss are zero.",
+          "11. Set Q to t times the gross yield of a reference turbine. If the initial planted net output is below Q, mix the wind distribution with a 21 m/s component using the same sector weights. The net production margin above Q is affine in the mixing fraction. At 21 m/s every planted pair has zero loss: for downstream distances up to 1000 m the crosswind separation precludes overlap, and beyond 1000 m even the centerline reduced speed exceeds rated speed. The pure-component margin is therefore (K-t) times 15 times 8760 MWh/year. Use the midpoint between the break-even mixing fraction and one. Compute all final yields, losses, and the quota from the resulting rose.",
+          "12. Construct a breadth-first tree on the reserved sites and root using available cables, visiting neighbors in node-ID order. Return every turbine and arc binary by exact model name in the feasibility witness. The selected arcs can carry their subtree turbine counts. Check reachability and the planted net production using the returned loss coefficients."
+        ]
+      },
+      {
+        "attempt": 2,
+        "reason": "source_conflict",
+        "data_recipe": [
+          "1. Read n from the integer num_sites parameter, which ranges from 24 through 500.",
+          "2. Draw area A, B, or C uniformly. Construct its full synthetic rectangular survey catalog before choosing the quota. A has 6 columns and 5 rows, B has 12 columns and 7 rows, and C has 9 columns and 9 rows. Use one zone representing the larger zone for A and C. Enumerate cells rowwise with centers 1800 m apart along each axis. Within each cell enumerate a row-major 6 by 6 grid with offsets of -150, -90, -30, 30, 90, and 150 m on each axis. The area alone determines the catalog.",
+          "3. Use reference counts 10 and 20 for A, add 40 for B and C, and add 60 for B at n >= 200 and C at n = 500. For n < 100 retain 10 and any other eligible count t satisfying ceil(1.35t) < n and 4t <= n. Draw t uniformly from the retained counts. Draw all n positions uniformly without replacement from the full catalog. Represent each occupied cell by its sampled position nearest the substation, breaking ties by sample order. Use the 3200 m cable radius to find all occupied cells reachable from the substation through these representatives. Their number is the maximum possible connected, mutually spaced installation count on the draw. If at least t are reachable, keep the draw and take the first up to ceil(1.35t) representatives in breadth-first order, visiting cells by row-major ID. If fewer than t are reachable, discard the infeasible draw as a finished instance and construct its replacement by bounded exchanges. Give each empty cell a uniformly drawn representative and extend the reachable component along available cables, choosing uniformly among adjacent occupied cells first. Add an empty cell only while the component contains fewer than t cells. Stop upon reaching ceil(1.35t) cells or upon reaching at least t with no adjacent occupied cell left. Replace uniformly chosen surplus sample entries with the newly included representatives in catalog-index order. Assign node IDs 1 through n in final sample order. The exchanges are synthetic feasibility conditioning.",
+          "4. Place substation node 0 at the coordinate-wise mean of all positions in the selected area's full catalog.",
+          "5. Use zero additional Steiner nodes.",
+          "6. Compute Euclidean site distances in meters and impose a minimum installed turbine separation of 1200 m, five diameters of the 240 m rotor.",
+          "7. Offer every undirected node pair at distance at most 3200 m. Charge 504 kEUR per kilometer of Euclidean cable length. The radius is synthetic.",
+          "8. Normalize east and north coordinates to X and Y over the rectangular cell-center extent with a 180 m margin on each side. Use synthetic water depth h = 22 + 12X + 4sin(2πY) meters and turbine installation cost 15000 + 230h kEUR including the foundation.",
+          "9. Use eight compass sectors with weights proportional to 1 + 0.55cos(bearing - prevailing), converting angles to radians. Draw the prevailing downwind bearing uniformly from 45 through 90 degrees. Within each sector assign time fractions 0.3, 0.5, and 0.2 to speeds 7, 10, and 15 m/s. Use a synthetic 15 MW power curve with zero output below 3 m/s, interpolation in cubed speed to rated output at 12 m/s, rated output up to cutout, and zero at and above 25 m/s. Annualize over 8760 hours.",
+          "10. For downstream displacement s > 0 use Jensen wake radius Rw = 120 + 0.05s meters. Multiply the centerline deficit (1 - sqrt(1 - 0.8))(120/Rw)^2 by the rotor/wake disk overlap divided by rotor area, using absolute crosswind displacement as the disk-center distance. Annualize the power difference between free and reduced wind speeds over the final bins. Upstream and diagonal losses are zero.",
+          "11. Set Q to t times the gross annual yield of a reference turbine. Let K be the actual number of witness turbines. If their initial net production falls below Q, mix the wind distribution with a 21 m/s component using the same sector weights. At this speed the separated witness pairs retain rated output, giving a pure-component margin of (K-t) times 15 times 8760 MWh/year. For K > t use the midpoint between the break-even mixing fraction and one, obtained from the affine production margin. For K = t use the pure component to attain the quota at equality. Compute all final yields, directed losses, and the quota from the resulting rose.",
+          "12. Construct a breadth-first tree on the witness sites and root using the final cable edges, visiting neighbors in node-ID order. Return every turbine and arc binary by exact model name. The tree arcs can carry their subtree turbine counts. Check spacing, reachability, and net production using the returned data."
+        ]
+      },
+      {
+        "attempt": 3,
+        "reason": "source_conflict",
+        "data_recipe": [
+          "1. Read n from the integer num_sites parameter, ranging from 24 through 500.",
+          "2. Draw A, B or C uniformly. Construct the full synthetic catalog using respectively 6 by 5, 12 by 7 or 9 by 9 cells, with centers 1800 m apart and one zone per area. Enumerate cells rowwise and enumerate the 6 by 6 positions in each cell rowwise using offsets -150, -90, -30, 30, 90 and 150 m on each axis. The area alone determines the catalog.",
+          "3. Use reference counts 10 and 20 for A, add 40 for B and C, and add 60 for B at n >= 200 or C at n = 500. Below 100 sites retain 10 and any other eligible count t satisfying ceil(1.35t) < n and 4t <= n. Draw t uniformly from the retained counts.",
+          "4. Set the sole substation, node 0, to the coordinate-wise mean of the full area catalog. Use zero additional routing nodes.",
+          "5. Before drawing candidate positions, fix the synthetic annual wind scenario. Use eight 45-degree sectors represented by their midpoints, 22.5 through 337.5 degrees clockwise from north. Draw the prevailing downwind bearing uniformly from 45 through 90 degrees. Sector weights are proportional to 1 + 0.55 cos(bearing - prevailing), with angles converted to radians. Within every sector use fractions 0.3, 0.5 and 0.2 at speeds 7, 10 and 15 m/s, respectively.",
+          "6. Use a synthetic 15 MW power curve with zero production below 3 m/s, interpolation in cubed speed to rated power at 12 m/s, rated power up to cutout, and zero production at and above 25 m/s. Annualize over 8760 hours. Set the quota to t times interference-free annual production under the fixed rose.",
+          "7. Draw all n catalog positions uniformly without replacement. In each occupied cell use the sampled position nearest the substation as its representative, breaking ties by sample order. Traverse reachable representatives breadth first from the substation using the 3200 m cable radius and row-major cell order. Test connected prefixes for net production, preferring a feasible prefix reaching ceil(1.35t) sites when available. Accept the entire draw in its original order when a prefix provides a certificate. Otherwise discard the whole proposal. This synthetic acceptance test is sufficient for feasibility and makes no claim that every uncertified proposal is infeasible.",
+          "8. Try at most four fresh proposals. If necessary, the user seed selects a reserve from 32 ordinary, independently replayable full-catalog shuffles screened in advance. Take the first n entries unchanged. The first 24, 80, 100 or 200 entries already contain a certified prefix layout for reference counts 10, 20, 40 or 60, respectively. The certificate remains available at every larger eligible size. Assign node IDs 1 through n in final sample order.",
+          "9. Compute Euclidean site separations in meters. Require at least 1200 m between installed turbines, equivalent to five 240 m rotor diameters. Offer every undirected node pair at distance at most 3200 m and charge 504 kEUR per kilometer of Euclidean cable.",
+          "10. Normalize east and north coordinates to X and Y over the rectangular cell-center extent with a 180 m margin on each side. Use synthetic water depth h = 22 + 12X + 4sin(2πY) meters and installation cost 15000 + 230h kEUR including the foundation.",
+          "11. Compute every directed loss under the fixed rose. For downstream displacement s > 0, the Jensen wake radius is 120 + 0.05s meters. Multiply the centerline deficit (1 - sqrt(1 - 0.8))(120/Rw)^2 by the rotor/wake overlap fraction, using absolute crosswind displacement for disk-center separation. Annualize the free and reduced power difference over wind bins. Upstream and diagonal losses are zero.",
+          "12. Build a breadth-first tree on the certified turbines and root using final cable edges, visiting neighbors in node-ID order. Check spacing, reachability and net output against the returned coefficients. Store every turbine and directed cable binary by exact model name in feasibility_witness."
+        ]
+      }
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_sites",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of candidate turbine positions sampled from the survey catalog.",
+      "default": 60,
+      "minimum": 24,
+      "maximum": 500,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "2f87c1e2e95127039090ae33afaee7c22f38b9e9f437800a52497242971251ce",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/wind-farm-turbine-placement-and-cable-routing-with-wake-inte/2f87c1e2e951/config.json --generator library/milp/wind-farm-turbine-placement-and-cable-routing-with-wake-inte/2f87c1e2e951/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

@@ -17211,19 +17211,19 @@
       "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
     },
     {
-      "id": "wind-farm-cable-routing-interference/c210461a4187",
+      "id": "wind-farm-cable-routing-interference/2f87c1e2e951",
       "family_id": "wind-farm-cable-routing-interference",
-      "version": "c210461a4187",
+      "version": "2f87c1e2e951",
       "collection": "milp",
       "title": "Wind farm turbine placement and cable routing with wake interference (Pedersen-Lindner-Rehfeldt-Koch)",
       "miplib_instance": null,
       "description": "Given substations (the fixed terminals T_f), potential turbine positions (the potential terminals T_p, with turbine and foundation costs b_i and interference-free annual energy yields q_i), cable connections E with costs c_e, interferences I_ij >= 0 (the yield that turbine j loses from the wake of turbine i if i is built), a minimum distance D_min and an energy quota Q, choose turbines and a cable tree connecting them to the substations at least cable and turbine cost such that the total yield after interference, sum over chosen i of (q_i - sum over chosen j != i of I_ji), is at least Q and no two chosen turbines are closer than D_min: the quota Steiner tree problem with interference of Pedersen, Lindner, Rehfeldt and Koch (Integrated wind farm design: optimizing turbine placement and cable routing with wake effects, 2025, Definition 3.1). Their flow formulation FLOW (Section 3.4, (19)-(27)) on the bidirected graph, with the turbine cost shifted onto the arcs entering a turbine (3): binary arc variables x_a, binary turbine variables y_i, flows f_a >= 0 with f_a <= M x_a and M = |T_f| + |T_p|; flow balance (22) equal to 0 at Steiner nodes, 1 at fixed terminals other than the root and y_i at potential terminals; x_a <= y_i on the arcs entering a potential terminal; y_i + y_j <= 1 for pairs closer than D_min; and the quota sum_i q_i y_i - I_tot >= Q with I_tot >= sum_{i != j} I_ji y_j y_i. The bilinear products are linearized with McCormick variables m_ij >= y_i + y_j - 1, m_ij >= 0, as in their (16)-(18), which makes the model a MILP; minimize sum_a c_a x_a. Data: Their benchmark (Section 5.3): three offshore areas A, B and C of the dataset of Cazzaro and Pisinger (2022), with 100, 200 or 500 potential positions sampled at random (20 instances each, trivially infeasible samples removed); one substation at the mean of the positions; 15 MW turbines with a rotor diameter of 240 m and position-dependent turbine and foundation costs; D_min five rotor diameters (1200 m); cable cost 504 k EUR per km, the mean of 430, 480 and 610; quotas equal to the interference-free annual production of 10, 20, 40 or 60 turbines; interference as the sum of pairwise interferences under Jensen's wake model with real wind measurements; no additional Steiner nodes. Synthetic areas: positions sampled in a polygon of tens of square kilometres, a wind rose of a few sectors and Jensen's wake model for the pairwise losses, cable edges between positions within a few kilometres.",
-      "formulation_summary": "Use Section 3.4 FLOW on the original bidirected cable graph. Let F, P and S denote fixed terminals, candidate turbines and Steiner nodes, r the root, A both orientations of E, N the vertex count and M=|F|+|P|. Turbine indices follow potential_terminals order, with p(i) the vertex of turbine i. Each unordered turbine pair contributes both directed wake losses. Explicit parent and depth conditions make every feasible cable selection a rooted tree, including selections with zero-cost edges or unused flow capacity.",
+      "formulation_summary": "Use Section 3.4 FLOW on both orientations of each physical cable edge. A built turbine consumes one unit of connectivity flow and pays its installation cost on its entering arc. One continuous activation per unordered turbine pair accounts for both directed wake losses. Parent and depth rows make every feasible cable selection a rooted tree, including selections with zero-cost edges or unused flow capacity.",
       "problem_class": "energy",
       "tags": [],
-      "created_utc": "2026-12-04T07:47:59.116109+00:00",
+      "created_utc": "2026-12-12T22:12:13.080018+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "c210461a41878c327b25794eb8434b952235c94f7d215fd04a45075d2b575a51",
+      "generator_sha256": "2f87c1e2e95127039090ae33afaee7c22f38b9e9f437800a52497242971251ce",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -17231,20 +17231,10 @@
           "name": "num_sites",
           "type": "integer",
           "role": "size",
-          "description": "Number of candidate turbine locations sampled from the offshore survey.",
-          "default": 52,
-          "minimum": 18,
+          "description": "Number of candidate turbine positions sampled from the survey catalog.",
+          "default": 34,
+          "minimum": 24,
           "maximum": 500,
-          "adjustable": true
-        },
-        {
-          "name": "quota_rank",
-          "type": "number",
-          "role": "difficulty",
-          "description": "Selects an increasing quota from the eligible area-and-size menu. For k levels use zero-based index floor(quota_rank\u00b7(k\u22121)+0.5).",
-          "default": 0.25,
-          "minimum": 0.0,
-          "maximum": 1.0,
           "adjustable": true
         }
       ],
@@ -17254,23 +17244,21 @@
           20261202
         ],
         "profile": {
-          "num_sites": 60,
-          "quota_rank": 0.25
+          "num_sites": 60
         },
         "usefulness": "passed",
         "tiers": {
-          "medium": 1,
-          "hard": 1
+          "hard": 2
         },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 3576,
-            "constraints": 5226,
-            "nonzeros": 16239,
-            "integer_variables": 872
+            "variables": 3588,
+            "constraints": 5313,
+            "nonzeros": 16285,
+            "integer_variables": 908
           }
         ]
       },
@@ -17290,132 +17278,143 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "survey.area",
-          "rule": "Initialize one Python random.Random stream with seed. Read n as the integer conversion of num_sites and r as the floating-point conversion of quota_rank. The first draw chooses A, B or C with probability 1/3 each. All subsequent draws use the same stream. Let g be the zero-based index of the chosen area in [A, B, C].",
+          "field": "area",
+          "rule": "Initialize a Python Random generator with seed. Its first draw selects one entry uniformly from the ordered list [A, B, C]. The selected area determines the survey grid and the eligible quota counts.",
           "basis": "assumed",
-          "evidence": "Pedersen et al. identify the three benchmark areas. The equal-probability draw and the synthetic survey associated with each label are generator choices."
+          "evidence": "The paper uses areas A, B and C. Equal selection probabilities are a synthetic sampling choice."
         },
         {
-          "field": "survey.polygon, survey.lease",
-          "rule": "Choose the number of bays B from [21, 41, 43] at index g. Set \u03b8=(2g+1)\u03c0/8 and define the rotation R(a,b)=(a cos \u03b8\u2212b sin \u03b8, a sin \u03b8+b cos \u03b8). Set e=(B\u22121)\u00b71420+90. Store the rotated corners R(\u221290,\u2212850), R(e,\u2212850), R(e,850), R(\u221290,850) in that order, in metres. Store the lease as [minimum east, minimum north, maximum east, maximum north] over those four corners.",
+          "field": "available_positions",
+          "rule": "Use a rectangular grid with (columns, rows) equal to (6, 5) for A, (12, 7) for B and (9, 9) for C. For each zero-based row r and column c, put the cell center at (1800c, 1800r) meters. Add every offset (dx, dy) with each component in [\u2212150, \u221290, \u221230, 30, 90, 150] meters. List positions by increasing r, then c, then dy, then dx. Each cell supplies 36 consecutive catalog entries.",
           "basis": "assumed",
-          "evidence": "The rectangle dimensions, bay counts and rotations define the synthetic areas. The bounding box is computed from those assumed corners."
+          "evidence": "The problem statement permits synthetic positions. The grid dimensions, cell spacing and within-cell offsets define synthetic survey catalogs for the three area labels."
         },
         {
-          "field": "survey.coordinates, survey.depths, survey.cell_ids",
-          "rule": "Enumerate bay c=0,\u2026,B\u22121, then lane \u2113=0,1,2. Set \u03c6=0.73c+1.17\u2113+g. For k=0,\u2026,5 set \u0394a=70(k+0.5)/6 and \u0394b=40 sin(\u03c6+2.3999632297k). For each k, take sign \u03c3 first as \u22121 and then as +1. Compute a=1420c+\u03c3\u0394a, b=800(\u2113\u22121)+\u03c3\u0394b and z=b/800. Append R(a,b) to coordinates, 29+3.7 sin(2\u03c0a/7600+1.6z+g)+2.6 cos(2\u03c0a/4900\u22121.3z+0.7g)+1.8 sin(2\u03c0a/12300+2.8z) to depths in metres, and c to cell_ids. The common append index is the survey ID. Each bay contains three consecutive 12-ID lane pools. These positions are constructed before any sites are sampled.",
-          "basis": "assumed",
-          "evidence": "The paired offsets, survey ordering and depth surface are synthetic. The source material gives no original survey coordinates, depths or generating formula."
-        },
-        {
-          "field": "survey.wind_states, survey.prevailing",
-          "rule": "Use angle offsets [66,69,246,249,48,132,90,270] in degrees. The first four speeds in m/s are [11.0,11.6,11.2,11.5], each increased by 0.1g. Append speeds [7.2,7.4,7.8,7.6] for A, [5.0,5.3,5.5,5.2] for B or [5.3,5.4,5.2,5.1] for C. In the same order use annual frequencies [0.34,0.26,0.16,0.08,0.04,0.04,0.05,0.03]. Each row is [\u03b2,v,w], where \u03b2=(\u03c0/2\u2212\u03b8\u2212angle\u00b7\u03c0/180) modulo 2\u03c0 is the downwind bearing clockwise from north, v is speed and w is frequency. Copy the first row's bearing to prevailing.",
-          "basis": "assumed",
-          "evidence": "The generator specifies the eight states and their frequencies directly. The paper describes measured wind, while these area-specific values are synthetic."
-        },
-        {
-          "field": "survey.initial_sampled",
-          "rule": "After constructing the full survey, draw n distinct survey IDs uniformly without replacement from 0 through len(survey.coordinates)\u22121. Preserve the random draw order. Keep this original list even if the subsequent layout test triggers replacement.",
-          "basis": "assumed",
-          "evidence": "The paper supports random sampling of available positions. The generator applies an ordered sample without replacement to its own synthetic survey."
-        },
-        {
-          "field": "survey.sampled, survey.reserved",
-          "rule": "After the initial draw, assign the quota level L. Start the ordered menu at [10,20], append 40 for B or C, and append 60 for B when n\u2265200 or for C when n\u2265500. Remove every level exceeding n. For the remaining m levels choose zero-based index floor(r\u00b7(m\u22121)+0.5). Keep L fixed throughout both the layout test and any replacement draw.\n\nFirst test survey.initial_sampled. Group its IDs by bay c=cell_ids[sid] and lane \u2113=floor(sid/12) modulo 3, preserving sample order within each pool. In ascending bay order list all occupied bays and also the middle bay floor(B/2), even if empty. From the middle extend left and right while each successive listed bay is at most two bay indices away. Drop empty bays from the resulting component. In ascending component order build a candidate installation list. If both outer lanes of a bay are occupied, take the first low-lane ID followed by the first high-lane ID. Otherwise take the first ID in the first nonempty lane in the preference order centre, low, high. Return the entire list if its length exceeds L. Fail if its length is below L or the component has fewer than L occupied bays.\n\nFor the remaining equality case, search for one ID per component bay. Start with the single path keyed by lane 1, containing no IDs, and previous bay \u22122. At each bay visit nonempty lanes in order 0,1,2. For each lane take the first previous path, in insertion order, for which the bay gap exceeds one or the absolute lane difference is less than two. Extend that path by the lane's first ID and retain it under the new lane. Replace the previous paths with these extensions and update the previous bay. Return the first surviving path, or fail if none survives.\n\nOn success retain the initial sample. On failure replace the entire sample using the following conditional draw. A bay mask from 0 through 7 records occupied low, centre and high lane pools in bits 0,1,2. Count admissible suffix masks by occupied-pool count. The state (t,d,s) starts at (0,1,3), with a capped installation count t, an empty-bay flag d and side bits s. Accepted and rejected states are absorbing. At a nonempty mask M set t=min(L+1,t+1+indicator that both outer bits are set) and d=0. Clear s if both outer bits are set or t>L. Otherwise set s=3 if s was nonzero and the centre bit is set. In the remaining case intersect s with the low bit of M and the high bit of M shifted down one place, combined by bitwise OR. At an empty mask, if d was set and the current bay is not the middle, reject to the right of the middle or reset (t,s) to (0,3) to its left. Then set d to the indicator that this bay differs from the middle, and replace nonzero s by 3. After either transition, accept at or beyond the middle if t>L or if t=L and s is nonzero.\n\nFor bay index c, an accepted state counts every mask pattern on the remaining B\u2212c bays. A rejected state counts none. An undecided state counts none at c=B or when t+2(B\u2212c)<L. Otherwise sum the suffix counts over all eight mask transitions, shifting the occupied-pool count by the number of set bits in the current mask. The implementation packs counts as digits in base b=2^(3B+1), uses (1+b)^(3(B\u2212c)) for a free suffix, and treats side state 2 as side state 1 when caching counts by outer-lane symmetry.\n\nLet A[p] be the initial-state count for p occupied pools. Compute F[p,h], the number of ways to take h IDs from p specified 12-ID pools while using every pool. Start with F[0,0]=1 and all other entries zero. For p=1,\u2026,min(3B,n) and h=p,\u2026,min(n,12p), sum C(12,j)F[p\u22121,h\u2212j] over j=1,\u2026,min(12,h\u2212p+1). Draw p with weight A[p]F[p,n]. Scan bays in order. Draw each mask with weight equal to the admissible suffix count at the remaining pool count minus the mask's bit count, using zero weight if negative. Record its set pools in increasing lane order, advance the state and subtract the bit count. Then visit the recorded pools in order. With h IDs still needed and a pools left after this one, draw its occupancy j from 1,\u2026,min(12,h) with weight C(12,j)F[a,h\u2212j]. Draw j distinct IDs uniformly without replacement from the consecutive IDs 12u,\u2026,12u+11 of pool u, append them and subtract j from h. Each weighted choice draws a uniform integer from 0 through the sum of weights minus one and takes the corresponding cumulative-weight interval. Uniformly shuffle the assembled list, then run the same layout test on it once. Store the retained ordered sample in sampled and the layout returned by its test, in bay traversal order, in reserved.",
-          "basis": "assumed",
-          "evidence": "The paper supplies benchmark quota menus and describes discarding trivially infeasible samples. The extension to adjustable sizes, quota_rank selection, bay and lane test, conditional replacement distribution and reserved installation are explicit generator choices."
-        },
-        {
-          "field": "num_fixed_terminals, fixed_terminals, root",
-          "rule": "Use one fixed terminal, assign it vertex ID 0, store fixed_terminals=[0] and set root=0.",
-          "basis": "assumed",
-          "evidence": "The problem statement requires one substation. The generator assigns its vertex ID and designates it as the flow root."
-        },
-        {
-          "field": "num_potential_terminals, nodes, potential_terminals",
-          "rule": "Set num_potential_terminals=n. Enumerate nodes from 0 through n inclusive. Take all entries after the root as potential_terminals in ascending order, so candidate index i has vertex ID i+1 and survey ID survey.sampled[i].",
-          "basis": "parameter",
-          "evidence": "num_sites determines n. The root occupies ID 0, and survey.sampled supplies the retained candidate order."
-        },
-        {
-          "field": "num_steiner_nodes, steiner_nodes",
-          "rule": "Set num_steiner_nodes=0 and steiner_nodes=[].",
-          "basis": "source",
-          "evidence": "\"turbine positions, no additional Steiner nodes are considered.\" https://arxiv.org/pdf/2501.07203"
-        },
-        {
-          "field": "annual_yields",
-          "rule": "For each survey.wind_states row [\u03b2,v,w], compute the downwind unit vector (sin \u03b2,cos \u03b2), interference-free power P(v)=15\u00b7min(1,(v/12)\u00b3) MW and annual hours H=8760w. Sum P(v)H across the states using accurate floating-point summation to obtain gross production G in MWh/year. Assign G to every candidate in potential_terminals order.",
-          "basis": "assumed",
-          "evidence": "The 15 MW rating and interference-free annual production are documented. The capped cubic curve with rated speed 12 m/s and its evaluation over the synthetic wind states determine the generated yields."
-        },
-        {
-          "field": "node_coordinates[0]",
-          "rule": "For east and north separately, sum that coordinate across the full survey.coordinates list using accurate floating-point summation and divide by the number of full-survey positions. Place the resulting [east,north] mean at vertex 0.",
+          "field": "substation_coordinates",
+          "rule": "Average the east coordinates and the north coordinates separately over the entire available_positions catalog in meters. Store the resulting [east, north] point as the sole entry. This calculation precedes candidate sampling.",
           "basis": "source",
           "evidence": "\"the coordinates of the substation are given by averaging the coordinates of all available positions\" https://arxiv.org/pdf/2501.07203"
         },
         {
-          "field": "node_coordinates[1:]",
-          "rule": "After the substation coordinates, append survey.coordinates[sid] for each sid in survey.sampled, in retained order. All coordinates are in metres.",
-          "basis": "parameter",
-          "evidence": "survey.coordinates and survey.sampled determine each entry. potential_terminals gives the corresponding vertex IDs."
-        },
-        {
-          "field": "pair_distances",
-          "rule": "For every candidate row and column, compute the Euclidean distance in metres between their entries in node_coordinates. Use potential_terminals order on both axes, including each candidate's zero distance to itself.",
-          "basis": "parameter",
-          "evidence": "node_coordinates and potential_terminals determine the full distance matrix."
-        },
-        {
-          "field": "pairwise_interferences",
-          "rule": "Initialize the candidate-by-candidate matrix to zero. For each i<j in candidate order form the displacement (dx,dy) from i to j. Compute loss for that displacement into entry [i][j] and separately for (\u2212dx,\u2212dy) into [j][i]. Leave the diagonal zero.\n\nStart each directed loss at zero. For each weather state in stored order use (E,N)=(sin \u03b2,cos \u03b2), speed v, baseline P(v) and hours H from the annual_yields rule. Compute downstream distance t=dx\u00b7E+dy\u00b7N. Skip the state if t\u22640. Set rotor radius R=120 m, wake radius W=120+0.05t and transverse offset d=|dx\u00b7N\u2212dy\u00b7E|. Skip the state if d\u2265W+R. The overlap fraction is zero at or beyond that outer boundary and one if d\u2264W\u2212R. For partial overlap set x=(d\u00b2\u2212(W\u2212R)(W+R))/(2d), h=\u221amax(0,R\u00b2\u2212x\u00b2), and A=R\u00b2 atan2(h,x)+W\u00b2 atan2(h,d\u2212x)\u2212dh. Clamp A/(\u03c0R\u00b2) to [0,1] to obtain the fraction. Multiply the fraction by (1\u2212\u221a0.2)(R/W)\u00b2 to obtain speed deficit \u03b4. Add H\u00b7[P(v)\u2212P(v(1\u2212\u03b4))] to the directed loss. Store the accumulated MWh/year lost at the receiving candidate.",
+          "field": "reference_count",
+          "rule": "Convert num_sites to an integer n. Start the ordered list of eligible counts with [10, 20]. Append 40 for B or C. Append 60 for B if n \u2265 200, or for C if n = 500. If n < 100, retain 10 and retain each other count t only if both \u2308135t/100\u2309 < n and 4t \u2264 n. Draw reference_count uniformly from the remaining list.",
           "basis": "assumed",
-          "evidence": "The paper specifies pairwise Jensen wake losses and the problem statement gives a 240 m rotor diameter. The synthetic winds, expansion rate, deficit coefficient, overlap calculation and power curve determine the actual matrix."
+          "evidence": "The paper gives area- and size-specific quota counts. The uniform draw and the eligibility tests that extend those counts to adjustable num_sites are generator choices."
+        },
+        {
+          "field": "prevailing_bearing",
+          "rule": "After drawing reference_count, draw the prevailing downwind bearing uniformly from 45 to 90 degrees clockwise from north, using the same seeded generator.",
+          "basis": "assumed",
+          "evidence": "The problem statement permits a synthetic wind rose. The bearing range and its uniform distribution specify the synthetic wind climate."
+        },
+        {
+          "field": "wind_rose",
+          "rule": "For k = 0 through 7, set the downwind bearing b = 22.5\u00b0 + 45\u00b0k and give it weight w(b) = 1 + 0.55 cos(b \u2212 prevailing_bearing), with angles converted to radians for the cosine. Divide each weight by the sum of all eight weights. At each bearing, emit three bins for speeds 7, 10 and 15 m/s, multiplying the normalized bearing weight by 0.3, 0.5 and 0.2 respectively. Store [bearing, speed, fraction of year] in increasing bearing order, then increasing speed order.",
+          "basis": "assumed",
+          "evidence": "The sector centers, cosine weighting, speed bins and time shares specify a synthetic substitute for the paper\u2019s measured wind frequencies."
+        },
+        {
+          "field": "annual_energy_yields",
+          "rule": "For wind speed v in m/s, set turbine power P(v) to 0 MW for v < 3 or v \u2265 25, to 15 MW for 12 \u2264 v < 25, and to 15(v\u00b3 \u2212 27)/(12\u00b3 \u2212 27) MW otherwise. Give each wind_rose bin 8760 times its fraction of the year in hours. Sum P(v) times bin hours over all bins to obtain gross annual production G in MWh. Assign G to each of the num_sites candidates.",
+          "basis": "assumed",
+          "evidence": "The paper specifies 15 MW turbines. The piecewise power curve and synthetic wind_rose determine the numerical production used here."
+        },
+        {
+          "field": "energy_quota",
+          "rule": "Set energy_quota = reference_count \u00d7 G in MWh/year, where G is the common interference-free annual_energy_yields value. Compute the quota before sampling sites and use it to screen the sample.",
+          "basis": "parameter",
+          "evidence": "reference_count and the common production in annual_energy_yields determine the quota. The paper expresses quotas in units of interference-free turbine production."
+        },
+        {
+          "field": "minimum_distance",
+          "rule": "Set the minimum installed-turbine separation to 1200 meters, equal to five 240-meter rotor diameters. A pair exactly 1200 meters apart meets the spacing requirement.",
+          "basis": "source",
+          "evidence": "\"the minimum distance Dmin to five times the rotor diameter, i.e., 1200 meters\" https://arxiv.org/pdf/2501.07203"
+        },
+        {
+          "field": "sample_indices",
+          "rule": "Using the seeded generator after the bearing draw, sample num_sites distinct zero-based indices uniformly without replacement from available_positions, preserving draw order. Screen the sample as follows. Group indices k by cell \u230ak/36\u230b. In each occupied cell keep the sampled position nearest the substation, keeping the first occurrence on a distance tie. Number these representatives in increasing cell order after the substation, which has number 0. Join every pair at Euclidean distance \u2264 3200 meters. Run breadth-first search from 0, visiting neighbors in increasing number order, and list the reachable representatives in discovery order. If fewer than t = reference_count are reachable, the screen fails. Otherwise extend a prefix one representative at a time. At each addition accumulate the wake losses in both directions between the new representative and every earlier one, using the pairwise_interferences rule. For a prefix of length k and cumulative loss L, save k whenever L \u2264 (k \u2212 t)G, where G is the common annual_energy_yields value. Stop at the first qualifying prefix with k \u2265 \u2308135t/100\u2309. If none reaches that length, use the last qualifying prefix. If no prefix qualifies, the screen fails. On success, retain the entire sample in its original order and plant the saved prefix. Make at most four such draws and accept the first success. If all four fail, select the key at zero-based index seed modulo 32 in [32, 34, 35, 47, 56, 74, 112, 122, 135, 142, 165, 184, 209, 225, 226, 233, 241, 304, 319, 322, 340, 352, 355, 367, 384, 409, 412, 414, 420, 431, 450, 482]. Initialize a separate Python Random generator with that key and shuffle the full catalog index list, initially in increasing order. Apply the same screen to the first 24, 80, 100 or 200 shuffled indices for t equal to 10, 20, 40 or 60 respectively. Plant the prefix found by that screen and return the first num_sites indices of the full shuffle as the sample.",
+          "basis": "assumed",
+          "evidence": "The paper samples candidate positions and removes trivially infeasible instances. The synthetic catalog, connected-prefix screen, four-draw limit and keyed fallback specify how this generator obtains a sample with a feasible planting."
+        },
+        {
+          "field": "fixed_terminals, num_fixed_terminals, root",
+          "rule": "Assign node ID 0 to the sole substation, set fixed_terminals to [0], num_fixed_terminals to 1 and root to 0.",
+          "basis": "assumed",
+          "evidence": "The problem statement specifies one substation. Using 0 as its identifier and as the cable-tree root is the generator\u2019s numbering convention."
+        },
+        {
+          "field": "potential_terminals, num_potential_terminals",
+          "rule": "Set num_potential_terminals to the integer value of num_sites. Assign consecutive node IDs 1 through num_potential_terminals in sample_indices order. Candidate index i therefore has node ID i + 1.",
+          "basis": "parameter",
+          "evidence": "num_sites determines the count and ID range. sample_indices determines which catalog position each ID denotes."
+        },
+        {
+          "field": "num_steiner_nodes, steiner_nodes",
+          "rule": "Set num_steiner_nodes to 0 and steiner_nodes to the empty list.",
+          "basis": "source",
+          "evidence": "\"no additional Steiner nodes are considered\" https://arxiv.org/pdf/2501.07203"
+        },
+        {
+          "field": "node_coordinates",
+          "rule": "Map the string key '0' to the substation point. For each zero-based candidate index i, map the decimal string for i + 1 to available_positions[sample_indices[i]]. Coordinates are [east, north] in meters.",
+          "basis": "parameter",
+          "evidence": "substation_coordinates, available_positions, sample_indices and potential_terminals determine every entry."
         },
         {
           "field": "cable_edges",
-          "rule": "Visit every unordered pair of distinct nodes (u,v) in lexicographic order with u<v, including pairs incident to the root. Compute straight-line Euclidean distance from node_coordinates and append [u,v] exactly when the distance is at most 3500 m. The reserved layout uses this graph without adding edges.",
+          "rule": "Enumerate all unordered pairs of nodes, including substation-to-site pairs, in increasing first ID and then increasing second ID. Store [u, v] once, with u < v, exactly when their Euclidean distance in node_coordinates is at most 3200 meters. Apply this cutoff to the full sample, including pairs of candidate sites that conflict under minimum_distance.",
           "basis": "assumed",
-          "evidence": "The problem statement calls for connections within a few kilometres. The inclusive 3500 m cutoff is the generator's choice."
+          "evidence": "The problem statement calls for synthetic cable connections within a few kilometers. The inclusive 3200-meter cutoff specifies the routing graph used for both the feasibility screen and the returned edges."
         },
         {
-          "field": "edge_costs",
-          "rule": "Whenever a cable edge is appended, append 504 times its Euclidean length in metres divided by 1000. The result is in thousands of euros and has the same index as the edge.",
+          "field": "num_cable_edges",
+          "rule": "Count the undirected pairs in cable_edges, counting each stored pair once.",
+          "basis": "parameter",
+          "evidence": "num_cable_edges is the length of cable_edges."
+        },
+        {
+          "field": "cable_cost_per_km",
+          "rule": "Set the common cable rate to the paper\u2019s stated value of 504 kEUR/km.",
           "basis": "source",
           "evidence": "\"Since we do not consider different cable types, a mean value\nof 504 k\u20ac/km is chosen.\" https://arxiv.org/pdf/2501.07203"
         },
         {
-          "field": "turbine_costs",
-          "rule": "For each sid in survey.sampled, append 15000+220\u00b7survey.depths[sid] in thousands of euros, preserving retained candidate order.",
-          "basis": "assumed",
-          "evidence": "The problem statement requires position-dependent turbine and foundation investment. The fixed amount, linear depth coefficient and synthetic depths supply that variation."
-        },
-        {
-          "field": "minimum_distance",
-          "rule": "Set the installed-turbine spacing threshold to 1200 m, equal to five 240 m rotor diameters. Equality meets the threshold.",
-          "basis": "source",
-          "evidence": "\"we set the minimum distance Dmin to five times the rotor diameter, i.e., 1200 meters.\" https://arxiv.org/pdf/2501.07203"
-        },
-        {
-          "field": "energy_quota",
-          "rule": "Multiply the level L assigned before layout testing by the common interference-free annual yield G. Both the initial layout test and the replacement sampler use that same level. The reserved installation is checked against the resulting quota in MWh/year.",
+          "field": "edge_costs",
+          "rule": "For each pair in cable_edges order, divide its Euclidean length in meters by 1000 and multiply by cable_cost_per_km. Store the resulting investment in kEUR.",
           "basis": "parameter",
-          "evidence": "survey.area, num_sites and quota_rank determine L by the menu, size filter and rank formula in the survey.sampled rule. annual_yields supplies G. The benchmark supplies the turbine-equivalent quota convention."
+          "evidence": "cable_edges identifies the endpoints, node_coordinates supplies their positions and cable_cost_per_km supplies the rate."
+        },
+        {
+          "field": "turbine_costs",
+          "rule": "For each sampled site with coordinates (east, north), use the selected area\u2019s column count C and row count R to compute x = (east + 180)/(1800(C \u2212 1) + 360) and y = (north + 180)/(1800(R \u2212 1) + 360). Set synthetic water depth to 22 + 12x + 4 sin(2\u03c0y). Store turbine and foundation investment of 15000 + 230 \u00d7 water depth in kEUR, in candidate order.",
+          "basis": "assumed",
+          "evidence": "The paper uses position-dependent installation costs including foundations. The depth surface, base investment and depth coefficient specify a synthetic cost at each sampled position."
+        },
+        {
+          "field": "pairwise_interferences",
+          "rule": "Store zero on the diagonal. For each ordered pair of distinct candidates (i, j), subtract the coordinates of i from those of j to obtain east and north displacements E and N in meters. Start the loss at zero. For each wind_rose bearing \u03b8, use radians and compute downstream distance d = E sin \u03b8 + N cos \u03b8. Skip the sector if d \u2264 0. Otherwise set rotor radius r = 120 meters, wake radius R = 120 + 0.05d and crosswind offset h = |E cos \u03b8 \u2212 N sin \u03b8|. Set rotor overlap fraction F to 0 if h \u2265 R + r and to 1 if h \u2264 R \u2212 r. For partial overlap, form a = (h\u00b2 + r\u00b2 \u2212 R\u00b2)/(2hr), b = (h\u00b2 + R\u00b2 \u2212 r\u00b2)/(2hR) and H = (r + R \u2212 h)(h + r \u2212 R)(h \u2212 r + R)(h + r + R). Clamp a and b separately to [\u22121, 1]. Compute F = [r\u00b2 arccos(a) + R\u00b2 arccos(b) \u2212 0.5\u221amax(0, H)]/(\u03c0r\u00b2) and clamp F to [0, 1]. Skip zero overlap. For positive F, set the fractional speed deficit to \u03b4 = (1 \u2212 \u221a0.2)(120/R)\u00b2F. For each of the sector\u2019s three speed bins, add hours \u00d7 [P(v) \u2212 P(v(1 \u2212 \u03b4))], using the bin hours and power curve in annual_energy_yields. Store the sum across sectors as entry [i][j], the annual MWh lost at j from the wake of i. Apply the calculation to all distinct site pairs regardless of cable availability or spacing.",
+          "basis": "assumed",
+          "evidence": "The paper uses pairwise Jensen wake losses under measured winds. The synthetic wind_rose, expansion coefficient, deficit coefficient, rotor-overlap calculation and power curve specify the numerical losses here."
+        },
+        {
+          "field": "site_distances",
+          "rule": "For every ordered pair of candidate indices (i, j), store the Euclidean distance in meters between the corresponding points in node_coordinates. Use candidate order on both axes. Each diagonal entry is zero.",
+          "basis": "parameter",
+          "evidence": "potential_terminals and node_coordinates determine the square distance matrix."
         },
         {
           "field": "feasibility_witness",
-          "rule": "Convert survey.reserved to a set. Scan survey.sampled in order and take as installed each candidate index whose survey ID is in that set. Make the root and those candidates' vertex IDs active. For every candidate set y_i to its installation indicator. For every cable edge visit the forward and reverse orientations, initialize x_uv and f_uv to zero, and append v to u's adjacency list when both endpoints are active.\n\nInitialize every parent to \u22121 and every depth to zero, set the root's parent to itself, and start a breadth-first queue at the root. Visit neighbours in their adjacency insertion order. On first discovery of v from u, set its parent to u, its depth to depth[u]+1 and x_uv to one, and append v to the queue. Assert that the reached set equals the active set. Set h_v to the stored depth for every node and entered_v to the reached indicator for every nonroot node. Initialize demand to zero, then give each candidate its installation indicator as demand. Visit reached nonroot nodes in reverse queue order, set the flow on each parent-to-child arc to the child's accumulated demand, and add that demand to its parent. Assert that the root accumulates the installed count.\n\nFor each i<j set m_ij=y_i\u00b7y_j. If the product is one, assert pair_distances[i][j]\u2265minimum_distance and include pairwise_interferences[i][j]+pairwise_interferences[j][i] in the charges. Set I to the accurately summed charges. Accurately sum annual_yields over installed indices and assert that this sum minus I is at least energy_quota. Return the assignments under their model variable names. An assertion failure stops generation.",
+          "rule": "Take the planted catalog indices from the successful screen or fallback. Scan sample_indices in order and collect the candidate indices i whose catalog entries belong to the planting. Sum pairwise_interferences[i][j] + pairwise_interferences[j][i] once per unordered planted pair to obtain L. Check that the planted count k is at least reference_count, that kG \u2212 L \u2265 energy_quota \u2212 10\u207b\u2077 MWh and that every planted pair has site_distances[i][j] \u2265 1200 meters. Form the active node set from root and the planted node IDs i + 1. Keep cable_edges with both endpoints active and run breadth-first search again from root, visiting neighbors in increasing node ID order. Check that it reaches every active node. Set y_i to 1 for planted candidates and 0 for all others. For each cable [u, v], record both directed indicators, first u to v and then v to u. Set x_u_v to 1 exactly when v differs from root and u is its parent in this final search. Set every other arc indicator to 0. A failed final check raises an assertion.",
           "basis": "parameter",
-          "evidence": "survey.reserved and survey.sampled determine installation. nodes, potential_terminals, root and cable_edges determine the tree and flows. pair_distances, minimum_distance, pairwise_interferences, annual_yields and energy_quota determine the pair assignments, interference total and feasibility checks."
+          "evidence": "seed, num_sites, sample_indices and the certificate rule determine the planting. annual_energy_yields, reference_count, energy_quota, pairwise_interferences and site_distances determine the checks. root, potential_terminals and cable_edges determine the returned turbine and arc indicators."
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 1,
-        "reason": "The generator picks one of three generated offshore surveys at random, samples turbine sites that pass a layout check and places the substation at the mean position of the whole survey. Distances give spacing conflicts, cable availability and cable costs, water depths give installation costs, and wind speeds, directions and frequencies give annual production and the wake losses between sites."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Candidate sites are sampled from an offshore survey grid with a substation at its center. Sites within 3.2 km of one another or the substation have cable links priced by length, local water depth sets foundation costs, and a synthetic wind rose with a randomly drawn prevailing direction determines annual production and wake losses between turbines."
+      }
     }
   ],
   "count": 105

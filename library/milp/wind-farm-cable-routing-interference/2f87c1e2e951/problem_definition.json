@@ -1,0 +1,201 @@
+{
+  "ready": true,
+  "source": "https://arxiv.org/pdf/2501.07203",
+  "citation": {
+    "title": "Integrated Wind Farm Design: Optimizing Turbine Placement and Cable Routing with Wake Effects",
+    "authors": [
+      "Jaap Pedersen",
+      "Niels Lindner",
+      "Daniel Rehfeldt",
+      "Thorsten Koch"
+    ],
+    "year": 2025
+  },
+  "relation": "other",
+  "problem": "Choose turbine sites and a minimum-cost cable tree containing every substation and exactly the chosen turbine sites, such that each pair of built turbines meets the minimum separation and annual production after all directed pairwise wake losses meets the energy quota.",
+  "data": {
+    "num_fixed_terminals": "Number of substations, equal to the length of fixed_terminals; one in the published benchmark.",
+    "num_potential_terminals": "Number of candidate turbine sites, equal to the length of potential_terminals.",
+    "num_steiner_nodes": "Number of optional cable-routing nodes, equal to the length of steiner_nodes; zero in the published benchmark.",
+    "num_cable_edges": "Number of available undirected cable connections, equal to the length of cable_edges.",
+    "fixed_terminals": "Ordered list of node IDs for substations that the tree must contain.",
+    "potential_terminals": "Ordered list of candidate turbine node IDs; this order indexes all turbine vectors and both axes of the turbine-pair matrices.",
+    "steiner_nodes": "Ordered list of optional routing node IDs where cables may meet without installing a turbine.",
+    "root": "ID of a fixed terminal from which the cable tree is oriented in FLOW.",
+    "node_coordinates": "Planar coordinates in meters, keyed by node ID with components in (x, y) order.",
+    "substation_coordinates": "The substation entries of node_coordinates, in fixed_terminals order, with each (x, y) pair in meters.",
+    "cable_edges": "List of available undirected cable connections, each stored once as a pair of endpoint node IDs.",
+    "cable_cost_per_km": "Benchmark cost in kEUR for one kilometer of cable, common to all candidate connections.",
+    "edge_costs": "Nonnegative cable investment cost in kEUR per undirected connection, in cable_edges order.",
+    "turbine_costs": "Positive cost in kEUR to install a turbine including its foundation, in potential_terminals order.",
+    "annual_energy_yields": "Positive interference-free annual production in MWh/year for each candidate turbine, in potential_terminals order.",
+    "pairwise_interferences": "Nonnegative annual wake loss in MWh/year for each ordered pair of distinct sites in potential_terminals order. Entry [i, j] is the production lost at j because of a turbine at i.",
+    "site_distances": "Pairwise separation in meters, indexed [i, j] in potential_terminals order.",
+    "minimum_distance": "Minimum permitted separation in meters between two built turbines.",
+    "energy_quota": "Positive minimum net production of the entire wind farm in MWh/year."
+  },
+  "solution": {
+    "build_turbine": "Binary y[i] for each potential terminal; 1 installs the turbine and includes that site in the tree.",
+    "select_cable_arc": "Binary x[u, v] for each orientation of an available cable edge; 1 selects the cable directed from u toward v in the rooted solution.",
+    "arc_flow": "Nonnegative continuous auxiliary f[u, v] in terminal-demand units, certifying connectivity from the root.",
+    "pair_activation": "Nonnegative continuous auxiliary m[i, j] for each unordered pair i < j; one variable accounts for both directions of wake loss.",
+    "total_interference": "Nonnegative continuous auxiliary in MWh/year that bounds the aggregate wake loss from above for the quota calculation."
+  },
+  "requirements": [
+    {
+      "statement": "The physical cable solution is one tree of available connections containing every fixed terminal and every built turbine. Each included node other than the root has at least one and at most one path from the root in that tree.",
+      "quote": "is to find a tree S = (V′, E′) ⊆ G that contains all fixed terminals ... guarantees that there exists a path from r to the potential terminal i ∈ Tp if it is chosen to contribute to the quota constraint",
+      "source": ""
+    },
+    {
+      "statement": "The distance between each pair of built turbines must be at least minimum_distance. For every pair strictly closer than minimum_distance, at most one of its two turbines may be built.",
+      "quote": "Finally, (8) ensures that no two potential terminals are chosen that are too close to each other.",
+      "source": ""
+    },
+    {
+      "statement": "The sum of annual_energy_yields over built turbines minus total_interference must be at least energy_quota.",
+      "quote": "fulfills the quota taking the induced interference into account",
+      "source": ""
+    },
+    {
+      "statement": "For each unordered pair i < j, pair_activation[i, j] must be at least build_turbine[i] + build_turbine[j] - 1. Total_interference must be at least the sum over i < j of (pairwise_interferences[i, j] + pairwise_interferences[j, i]) times pair_activation[i, j].",
+      "quote": "By introducing additionally variables mij, (13) can be replaced as follows ... As the total interference Itot is bounded from above in (12), no upper bound has to be imposed on m.",
+      "source": ""
+    },
+    {
+      "statement": "At each Steiner node, inflow minus outflow is at least 0 and at most 0. At each nonroot fixed terminal it is at least 1 and at most 1. At each potential terminal i it is at least build_turbine[i] and at most build_turbine[i]. The root supplies the resulting total demand.",
+      "quote": "The flow balance at each vertex depends on its type and is captured by constraint (22). For any Steiner node ... the ingoing and outgoing flow has to be equal. Any fixed terminal, i.e., the substations, which is not the root, has to be connected to the root node, so a “flow” f of one has to reach the terminal ... Also, any chosen potential terminal (turbine) ... has to be connected to the root node.",
+      "source": ""
+    },
+    {
+      "statement": "For every arc (u, i) entering a potential turbine site i, select_cable_arc[u, i] is at most build_turbine[i].",
+      "quote": "The incoming arcs of a potential terminal can only be active if the potential terminal is chosen",
+      "source": ""
+    },
+    {
+      "statement": "Flow on each arc (u, v) is at most (num_fixed_terminals + num_potential_terminals) times select_cable_arc[u, v].",
+      "quote": "Equation (25) ensures that a flow over an arc is only possible if the arc is active. The big-M notation is used to limit the flow on an active arc ... We choose M = |Tf ∪ Tp| as an upper limit",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum of cable costs on the tree plus the installation cost of each built turbine. In FLOW, sum the costs of the selected arcs, assigning each arc (u, v) its underlying edge cost plus turbine_costs[v] when v is a potential terminal. A rooted tree charges each built turbine once on its entering arc.",
+    "quote": "minimizes the total cable and turbine costs ... By shifting the costs of a vertex i onto the costs of its incoming arcs ... The costs are minimized in (19)",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "Cable network node",
+      "field": "node_coordinates",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each node belongs to exactly one of fixed_terminals, potential_terminals, and steiner_nodes.",
+          "quote": "whose vertex set V is partitioned into a set of fixed terminals Tf, a set of potential terminals Tp, and a set of additional Steiner nodes",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "Candidate cable connection",
+      "field": "cable_edges",
+      "made_of": "Cable network nodes",
+      "conditions": [
+        {
+          "statement": "Each connection is an undirected edge between two network nodes, with both orientations available in FLOW.",
+          "quote": "The original undirected graph G is transformed into a directed graph D = (V, A) where A := {(i, j), (j, i) : {i, j} ∈ E}",
+          "source": ""
+        },
+        {
+          "statement": "The cost of each cable edge is at least zero.",
+          "quote": "Moreover, edge costs c : E → R≥0 are given.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "Candidate turbine site",
+      "field": "potential_terminals",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each candidate site has a strictly positive turbine installation cost and strictly positive interference-free annual energy yield.",
+          "quote": "We associate the potential terminals with vertex costs b : Tp → R>0 and quota profits q : Tp → R>0",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The paper defines the optimization problem and the published benchmark, but gives no synthetic polygon distribution, wind-sector probabilities, synthetic foundation-cost function, or cable-edge distance cutoff. Feasibility of every synthetic instance, a SCIP incumbent within the configured limit, and a gap after root cuts at default sizes are user-specified generator criteria that require checks on generated instances.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "potential_terminals"
+      ],
+      "rule": "Randomly sample candidate positions from Cazzaro and Pisinger areas A, B, and C, using only the larger zone of A and of C. Discard a sampled instance identified as trivially infeasible because turbine spacing prevents its quota from being reached.",
+      "quote": "namely instances A, B, and C. Instance A and C are divided into two zones in the original data set of which we only consider the larger zone for this paper ... by randomly sampling 100, 200, and 500 potential positions, respectively. ... Due to unlucky sampling, too many turbines might be too ... close to each other to satisfy the quota constraint. Removing these trivially infeasible instances",
+      "source": ""
+    },
+    {
+      "fields": [
+        "substation_coordinates"
+      ],
+      "rule": "Set each substation coordinate to the mean of that coordinate over all available positions in the area.",
+      "quote": "the coordinates of the substation are given by averaging the coordinates of all available positions",
+      "source": ""
+    },
+    {
+      "fields": [
+        "num_steiner_nodes",
+        "steiner_nodes"
+      ],
+      "rule": "Use zero additional routing nodes in the benchmark.",
+      "quote": "no additional Steiner nodes are considered",
+      "source": ""
+    },
+    {
+      "fields": [
+        "turbine_costs"
+      ],
+      "rule": "Use the source dataset's installation cost at each sampled site, including its foundation cost.",
+      "quote": "cost to build a turbine at a specific position ... foundation costs",
+      "source": ""
+    },
+    {
+      "fields": [
+        "annual_energy_yields",
+        "energy_quota"
+      ],
+      "rule": "Use the interference-free annual production of 15 MW turbines under the measured wind scenario to set the quota. The reference turbine counts are 10 or 20 for area A; 10, 20, or 40 for small B and 10, 20, 40, or 60 for medium and large B; 10, 20, or 40 for small and medium C and 10, 20, 40, or 60 for large C.",
+      "quote": "For instance A we set the quota equivalent to the annual power production without interference of 10 and 20 wind turbines with 15MW each based on the real wind measurements at Ten Noorden van de Waddeneiladen ... For instance B the quota is set to 10, 20, and 40 wind turbines for the small-sized instances and 10, 20, 40, and 60 for the medium- and large-sized instances in the same way as before. For instance C the quota of the small- and medium-sized instances is set to 10, 20 and 40, and for the large-sized ones to 10, 20, 40, and 60 wind turbines in the same way as before.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "pairwise_interferences"
+      ],
+      "rule": "Compute pairwise interferences with Jensen's model using the measured winds from the Cazzaro and Pisinger dataset, and sum the interferences for the installed pairs.",
+      "quote": "The interference is calculated by the sum of pairwise interferences using Jensen’s model (Jensen, 1983) ... based on the same real wind measurements given in the dataset by Cazzaro and Pisinger (2022)",
+      "source": ""
+    },
+    {
+      "fields": [
+        "minimum_distance"
+      ],
+      "rule": "Set the minimum separation to five rotor diameters, or 1200 m for the 240 m rotor.",
+      "quote": "we set the minimum distance Dmin to five times the rotor diameter, i.e., 1200 meters",
+      "source": ""
+    },
+    {
+      "fields": [
+        "cable_cost_per_km"
+      ],
+      "rule": "Use the paper's stated rate of 504 kEUR per kilometer of cable.",
+      "quote": "The authors provide cable costs for three types of cables:\n430, 480, and 610 k€/km. Since we do not consider different cable types, a mean value\nof 504 k€/km is chosen.",
+      "source": ""
+    }
+  ],
+  "deterministic": false
+}

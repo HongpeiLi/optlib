@@ -1,0 +1,302 @@
+{
+  "generator_sha256": "2f87c1e2e95127039090ae33afaee7c22f38b9e9f437800a52497242971251ce",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T22:22:07+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_sites": 60
+  },
+  "chosen": {
+    "set": {
+      "num_sites": 34
+    },
+    "variables": 1183,
+    "constraints": 1731,
+    "median_seconds": 42.72,
+    "seconds": [
+      8.78,
+      42.72,
+      60.1
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3520,
+          "constraints": 5195,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.001205,
+          "objective": 232685.37862899638,
+          "dual_bound": 214918.69482658323,
+          "gap": 0.08266700026607265,
+          "nodes": 1422
+        },
+        {
+          "seed": 2,
+          "variables": 3776,
+          "constraints": 5698,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000835,
+          "objective": 233379.21316733598,
+          "dual_bound": 214442.49472821841,
+          "gap": 0.08830674378750217,
+          "nodes": 1646
+        },
+        {
+          "seed": 3,
+          "variables": 3592,
+          "constraints": 5304,
+          "build_seconds": 0.1,
+          "status": "time_limit",
+          "seconds": 120.000739,
+          "objective": 233540.42019803822,
+          "dual_bound": 215627.8357449986,
+          "gap": 0.08307176293427647,
+          "nodes": 2403
+        }
+      ],
+      "variables": 3592,
+      "constraints": 5304,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_sites": 24
+      },
+      "rationale": "At the minimum size, the quota already requires ten turbines\u2019 gross output, yet the LP relaxation can spread production across sites while charging zero wake loss whenever each pair\u2019s installation fractions sum to at most one.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 566,
+          "constraints": 813,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.193748,
+          "objective": 238549.8724313993,
+          "dual_bound": 238549.8724313993,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 622,
+          "constraints": 905,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 4.753292,
+          "objective": 235911.2042902758,
+          "dual_bound": 235911.2042902758,
+          "gap": 0.0,
+          "nodes": 551
+        },
+        {
+          "seed": 3,
+          "variables": 626,
+          "constraints": 921,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 1.684732,
+          "objective": 243717.96938853659,
+          "dual_bound": 243717.96938853659,
+          "gap": 0.0,
+          "nodes": 11
+        }
+      ],
+      "variables": 622,
+      "constraints": 905,
+      "seconds": [
+        0.19,
+        4.75,
+        1.68
+      ],
+      "median_seconds": 1.68,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_sites": 28
+      },
+      "rationale": "Four additional candidates give the solver more ways to meet the same quota, including sites in the same survey cell that have similar installation costs but cannot both be built.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 748,
+          "constraints": 1070,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.299762,
+          "objective": 238412.42119291576,
+          "dual_bound": 238412.42119291576,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 828,
+          "constraints": 1211,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 16.100873,
+          "objective": 235911.2042902716,
+          "dual_bound": 235911.2042902716,
+          "gap": 0.0,
+          "nodes": 874
+        },
+        {
+          "seed": 3,
+          "variables": 824,
+          "constraints": 1208,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 8.831668,
+          "objective": 240220.235121613,
+          "dual_bound": 240220.235121613,
+          "gap": 0.0,
+          "nodes": 493
+        }
+      ],
+      "variables": 824,
+      "constraints": 1208,
+      "seconds": [
+        0.3,
+        16.1,
+        8.83
+      ],
+      "median_seconds": 8.83,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_sites": 34
+      },
+      "rationale": "More candidate layouts expose the trade-off between short cable trees and low wake losses, since wake interactions can extend beyond the cable cutoff.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1127,
+          "constraints": 1637,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 8.783034,
+          "objective": 236143.07577828973,
+          "dual_bound": 236143.07577828973,
+          "gap": 0.0,
+          "nodes": 265
+        },
+        {
+          "seed": 2,
+          "variables": 1199,
+          "constraints": 1759,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 42.715474,
+          "objective": 235644.2994219153,
+          "dual_bound": 235644.2994219153,
+          "gap": 0.0,
+          "nodes": 4372
+        },
+        {
+          "seed": 3,
+          "variables": 1183,
+          "constraints": 1731,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 60.097073,
+          "objective": 236891.6316943691,
+          "dual_bound": 236891.6316943691,
+          "gap": 0.0,
+          "nodes": 11407
+        }
+      ],
+      "variables": 1183,
+      "constraints": 1731,
+      "seconds": [
+        8.78,
+        42.72,
+        60.1
+      ],
+      "median_seconds": 42.72,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_sites": 42
+      },
+      "rationale": "With more competing cable trees, the relaxation can carry several turbines\u2019 flow on a fractionally selected arc, making it harder to prove which integral tree is cheapest.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1699,
+          "constraints": 2472,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000703,
+          "objective": 233882.6333167082,
+          "dual_bound": 218703.6696345236,
+          "gap": 0.06940424780046088,
+          "nodes": 102
+        },
+        {
+          "seed": 2,
+          "variables": 1867,
+          "constraints": 2786,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000689,
+          "objective": 235465.685971325,
+          "dual_bound": 221457.23311745859,
+          "gap": 0.06325579280779905,
+          "nodes": 6782
+        },
+        {
+          "seed": 3,
+          "variables": 1811,
+          "constraints": 2671,
+          "build_seconds": 0.05,
+          "status": "time_limit",
+          "seconds": 120.000626,
+          "objective": 235217.6846405977,
+          "dual_bound": 220296.60362300978,
+          "gap": 0.06773177966521052,
+          "nodes": 6401
+        }
+      ],
+      "variables": 1811,
+      "constraints": 2671,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    }
+  ]
+}
