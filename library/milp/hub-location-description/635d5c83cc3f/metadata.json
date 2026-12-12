@@ -1,0 +1,184 @@
+{
+  "id": "hub-location-description/635d5c83cc3f",
+  "family_id": "hub-location-description",
+  "version": "635d5c83cc3f",
+  "collection": "milp",
+  "title": "Uncapacitated single-allocation p-hub median",
+  "miplib_instance": null,
+  "description": "Single-allocation p-hub median: choose exactly p hubs among the nodes and allocate every node to one open hub; the flow between each origin-destination pair travels from the origin to its hub, between the two hubs at a discounted cost per unit, and from the destination's hub to the destination. Minimize total transport cost.",
+  "formulation_summary": "Let N={1,...,n}, W=flows, d=distances, O[i]=sum_j W[i,j], D[i]=sum_j W[j,i], and M[i]=O[i] max_{u,v} d[u,v]. Every node is a candidate hub. One assignment handles both directions of its traffic. The MILP evaluates the direct inter-hub leg using conditional linear equalities. This preserves the ordered-pair objective even for asymmetric distances and avoids a four-index route table.",
+  "problem_class": "location",
+  "tags": [],
+  "created_utc": "2026-12-12T19:24:45.620995+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "635d5c83cc3f82d2fafcde16b8f2df70f9fb70bd4b447e9b3d19fd9d2421a9cd",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "hub_fraction",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Share of candidate sites to open, with p=ceil(n times hub_fraction).",
+      "default": 0.35,
+      "minimum": 0.05,
+      "maximum": 1.0,
+      "adjustable": true
+    },
+    {
+      "name": "num_nodes",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of districts or cities. The range includes the documented 200-node AP instance.",
+      "default": 14,
+      "minimum": 4,
+      "maximum": 200,
+      "adjustable": true
+    },
+    {
+      "name": "passenger_network",
+      "type": "boolean",
+      "role": "data",
+      "description": "False generates postal districts with AP rates. True generates passenger cities with CAB rate conventions.",
+      "default": true,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "hub_fraction": 0.2,
+      "num_nodes": 25,
+      "passenger_network": false
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 1275,
+        "constraints": 2501,
+        "nonzeros": 48375,
+        "integer_variables": 625
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://arxiv.org/pdf/1704.06258",
+    "relation": "problem_class",
+    "title": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU",
+    "authors": [
+      "A. Benaini",
+      "A. Berrajaa",
+      "J. Boukachour",
+      "M. Oudani"
+    ],
+    "year": 2017
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_nodes",
+      "rule": "Convert num_nodes to an integer n. Use node IDs 1 through n for both traffic nodes and candidate hubs. Node i occupies position i \u2212 1 in each node-indexed list.",
+      "basis": "parameter",
+      "evidence": "The num_nodes parameter supplies n."
+    },
+    {
+      "field": "num_hubs",
+      "rule": "Multiply num_nodes by hub_fraction and round up to the next integer, keeping an integer product unchanged. The result p = \u2308num_nodes \u00d7 hub_fraction\u2309 is the required number of open hubs.",
+      "basis": "parameter",
+      "evidence": "The num_nodes and hub_fraction parameters determine p. The problem statement requires exactly p open hubs."
+    },
+    {
+      "field": "passenger_network",
+      "rule": "Copy passenger_network from the profile. True selects passenger traffic and false selects postal traffic. This choice determines which destinations are eligible, how each dispatch contributes to flows, and which transport rates apply.",
+      "basis": "parameter",
+      "evidence": "The passenger_network parameter supplies the flag directly."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Use a single pseudorandom generator initialized with seed. Before drawing any geographic or traffic data, sample num_hubs distinct IDs uniformly without replacement from 1 through num_nodes. Mark each sampled node open and assign it to itself. Visit the other nodes in increasing ID order and independently assign each one uniformly to a sampled hub, using the hubs in sample order. After setting the transport rates, check that the open flags agree with self-assignment. A mismatch raises an error. Return one entry named x_i_k for every ordered pair of one-based node IDs i and k, with value 1 if i is assigned to k and 0 otherwise.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies the hub count and single allocation. Uniform hub sampling and uniform assignment to an open hub are synthetic choices for planting a feasible allocation. The allocation sets only the witness entries. All subsequent draws use the same random generator."
+    },
+    {
+      "field": "region_centres",
+      "rule": "Set the number of towns to T = \u2308\u221anum_nodes\u2309. For each town in order, draw its x coordinate and then its y coordinate independently from the continuous uniform distribution on [15000, 85000] metres. Store the pair in that order.",
+      "basis": "assumed",
+      "evidence": "The town count, centre distribution and 15000-metre margin are synthetic choices. The margin leaves room for the node-coordinate draws around each centre."
+    },
+    {
+      "field": "node_regions",
+      "rule": "Visit nodes in increasing ID order. Assign node i to town 1 + ((i \u2212 1) mod T), where T is the number of region_centres. This cycles through the towns in order until every node has a town.",
+      "basis": "parameter",
+      "evidence": "The num_nodes parameter gives the number of assignments, and the length of region_centres gives T."
+    },
+    {
+      "field": "node_coordinates",
+      "rule": "For each node in ID order, look up its town in node_regions. For each axis in x, y order, take the corresponding town-centre coordinate c and draw the node coordinate uniformly from [c \u2212 15000, c + 15000] metres. The two draws are independent conditional on the centre. The centre margins keep every coordinate in [0, 100000] metres without clipping or redrawing.",
+      "basis": "assumed",
+      "evidence": "The paper describes the outer coordinate range for Urand. The shared town centres, square neighbourhoods and conditional uniform draws define the synthetic clustering rule. \"Nodes coordinates were randomly generated from 0 to 100000 and the flow matrix was randomly generated.\" https://arxiv.org/pdf/1704.06258"
+    },
+    {
+      "field": "activity",
+      "rule": "In node ID order, independently draw one integer uniformly from 2 through 8 inclusive for each node. Use the same value to set the node\u2019s outgoing dispatch count and its relative weight as a destination.",
+      "basis": "assumed",
+      "evidence": "The activity range, equal probabilities and use of activity for both sending and receiving traffic are synthetic demand assumptions."
+    },
+    {
+      "field": "distances",
+      "rule": "For postal traffic, compute the Euclidean distance between the node_coordinates of each ordered pair of nodes i and j in metres. Divide by 1000 to obtain kilometres. Each diagonal entry is zero.",
+      "basis": "source",
+      "evidence": "The Mathprog-ORlib page gives the Australia Post distance convention. \"All of the costs are per unit (euclidean) distance, per unit flow volume divided by 1000.\" https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+    },
+    {
+      "field": "distances",
+      "rule": "For passenger traffic, compute the Euclidean distance between the node_coordinates of each ordered pair of nodes i and j in metres. Divide by 1000 to obtain kilometres. Each diagonal entry is zero.",
+      "basis": "assumed",
+      "evidence": "Using straight-line distances between synthetic passenger cities extends the Australia Post convention to the passenger network. The paper describes CAB distances as satisfying the triangle inequality but gives no coordinate-based formula for them."
+    },
+    {
+      "field": "dispatches",
+      "rule": "Start with an empty list. For each origin i in increasing ID order, list eligible destinations in increasing ID order. Include every node for postal traffic and exclude i for passenger traffic. Give eligible destination j weight activity[j] / (1 + distances[i,j] / 40), with distance in kilometres. Form cumulative sums of the weights and draw num_nodes \u00d7 activity[i] destinations with replacement, each with probability equal to its weight divided by the sum of eligible weights. Draw the entire destination sequence for i first. Then, in sequence order, independently draw an integer group size uniformly from 1 through 20 inclusive, append [origin ID, destination ID, group size] using one-based IDs, and update flows before processing the next group.",
+      "basis": "assumed",
+      "evidence": "The dispatch count, activity weighting, 40-kilometre distance scale, sampling with replacement and group-size distribution specify a synthetic traffic process. The passenger self-trip exclusion is also a modelling choice."
+    },
+    {
+      "field": "flows",
+      "rule": "Before drawing dispatches, initialize every entry of the num_nodes \u00d7 num_nodes matrix to zero. For each appended dispatch [i, j, s], add s to the entry from i to j. For passenger traffic, immediately add s to the reverse entry from j to i as well. Repeated dispatches accumulate. A postal self-dispatch contributes once to the diagonal. The passenger destination filter keeps the diagonal zero, and the reverse addition makes passenger flows symmetric.",
+      "basis": "parameter",
+      "evidence": "Given num_nodes, dispatches and passenger_network, these additions determine every flow entry. The synthetic random draws occur in dispatches."
+    },
+    {
+      "field": "collection_rate, distribution_rate",
+      "rule": "When passenger_network is true, set collection_rate and distribution_rate to 1. For postal traffic, set collection_rate to 2 and distribution_rate to 3. Each rate applies per traffic unit per kilometre on its respective leg.",
+      "basis": "source",
+      "evidence": "The paper gives the passenger factors in its CAB description. \"collection factors \u03b4 and \u03c7 are equal to 1.\" https://arxiv.org/pdf/1704.06258 The paper gives the postal factors in its AP description. \"The distribution and collection factor \u03b4 and \u03c7 equal 3 and 2 respectively while the discount factor \u03b1 takes 0.75 for all instances.\" https://arxiv.org/pdf/1704.06258"
+    },
+    {
+      "field": "transfer_rate",
+      "rule": "After generating all dispatches, set transfer_rate to 0.75 for postal traffic. For passenger traffic, use the rate settings {0.2, 0.4, 0.6, 0.8, 1.0} as the possible values.",
+      "basis": "source",
+      "evidence": "The paper gives the Australia Post rate. \"the discount factor \u03b1 takes 0.75 for all instances.\" https://arxiv.org/pdf/1704.06258 The Mathprog-ORlib page gives the CAB rate settings. \"varrying the transfer cost (typically 0.2 to 1.0 in steps of 0.2).\" https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+    },
+    {
+      "field": "transfer_rate",
+      "rule": "For passenger traffic, draw once from the five rate settings after generating all dispatches. Give each setting probability 1/5 and apply the selected rate to every inter-hub leg in the instance.",
+      "basis": "assumed",
+      "evidence": "The Mathprog-ORlib page gives the settings without assigning selection probabilities. Equal probability for each setting is a synthetic sampling choice."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Every node is a candidate hub, and transport costs use straight-line distances between nodes clustered around randomly placed town centres. Traffic totals come from randomly sized groups whose destinations favour nearby, more active nodes, with passenger groups counted in both directions."
+  }
+}

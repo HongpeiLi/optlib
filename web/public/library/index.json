@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 77
+   "count": 78
   },
   {
    "id": "convex-qp",
@@ -38105,6 +38105,776 @@
     "generator": "library/milp/graphdraw-domain/generator.py",
     "bundle": "library/milp/graphdraw-domain/graphdraw-domain.zip",
     "patterns": "library/milp/graphdraw-domain/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "hub-location-description",
+   "version": "635d5c83cc3f",
+   "title": "Uncapacitated single-allocation hub median",
+   "summary": "Open exactly $p$ hubs among the nodes in $N$ and assign each node $i$ to one open hub $k$ for all its traffic through the assignment variable $x_{i,k}$. Hubs have unlimited capacity. Minimize the total cost of collecting traffic at its origin, transferring it between hubs at the discounted rate $\\gamma$, and delivering it to its destination.",
+   "problem": "A binary assignment matrix selects one hub per node. Its diagonal identifies the open hubs, each of which serves itself. For each origin, the model uses the distances from its assigned hub to the destinations\u2019 assigned hubs to calculate the total transfer distance weighted by traffic volume. The objective adds the cost of those transfers to the collection and distribution costs for all ordered pairs.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{i in N, k in N} (collection_rate * O[i] * d[i,k] + distribution_rate * D[i] * d[k,i]) * x[i,k] + transfer_rate * sum_{i in N} t[i]",
+     "latex": "\\sum_{i \\in N}\\sum_{k \\in N}\\left(\\alpha O_{i} d_{i,k} + \\beta D_{i} d_{k,i}\\right)x_{i,k} + \\gamma\\sum_{i \\in N} t_{i}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "i",
+       "k"
+      ],
+      "type": "binary",
+      "description": "Equals one if node i is assigned to hub k. The diagonal entry x[k,k] equals one if hub k is open.",
+      "symbol": "x_{i,k}",
+      "domain": "x_{i,k} \\in \\{0,1\\}",
+      "forall": "i \\in N,\\ k \\in N"
+     },
+     {
+      "name": "b",
+      "indices": [
+       "k",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Distance in kilometres from candidate hub k to the hub serving destination j, bounded between zero and R[k].",
+      "symbol": "b_{k,j}",
+      "domain": "0 \\le b_{k,j} \\le R_{k}",
+      "forall": "k \\in N,\\ j \\in N"
+     },
+     {
+      "name": "t",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Total inter-hub distance weighted by traffic volume for all traffic originating at i, bounded between zero and M[i].",
+      "symbol": "t_{i}",
+      "domain": "0 \\le t_{i} \\le M_{i}",
+      "forall": "i \\in N"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "count",
+      "indices": [],
+      "expression": "sum_{k in N} x[k,k] = p",
+      "optional": false,
+      "rows": [
+       "\\sum_{k \\in N} x_{k,k} = p"
+      ],
+      "forall": "",
+      "condition": ""
+     },
+     {
+      "name": "assign",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{k in N} x[i,k] = 1 for each i in N",
+      "optional": false,
+      "rows": [
+       "\\sum_{k \\in N} x_{i,k} = 1"
+      ],
+      "forall": "i \\in N",
+      "condition": ""
+     },
+     {
+      "name": "link",
+      "indices": [
+       "i",
+       "k"
+      ],
+      "expression": "x[i,k] <= x[k,k] for each i,k in N with i != k",
+      "optional": false,
+      "rows": [
+       "x_{i,k} \\le x_{k,k}"
+      ],
+      "forall": "i \\in N,\\ k \\in N \\text{ with } i \\ne k",
+      "condition": ""
+     },
+     {
+      "name": "distance",
+      "indices": [
+       "k",
+       "j"
+      ],
+      "expression": "b[k,j] = sum_{m in N} d[k,m] * x[j,m] for each k,j in N",
+      "optional": false,
+      "rows": [
+       "b_{k,j} = \\sum_{m \\in N} d_{k,m} x_{j,m}"
+      ],
+      "forall": "k \\in N,\\ j \\in N",
+      "condition": ""
+     },
+     {
+      "name": "lower",
+      "indices": [
+       "i",
+       "k"
+      ],
+      "expression": "t[i] >= sum_{j in N} W[i,j] * b[k,j] - M[i] * (1 - x[i,k]) for each i,k in N",
+      "optional": false,
+      "rows": [
+       "t_{i} \\ge \\sum_{j \\in N} W_{i,j} b_{k,j} - M_{i}\\left(1 - x_{i,k}\\right)"
+      ],
+      "forall": "i \\in N,\\ k \\in N",
+      "condition": ""
+     },
+     {
+      "name": "upper",
+      "indices": [
+       "i",
+       "k"
+      ],
+      "expression": "t[i] <= sum_{j in N} W[i,j] * b[k,j] + M[i] * (1 - x[i,k]) for each i,k in N",
+      "optional": false,
+      "rows": [
+       "t_{i} \\le \\sum_{j \\in N} W_{i,j} b_{k,j} + M_{i}\\left(1 - x_{i,k}\\right)"
+      ],
+      "forall": "i \\in N,\\ k \\in N",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "N",
+      "meaning": "All nodes, indexed from one through the node count, each eligible to be a hub",
+      "field": "num_nodes"
+     },
+     {
+      "symbol": "\\alpha",
+      "meaning": "Collection cost per traffic unit per kilometre",
+      "field": "collection_rate"
+     },
+     {
+      "symbol": "O_{i}",
+      "meaning": "Total outgoing volume, computed as the sum of row i of the flow matrix",
+      "field": ""
+     },
+     {
+      "symbol": "d_{i,k}",
+      "meaning": "Distance from node i to node k in kilometres",
+      "field": "distances"
+     },
+     {
+      "symbol": "\\beta",
+      "meaning": "Distribution cost per traffic unit per kilometre",
+      "field": "distribution_rate"
+     },
+     {
+      "symbol": "D_{i}",
+      "meaning": "Total incoming volume, computed as the sum of column i of the flow matrix",
+      "field": ""
+     },
+     {
+      "symbol": "\\gamma",
+      "meaning": "Transfer cost per traffic unit per kilometre",
+      "field": "transfer_rate"
+     },
+     {
+      "symbol": "R_{k}",
+      "meaning": "Maximum distance in row k of the distance matrix",
+      "field": ""
+     },
+     {
+      "symbol": "M_{i}",
+      "meaning": "Outgoing volume at node i multiplied by the largest distance in the distance matrix",
+      "field": ""
+     },
+     {
+      "symbol": "p",
+      "meaning": "Required number of open hubs",
+      "field": "num_hubs"
+     },
+     {
+      "symbol": "W_{i,j}",
+      "meaning": "Daily traffic volume from node i to node j",
+      "field": "flows"
+     }
+    ],
+    "data": "1. 1. Use seed for the random draws. Set n = num_nodes and N = {1, ..., n}. Every node is both a traffic node and a candidate hub. Set the required hub count to p = ceil(n * hub_fraction). The integer num_nodes ranges from 4 to 200 and defaults to 25. The parameter hub_fraction ranges from 0.05 to 1 and defaults to 0.2, giving five hubs at the defaults. 2. 2. Generate synthetic locations around q = ceil(sqrt(n)) towns. Draw each town centre\u2019s two coordinates independently and uniformly from 15,000 to 85,000 metres. Assign node i to town 1 + ((i - 1) mod q). Draw each node coordinate independently and uniformly within 15,000 metres of the corresponding town-centre coordinate. All nodes lie within the square from 0 to 100,000 metres on each axis. 3. 3. Draw each node\u2019s activity A[i] independently and uniformly from the integers 2 through 8. For every pair u,v in N, set d[u,v] to the Euclidean distance between their coordinates divided by 1,000. Distances are in kilometres, are symmetric and have a zero diagonal. 4. 4. The Boolean parameter passenger_network selects postal traffic when false, the default, and passenger traffic when true. For each origin i, draw n * A[i] dispatch destinations independently with replacement. All nodes are eligible for mail. For passengers, exclude i. Among eligible destinations, the probability of choosing j is proportional to A[j] / (1 + d[i,j] / 40). 5. 5. Start the daily flow matrix W at zero. For every dispatch from i to j, draw its group size uniformly from the integers 1 through 20 and record the origin, destination and size in draw order. For mail, add the size to W[i,j], allowing directional flows and within-node mail. For passengers, add the size to both W[i,j] and W[j,i] to count the outbound and return trips. Passenger flows are symmetric with a zero diagonal. 6. 6. Set the costs per traffic unit per kilometre. For mail, set collection_rate = 2, distribution_rate = 3 and transfer_rate = 0.75. For passengers, set collection_rate = distribution_rate = 1 and draw transfer_rate uniformly from {0.2, 0.4, 0.6, 0.8, 1.0}. 7. 7. Compute outgoing volume O[i] = sum_{j in N} W[i,j] and incoming volume D[i] = sum_{j in N} W[j,i]. The maximum distance from candidate k is R[k] = max_{m in N} d[k,m]. Set M[i] = O[i] * max_{k in N} R[k], the upper bound on the inter-hub distance weighted by traffic volume for origin i.",
+    "data_rules": [
+     {
+      "field": "num_nodes",
+      "rule": "Convert num_nodes to an integer n. Use node IDs 1 through n for both traffic nodes and candidate hubs. Node i occupies position i \u2212 1 in each node-indexed list.",
+      "basis": "parameter",
+      "evidence": "The num_nodes parameter supplies n."
+     },
+     {
+      "field": "num_hubs",
+      "rule": "Multiply num_nodes by hub_fraction and round up to the next integer, keeping an integer product unchanged. The result p = \u2308num_nodes \u00d7 hub_fraction\u2309 is the required number of open hubs.",
+      "basis": "parameter",
+      "evidence": "The num_nodes and hub_fraction parameters determine p. The problem statement requires exactly p open hubs."
+     },
+     {
+      "field": "passenger_network",
+      "rule": "Copy passenger_network from the profile. True selects passenger traffic and false selects postal traffic. This choice determines which destinations are eligible, how each dispatch contributes to flows, and which transport rates apply.",
+      "basis": "parameter",
+      "evidence": "The passenger_network parameter supplies the flag directly."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Use a single pseudorandom generator initialized with seed. Before drawing any geographic or traffic data, sample num_hubs distinct IDs uniformly without replacement from 1 through num_nodes. Mark each sampled node open and assign it to itself. Visit the other nodes in increasing ID order and independently assign each one uniformly to a sampled hub, using the hubs in sample order. After setting the transport rates, check that the open flags agree with self-assignment. A mismatch raises an error. Return one entry named x_i_k for every ordered pair of one-based node IDs i and k, with value 1 if i is assigned to k and 0 otherwise.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies the hub count and single allocation. Uniform hub sampling and uniform assignment to an open hub are synthetic choices for planting a feasible allocation. The allocation sets only the witness entries. All subsequent draws use the same random generator."
+     },
+     {
+      "field": "region_centres",
+      "rule": "Set the number of towns to T = \u2308\u221anum_nodes\u2309. For each town in order, draw its x coordinate and then its y coordinate independently from the continuous uniform distribution on [15000, 85000] metres. Store the pair in that order.",
+      "basis": "assumed",
+      "evidence": "The town count, centre distribution and 15000-metre margin are synthetic choices. The margin leaves room for the node-coordinate draws around each centre."
+     },
+     {
+      "field": "node_regions",
+      "rule": "Visit nodes in increasing ID order. Assign node i to town 1 + ((i \u2212 1) mod T), where T is the number of region_centres. This cycles through the towns in order until every node has a town.",
+      "basis": "parameter",
+      "evidence": "The num_nodes parameter gives the number of assignments, and the length of region_centres gives T."
+     },
+     {
+      "field": "node_coordinates",
+      "rule": "For each node in ID order, look up its town in node_regions. For each axis in x, y order, take the corresponding town-centre coordinate c and draw the node coordinate uniformly from [c \u2212 15000, c + 15000] metres. The two draws are independent conditional on the centre. The centre margins keep every coordinate in [0, 100000] metres without clipping or redrawing.",
+      "basis": "assumed",
+      "evidence": "The paper describes the outer coordinate range for Urand. The shared town centres, square neighbourhoods and conditional uniform draws define the synthetic clustering rule. \"Nodes coordinates were randomly generated from 0 to 100000 and the flow matrix was randomly generated.\" https://arxiv.org/pdf/1704.06258"
+     },
+     {
+      "field": "activity",
+      "rule": "In node ID order, independently draw one integer uniformly from 2 through 8 inclusive for each node. Use the same value to set the node\u2019s outgoing dispatch count and its relative weight as a destination.",
+      "basis": "assumed",
+      "evidence": "The activity range, equal probabilities and use of activity for both sending and receiving traffic are synthetic demand assumptions."
+     },
+     {
+      "field": "distances",
+      "rule": "For postal traffic, compute the Euclidean distance between the node_coordinates of each ordered pair of nodes i and j in metres. Divide by 1000 to obtain kilometres. Each diagonal entry is zero.",
+      "basis": "source",
+      "evidence": "The Mathprog-ORlib page gives the Australia Post distance convention. \"All of the costs are per unit (euclidean) distance, per unit flow volume divided by 1000.\" https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+     },
+     {
+      "field": "distances",
+      "rule": "For passenger traffic, compute the Euclidean distance between the node_coordinates of each ordered pair of nodes i and j in metres. Divide by 1000 to obtain kilometres. Each diagonal entry is zero.",
+      "basis": "assumed",
+      "evidence": "Using straight-line distances between synthetic passenger cities extends the Australia Post convention to the passenger network. The paper describes CAB distances as satisfying the triangle inequality but gives no coordinate-based formula for them."
+     },
+     {
+      "field": "dispatches",
+      "rule": "Start with an empty list. For each origin i in increasing ID order, list eligible destinations in increasing ID order. Include every node for postal traffic and exclude i for passenger traffic. Give eligible destination j weight activity[j] / (1 + distances[i,j] / 40), with distance in kilometres. Form cumulative sums of the weights and draw num_nodes \u00d7 activity[i] destinations with replacement, each with probability equal to its weight divided by the sum of eligible weights. Draw the entire destination sequence for i first. Then, in sequence order, independently draw an integer group size uniformly from 1 through 20 inclusive, append [origin ID, destination ID, group size] using one-based IDs, and update flows before processing the next group.",
+      "basis": "assumed",
+      "evidence": "The dispatch count, activity weighting, 40-kilometre distance scale, sampling with replacement and group-size distribution specify a synthetic traffic process. The passenger self-trip exclusion is also a modelling choice."
+     },
+     {
+      "field": "flows",
+      "rule": "Before drawing dispatches, initialize every entry of the num_nodes \u00d7 num_nodes matrix to zero. For each appended dispatch [i, j, s], add s to the entry from i to j. For passenger traffic, immediately add s to the reverse entry from j to i as well. Repeated dispatches accumulate. A postal self-dispatch contributes once to the diagonal. The passenger destination filter keeps the diagonal zero, and the reverse addition makes passenger flows symmetric.",
+      "basis": "parameter",
+      "evidence": "Given num_nodes, dispatches and passenger_network, these additions determine every flow entry. The synthetic random draws occur in dispatches."
+     },
+     {
+      "field": "collection_rate, distribution_rate",
+      "rule": "When passenger_network is true, set collection_rate and distribution_rate to 1. For postal traffic, set collection_rate to 2 and distribution_rate to 3. Each rate applies per traffic unit per kilometre on its respective leg.",
+      "basis": "source",
+      "evidence": "The paper gives the passenger factors in its CAB description. \"collection factors \u03b4 and \u03c7 are equal to 1.\" https://arxiv.org/pdf/1704.06258 The paper gives the postal factors in its AP description. \"The distribution and collection factor \u03b4 and \u03c7 equal 3 and 2 respectively while the discount factor \u03b1 takes 0.75 for all instances.\" https://arxiv.org/pdf/1704.06258"
+     },
+     {
+      "field": "transfer_rate",
+      "rule": "After generating all dispatches, set transfer_rate to 0.75 for postal traffic. For passenger traffic, use the rate settings {0.2, 0.4, 0.6, 0.8, 1.0} as the possible values.",
+      "basis": "source",
+      "evidence": "The paper gives the Australia Post rate. \"the discount factor \u03b1 takes 0.75 for all instances.\" https://arxiv.org/pdf/1704.06258 The Mathprog-ORlib page gives the CAB rate settings. \"varrying the transfer cost (typically 0.2 to 1.0 in steps of 0.2).\" https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+     },
+     {
+      "field": "transfer_rate",
+      "rule": "For passenger traffic, draw once from the five rate settings after generating all dispatches. Give each setting probability 1/5 and apply the selected rate to every inter-hub leg in the instance.",
+      "basis": "assumed",
+      "evidence": "The Mathprog-ORlib page gives the settings without assigning selection probabilities. Equal probability for each setting is a synthetic sampling choice."
+     }
+    ],
+    "sources": [
+     "https://arxiv.org/pdf/1704.06258",
+     "https://doi.org/10.1016/S0966-8349(96)00011-3"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_nodes",
+     "description": "Number of traffic nodes and candidate hubs, with node IDs 1 through n."
+    },
+    {
+     "name": "num_hubs",
+     "description": "Required number of open hubs."
+    },
+    {
+     "name": "node_coordinates",
+     "description": "Entry i-1 is the [x, y] location of node i in metres."
+    },
+    {
+     "name": "distances",
+     "description": "Entry [u-1][v-1] is the base distance from node u to node v in kilometres."
+    },
+    {
+     "name": "flows",
+     "description": "Entry [i-1][j-1] is daily traffic from i to j in mail pieces or passenger trips, including within-node traffic."
+    },
+    {
+     "name": "collection_rate",
+     "description": "Cost per traffic unit per kilometre from an origin to its assigned hub."
+    },
+    {
+     "name": "transfer_rate",
+     "description": "Cost per traffic unit per kilometre between the assigned hubs."
+    },
+    {
+     "name": "distribution_rate",
+     "description": "Cost per traffic unit per kilometre from the assigned hub to a destination."
+    },
+    {
+     "name": "region_centres",
+     "description": "Entry r-1 is the [x, y] centre of town r in metres."
+    },
+    {
+     "name": "node_regions",
+     "description": "Entry i-1 is the one-based town ID of node i."
+    },
+    {
+     "name": "activity",
+     "description": "Entry i-1 is the dimensionless receiving activity of node i."
+    },
+    {
+     "name": "dispatches",
+     "description": "Daily groups in draw order, each [origin ID, destination ID, group size] with size in mail pieces or round-trip passengers."
+    },
+    {
+     "name": "passenger_network",
+     "description": "True identifies passenger traffic and false identifies postal traffic."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "open_hub",
+     "description": "Entry k-1 is 1 if node k is an open hub and 0 otherwise."
+    },
+    {
+     "name": "assigned_hub",
+     "description": "Entry i-1 is the one-based hub ID handling all incoming and outgoing traffic of node i."
+    }
+   ],
+   "checker": true,
+   "problem_class": "location",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Every node is a candidate hub, and transport costs use straight-line distances between nodes clustered around randomly placed town centres. Traffic totals come from randomly sized groups whose destinations favour nearby, more active nodes, with passenger groups counted in both directions."
+   },
+   "reference": {
+    "citation": "Benaini et al. (2017)",
+    "authors": [
+     "Benaini",
+     "Berrajaa",
+     "Boukachour",
+     "Oudani"
+    ],
+    "year": 2017,
+    "title": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU",
+    "venue": "",
+    "url": "https://arxiv.org/pdf/1704.06258"
+   },
+   "definition": {
+    "title": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU",
+    "authors": [
+     "A. Benaini",
+     "A. Berrajaa",
+     "J. Boukachour",
+     "M. Oudani"
+    ],
+    "year": 2017,
+    "relation": "problem_class",
+    "url": "https://arxiv.org/pdf/1704.06258",
+    "citation": "Benaini et al. (2017)",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "hub_fraction",
+     "role": "difficulty",
+     "type": "number",
+     "default": 0.35,
+     "minimum": 0.05,
+     "maximum": 1.0,
+     "description": "Share of candidate sites to open, with p=ceil(n times hub_fraction).",
+     "adjustable": true
+    },
+    {
+     "name": "num_nodes",
+     "role": "size",
+     "type": "integer",
+     "default": 14,
+     "minimum": 4,
+     "maximum": 200,
+     "description": "Number of districts or cities. The range includes the documented 200-node AP instance.",
+     "adjustable": true
+    },
+    {
+     "name": "passenger_network",
+     "role": "data",
+     "type": "boolean",
+     "default": true,
+     "minimum": null,
+     "maximum": null,
+     "description": "False generates postal districts with AP rates. True generates passenger cities with CAB rate conventions.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_nodes"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_nodes": 4
+      },
+      "variables": 36,
+      "constraints": 65,
+      "nonzeros": 268,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_nodes": 7
+      },
+      "variables": 105,
+      "constraints": 197,
+      "nonzeros": 1267,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_nodes": 10
+      },
+      "variables": 210,
+      "constraints": 401,
+      "nonzeros": 3490,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_nodes": 14
+      },
+      "variables": 406,
+      "constraints": 785,
+      "nonzeros": 9198,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_nodes": 21
+      },
+      "variables": 903,
+      "constraints": 1765,
+      "nonzeros": 29799,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_nodes": 28
+      },
+      "variables": 1596,
+      "constraints": 3137,
+      "nonzeros": 69524,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_nodes": 42
+      },
+      "variables": 3570,
+      "constraints": 7057,
+      "nonzeros": 228690,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_nodes": 56
+      },
+      "variables": 6328,
+      "constraints": 12545,
+      "nonzeros": 538664,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_nodes": 84
+      },
+      "variables": 14196,
+      "constraints": 28225,
+      "nonzeros": 1791804,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_nodes": 112
+      },
+      "variables": 25200,
+      "constraints": 50177,
+      "nonzeros": 4245136,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_nodes": 168
+      },
+      "variables": 56616,
+      "constraints": 112897,
+      "nonzeros": 14273784,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_nodes": 224
+      },
+      "variables": 100576,
+      "constraints": 200705,
+      "nonzeros": 33546688,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_nodes": 336
+      },
+      "variables": 226128,
+      "constraints": 451585,
+      "nonzeros": 113090544,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "2*num_nodes**2 + num_nodes",
+     "constraints": "4*num_nodes**2 + 1",
+     "nonzeros": "num_nodes**3 + 7*num_nodes**2 - num_nodes + 2*num_nodes**2*(0.983*(num_nodes - 1) if passenger_network else 0.93*num_nodes)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 2.0
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "var": "num_nodes"
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "var": "num_nodes"
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 4.0
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "var": "num_nodes"
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 1.0
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "**",
+             "args": [
+              {
+               "var": "num_nodes"
+              },
+              {
+               "num": 3.0
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 7.0
+              },
+              {
+               "op": "**",
+               "args": [
+                {
+                 "var": "num_nodes"
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "var": "num_nodes"
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "var": "num_nodes"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "var": "passenger_network"
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 0.983
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "num_nodes"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 0.93
+              },
+              {
+               "var": "num_nodes"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0095
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 406,
+    "constraints": 785,
+    "median_seconds": 49.13,
+    "seconds": [
+     5.18,
+     49.13,
+     120.0
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 1275,
+     "constraints": 2501,
+     "nonzeros": 48375,
+     "integer_variables": 625
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "635d5c83cc3f82d2fafcde16b8f2df70f9fb70bd4b447e9b3d19fd9d2421a9cd",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/hub-location-description/generator.py",
+    "bundle": "library/milp/hub-location-description/hub-location-description.zip",
+    "patterns": "library/milp/hub-location-description/patterns.json"
    }
   },
   {

@@ -1,0 +1,98 @@
+{
+  "ready": true,
+  "source": "https://arxiv.org/pdf/1704.06258",
+  "citation": {
+    "title": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU",
+    "authors": [
+      "A. Benaini",
+      "A. Berrajaa",
+      "J. Boukachour",
+      "M. Oudani"
+    ],
+    "year": 2017
+  },
+  "relation": "problem_class",
+  "problem": "Choose exactly p uncapacitated hubs among the nodes and assign each node to one open hub to minimize the total cost of collecting each origin–destination flow, transferring it between the assigned hubs at the inter-hub rate, and delivering it to its destination.",
+  "data": {
+    "num_nodes": "Number n of nodes, each of which is both a demand node and a candidate hub. Node identifiers run from 1 through n.",
+    "num_hubs": "Required number p of open hubs, an integer from 1 through num_nodes.",
+    "flows": "Nonnegative traffic volume from origin i to destination j, indexed [i][j] in flow units. The diagonal records any traffic from a node to itself.",
+    "distances": "Base travel distance or distance-equivalent transport measure from node u to node v, indexed [u][v], in the units used by the transport rates.",
+    "node_coordinates": "For coordinate-based instances, the location of node i indexed [i][axis] in coordinate units. The AP format orders the axes as x, y. Instances supplying distances directly do not require coordinates.",
+    "collection_rate": "Cost per unit of flow per unit of base distance on the leg from the origin to its assigned hub.",
+    "transfer_rate": "Discounted cost per unit of flow per unit of base distance on the leg between the assigned hubs.",
+    "distribution_rate": "Cost per unit of flow per unit of base distance on the leg from the destination's assigned hub to the destination."
+  },
+  "solution": {
+    "open_hub": "Binary for each node k, equal to 1 when k is selected as a hub.",
+    "assigned_hub": "Integer node identifier for each node i, giving the hub that handles both incoming and outgoing traffic for i."
+  },
+  "requirements": [
+    {
+      "statement": "Open at least p and at most p hubs among the n nodes.",
+      "quote": "constraint (5) imposes to locate exactly p hubs",
+      "source": ""
+    },
+    {
+      "statement": "Assign each node to at least one and at most one hub. Assign each open hub to itself.",
+      "quote": "Constraint (2) imposes to each spoke to be assigned to exactly one hub (additionally each hub is allocated to itself)",
+      "source": ""
+    },
+    {
+      "statement": "Assign at most zero nodes to each closed candidate hub.",
+      "quote": "Constraint (3) requires that spokes will be assigned to hubs if the last one were open.",
+      "source": ""
+    },
+    {
+      "statement": "Route the entire flow from each origin i to each destination j through the assigned hub of i and then the assigned hub of j. The route visits at least one and at most two distinct hubs, with no inter-hub leg when the assignments coincide.",
+      "quote": "as the fraction of total flow from node i to node j via hubs located at nodes k and l. ... the flow Xijkl is routed along the path i → k → l → j.",
+      "source": "https://link.springer.com/content/pdf/10.1023/A:1018994432663.pdf"
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum over all ordered pairs (i, j) of flows[i][j] times (collection_rate × distances[i][h_i] + transfer_rate × distances[h_i][h_j] + distribution_rate × distances[h_j][j]), where h_i and h_j are the assigned hubs. A leg whose endpoints coincide contributes zero.",
+    "quote": "The objective function (1) minimizes the total cost of flow transportation between all origin -destination nodes.",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "For Urand, the source gives a coordinate range and says the flow matrix is random, but leaves the sampling distributions and flow range unspecified. The retrieved evidence does not establish default sizes that produce a SCIP incumbent within the solve limit and retain a positive gap after root cuts.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "node_coordinates",
+        "flows"
+      ],
+      "rule": "For Urand, generate node coordinates randomly from 0 to 100000 and generate the flow matrix randomly.",
+      "quote": "Nodes coordinates were randomly generated from 0 to 100000 and the flow matrix was randomly generated.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "distances"
+      ],
+      "rule": "For AP, compute Euclidean distances from the node coordinates and divide by 1000 when using the published transport rates.",
+      "quote": "All of the costs are per unit (euclidean) distance, per unit flow volume divided by 1000.",
+      "source": "https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+    },
+    {
+      "fields": [
+        "distribution_rate",
+        "collection_rate"
+      ],
+      "rule": "For AP, set the distribution rate to 3 and the collection rate to 2.",
+      "quote": "The distribution and collection factor δ and χ equal 3 and 2 respectively while the discount factor α takes 0.75 for all instances.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "transfer_rate"
+      ],
+      "rule": "For CAB, vary the transfer cost, typically from 0.2 to 1.0 in steps of 0.2.",
+      "quote": "smaller instances created by taking the first n nodes (typically for n=10,15 & 20) and by varrying the transfer cost (typically 0.2 to 1.0 in steps of 0.2).",
+      "source": "https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+    }
+  ],
+  "deterministic": false
+}

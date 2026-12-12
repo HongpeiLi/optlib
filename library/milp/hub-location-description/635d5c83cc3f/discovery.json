@@ -1,0 +1,186 @@
+{
+  "research_plan": {
+    "queries": [
+      "A quadratic integer program for the location of interacting hub facilities O'Kelly",
+      "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+      "OR-Library p-hub median Australia Post test instance generation node aggregation flows distances"
+    ],
+    "candidate_urls": [
+      "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/phubinfo.html"
+    ],
+    "rationale": "The O'Kelly query targets the original formulation and its transport-cost objective. The Ernst query targets the exact variant in the task, including the fixed hub count and single-allocation rule. The OR-Library query and benchmark page target the construction of Australia Post instances and the meaning of their flow and distance data. Feasibility, time to a SCIP incumbent, and a positive gap after root cuts are user requirements to verify on the generated instances."
+  },
+  "search_results": [
+    {
+      "query": "A quadratic integer program for the location of interacting hub facilities O'Kelly",
+      "results": []
+    },
+    {
+      "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+      "results": []
+    },
+    {
+      "query": "OR-Library p-hub median Australia Post test instance generation node aggregation flows distances",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "A quadratic integer program for the location of interacting hub facilities O'Kelly",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=A+quadratic+integer+program+for+the+location+of+interacting+hub+facilities+O+Kelly&per_page=5&select=display_name%2Cd"
+    },
+    {
+      "query": "A quadratic integer program for the location of interacting hub facilities O'Kelly",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=A+quadratic+integer+program+for+the+location+of+interacting+hub+facilities+O+Kelly&limit=5&fields=title%2Cyear%2"
+    },
+    {
+      "query": "A quadratic integer program for the location of interacting hub facilities O'Kelly",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20quadratic%20integer%20program%20for%20the%20location%"
+    },
+    {
+      "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Efficient+algorithms+for+the+uncapacitated+single+allocation+p-hub+median+problem+Ernst&per_page=5&select=display_nam"
+    },
+    {
+      "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Efficient+algorithms+for+the+uncapacitated+single+allocation+p-hub+median+problem+Ernst&limit=5&fields=title%2Cy"
+    },
+    {
+      "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Efficient%20algorithms%20for%20the%20uncapacitated%20sing"
+    },
+    {
+      "query": "OR-Library p-hub median Australia Post test instance generation node aggregation flows distances",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=OR-Library+p-hub+median+Australia+Post+test+instance+generation+node+aggregation+flows+distances&per_page=5&select=di"
+    },
+    {
+      "query": "OR-Library p-hub median Australia Post test instance generation node aggregation flows distances",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=OR-Library+p-hub+median+Australia+Post+test+instance+generation+node+aggregation+flows+distances&limit=5&fields="
+    },
+    {
+      "query": "OR-Library p-hub median Australia Post test instance generation node aggregation flows distances",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/OR-Library%20p-hub%20median%20Australia%20Post%20test%20i"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 5,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+          "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU Benaini"
+        ],
+        "candidate_urls": [
+          "https://doi.org/10.1016/S0966-8349(96)00011-3",
+          "https://arxiv.org/pdf/1704.06258",
+          "https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+          "results": []
+        },
+        {
+          "query": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU Benaini",
+          "results": [
+            {
+              "title": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU",
+              "year": "2017",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/1704.06258v1"
+              ],
+              "index": "arxiv"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+          "index": "openalex",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Efficient+algorithms+for+the+uncapacitated+single+allocation+p-hub+median+problem+Ernst&per_page=5&select=display_nam"
+        },
+        {
+          "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Efficient+algorithms+for+the+uncapacitated+single+allocation+p-hub+median+problem+Ernst&limit=5&fields=title%2Cy"
+        },
+        {
+          "query": "Efficient algorithms for the uncapacitated single allocation p-hub median problem Ernst",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Efficient%20algorithms%20for%20the%20uncapacitated%20sing"
+        },
+        {
+          "query": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU Benaini",
+          "index": "openalex",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Solving+the+Uncapacitated+Single+Allocation+p-Hub+Median+Problem+on+GPU+Benaini&per_page=5&select=display_name%2Cdoi%"
+        },
+        {
+          "query": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU Benaini",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Solving+the+Uncapacitated+Single+Allocation+p-Hub+Median+Problem+on+GPU+Benaini&limit=5&fields=title%2Cyear%2Cex"
+        },
+        {
+          "query": "Solving the Uncapacitated Single Allocation p-Hub Median Problem on GPU Benaini",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Solving%20the%20Uncapacitated%20Single%20Allocation%20p-H"
+        },
+        {
+          "url": "https://doi.org/10.1016/S0966-8349(96)00011-3",
+          "error": "ValueError",
+          "reason": "Source has insufficient extractable text"
+        }
+      ],
+      "duplicate_documents": [
+        {
+          "url": "https://link.springer.com/content/pdf/10.1023/A%3A1018994432663.pdf",
+          "resolved_url": "https://link.springer.com/content/pdf/10.1023/A%3A1018994432663.pdf?error=cookies_not_supported&code=04367f35-78bd-4576-9d5e-8db1845ffb96",
+          "sha256": "b082198f569fd3fc327f9781595c0b735a4b92d91c33f17d19a14bbbe303fd30"
+        },
+        {
+          "url": "https://arxiv.org/pdf/1704.06258v1",
+          "resolved_url": "https://arxiv.org/pdf/1704.06258v1",
+          "sha256": "8cd92a1efb220c8c0bf2fc9fac19df685744350bbfd184677e4b2317f06d43fc"
+        }
+      ],
+      "retrieved": [
+        "https://arxiv.org/pdf/1704.06258",
+        "https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html",
+        "https://doi.org/10.1023/A:1018994432663",
+        "https://link.springer.com/content/pdf/10.1023/A:1018994432663.pdf"
+      ]
+    }
+  ]
+}

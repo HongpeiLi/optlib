@@ -1,0 +1,81 @@
+{
+  "semantic_checks": [
+    "The binary assignment matrix represents exactly the feasible hub selections and allocations. Every valid allocation has a unique assignment matrix, and the continuous variables are then fixed by equality.",
+    "The objective minimizes total daily transport cost over ordered pairs. Collection uses outgoing traffic and the origin-to-hub distance. Distribution uses incoming traffic and the hub-to-destination distance. These directions remain correct for asymmetric distances.",
+    "Each origin–destination flow uses the same assigned hubs for all its units. A shared hub gives zero transfer distance. Within-node mail at a spoke still incurs both collection and distribution.",
+    "The boundary cases agree with the definition. For p=1 all nodes use the sole open hub and transfer cost is zero. For p=n every node serves itself, so only inter-node transfer costs remain. The problem has one daily flow matrix and specifies no initial state, terminal state or carryover."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Open exactly p hubs and assign each node to exactly one hub, with every open hub assigned to itself.",
+      "executable_code": "L0108 uses vtype='B', lb=0, ub=1. L0112 imposes quicksum(x[k][k] for k in nodes) == data['num_hubs']. L0113–L0114 impose quicksum(x[i]) == 1 for every i.",
+      "reason": "The diagonal counts open hubs. A selected diagonal entry consumes the unique assignment in its own row, enforcing self-assignment."
+    },
+    {
+      "requirement": "Exclude assignments to closed hubs and permit unlimited traffic at open hubs.",
+      "executable_code": "L0115–L0117 impose x[i][k] <= x[k][k] whenever i != k.",
+      "reason": "Closing k sets its diagonal and every other entry in its assignment column to zero. Opening k permits any number of nodes to select it. There is no hub throughput bound."
+    },
+    {
+      "requirement": "Route every ordered flow from its origin's hub directly to its destination's hub.",
+      "executable_code": "L0121–L0122 set b[k][j] equal to quicksum(d[k][m] * x[j][m] for m in nodes). L0126 computes quicksum(w[i][j] * b[k][j] for j in nodes). L0127–L0129 bound t[i] on both sides of this sum with allowance = limit[i] * (1 - x[i][k]).",
+      "reason": "For k=h[i], the allowance vanishes and b[k][j]=d[h[i]][h[j]]. Thus t[i] equals the sum of the full ordered flows times their direct transfer distances. The sums include j=i. L0070 gives zero distance for coincident endpoints."
+    },
+    {
+      "requirement": "Use finite numerical bounds that admit every valid allocation.",
+      "executable_code": "L0102 and L0104–L0106 compute outgoing row sums, row maxima, diameter = max(row_max), and limit = [volume * diameter for volume in outgoing]. L0109–L0110 bound b[k][j] in [0,row_max[k]] and t[i] in [0,limit[i]].",
+      "reason": "For every candidate k, nonnegative flow gives 0 <= sum_j w[i][j] b[k][j] <= outgoing[i] * diameter. The selected transfer total lies in that same interval, so their absolute difference is at most limit[i]. Both inequalities therefore hold for every unselected k, including when the bound is zero."
+    },
+    {
+      "requirement": "Minimize the sum of collection, transfer and distribution costs.",
+      "executable_code": "L0102–L0103 compute outgoing = [sum(row) for row in w] and incoming = [sum(w[j][i] for j in nodes) for i in nodes]. L0132–L0134 multiply each x[i][k] by the collection coefficient using d[i][k] and the distribution coefficient using d[k][i]. L0136 calls model.setObjective(end_leg_cost + data['transfer_rate'] * quicksum(t), 'minimize').",
+      "reason": "Expanding the row sums, column sums and selected transfer equalities yields exactly the three required leg costs for each ordered pair, including diagonal traffic."
+    },
+    {
+      "requirement": "Expose open_hub and assigned_hub in ascending node order using one-based hub IDs.",
+      "executable_code": "L0036 names x with i+1 and k+1. L0042–L0044 check the opening flags against self-assignment and encode int(assigned[i] == k + 1). L0050–L0051 decode the diagonal and the unique selected k + 1 in each row.",
+      "reason": "Encoding and decoding preserve both solution fields for every feasible allocation, including the first and last node IDs."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification documents the town clusters, receiving activities, dispatch sampling, passenger round trips, hub fraction and planted allocation as synthetic choices.",
+    "The conditional transfer equalities are the specification's inferred linearization. Their validity uses nonnegative flows and bounded nonnegative distances and requires no triangle inequality."
+  ],
+  "notes": "The coordinates and dispatch records enter the optimization through the distance and flow matrices built at L0070 and L0072–L0083. The solution fields suffice to reconstruct every route and its cost.",
+  "source_alignment": "Benaini et al., section 3, supports the fixed hub count, single allocation, opening links and total-cost objective. Ernst and Krishnamoorthy, pp. 143–144, distinguish the uncapacitated p-hub median variant and give the directed three-leg route cost. The retrieved benchmark descriptions support the AP distance conversion and rate conventions and the CAB transfer-rate choices implemented at L0070 and L0089–L0091.",
+  "harness_checked_notes": [
+    "L0061–L0063 plant p distinct self-assigned hubs and assign every other node to a selected hub. L0093 encodes the witness through L0044, which supplies all n² binary values.",
+    "No solver results were supplied. Incumbent timing and a positive gap after root cuts at the default size remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The uncapacitated single-allocation p-hub median problem chooses exactly p self-assigned hubs, assigns every node to one open hub, and minimizes total collection, inter-hub transfer, and distribution cost over all ordered traffic pairs.",
+    "checks": [
+      {
+        "requirement": "Generate random coordinates in the stated range, random nonnegative traffic, and distances and rates consistent with the selected profile.",
+        "executable_code": "L0065–L0070 draw each town-centre coordinate in [15000, 85000] and each node coordinate within 15000 of its centre, keeping both axes in [0, 100000]. Each distance is the Euclidean distance divided by 1000. L0072–L0083 build the full traffic matrix by adding positive random group sizes to sampled destinations. Postal draws allow self-traffic. Passenger draws exclude self-trips and add each group in both directions. Town clustering, activity weights, and group sizes are synthetic choices. L0089–L0091 set postal collection, transfer, and distribution rates to 2, 0.75, and 3. Passenger collection and distribution rates are 1, and the transfer rate is drawn from {0.2, 0.4, 0.6, 0.8, 1.0}.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Choose exactly p hubs, assign each node to one open hub, and assign each hub to itself without capacity restrictions.",
+        "executable_code": "L0099 and L0108 create a binary x[i][k] for every ordered node pair. L0112 fixes the diagonal sum to p, and L0113–L0117 fix each row sum to one and impose x[i][k] <= x[k][k] for every i different from k. A zero diagonal therefore excludes the whole column. A unit diagonal consumes the hub's own row and permits any number of other nodes to use its column. L0057–L0058 give 1 <= p <= n over the declared parameter range, so any p nodes can serve as hubs. L0050–L0051 decode the diagonal as the open set and the selected column as the one-based assigned hub.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Route every ordered pair through its two assigned hubs and check both assignment selectors and every derived bound.",
+        "executable_code": "For every k and j, L0119–L0122 set b[k][j] to the distance from k to j's unique assigned hub. For every i and k, L0124–L0129 form F(i,k) = sum_j w[i][j] b[k][j]. When x[i][k] is one, both inequalities force t[i] = F(i,k). When it is zero, the interval is [F(i,k) - limit[i], F(i,k) + limit[i]]. By L0102–L0110, each selected distance lies in [0, row_max[k]], and nonnegative flows give 0 <= F(i,k) <= outgoing[i] * diameter = limit[i]. The inactive interval therefore contains the entire allowed range of t[i]. For a candidate hub pair (k,m), the binary cases (x[i][k], x[j][m]) give the following contributions to t[i] from that pair. At (1,1) the contribution is w[i][j] * d[k][m]. At (1,0) the destination row selects another column. At (0,1) the origin row selects another k. At (0,0) neither index is selected. Thus only the assigned pair contributes, and coincident hubs give zero transfer distance by L0070.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the full three-leg transport cost, including the applicable legs of self-traffic.",
+        "executable_code": "L0102–L0103 compute outgoing row sums and incoming column sums. L0131–L0136 charge each node's outgoing volume for the distance to its hub and its incoming volume for the distance from its hub. Substituting the forced t[i] values, the coefficient of each w[i][j] is collection_rate * d[i][h_i] + transfer_rate * d[h_i][h_j] + distribution_rate * d[h_j][j]. This also charges the outward and return legs of postal self-traffic assigned away from its own node. The model minimizes this sum over the hub and assignment choices. L0097–L0137 impose no fixed charge, capacity, or restriction to the randomly sampled witness.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

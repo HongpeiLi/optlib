@@ -1,0 +1,314 @@
+{
+  "generator_sha256": "635d5c83cc3f82d2fafcde16b8f2df70f9fb70bd4b447e9b3d19fd9d2421a9cd",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T19:33:30+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_nodes": 25,
+    "hub_fraction": 0.2,
+    "passenger_network": false
+  },
+  "chosen": {
+    "set": {
+      "num_nodes": 14,
+      "hub_fraction": 0.35,
+      "passenger_network": true
+    },
+    "variables": 406,
+    "constraints": 785,
+    "median_seconds": 49.13,
+    "seconds": [
+      5.18,
+      49.13,
+      120.0
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1275,
+          "constraints": 2501,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000538,
+          "objective": 2111798.780490804,
+          "dual_bound": 1816041.6114998902,
+          "gap": 0.1628581454951599,
+          "nodes": 4239
+        },
+        {
+          "seed": 2,
+          "variables": 1275,
+          "constraints": 2501,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000295,
+          "objective": 1529835.3945990547,
+          "dual_bound": 1340807.3738832304,
+          "gap": 0.14098074369054492,
+          "nodes": 4488
+        },
+        {
+          "seed": 3,
+          "variables": 1275,
+          "constraints": 2501,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.001047,
+          "objective": 1633972.3119336353,
+          "dual_bound": 1353437.0143051092,
+          "gap": 0.2072762120907122,
+          "nodes": 2202
+        }
+      ],
+      "variables": 1275,
+      "constraints": 2501,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_nodes": 10,
+        "hub_fraction": 0.5,
+        "passenger_network": true
+      },
+      "rationale": "Opening five of ten sites gives 252 possible hub sets, and passenger flows couple the five remaining assignments through transfer costs that fractional assignments can understate.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 210,
+          "constraints": 401,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 1.103472,
+          "objective": 251428.49675435832,
+          "dual_bound": 251428.49675435832,
+          "gap": 0.0,
+          "nodes": 101
+        },
+        {
+          "seed": 2,
+          "variables": 210,
+          "constraints": 401,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 4.418992,
+          "objective": 523110.6621869535,
+          "dual_bound": 523110.6621869535,
+          "gap": 0.0,
+          "nodes": 978
+        },
+        {
+          "seed": 3,
+          "variables": 210,
+          "constraints": 401,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 1.295441,
+          "objective": 62851.5847414042,
+          "dual_bound": 62851.5847414042,
+          "gap": 0.0,
+          "nodes": 23
+        }
+      ],
+      "variables": 210,
+      "constraints": 401,
+      "seconds": [
+        1.1,
+        4.42,
+        1.3
+      ],
+      "median_seconds": 1.3,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_nodes": 12,
+        "hub_fraction": 0.5,
+        "passenger_network": true
+      },
+      "rationale": "Six of twelve sites must open, giving 924 possible hub sets while the diameter-based big-M allowance can hide part of the transfer cost until assignments become integral.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 300,
+          "constraints": 577,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.693318,
+          "objective": 260225.85195439396,
+          "dual_bound": 260225.85195439396,
+          "gap": 0.0,
+          "nodes": 13
+        },
+        {
+          "seed": 2,
+          "variables": 300,
+          "constraints": 577,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.874429,
+          "objective": 253191.94873498025,
+          "dual_bound": 253191.94873498025,
+          "gap": 0.0,
+          "nodes": 57
+        },
+        {
+          "seed": 3,
+          "variables": 300,
+          "constraints": 577,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 18.686135,
+          "objective": 260382.54948559383,
+          "dual_bound": 260382.54948559383,
+          "gap": 0.0,
+          "nodes": 2136
+        }
+      ],
+      "variables": 300,
+      "constraints": 577,
+      "seconds": [
+        0.69,
+        0.87,
+        18.69
+      ],
+      "median_seconds": 0.87,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_nodes": 14,
+        "hub_fraction": 0.35,
+        "passenger_network": true
+      },
+      "rationale": "Opening five hubs leaves nine nodes whose assignments interact, since moving one node to a closer hub can increase the transfer distance for traffic it exchanges with other nodes.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 406,
+          "constraints": 785,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 5.180729,
+          "objective": 576987.5561414746,
+          "dual_bound": 576987.5561414746,
+          "gap": 0.0,
+          "nodes": 475
+        },
+        {
+          "seed": 2,
+          "variables": 406,
+          "constraints": 785,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 49.125404,
+          "objective": 651644.5311945837,
+          "dual_bound": 651644.5311945837,
+          "gap": 0.0,
+          "nodes": 7613
+        },
+        {
+          "seed": 3,
+          "variables": 406,
+          "constraints": 785,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.00008,
+          "objective": 613114.0118513203,
+          "dual_bound": 540196.5106986761,
+          "gap": 0.13498328794892542,
+          "nodes": 27246
+        }
+      ],
+      "variables": 406,
+      "constraints": 785,
+      "seconds": [
+        5.18,
+        49.13,
+        120.0
+      ],
+      "median_seconds": 49.13,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_nodes": 18,
+        "hub_fraction": 0.25,
+        "passenger_network": false
+      },
+      "rationale": "Keeping the measured postal setting\u2019s five hubs leaves 13 nodes to assign, with a fixed transfer rate of 0.75 and the same weak big-M bounds.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 666,
+          "constraints": 1297,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 40.359708,
+          "objective": 1244016.5969903267,
+          "dual_bound": 1244016.5969903267,
+          "gap": 0.0,
+          "nodes": 2815
+        },
+        {
+          "seed": 2,
+          "variables": 666,
+          "constraints": 1297,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 21.065399,
+          "objective": 1026144.008678227,
+          "dual_bound": 1026144.008678227,
+          "gap": 0.0,
+          "nodes": 805
+        },
+        {
+          "seed": 3,
+          "variables": 666,
+          "constraints": 1297,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 8.302097,
+          "objective": 754634.6851924509,
+          "dual_bound": 754634.6851924509,
+          "gap": 0.0,
+          "nodes": 233
+        }
+      ],
+      "variables": 666,
+      "constraints": 1297,
+      "seconds": [
+        40.36,
+        21.07,
+        8.3
+      ],
+      "median_seconds": 21.07,
+      "solved": 3
+    }
+  ]
+}

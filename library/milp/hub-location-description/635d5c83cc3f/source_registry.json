@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/phubinfo.html",
+      "title": "Hub location",
+      "kind": "html",
+      "sha256": "fab2c1b2d184b655c37b41973a81ef7e234bba35239a4eef27ea5f748759d4d4"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1704.06258",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "8cd92a1efb220c8c0bf2fc9fac19df685744350bbfd184677e4b2317f06d43fc"
+    },
+    {
+      "url": "https://andreas-ernst.github.io/Mathprog-ORlib/info/readmeAP.html",
+      "title": "Mathprog-ORlib | Operations Research Benchmark Datasets",
+      "kind": "html",
+      "sha256": "6a61c5ab31c3a387444f885e796fceb2614319cb69eb288dfa2724f5cb03e4e4"
+    },
+    {
+      "url": "https://doi.org/10.1023/A:1018994432663",
+      "title": "Solution algorithms for the capacitated single allocation hub location problem",
+      "kind": "html",
+      "sha256": "71fdf320f60fd8eec01e3f550ff876ebb30ee688492daee601b33fe7128b9c5b"
+    },
+    {
+      "url": "https://link.springer.com/content/pdf/10.1023/A:1018994432663.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "b082198f569fd3fc327f9781595c0b735a4b92d91c33f17d19a14bbbe303fd30"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

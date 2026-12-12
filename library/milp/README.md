@@ -64,7 +64,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [generalized-assignment-description](generalized-assignment-description/560531e6c7d0/README.md) | Generalized assignment | Covering, partitioning and assignment | Synthetic | 3 | 320 | – | – |
 | [gmu-35-40](gmu-35-40/5c730bd30e05/README.md) | Timber harvest scheduling with limits on contiguous opening size | Production, supply chain and natural resources | Scenario | 2 | 145 | – | 0.9426 |
 | [graphdraw-domain](graphdraw-domain/e8cbd694c1a0/README.md) | Rectangular symbol placement for graph drawing | Location and layout | Imitation | 1 | 254 | – | 0.9999 |
-| [hub-location-description](hub-location-description/33559edb156c/README.md) | Uncapacitated single-allocation hub median | Location and layout | withdrawn | 3 | 1,728 | – | – |
+| [hub-location-description](hub-location-description/635d5c83cc3f/README.md) | Uncapacitated single-allocation hub median | Location and layout | Synthetic | 3 | 406 | – | – |
 | [industrial-test-scheduling](industrial-test-scheduling/5949fb5c558d/README.md) | Test scheduling on eligible machines with shared resources | Scheduling and timetabling | Synthetic | 3 | 715 | – | – |
 | [integrated-process-planning-scheduling](integrated-process-planning-scheduling/f7ba55f2cddd/README.md) | Integrated process planning and scheduling with alternative routes | Scheduling and timetabling | Scenario | 4 | 3,414 | – | – |
 | [irish-electricity](irish-electricity/f8b4ca8aff40/README.md) | Unit commitment for an Irish power system | Energy and utilities | Synthetic | 3 | 6,912 | – | 0.7882 |

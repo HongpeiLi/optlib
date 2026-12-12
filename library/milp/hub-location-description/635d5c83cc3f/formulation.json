@@ -1,0 +1,216 @@
+{
+  "generator_sha256": "635d5c83cc3f82d2fafcde16b8f2df70f9fb70bd4b447e9b3d19fd9d2421a9cd",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T19:27:40+00:00",
+  "title": "Uncapacitated single-allocation hub median",
+  "summary": "Open exactly $p$ hubs among the nodes in $N$ and assign each node $i$ to one open hub $k$ for all its traffic through the assignment variable $x_{i,k}$. Hubs have unlimited capacity. Minimize the total cost of collecting traffic at its origin, transferring it between hubs at the discounted rate $\\gamma$, and delivering it to its destination.",
+  "formulation_summary": "A binary assignment matrix selects one hub per node. Its diagonal identifies the open hubs, each of which serves itself. For each origin, the model uses the distances from its assigned hub to the destinations\u2019 assigned hubs to calculate the total transfer distance weighted by traffic volume. The objective adds the cost of those transfers to the collection and distribution costs for all ordered pairs.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{i in N, k in N} (collection_rate * O[i] * d[i,k] + distribution_rate * D[i] * d[k,i]) * x[i,k] + transfer_rate * sum_{i in N} t[i]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "k"
+      ],
+      "type": "binary",
+      "description": "Equals one if node i is assigned to hub k. The diagonal entry x[k,k] equals one if hub k is open."
+    },
+    {
+      "name": "b",
+      "indices": [
+        "k",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Distance in kilometres from candidate hub k to the hub serving destination j, bounded between zero and R[k]."
+    },
+    {
+      "name": "t",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Total inter-hub distance weighted by traffic volume for all traffic originating at i, bounded between zero and M[i]."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "count",
+      "indices": [],
+      "expression": "sum_{k in N} x[k,k] = p",
+      "optional": false
+    },
+    {
+      "name": "assign",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{k in N} x[i,k] = 1 for each i in N",
+      "optional": false
+    },
+    {
+      "name": "link",
+      "indices": [
+        "i",
+        "k"
+      ],
+      "expression": "x[i,k] <= x[k,k] for each i,k in N with i != k",
+      "optional": false
+    },
+    {
+      "name": "distance",
+      "indices": [
+        "k",
+        "j"
+      ],
+      "expression": "b[k,j] = sum_{m in N} d[k,m] * x[j,m] for each k,j in N",
+      "optional": false
+    },
+    {
+      "name": "lower",
+      "indices": [
+        "i",
+        "k"
+      ],
+      "expression": "t[i] >= sum_{j in N} W[i,j] * b[k,j] - M[i] * (1 - x[i,k]) for each i,k in N",
+      "optional": false
+    },
+    {
+      "name": "upper",
+      "indices": [
+        "i",
+        "k"
+      ],
+      "expression": "t[i] <= sum_{j in N} W[i,j] * b[k,j] + M[i] * (1 - x[i,k]) for each i,k in N",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Use seed for the random draws. Set n = num_nodes and N = {1, ..., n}. Every node is both a traffic node and a candidate hub. Set the required hub count to p = ceil(n * hub_fraction). The integer num_nodes ranges from 4 to 200 and defaults to 25. The parameter hub_fraction ranges from 0.05 to 1 and defaults to 0.2, giving five hubs at the defaults. 2. 2. Generate synthetic locations around q = ceil(sqrt(n)) towns. Draw each town centre\u2019s two coordinates independently and uniformly from 15,000 to 85,000 metres. Assign node i to town 1 + ((i - 1) mod q). Draw each node coordinate independently and uniformly within 15,000 metres of the corresponding town-centre coordinate. All nodes lie within the square from 0 to 100,000 metres on each axis. 3. 3. Draw each node\u2019s activity A[i] independently and uniformly from the integers 2 through 8. For every pair u,v in N, set d[u,v] to the Euclidean distance between their coordinates divided by 1,000. Distances are in kilometres, are symmetric and have a zero diagonal. 4. 4. The Boolean parameter passenger_network selects postal traffic when false, the default, and passenger traffic when true. For each origin i, draw n * A[i] dispatch destinations independently with replacement. All nodes are eligible for mail. For passengers, exclude i. Among eligible destinations, the probability of choosing j is proportional to A[j] / (1 + d[i,j] / 40). 5. 5. Start the daily flow matrix W at zero. For every dispatch from i to j, draw its group size uniformly from the integers 1 through 20 and record the origin, destination and size in draw order. For mail, add the size to W[i,j], allowing directional flows and within-node mail. For passengers, add the size to both W[i,j] and W[j,i] to count the outbound and return trips. Passenger flows are symmetric with a zero diagonal. 6. 6. Set the costs per traffic unit per kilometre. For mail, set collection_rate = 2, distribution_rate = 3 and transfer_rate = 0.75. For passengers, set collection_rate = distribution_rate = 1 and draw transfer_rate uniformly from {0.2, 0.4, 0.6, 0.8, 1.0}. 7. 7. Compute outgoing volume O[i] = sum_{j in N} W[i,j] and incoming volume D[i] = sum_{j in N} W[j,i]. The maximum distance from candidate k is R[k] = max_{m in N} d[k,m]. Set M[i] = O[i] * max_{k in N} R[k], the upper bound on the inter-hub distance weighted by traffic volume for origin i.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{i \\in N}\\sum_{k \\in N}\\left(\\alpha O_{i} d_{i,k} + \\beta D_{i} d_{k,i}\\right)x_{i,k} + \\gamma\\sum_{i \\in N} t_{i}",
+    "variables": {
+      "x": {
+        "symbol": "x_{i,k}",
+        "domain": "x_{i,k} \\in \\{0,1\\}",
+        "forall": "i \\in N,\\ k \\in N"
+      },
+      "b": {
+        "symbol": "b_{k,j}",
+        "domain": "0 \\le b_{k,j} \\le R_{k}",
+        "forall": "k \\in N,\\ j \\in N"
+      },
+      "t": {
+        "symbol": "t_{i}",
+        "domain": "0 \\le t_{i} \\le M_{i}",
+        "forall": "i \\in N"
+      }
+    },
+    "constraints": {
+      "count": {
+        "rows": [
+          "\\sum_{k \\in N} x_{k,k} = p"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "assign": {
+        "rows": [
+          "\\sum_{k \\in N} x_{i,k} = 1"
+        ],
+        "forall": "i \\in N",
+        "condition": ""
+      },
+      "link": {
+        "rows": [
+          "x_{i,k} \\le x_{k,k}"
+        ],
+        "forall": "i \\in N,\\ k \\in N \\text{ with } i \\ne k",
+        "condition": ""
+      },
+      "distance": {
+        "rows": [
+          "b_{k,j} = \\sum_{m \\in N} d_{k,m} x_{j,m}"
+        ],
+        "forall": "k \\in N,\\ j \\in N",
+        "condition": ""
+      },
+      "lower": {
+        "rows": [
+          "t_{i} \\ge \\sum_{j \\in N} W_{i,j} b_{k,j} - M_{i}\\left(1 - x_{i,k}\\right)"
+        ],
+        "forall": "i \\in N,\\ k \\in N",
+        "condition": ""
+      },
+      "upper": {
+        "rows": [
+          "t_{i} \\le \\sum_{j \\in N} W_{i,j} b_{k,j} + M_{i}\\left(1 - x_{i,k}\\right)"
+        ],
+        "forall": "i \\in N,\\ k \\in N",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "N",
+        "meaning": "All nodes, indexed from one through the node count, each eligible to be a hub",
+        "field": "num_nodes"
+      },
+      {
+        "symbol": "\\alpha",
+        "meaning": "Collection cost per traffic unit per kilometre",
+        "field": "collection_rate"
+      },
+      {
+        "symbol": "O_{i}",
+        "meaning": "Total outgoing volume, computed as the sum of row i of the flow matrix",
+        "field": ""
+      },
+      {
+        "symbol": "d_{i,k}",
+        "meaning": "Distance from node i to node k in kilometres",
+        "field": "distances"
+      },
+      {
+        "symbol": "\\beta",
+        "meaning": "Distribution cost per traffic unit per kilometre",
+        "field": "distribution_rate"
+      },
+      {
+        "symbol": "D_{i}",
+        "meaning": "Total incoming volume, computed as the sum of column i of the flow matrix",
+        "field": ""
+      },
+      {
+        "symbol": "\\gamma",
+        "meaning": "Transfer cost per traffic unit per kilometre",
+        "field": "transfer_rate"
+      },
+      {
+        "symbol": "R_{k}",
+        "meaning": "Maximum distance in row k of the distance matrix",
+        "field": ""
+      },
+      {
+        "symbol": "M_{i}",
+        "meaning": "Outgoing volume at node i multiplied by the largest distance in the distance matrix",
+        "field": ""
+      },
+      {
+        "symbol": "p",
+        "meaning": "Required number of open hubs",
+        "field": "num_hubs"
+      },
+      {
+        "symbol": "W_{i,j}",
+        "meaning": "Daily traffic volume from node i to node j",
+        "field": "flows"
+      }
+    ]
+  }
+}

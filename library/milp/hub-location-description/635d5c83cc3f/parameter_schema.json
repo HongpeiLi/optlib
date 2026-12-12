@@ -1,0 +1,30 @@
+[
+  {
+    "name": "hub_fraction",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Share of candidate sites to open, with p=ceil(n times hub_fraction).",
+    "default": 0.35,
+    "minimum": 0.05,
+    "maximum": 1.0,
+    "adjustable": true
+  },
+  {
+    "name": "num_nodes",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of districts or cities. The range includes the documented 200-node AP instance.",
+    "default": 14,
+    "minimum": 4,
+    "maximum": 200,
+    "adjustable": true
+  },
+  {
+    "name": "passenger_network",
+    "type": "boolean",
+    "role": "data",
+    "description": "False generates postal districts with AP rates. True generates passenger cities with CAB rate conventions.",
+    "default": true,
+    "adjustable": true
+  }
+]
