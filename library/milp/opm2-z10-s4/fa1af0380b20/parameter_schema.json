@@ -1,0 +1,22 @@
+[
+  {
+    "name": "block_budget",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively.",
+    "default": 720,
+    "minimum": 50,
+    "maximum": 25600,
+    "adjustable": true
+  },
+  {
+    "name": "num_resources",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count.",
+    "default": 8,
+    "minimum": 1,
+    "maximum": 8,
+    "adjustable": true
+  }
+]

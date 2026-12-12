@@ -1,0 +1,102 @@
+{
+  "generator_sha256": "fa1af0380b20b169169564cb56c1c9a9f4f7979dd40496c323067296384da9a2",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:26:06+00:00",
+  "title": "Precedence-constrained knapsack for open-pit mining",
+  "summary": "The mine chooses which whole blocks to extract in one period ($x_{b}$) to maximize total net value $\\sum_{b \\in B} v_{b} x_{b}$. To maintain the pit slope, extracting a block requires extracting every overlying prerequisite, even one with negative net value. Total use of each resource must stay within its capacity, $\\sum_{b \\in B} u_{r,b} x_{b} \\le c_{r}$.",
+  "formulation_summary": "Each block in a rectangular grid has a binary extraction decision and a signed net value. The objective maximizes the sum of the net values of the extracted blocks. Immediate prerequisite constraints enforce a 45-degree pit slope by requiring extraction of every overlying block in a selected block\u2019s upward cone. Each resource with positive consumption has a separate capacity constraint for the period.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_{b in B} value[b] * x[b]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "b"
+      ],
+      "type": "binary",
+      "description": "For each block b in B, x[b] equals 1 if the mine extracts the whole block during the period and 0 if it leaves the block in place."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "precedence",
+      "indices": [
+        "b",
+        "p"
+      ],
+      "expression": "x[b] <= x[p] for each (b,p) in A",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "r"
+      ],
+      "expression": "sum_{b in B} usage[r,b] * x[b] <= capacity[r] for each r in R with at least one positive usage[r,b]. The family is empty when usage[r,b] is zero for every resource and block.",
+      "optional": true
+    }
+  ],
+  "data_recipe": "1. 1. Use block_budget, an integer from 50 to 25,600 with default 3,200, to choose the largest integer height h satisfying h * floor(5h/2)^2 <= block_budget. Store h as grid_height and set the layer width L = floor(5h/2). Use num_resources, an integer from 1 to 8 with default 8, to form the resource set R = {0, ..., num_resources - 1}. 2. 2. Create one cubic block at every integer coordinate (i,j,z) with 0 <= i,j < L and 0 <= z < h. Elevation z increases from the bottom toward the surface. Assign index b = i + L*j + L^2*z and store (i,j,z) as block_coordinates[b]. The block set B = {0, ..., h*L^2 - 1} has 3,200 blocks at the default budget, in eight layers of 20 by 20 blocks. 3. 3. Form the immediate prerequisite pairs A, stored as precedence_arcs. For each integer rise d from 1 through h - 1, consider every integer offset (u,v,d) with u^2 + v^2 <= d^2. Keep the offset only if it cannot be written as the sum of two integer offsets that each have positive rise and satisfy the same cone inequality. For every block b and retained offset whose endpoint lies inside the grid, add the pair (b,p), where p is the block at that endpoint. The default grid has 26,448 such pairs. 4. 4. Initialize the random generator with seed. In increasing block order, independently draw value[b], stored as objective_function[b], uniformly from the integers from -36*(h-z) through 48*(h-z), inclusive, using block b\u2019s elevation z. These synthetic net values retain their signs. 5. 5. Continue the same random sequence in increasing resource order and, within each resource, increasing block order. Independently draw usage[r,b], stored as integer_coefficients[r][b], uniformly from the integers from 0 through 4,094, inclusive. Set capacity[r], stored as right_hand_side[r], to 2144*h^3 for every resource.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{b \\in B} v_{b} x_{b}",
+    "variables": {
+      "x": {
+        "symbol": "x_{b}",
+        "domain": "x_{b} \\in \\{0,1\\}",
+        "forall": "b \\in B"
+      }
+    },
+    "constraints": {
+      "precedence": {
+        "rows": [
+          "x_{b} \\le x_{p}"
+        ],
+        "forall": "(b,p) \\in A",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{b \\in B} u_{r,b} x_{b} \\le c_{r}"
+        ],
+        "forall": "r \\in R \\text{ with } \\max_{b \\in B} u_{r,b} > 0",
+        "condition": "The family exists only when at least one block has positive consumption of at least one resource."
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "B",
+        "meaning": "Set of block indices",
+        "field": "block_coordinates"
+      },
+      {
+        "symbol": "v_{b}",
+        "meaning": "Signed net value of extracting block b",
+        "field": "objective_function"
+      },
+      {
+        "symbol": "A",
+        "meaning": "Ordered pairs of a block and its immediate prerequisite",
+        "field": "precedence_arcs"
+      },
+      {
+        "symbol": "u_{r,b}",
+        "meaning": "Consumption of resource r by extracting block b",
+        "field": "integer_coefficients"
+      },
+      {
+        "symbol": "c_{r}",
+        "meaning": "Capacity of resource r for the period",
+        "field": "right_hand_side"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Set of resource indices",
+        "field": "num_resources"
+      }
+    ]
+  }
+}

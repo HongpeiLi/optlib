@@ -1,0 +1,90 @@
+{
+  "research_plan": {
+    "queries": [
+      "open-pit mining precedence-constrained knapsack block selection capacity",
+      "\"opm2-z10-s4\" mining knapsack instance generation",
+      "MineLib: A Library of Open Pit Mining Problems Espinoza"
+    ],
+    "candidate_urls": [
+      "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+      "https://mgoycool.github.io/papers/12chicoisne_or.pdf",
+      "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+    ],
+    "rationale": "Use the three task-supplied papers and the publication cited by MIPLIB to identify the block-selection objective, the direction of precedence requirements, and the capacity constraint. Check whether the source defines the knapsack directly or derives it from a multi-period mine schedule. The instance-name and MineLib queries target how block values, resource use, precedence arcs, and capacity were generated. Use opm2-z10-s4 as a size and structure reference. Record any synthetic generation choices separately from published rules, and treat feasibility, incumbent discovery, and branching beyond the root as user requirements to verify during generation."
+  },
+  "search_results": [
+    {
+      "query": "open-pit mining precedence-constrained knapsack block selection capacity",
+      "results": []
+    },
+    {
+      "query": "\"opm2-z10-s4\" mining knapsack instance generation",
+      "results": []
+    },
+    {
+      "query": "MineLib: A Library of Open Pit Mining Problems Espinoza",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "open-pit mining precedence-constrained knapsack block selection capacity",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=open-pit+mining+precedence-constrained+knapsack+block+selection+capacity&per_page=5&select=display_name%2Cdoi%2Cpubli"
+    },
+    {
+      "query": "open-pit mining precedence-constrained knapsack block selection capacity",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=open-pit+mining+precedence-constrained+knapsack+block+selection+capacity&limit=5&fields=title%2Cyear%2CexternalI"
+    },
+    {
+      "query": "open-pit mining precedence-constrained knapsack block selection capacity",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/open-pit%20mining%20precedence-constrained%20knapsack%20b"
+    },
+    {
+      "query": "\"opm2-z10-s4\" mining knapsack instance generation",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=opm2-z10-s4+mining+knapsack+instance+generation&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access"
+    },
+    {
+      "query": "\"opm2-z10-s4\" mining knapsack instance generation",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=opm2-z10-s4+mining+knapsack+instance+generation&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "\"opm2-z10-s4\" mining knapsack instance generation",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/opm2-z10-s4%20mining%20knapsack%20instance%20generation/r"
+    },
+    {
+      "query": "MineLib: A Library of Open Pit Mining Problems Espinoza",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=MineLib+A+Library+of+Open+Pit+Mining+Problems+Espinoza&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen"
+    },
+    {
+      "query": "MineLib: A Library of Open Pit Mining Problems Espinoza",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=MineLib+A+Library+of+Open+Pit+Mining+Problems+Espinoza&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "MineLib: A Library of Open Pit Mining Problems Espinoza",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/MineLib%20A%20Library%20of%20Open%20Pit%20Mining%20Proble"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 4,
+  "grounding_status": "documents_retrieved"
+}

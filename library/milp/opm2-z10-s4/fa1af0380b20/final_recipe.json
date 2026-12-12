@@ -1,0 +1,168 @@
+{
+  "problem": {
+    "title": "Precedence-constrained knapsack from open-pit mining",
+    "description": "Generate new instances of the optimization problem behind MIPLIB instance opm2-z10-s4 (Precedence-constrained knapsack from open-pit mining). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+      "https://mgoycool.github.io/papers/12chicoisne_or.pdf",
+      "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {},
+    "miplib_instance": "opm2-z10-s4"
+  },
+  "specification": {
+    "ready": true,
+    "family": "Multidimensional precedence-constrained 0–1 knapsack",
+    "title": "One-period open-pit block extraction with resource capacities",
+    "formulation_summary": "Choose a set of whole blocks that is closed under the mine's slope prerequisites. Maximize its signed net extraction value subject to a separate capacity for each resource. The default mine has 8 layers, 3,200 blocks and 8 resources. At 10 layers the same geometry gives the reference mine's 6,250 blocks and 160,625 immediate precedence arcs.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "b"
+        ],
+        "type": "binary",
+        "description": "x[b] is 1 if block b is extracted during the period and 0 if it remains in place. The solution has exactly one field, extract_block, a binary list in block order. Its entry b maps directly to model variable x_b in both directions."
+      }
+    ],
+    "objective": {
+      "sense": "maximize",
+      "expression": "sum_b objective_function[b] * x[b]"
+    },
+    "constraints": [
+      {
+        "name": "precedence",
+        "indices": [
+          "b",
+          "p"
+        ],
+        "expression": "x[b] <= x[p] for every [b,p] in precedence_arcs. Selecting b therefore selects every prerequisite reachable from b, including those with negative net value.",
+        "optional": false
+      },
+      {
+        "name": "capacity",
+        "indices": [
+          "r"
+        ],
+        "expression": "sum_b integer_coefficients[r][b] * x[b] <= right_hand_side[r] for each resource r with positive consumption on at least one block. An all-zero resource row is automatically satisfied and may be omitted. The family is empty if all resource rows are zero.",
+        "optional": true
+      }
+    ],
+    "data_schema": {
+      "grid_height": "Integer h giving the number of vertical layers of equal-sized cubic blocks.",
+      "num_resources": "Integer k giving the number of distinct operational resources available during the period.",
+      "block_coordinates": "block_coordinates[b] is [x,y,z], the integer position of block b in block widths. Elevation z increases toward the surface. The list length is the block count.",
+      "precedence_arcs": "Each entry [b,p] gives the indices of a dependent block and one immediate prerequisite above it. Each ordered pair occurs once.",
+      "objective_function": "objective_function[b] is the signed integer net extraction value of block b in value units. Extracting a negative-value block incurs its full net cost.",
+      "integer_coefficients": "integer_coefficients[r][b] is the nonnegative integer quantity of resource r consumed by extracting block b, in units of that resource.",
+      "right_hand_side": "right_hand_side[r] is the nonnegative integer capacity available for resource r during the period, in the same units as its consumption.",
+      "feasibility_witness": "Flat mapping from every variable name x_b to zero, representing the feasible decision to leave all blocks in place."
+    },
+    "parameter_schema": [
+      {
+        "name": "block_budget",
+        "type": "integer",
+        "default": 3200,
+        "minimum": 50,
+        "maximum": 25600,
+        "role": "size",
+        "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively."
+      },
+      {
+        "name": "num_resources",
+        "type": "integer",
+        "default": 8,
+        "minimum": 1,
+        "maximum": 8,
+        "role": "difficulty",
+        "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count."
+      }
+    ],
+    "data_recipe": [
+      "1. Determine h from the complete-grid block budget as specified above and store it as grid_height. [parameter: block_budget]",
+      "2. Set k to the requested resource count and index resources from 0 through k−1. [parameter: num_resources]",
+      "3. Let L = floor(5h/2). Create one cubic block at every integer coordinate with 0 <= x,y < L and 0 <= z < h. Use block index b = x + L*(y + L*z) consistently for all fields. [source: \"dimensional regular grid of size ⌊5/2 h⌋ × ⌊5/2 h⌋ × h ... block b with coordinates (x, y, z)\" https://mgoycool.github.io/papers/15espinoza_dam.pdf]",
+      "4. Build the exact immediate arcs from the coordinates. For an upward displacement (u,v,d), cone membership means d > 0 and u²+v² <= d². Retain it only if it cannot be split into two integer cone displacements of positive rise. Compute retained offsets once for d < h, then translate them at each block and emit every in-grid endpoint. This reduction is exact at the walls too: any intermediate lattice point can be projected horizontally into the rectangle between the endpoints without increasing either horizontal distance. [source: \"in the L2 cone with slope 45° above b ... we only incorporated precedence constraints in the transitively reduced set.\" https://mgoycool.github.io/papers/15espinoza_dam.pdf]",
+      "5. For each block at elevation z, draw its signed integer net value uniformly from the inclusive interval [−36(h−z), 48(h−z)]. Store the draw with its original sign. [source: \"objective function of each element b = (x, y, z) ... distribution of range {−36(h − z), . . . , 48(h − z)}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf]",
+      "6. For each resource and each block, draw integer consumption uniformly from 0 through 4094 inclusive, retaining zeros. [source: \"integer coefficients ... discrete uniform distribution of range {0, . . . , 4094}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf]",
+      "7. Assign each of the k resources the integer capacity 2144*h³. [source: \"The right-hand side for all constraints was defined as 2144h³\" https://mgoycool.github.io/papers/15espinoza_dam.pdf]",
+      "8. Record the empty extraction as the witness. Every precedence comparison then reads 0 <= 0 and every resource has zero consumption. [assumed: choosing the empty closure certifies feasibility for every draw without changing any benchmark data]"
+    ],
+    "boundary_conditions": [
+      "Initially every modeled block is in place. Only blocks inside the finite grid can be prerequisites. Surface blocks at z = h−1 have none.",
+      "A dependent block and its prerequisite may both be extracted during the single period. At period end each block is either extracted once or still in place, and any feasible closed set may be the final pit.",
+      "For each resource, consumption plus unused capacity equals its period allowance. Unused capacity is determined by the extraction decisions. Each extracted block contributes its value and resource consumption exactly once, even when several blocks require it."
+    ],
+    "assumptions": {
+      "source_supported": [
+        "The supplied problem definition gives the benchmark grid, reduced Euclidean cone, elevation-dependent value distribution, resource consumption distribution and common capacity formula. MIPLIB identifies the reference as a one-period mining problem with eight knapsack rows."
+      ],
+      "user_specified": [
+        "Generate new feasible instances using the documented rules. The default solver acceptance criteria are an incumbent within the configured limit and a remaining integrality gap after root processing."
+      ],
+      "synthetic_data": [
+        "The block values and resource consumptions are fresh independent draws from the specified discrete laws using only the supplied seed. Geometry, arcs and capacities are deterministic given the sizes."
+      ],
+      "inferred_model": [
+        "Use zero-based coordinates with z = 0 at the bottom. At h = 10 this permits block values up to 480, consistent with the observed reference magnitude of 477. The block numbering and complete-grid budget are generator conventions.",
+        "The default height of 8 keeps the full cone geometry and eight resource limits at a smaller documented benchmark scale."
+      ]
+    },
+    "evidence_links": [
+      "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+      "https://miplib.zib.de/instance_details_opm2-z10-s4.html",
+      "https://mgoycool.github.io/papers/12chicoisne_or.pdf",
+      "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+    ],
+    "limitations": [
+      "The empty witness establishes feasibility for every seed. Incumbent timing and the gap after SCIP's root cuts have not been measured for newly generated instances. MIPLIB reports large root LP gaps for the benchmark group, but that observation does not certify post-cut behavior for each draw."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "block_budget",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively.",
+      "default": 3200,
+      "minimum": 50,
+      "maximum": 25600,
+      "adjustable": true
+    },
+    {
+      "name": "num_resources",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 8,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "fa1af0380b20b169169564cb56c1c9a9f4f7979dd40496c323067296384da9a2",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/opm2-z10-s4/fa1af0380b20/config.json --generator library/milp/opm2-z10-s4/fa1af0380b20/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

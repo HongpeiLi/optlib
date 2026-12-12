@@ -1,0 +1,155 @@
+{
+  "id": "opm2-z10-s4/fa1af0380b20",
+  "family_id": "opm2-z10-s4",
+  "version": "fa1af0380b20",
+  "collection": "milp",
+  "title": "Precedence-constrained knapsack from open-pit mining",
+  "miplib_instance": "opm2-z10-s4",
+  "description": "Generate new instances of the optimization problem behind MIPLIB instance opm2-z10-s4 (Precedence-constrained knapsack from open-pit mining). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+  "formulation_summary": "Choose a set of whole blocks that is closed under the mine's slope prerequisites. Maximize its signed net extraction value subject to a separate capacity for each resource. The default mine has 8 layers, 3,200 blocks and 8 resources. At 10 layers the same geometry gives the reference mine's 6,250 blocks and 160,625 immediate precedence arcs.",
+  "problem_class": "production_and_mining",
+  "tags": [],
+  "created_utc": "2026-12-12T20:23:48.135865+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "fa1af0380b20b169169564cb56c1c9a9f4f7979dd40496c323067296384da9a2",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "block_budget",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively.",
+      "default": 720,
+      "minimum": 50,
+      "maximum": 25600,
+      "adjustable": true
+    },
+    {
+      "name": "num_resources",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 8,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "block_budget": 3200,
+      "num_resources": 8
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "ok",
+    "fidelity": {
+      "structure_score": 0.9486,
+      "label": "close"
+    },
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 3200,
+        "constraints": 26456,
+        "nonzeros": 78490,
+        "integer_variables": 3200
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+    "relation": "submitter",
+    "title": "The precedence constrained knapsack problem: Separating maximally violated inequalities",
+    "authors": [
+      "Daniel Espinoza",
+      "Marcos Goycoolea",
+      "Eduardo Moreno"
+    ],
+    "year": 2015
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "grid_height",
+      "rule": "Convert block_budget to an integer and start at height h = 1. Increase h by one while the next height k = h + 1 satisfies k \u00d7 \u230a5k/2\u230b\u00b2 \u2264 block_budget. Return the last height that fits.",
+      "basis": "parameter",
+      "evidence": "block_budget sets the maximum number of blocks in a complete grid."
+    },
+    {
+      "field": "num_resources",
+      "rule": "Convert num_resources to an integer and return that count. Resource indices run from 0 through num_resources \u2212 1.",
+      "basis": "parameter",
+      "evidence": "The num_resources parameter supplies the resource count directly."
+    },
+    {
+      "field": "block_coordinates",
+      "rule": "Set h = grid_height and w = \u230a5h/2\u230b. Include every integer coordinate [x, y, z] with 0 \u2264 x, y < w and 0 \u2264 z < h. Enumerate layers from the bottom up, then rows in increasing y, then blocks in increasing x. The block at [x, y, z] has index b = w\u00b2z + wy + x.",
+      "basis": "source",
+      "evidence": "The paper specifies the grid dimensions. \"dimensional regular grid of size \u230a5/2 h\u230b \u00d7 \u230a5/2 h\u230b \u00d7 h\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "For every index b in block_coordinates, create a key named x_b, with b written as its decimal index, and assign it 0. This planted solution leaves every block in place. Every precedence inequality holds at equality, and every resource total is zero. The witness sets only the extraction decisions and places no conditions on later draws.",
+      "basis": "parameter",
+      "evidence": "block_coordinates determines the witness keys. The fixed value 0 represents an unextracted block."
+    },
+    {
+      "field": "precedence_arcs",
+      "rule": "For each rise d from 1 through grid_height \u2212 1, enumerate the integer offsets (u, v) satisfying u\u00b2 + v\u00b2 \u2264 d\u00b2. Visit u from \u2212d through d, set L = \u230a\u221a(d\u00b2 \u2212 u\u00b2)\u230b, and visit v from \u2212L through L. Discard (u, v, d) if any integer rise t from 1 through \u230ad/2\u230b has an integer offset (a, c) with a\u00b2 + c\u00b2 \u2264 t\u00b2 and (u \u2212 a)\u00b2 + (v \u2212 c)\u00b2 \u2264 (d \u2212 t)\u00b2. These two steps imply the same prerequisite. For each surviving offset, visit start blocks in increasing z, then y, then x, keeping only starts whose endpoint [x + u, y + v, z + d] lies inside the grid. With w = \u230a5 \u00d7 grid_height/2\u230b, append [b, b + u + wv + w\u00b2d]. The second block is an immediate prerequisite of the first.",
+      "basis": "source",
+      "evidence": "The paper specifies the Euclidean cone: \"in the L2 cone with slope 45\u00b0 above b\" https://mgoycool.github.io/papers/15espinoza_dam.pdf. It also specifies which arcs to retain: \"we only incorporated precedence constraints in the transitively reduced set.\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+    },
+    {
+      "field": "objective_function",
+      "rule": "Initialize Python\u2019s pseudorandom generator with seed. In block_coordinates order, draw one integer net value for each block at elevation z. Use the inclusive range from \u221236(grid_height \u2212 z) through 48(grid_height \u2212 z) and assign each integer probability 1/(84(grid_height \u2212 z) + 1). Keep every draw, including zero.",
+      "basis": "assumed",
+      "evidence": "The paper gives the elevation-dependent range. Equal probability for each integer is an inferred sampling assumption because the quoted passage specifies only the range. \"distribution of range {\u221236(h \u2212 z), . . . , 48(h \u2212 z)}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+    },
+    {
+      "field": "integer_coefficients",
+      "rule": "Continue on the same pseudorandom stream after all objective values are drawn. Generate num_resources rows in resource-index order. Within each row, draw one integer per block in increasing block-index order, uniformly from 0 through 4094 inclusive. Store every draw, including zero.",
+      "basis": "source",
+      "evidence": "The paper specifies the coefficient distribution. \"discrete uniform distribution of range {0, . . . , 4094}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+    },
+    {
+      "field": "right_hand_side",
+      "rule": "Assign capacity 2144 \u00d7 grid_height\u00b3 to each of the num_resources rows, regardless of the consumption draws.",
+      "basis": "source",
+      "evidence": "The paper gives the common capacity. \"The right-hand side for all constraints was defined as 2144h\u00b3\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+    }
+  ],
+  "data_fidelity": {
+    "objective": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.1451,
+      "decades": 0.0833
+    },
+    "matrix": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.0957,
+      "decades": 0.6219
+    },
+    "rhs": {
+      "zero": 0.0003,
+      "integral": 0.0,
+      "negative": 0.0,
+      "decades": 0.2907
+    },
+    "upper_bounds": null
+  },
+  "level": {
+    "level": 1,
+    "reason": "Blocks fill a regular three-dimensional grid, and a 45-degree slope rule determines which overlying blocks must be removed before each block can be mined. Each block\u2019s net value is drawn from a wider range at greater depth, its use of each resource is drawn uniformly from 0 to 4,094, and each resource has a capacity of 2,144 times the cube of the mine height."
+  }
+}

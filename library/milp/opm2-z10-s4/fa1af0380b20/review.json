@@ -1,0 +1,85 @@
+{
+  "semantic_checks": [
+    "Each block has one binary extraction decision. The feasible assignments are exactly the closed sets of blocks whose consumption fits every resource capacity.",
+    "The objective maximizes signed net value. A prerequisite shared by several extracted blocks contributes its value and resource usage once.",
+    "The sole solution field, extract_block, uses the same block order as the model. L0094–L0095 read each x_b, and L0099–L0100 restore it at the same index."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "All blocks start in place. At period end each block has either been extracted once or remains in place.",
+      "executable_code": "L0081: blocks = range(len(data['block_coordinates']))\nL0082: x = [model.addVar(name=f'x_{b}', vtype='B', lb=0, ub=1) for b in blocks]",
+      "reason": "With initial extraction fixed at zero, the single-period decision equals cumulative extraction at period end. The binary domain gives both permitted final states. L0083–L0088 restrict the final pit only through precedence and capacity."
+    },
+    {
+      "requirement": "Use immediate prerequisites in the finite 45-degree Euclidean cone. Surface blocks have no prerequisites.",
+      "executable_code": "L0028–L0031 enumerate integer disks using `limit = math.isqrt(d * d - u * u)`. L0034–L0039 test `(u - a) ** 2 + (v - b) ** 2 <= (d - t) ** 2` for `t in range(1, d // 2 + 1)` and retain unsplit offsets. L0056–L0062 translate them using `delta = u + width * v + layer_size * d` and `arcs.append([b, b + delta])`.",
+      "reason": "Every two-leg split has a leg of rise at most floor(d/2), and either leg can be tested first. At a grid wall, clamping an intermediate point horizontally between the endpoints preserves both cone inequalities. The x and y loop bounds keep both endpoints inside the grid. Since d is positive, `for z in range(height - d)` excludes the surface as a dependent layer."
+    },
+    {
+      "requirement": "Selecting a block requires every prerequisite. Both may be extracted in the same period.",
+      "executable_code": "L0083: for b, p in data['precedence_arcs']:\nL0084:         model.addCons(x[b] <= x[p], name=f'precedence_{b}_{p}')",
+      "reason": "The row excludes exactly the pair (1, 0) in dependent-first order. Chaining the inequalities enforces every reachable prerequisite."
+    },
+    {
+      "requirement": "Each resource has its own period allowance. Unused capacity is permitted and determined by the extraction decisions.",
+      "executable_code": "L0085: for r, row in enumerate(data['integer_coefficients']):\nL0086:         terms = [amount * x[b] for b, amount in enumerate(row) if amount]\nL0087:         if terms:\nL0088:             model.addCons(pyscipopt.quicksum(terms) <= data['right_hand_side'][r], name=f'capacity_{r}')",
+      "reason": "Row r charges each extracted block its coefficient for that resource and uses the matching capacity. The residual is exactly the unused allowance. An all-zero row is automatically satisfied by the nonnegative capacity generated at L0074."
+    },
+    {
+      "requirement": "Maximize total net extraction value, including the costs of selected prerequisites.",
+      "executable_code": "L0089:     model.setObjective(pyscipopt.quicksum(data['objective_function'][b] * x[b] for b in blocks), 'maximize')",
+      "reason": "Every block appears once with its original signed coefficient, including blocks selected solely to permit deeper extraction."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification sets the zero-based elevation convention, x-fastest numbering and complete-grid budget. L0045–L0051 implement those conventions.",
+    "The generated block values and resource consumptions are synthetic. L0064–L0066 use the supplied seed and the inclusive integer ranges in the problem definition. L0074 sets each capacity to 2144 times the cube of the height."
+  ],
+  "notes": "For a concrete multi-layer check, offset (2, 2, 3) lies in the cone. After any admissible rise-one leg, the remaining horizontal displacement has squared length at least 5, exceeding the rise-two limit of 4. L0034–L0039 therefore retain this immediate prerequisite.",
+  "source_alignment": "Espinoza et al. (2015), page 1 and Definition 1, support the binary maximization model and the direction of closure. Chicoisne et al., equations (3a)–(3f), support the initial zero state and separate resource bounds. The retrieved MIPLIB entry identifies 6,250 binaries, 160,625 precedence rows and eight knapsack rows in the reference instance. The supplied problem definition provides the exact numerical generation rules used in this review.",
+  "harness_checked_notes": [
+    "L0052 and L0075 provide the empty extraction witness for every binary. It gives zero consumption and satisfies every precedence row at equality.",
+    "No solver run was supplied or performed for this review. Incumbent timing and a positive gap after root cuts at the default size remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The one-period open-pit precedence-constrained knapsack selects whole blocks to maximize their total signed net value, requiring every selected block’s 45-degree cone prerequisites to be selected and total consumption to stay within each resource’s capacity.",
+    "checks": [
+      {
+        "requirement": "Generate the complete regular grid for the chosen height.",
+        "executable_code": "L0043–L0051 choose the largest height h whose grid fits the block budget, set w = floor(5h/2), and enumerate every (x, y, z) in the w × w × h grid exactly once. The default budget of 3,200 gives h = 8 and w = 20. At h = 10 the same expression gives 6,250 blocks.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Store exactly the immediate prerequisites of the full 45-degree Euclidean cone, including at grid boundaries.",
+        "executable_code": "L0027–L0039 enumerate every integer offset (u, v) satisfying u² + v² ≤ d² for each rise d from 1 to h−1. They discard an offset exactly when it splits into two positive-rise cone steps. Testing the shorter rise first covers both step orders. Any longer path also gives a two-step split by the triangle inequality. L0054–L0062 translate each retained offset to every grid position where both endpoints fit. For a discarded offset, clamping a split point’s horizontal coordinates to the rectangle between the endpoints preserves integrality and can only decrease its distance to either endpoint. Thus a split remains possible inside the mine even at its boundary.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate the prescribed signed block values, resource coefficients, and capacities.",
+        "executable_code": "L0064–L0066 use a seeded generator and inclusive randint bounds. Each block at elevation z receives a uniform integer value from −36(h−z) through 48(h−z). Each resource receives one uniform integer draw from 0 through 4094 per block. L0074 assigns capacity 2144h³ to each resource.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Make one whole-block decision per coordinate and enforce closure for every prerequisite.",
+        "executable_code": "L0081–L0084 create one binary x[b] per block and add x[b] ≤ x[p] for every generated arc. For (x[b], x[p]), the row permits (0,0), (0,1), and (1,1), and forbids (1,0). Applying the row along each path enforces all indirect prerequisites and permits extraction of a dependent and its prerequisites in the same period. L0093–L0100 map the decisions to and from extract_block in the same block order.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce a separate consumption upper bound for every resource and keep the empty extraction feasible.",
+        "executable_code": "L0085–L0088 iterate over every generated resource row. Each selected block contributes its coefficient and each unselected block contributes zero. The sum is bounded by the matching right_hand_side[r]. Omitting zero coefficients preserves the sum, and skipping an all-zero row preserves its inequality because the capacity is positive. The all-zero assignment constructed at L0052 satisfies every precedence and capacity row.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Maximize the signed value of all extracted blocks, including costly prerequisites.",
+        "executable_code": "L0089 maximizes the sum of objective_function[b] × x[b] over every block. Extraction contributes the signed coefficient exactly once, including when precedence forces extraction. Leaving a block in place contributes zero. The objective can vary over feasible solutions: a surface block has no prerequisites, fits alone in every resource at every supported height, and can receive a positive or negative value. L0081–L0090 add only the binary decisions, precedence rows, resource bounds, and this objective.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "ready": true,
+  "source": "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+  "citation": {
+    "title": "The precedence constrained knapsack problem: Separating maximally violated inequalities",
+    "authors": [
+      "Daniel Espinoza",
+      "Marcos Goycoolea",
+      "Eduardo Moreno"
+    ],
+    "year": 2015
+  },
+  "relation": "submitter",
+  "problem": "Choose which whole blocks to extract in one period to maximize their total net value, subject to extracting every prerequisite of each selected block and respecting a separate capacity for each resource.",
+  "data": {
+    "grid_height": "Number h of vertical block layers, measured in blocks.",
+    "num_resources": "Number k of resource capacities, indexed by r. The MIPLIB reference instance has eight.",
+    "block_coordinates": "Array indexed by block b giving its integer grid coordinates in (x, y, z) order, measured in block widths. Its length is the number of blocks.",
+    "precedence_arcs": "List of ordered block-index pairs (b, p), where extracting b requires extracting p. The number of pairs is the number of precedence rows.",
+    "objective_function": "Signed integer coefficient of block b in the objective function, indexed by b and measured in net extraction value units. A negative coefficient represents a net cost.",
+    "integer_coefficients": "Nonnegative integer coefficients of the knapsack constraints, indexed in (resource r, block b) order. Each coefficient gives the units of resource r consumed by extracting block b.",
+    "right_hand_side": "Nonnegative integer right-hand side of each knapsack constraint, indexed by resource r and measured in units of that resource. It gives the capacity available during the period."
+  },
+  "solution": {
+    "extract_block": "Binary decision indexed by block b, equal to 1 if the whole block is extracted during the period and 0 if it is left in place."
+  },
+  "requirements": [
+    {
+      "statement": "For each arc (b, p), extract at most zero blocks b without also extracting p. Both blocks may be selected in the same period.",
+      "quote": "We say that C ⊆ V is a closure in G if i ∈ C implies j ∈ C for all (i,j) ∈ A.",
+      "source": ""
+    },
+    {
+      "statement": "For each resource r, the selected blocks may consume at most right_hand_side[r] units in total, summing integer_coefficients[r, b] over every extracted block b.",
+      "quote": "constraints include precedence and upper bounds on operational resource usage",
+      "source": "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "statement": "Maximize the sum of objective_function[b] over all extracted blocks b, counting the net costs of required overlying blocks as well as the gains from valuable blocks.",
+    "quote": "The objective is to maximize the net present value gained from the extracted material",
+    "source": "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+  },
+  "objects": [
+    {
+      "kind": "mine block",
+      "field": "block_coordinates",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each block represents one equal-sized cube in the discretized deposit.",
+          "quote": "the orebody is divided into cubes of equal size (known as blocks)",
+          "source": "https://mgoycool.github.io/papers/12chicoisne_or.pdf"
+        }
+      ]
+    },
+    {
+      "kind": "immediate precedence arc",
+      "field": "precedence_arcs",
+      "made_of": "Two mine blocks from block_coordinates, ordered as the dependent block and its prerequisite.",
+      "conditions": [
+        {
+          "statement": "The prerequisite is above the dependent block in the mining grid.",
+          "quote": "precedence relationships establish that units must be extracted from the surface on downwards",
+          "source": ""
+        },
+        {
+          "statement": "Each stored arc is immediate. Its precedence is not already implied by a path of other arcs.",
+          "quote": "describe a precedence relationship as immediate if it is not implied by any other pair of precedences",
+          "source": "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+        }
+      ]
+    }
+  ],
+  "generation": [
+    {
+      "fields": [
+        "block_coordinates"
+      ],
+      "rule": "For height h, form a regular three-dimensional grid with floor(5h/2) blocks along each horizontal axis and h vertical layers. This gives 6,250 blocks when h is 10.",
+      "quote": "dimensional regular grid of size ⌊5/2 h⌋ × ⌊5/2 h⌋ × h ... block b with coordinates (x, y, z)",
+      "source": ""
+    },
+    {
+      "fields": [
+        "precedence_arcs"
+      ],
+      "rule": "A block requires every grid block above it in the 45-degree Euclidean cone. Store the transitive reduction of that relation. This retains prerequisites several layers above a block whenever intervening grid blocks do not imply them.",
+      "quote": "in the L2 cone with slope 45° above b ... we only incorporated precedence constraints in the transitively reduced set.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "integer_coefficients"
+      ],
+      "rule": "For each resource row, draw the block coefficients from the discrete uniform distribution on the integers from 0 through 4094, inclusive.",
+      "quote": "integer coefficients ... discrete uniform distribution of range {0, . . . , 4094}",
+      "source": ""
+    },
+    {
+      "fields": [
+        "right_hand_side"
+      ],
+      "rule": "Give every resource row the same capacity of 2144 times h cubed.",
+      "quote": "The right-hand side for all constraints was defined as 2144h³",
+      "source": ""
+    },
+    {
+      "fields": [
+        "objective_function"
+      ],
+      "rule": "For a block at elevation z, draw its integer net value uniformly from −36(h − z) through 48(h − z), inclusive.",
+      "quote": "objective function of each element b = (x, y, z) ... distribution of range {−36(h − z), . . . , 48(h − z)}",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "missing": "Section 7.2 gives the grid, cone, distributions and capacities, but leaves the vertical index origin and dependence between random draws unspecified. It reports CPLEX experiments and does not establish SCIP's post-cut root gap for a new seed.",
+  "task_supplied": [],
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "grid_height": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 5,
+        "description": "Number of vertical layers. The proposed default gives 720 blocks. Height 10 reproduces the reference block count."
+      },
+      "num_resources": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 8,
+        "description": "Number of simultaneous knapsack rows. The default matches the reference instance."
+      }
+    }
+  },
+  "synthetic_assumptions": [
+    "Use zero-based coordinates with z increasing upward from 0 at the bottom to h − 1 at the surface. Include blocks on the cone boundary by comparing squared horizontal distance with squared vertical separation.",
+    "Use independent seeded draws for the resource coefficients and block values. Resource rows use abstract resource units because the publications assign no physical interpretation to the eight individual rows of opm2-z10-s4."
+  ],
+  "generator_validation": {
+    "feasibility": "Leaving every block in place is feasible for every seed and gives objective value zero.",
+    "default_acceptance": "Accept a default-size seed only if SCIP finds an incumbent within the configured solve limit, branches beyond the root, and the recorded upper bound after root cuts strictly exceeds the integer optimum or a certified upper bound on that optimum. A difference between the root bound and a heuristic incumbent alone does not establish an integrality gap.",
+    "verification_status": "The proposed defaults are unverified. No SCIP run or accepted synthetic seed is reported here."
+  },
+  "generation_evidence_note": "The supplied excerpts skip Section 7.2. The field names in the five generation quotes were checked against that section on printed page 78 of the retrieved main PDF."
+}

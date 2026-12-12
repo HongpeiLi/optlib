@@ -83,7 +83,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [netdiversion](netdiversion/0cf521346814/README.md) | Directed network diversion | Network design and telecommunications | Synthetic | 2 | 1,711 | – | 0.6599 |
 | [nursesched-sprint02](nursesched-sprint02/5257fac8ee13/README.md) | Nurse rostering with contract rules and shift requests | Scheduling and timetabling | Scenario | 2 | 4,280 | – | 0.6656 |
 | [operating-room-assistant-surgeons](operating-room-assistant-surgeons/679389640a9b/README.md) | Operating room planning and scheduling with assistant surgeons | Scheduling and timetabling | Scenario | 4 | 619 | – | – |
-| [opm2-z10-s4](opm2-z10-s4/3710ce7a7a1f/README.md) | Precedence-constrained knapsack for open-pit mining | Production, supply chain and natural resources | withdrawn | 2 | 3,240 | – | 0.9702 |
+| [opm2-z10-s4](opm2-z10-s4/fa1af0380b20/README.md) | Precedence-constrained knapsack for open-pit mining | – | Scenario | 2 | 720 | – | 0.9486 |
 | [parallel-machine-description](parallel-machine-description/4e297f3796c3/README.md) | Unrelated parallel machine scheduling with sequence-dependent setups | Scheduling and timetabling | Imitation | 2 | 78 | – | – |
 | [partial-latin-square-extension](partial-latin-square-extension/6e9380a84245/README.md) | Partial Latin square extension | Logic and puzzles | Synthetic | 3 | 1,035 | – | – |
 | [patient-transportation-medical-appointments](patient-transportation-medical-appointments/a9d6e01e4a4e/README.md) | Patient transport to and from medical appointments | Transportation and routing | Scenario | 3 | 1,727 | – | – |

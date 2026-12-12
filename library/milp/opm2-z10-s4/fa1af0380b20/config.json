@@ -21,7 +21,7 @@
   "problem": {
     "title": "Precedence-constrained knapsack from open-pit mining",
     "description": "Generate new instances of the optimization problem behind MIPLIB instance opm2-z10-s4 (Precedence-constrained knapsack from open-pit mining). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
       "https://mgoycool.github.io/papers/12chicoisne_or.pdf",
@@ -34,9 +34,10 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "capacity_scale": 1.0,
-    "surface_columns": 625
+    "block_budget": 3200,
+    "num_resources": 8
   },
+  "collection": "milp",
   "reference": {
     "name": "opm2-z10-s4",
     "dimensions": {
@@ -48,23 +49,23 @@
   },
   "parameter_schema": [
     {
-      "name": "capacity_scale",
-      "type": "number",
-      "role": "difficulty",
-      "description": "Multiplier on available period workload. Smaller values tighten all eight budgets.",
-      "default": 1.0,
-      "minimum": 0.35,
-      "maximum": 2.5,
+      "name": "block_budget",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively.",
+      "default": 3200,
+      "minimum": 50,
+      "maximum": 25600,
       "adjustable": true
     },
     {
-      "name": "surface_columns",
+      "name": "num_resources",
       "type": "integer",
-      "role": "size",
-      "description": "Number of vertical block columns in the mine footprint. Each contains ten benches, giving 90 to 50000 blocks.",
-      "default": 625,
-      "minimum": 9,
-      "maximum": 5000,
+      "role": "difficulty",
+      "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 8,
       "adjustable": true
     }
   ],
@@ -72,8 +73,8 @@
     {
       "name": "small",
       "profile": {
-        "capacity_scale": 1.0,
-        "surface_columns": 313
+        "block_budget": 1600,
+        "num_resources": 8
       }
     }
   ],
@@ -92,7 +93,7 @@
       },
       {
         "name": "capacity",
-        "optional": false
+        "optional": true
       }
     ]
   },

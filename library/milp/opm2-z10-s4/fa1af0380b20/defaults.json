@@ -1,0 +1,306 @@
+{
+  "generator_sha256": "fa1af0380b20b169169564cb56c1c9a9f4f7979dd40496c323067296384da9a2",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:32:21+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "block_budget": 3200
+  },
+  "chosen": {
+    "set": {
+      "block_budget": 720
+    },
+    "variables": 720,
+    "constraints": 3496,
+    "median_seconds": 14.66,
+    "seconds": [
+      3.78,
+      14.66,
+      15.62
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3200,
+          "constraints": 26456,
+          "build_seconds": 0.27,
+          "status": "time_limit",
+          "seconds": 120.003067,
+          "objective": 15271.0,
+          "dual_bound": 21619.05282369598,
+          "gap": 0.415693328773229,
+          "nodes": 51
+        },
+        {
+          "seed": 2,
+          "variables": 3200,
+          "constraints": 26456,
+          "build_seconds": 0.26,
+          "status": "optimal",
+          "seconds": 90.520722,
+          "objective": 21100.000000000004,
+          "dual_bound": 21100.000000000004,
+          "gap": 0.0,
+          "nodes": 129
+        },
+        {
+          "seed": 3,
+          "variables": 3200,
+          "constraints": 26456,
+          "build_seconds": 0.26,
+          "status": "time_limit",
+          "seconds": 120.004607,
+          "objective": 16005.0,
+          "dual_bound": 20479.001188797894,
+          "gap": 0.279537718762755,
+          "nodes": 79
+        }
+      ],
+      "variables": 3200,
+      "constraints": 26456,
+      "seconds": [
+        120.0,
+        90.52,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    },
+    {
+      "set": {
+        "block_budget": 400,
+        "num_resources": 8
+      },
+      "rationale": "At four layers, a profitable deep block can force several loss-making prerequisites, and the entire selection must fit eight independently drawn resource limits.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 400,
+          "constraints": 1644,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 4.063068,
+          "objective": 1987.0000000000002,
+          "dual_bound": 1987.0000000000002,
+          "gap": 0.0,
+          "nodes": 42
+        },
+        {
+          "seed": 2,
+          "variables": 400,
+          "constraints": 1644,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 8.708808,
+          "objective": 1814.0,
+          "dual_bound": 1814.0,
+          "gap": 0.0,
+          "nodes": 83
+        },
+        {
+          "seed": 3,
+          "variables": 400,
+          "constraints": 1644,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 9.824271,
+          "objective": 2056.0,
+          "dual_bound": 2056.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 400,
+      "constraints": 1644,
+      "seconds": [
+        4.06,
+        8.71,
+        9.82
+      ],
+      "median_seconds": 8.71,
+      "solved": 3
+    },
+    {
+      "set": {
+        "block_budget": 720,
+        "num_resources": 8
+      },
+      "rationale": "At five layers, neighboring deep blocks can share prerequisites, so the resource cost of adding one block depends on which neighbors the mine already plans to extract.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 720,
+          "constraints": 3496,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 3.776557,
+          "objective": 4562.0,
+          "dual_bound": 4562.0,
+          "gap": 0.0,
+          "nodes": 54
+        },
+        {
+          "seed": 2,
+          "variables": 720,
+          "constraints": 3496,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 14.655723,
+          "objective": 4721.0,
+          "dual_bound": 4721.0,
+          "gap": 0.0,
+          "nodes": 52
+        },
+        {
+          "seed": 3,
+          "variables": 720,
+          "constraints": 3496,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 15.616598,
+          "objective": 4377.0,
+          "dual_bound": 4377.0,
+          "gap": 0.0,
+          "nodes": 30
+        }
+      ],
+      "variables": 720,
+      "constraints": 3496,
+      "seconds": [
+        3.78,
+        14.66,
+        15.62
+      ],
+      "median_seconds": 14.66,
+      "solved": 3
+    },
+    {
+      "set": {
+        "block_budget": 1350,
+        "num_resources": 8
+      },
+      "rationale": "At six layers, the LP relaxation can take fractions of overlapping prerequisite sets to fit the eight capacities, while an integer solution must pay for each required block in full.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1350,
+          "constraints": 8417,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 40.943129,
+          "objective": 7798.000000000001,
+          "dual_bound": 7798.000000000001,
+          "gap": 0.0,
+          "nodes": 929
+        },
+        {
+          "seed": 2,
+          "variables": 1350,
+          "constraints": 8417,
+          "build_seconds": 0.09,
+          "status": "time_limit",
+          "seconds": 120.019292,
+          "objective": 7579.0,
+          "dual_bound": 7620.347790435487,
+          "gap": 0.0054555733520895615,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1350,
+          "constraints": 8417,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 53.829934,
+          "objective": 6593.0,
+          "dual_bound": 6593.0,
+          "gap": 0.0,
+          "nodes": 893
+        }
+      ],
+      "variables": 1350,
+      "constraints": 8417,
+      "seconds": [
+        40.94,
+        120.0,
+        53.83
+      ],
+      "median_seconds": 53.83,
+      "solved": 2
+    },
+    {
+      "set": {
+        "block_budget": 2023,
+        "num_resources": 8
+      },
+      "rationale": "At seven layers, competing deep extraction choices share more layers of overburden, and a choice that saves one resource can consume more of another.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2023,
+          "constraints": 14782,
+          "build_seconds": 0.16,
+          "status": "time_limit",
+          "seconds": 120.001823,
+          "objective": 12221.999999999998,
+          "dual_bound": 12889.658967957874,
+          "gap": 0.054627636062663694,
+          "nodes": 641
+        },
+        {
+          "seed": 2,
+          "variables": 2023,
+          "constraints": 14782,
+          "build_seconds": 0.15,
+          "status": "optimal",
+          "seconds": 81.604771,
+          "objective": 12453.0,
+          "dual_bound": 12453.0,
+          "gap": 0.0,
+          "nodes": 1153
+        },
+        {
+          "seed": 3,
+          "variables": 2023,
+          "constraints": 14782,
+          "build_seconds": 0.16,
+          "status": "optimal",
+          "seconds": 76.185217,
+          "objective": 12253.0,
+          "dual_bound": 12253.0,
+          "gap": 0.0,
+          "nodes": 506
+        }
+      ],
+      "variables": 2023,
+      "constraints": 14782,
+      "seconds": [
+        120.0,
+        81.6,
+        76.19
+      ],
+      "median_seconds": 81.6,
+      "solved": 2
+    }
+  ]
+}

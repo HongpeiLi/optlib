@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 84
+   "count": 85
   },
   {
    "id": "convex-qp",
@@ -54261,6 +54261,1775 @@
     "generator": "library/milp/operating-room-assistant-surgeons/generator.py",
     "bundle": "library/milp/operating-room-assistant-surgeons/operating-room-assistant-surgeons.zip",
     "patterns": "library/milp/operating-room-assistant-surgeons/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "opm2-z10-s4",
+   "version": "fa1af0380b20",
+   "title": "Precedence-constrained knapsack for open-pit mining",
+   "summary": "The mine chooses which whole blocks to extract in one period ($x_{b}$) to maximize total net value $\\sum_{b \\in B} v_{b} x_{b}$. To maintain the pit slope, extracting a block requires extracting every overlying prerequisite, even one with negative net value. Total use of each resource must stay within its capacity, $\\sum_{b \\in B} u_{r,b} x_{b} \\le c_{r}$.",
+   "problem": "Each block in a rectangular grid has a binary extraction decision and a signed net value. The objective maximizes the sum of the net values of the extracted blocks. Immediate prerequisite constraints enforce a 45-degree pit slope by requiring extraction of every overlying block in a selected block\u2019s upward cone. Each resource with positive consumption has a separate capacity constraint for the period.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "sum_{b in B} value[b] * x[b]",
+     "latex": "\\sum_{b \\in B} v_{b} x_{b}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "b"
+      ],
+      "type": "binary",
+      "description": "For each block b in B, x[b] equals 1 if the mine extracts the whole block during the period and 0 if it leaves the block in place.",
+      "symbol": "x_{b}",
+      "domain": "x_{b} \\in \\{0,1\\}",
+      "forall": "b \\in B"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "precedence",
+      "indices": [
+       "b",
+       "p"
+      ],
+      "expression": "x[b] <= x[p] for each (b,p) in A",
+      "optional": false,
+      "rows": [
+       "x_{b} \\le x_{p}"
+      ],
+      "forall": "(b,p) \\in A",
+      "condition": ""
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "r"
+      ],
+      "expression": "sum_{b in B} usage[r,b] * x[b] <= capacity[r] for each r in R with at least one positive usage[r,b]. The family is empty when usage[r,b] is zero for every resource and block.",
+      "optional": true,
+      "rows": [
+       "\\sum_{b \\in B} u_{r,b} x_{b} \\le c_{r}"
+      ],
+      "forall": "r \\in R \\text{ with } \\max_{b \\in B} u_{r,b} > 0",
+      "condition": "The family exists only when at least one block has positive consumption of at least one resource."
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "B",
+      "meaning": "Set of block indices",
+      "field": "block_coordinates"
+     },
+     {
+      "symbol": "v_{b}",
+      "meaning": "Signed net value of extracting block b",
+      "field": "objective_function"
+     },
+     {
+      "symbol": "A",
+      "meaning": "Ordered pairs of a block and its immediate prerequisite",
+      "field": "precedence_arcs"
+     },
+     {
+      "symbol": "u_{r,b}",
+      "meaning": "Consumption of resource r by extracting block b",
+      "field": "integer_coefficients"
+     },
+     {
+      "symbol": "c_{r}",
+      "meaning": "Capacity of resource r for the period",
+      "field": "right_hand_side"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Set of resource indices",
+      "field": "num_resources"
+     }
+    ],
+    "data": "1. 1. Use block_budget, an integer from 50 to 25,600 with default 3,200, to choose the largest integer height h satisfying h * floor(5h/2)^2 <= block_budget. Store h as grid_height and set the layer width L = floor(5h/2). Use num_resources, an integer from 1 to 8 with default 8, to form the resource set R = {0, ..., num_resources - 1}. 2. 2. Create one cubic block at every integer coordinate (i,j,z) with 0 <= i,j < L and 0 <= z < h. Elevation z increases from the bottom toward the surface. Assign index b = i + L*j + L^2*z and store (i,j,z) as block_coordinates[b]. The block set B = {0, ..., h*L^2 - 1} has 3,200 blocks at the default budget, in eight layers of 20 by 20 blocks. 3. 3. Form the immediate prerequisite pairs A, stored as precedence_arcs. For each integer rise d from 1 through h - 1, consider every integer offset (u,v,d) with u^2 + v^2 <= d^2. Keep the offset only if it cannot be written as the sum of two integer offsets that each have positive rise and satisfy the same cone inequality. For every block b and retained offset whose endpoint lies inside the grid, add the pair (b,p), where p is the block at that endpoint. The default grid has 26,448 such pairs. 4. 4. Initialize the random generator with seed. In increasing block order, independently draw value[b], stored as objective_function[b], uniformly from the integers from -36*(h-z) through 48*(h-z), inclusive, using block b\u2019s elevation z. These synthetic net values retain their signs. 5. 5. Continue the same random sequence in increasing resource order and, within each resource, increasing block order. Independently draw usage[r,b], stored as integer_coefficients[r][b], uniformly from the integers from 0 through 4,094, inclusive. Set capacity[r], stored as right_hand_side[r], to 2144*h^3 for every resource.",
+    "data_rules": [
+     {
+      "field": "grid_height",
+      "rule": "Convert block_budget to an integer and start at height h = 1. Increase h by one while the next height k = h + 1 satisfies k \u00d7 \u230a5k/2\u230b\u00b2 \u2264 block_budget. Return the last height that fits.",
+      "basis": "parameter",
+      "evidence": "block_budget sets the maximum number of blocks in a complete grid."
+     },
+     {
+      "field": "num_resources",
+      "rule": "Convert num_resources to an integer and return that count. Resource indices run from 0 through num_resources \u2212 1.",
+      "basis": "parameter",
+      "evidence": "The num_resources parameter supplies the resource count directly."
+     },
+     {
+      "field": "block_coordinates",
+      "rule": "Set h = grid_height and w = \u230a5h/2\u230b. Include every integer coordinate [x, y, z] with 0 \u2264 x, y < w and 0 \u2264 z < h. Enumerate layers from the bottom up, then rows in increasing y, then blocks in increasing x. The block at [x, y, z] has index b = w\u00b2z + wy + x.",
+      "basis": "source",
+      "evidence": "The paper specifies the grid dimensions. \"dimensional regular grid of size \u230a5/2 h\u230b \u00d7 \u230a5/2 h\u230b \u00d7 h\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "For every index b in block_coordinates, create a key named x_b, with b written as its decimal index, and assign it 0. This planted solution leaves every block in place. Every precedence inequality holds at equality, and every resource total is zero. The witness sets only the extraction decisions and places no conditions on later draws.",
+      "basis": "parameter",
+      "evidence": "block_coordinates determines the witness keys. The fixed value 0 represents an unextracted block."
+     },
+     {
+      "field": "precedence_arcs",
+      "rule": "For each rise d from 1 through grid_height \u2212 1, enumerate the integer offsets (u, v) satisfying u\u00b2 + v\u00b2 \u2264 d\u00b2. Visit u from \u2212d through d, set L = \u230a\u221a(d\u00b2 \u2212 u\u00b2)\u230b, and visit v from \u2212L through L. Discard (u, v, d) if any integer rise t from 1 through \u230ad/2\u230b has an integer offset (a, c) with a\u00b2 + c\u00b2 \u2264 t\u00b2 and (u \u2212 a)\u00b2 + (v \u2212 c)\u00b2 \u2264 (d \u2212 t)\u00b2. These two steps imply the same prerequisite. For each surviving offset, visit start blocks in increasing z, then y, then x, keeping only starts whose endpoint [x + u, y + v, z + d] lies inside the grid. With w = \u230a5 \u00d7 grid_height/2\u230b, append [b, b + u + wv + w\u00b2d]. The second block is an immediate prerequisite of the first.",
+      "basis": "source",
+      "evidence": "The paper specifies the Euclidean cone: \"in the L2 cone with slope 45\u00b0 above b\" https://mgoycool.github.io/papers/15espinoza_dam.pdf. It also specifies which arcs to retain: \"we only incorporated precedence constraints in the transitively reduced set.\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+     },
+     {
+      "field": "objective_function",
+      "rule": "Initialize Python\u2019s pseudorandom generator with seed. In block_coordinates order, draw one integer net value for each block at elevation z. Use the inclusive range from \u221236(grid_height \u2212 z) through 48(grid_height \u2212 z) and assign each integer probability 1/(84(grid_height \u2212 z) + 1). Keep every draw, including zero.",
+      "basis": "assumed",
+      "evidence": "The paper gives the elevation-dependent range. Equal probability for each integer is an inferred sampling assumption because the quoted passage specifies only the range. \"distribution of range {\u221236(h \u2212 z), . . . , 48(h \u2212 z)}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+     },
+     {
+      "field": "integer_coefficients",
+      "rule": "Continue on the same pseudorandom stream after all objective values are drawn. Generate num_resources rows in resource-index order. Within each row, draw one integer per block in increasing block-index order, uniformly from 0 through 4094 inclusive. Store every draw, including zero.",
+      "basis": "source",
+      "evidence": "The paper specifies the coefficient distribution. \"discrete uniform distribution of range {0, . . . , 4094}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+     },
+     {
+      "field": "right_hand_side",
+      "rule": "Assign capacity 2144 \u00d7 grid_height\u00b3 to each of the num_resources rows, regardless of the consumption draws.",
+      "basis": "source",
+      "evidence": "The paper gives the common capacity. \"The right-hand side for all constraints was defined as 2144h\u00b3\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+     }
+    ],
+    "sources": [
+     "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+     "https://miplib.zib.de/instance_details_opm2-z10-s4.html",
+     "https://mgoycool.github.io/papers/12chicoisne_or.pdf",
+     "https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "grid_height",
+     "description": "Number of vertical layers of equal-sized cubic blocks, measured in blocks."
+    },
+    {
+     "name": "num_resources",
+     "description": "Number of distinct resources available during the period, indexed by r starting at zero."
+    },
+    {
+     "name": "block_coordinates",
+     "description": "block_coordinates[b] gives [x, y, z] in block widths from the bottom grid corner, with x varying fastest and z increasing toward the surface."
+    },
+    {
+     "name": "precedence_arcs",
+     "description": "Each [b, p] is an ordered pair of block indices identifying block p as an immediate prerequisite above block b."
+    },
+    {
+     "name": "objective_function",
+     "description": "objective_function[b] is the signed net value of extracting block b, in extraction value units."
+    },
+    {
+     "name": "integer_coefficients",
+     "description": "integer_coefficients[r][b] is the number of units of resource r consumed by extracting block b."
+    },
+    {
+     "name": "right_hand_side",
+     "description": "right_hand_side[r] is the number of units of resource r available for the period."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "extract_block",
+     "description": "extract_block[b] is 1 if whole block b is extracted in the period and 0 if it remains in place."
+    }
+   ],
+   "checker": true,
+   "problem_class": "production_and_mining",
+   "miplib_instance": "opm2-z10-s4",
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Blocks fill a regular three-dimensional grid, and a 45-degree slope rule determines which overlying blocks must be removed before each block can be mined. Each block\u2019s net value is drawn from a wider range at greater depth, its use of each resource is drawn uniformly from 0 to 4,094, and each resource has a capacity of 2,144 times the cube of the mine height."
+   },
+   "reference": null,
+   "definition": {
+    "title": "The precedence constrained knapsack problem: Separating maximally violated inequalities",
+    "authors": [
+     "Daniel Espinoza",
+     "Marcos Goycoolea",
+     "Eduardo Moreno"
+    ],
+    "year": 2015,
+    "relation": "submitter",
+    "url": "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
+    "citation": "Espinoza et al. (2015)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "block_budget",
+     "role": "size",
+     "type": "integer",
+     "default": 720,
+     "minimum": 50,
+     "maximum": 25600,
+     "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively.",
+     "adjustable": true
+    },
+    {
+     "name": "num_resources",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 8,
+     "minimum": 1,
+     "maximum": 8,
+     "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "block_budget"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "block_budget": 90
+      },
+      "variables": 50,
+      "constraints": 113,
+      "nonzeros": 610,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "block_budget": 180
+      },
+      "variables": 147,
+      "constraints": 442,
+      "nonzeros": 2044,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "block_budget": 360
+      },
+      "variables": 147,
+      "constraints": 442,
+      "nonzeros": 2044,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "block_budget": 540
+      },
+      "variables": 400,
+      "constraints": 1644,
+      "nonzeros": 6472,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "block_budget": 720
+      },
+      "variables": 720,
+      "constraints": 3496,
+      "nonzeros": 12736,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "block_budget": 1080
+      },
+      "variables": 720,
+      "constraints": 3496,
+      "nonzeros": 12736,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "block_budget": 1440
+      },
+      "variables": 1350,
+      "constraints": 8417,
+      "nonzeros": 27617,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "block_budget": 2160
+      },
+      "variables": 2023,
+      "constraints": 14782,
+      "nonzeros": 45729,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "block_budget": 2880
+      },
+      "variables": 2023,
+      "constraints": 14782,
+      "nonzeros": 45729,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "block_budget": 4320
+      },
+      "variables": 3200,
+      "constraints": 26456,
+      "nonzeros": 78489,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "block_budget": 5760
+      },
+      "variables": 4356,
+      "constraints": 39208,
+      "nonzeros": 113239,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "block_budget": 8640
+      },
+      "variables": 8019,
+      "constraints": 88866,
+      "nonzeros": 241853,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "block_budget": 11520
+      },
+      "variables": 10800,
+      "constraints": 129452,
+      "nonzeros": 345262,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "block_budget": 17280
+      },
+      "variables": 17150,
+      "constraints": 236153,
+      "nonzeros": 609434,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "block_budget": 23040
+      },
+      "variables": 20535,
+      "constraints": 301062,
+      "nonzeros": 766340,
+      "pattern": true
+     },
+     {
+      "factor": 48,
+      "set": {
+       "block_budget": 34560
+      },
+      "variables": 29988,
+      "constraints": 488520,
+      "nonzeros": 1156896,
+      "pattern": true
+     },
+     {
+      "factor": 64,
+      "set": {
+       "block_budget": 46080
+      },
+      "variables": 41971,
+      "constraints": 771426,
+      "nonzeros": 1878508,
+      "pattern": true
+     },
+     {
+      "factor": 96,
+      "set": {
+       "block_budget": 69120
+      },
+      "variables": 66550,
+      "constraints": 1446949,
+      "nonzeros": 3426136,
+      "pattern": true
+     },
+     {
+      "factor": 128,
+      "set": {
+       "block_budget": 92160
+      },
+      "variables": 86400,
+      "constraints": 2044280,
+      "nonzeros": 5038781,
+      "pattern": true
+     },
+     {
+      "factor": 192,
+      "set": {
+       "block_budget": 138240
+      },
+      "variables": 137200,
+      "constraints": 3761644,
+      "nonzeros": 10129546,
+      "pattern": true
+     },
+     {
+      "factor": 256,
+      "set": {
+       "block_budget": 184320
+      },
+      "variables": 183799,
+      "constraints": 5541198,
+      "nonzeros": 11082400,
+      "pattern": true
+     },
+     {
+      "factor": 384,
+      "set": {
+       "block_budget": 276480
+      },
+      "variables": 264915,
+      "constraints": 8943682,
+      "nonzeros": 17887410,
+      "pattern": true
+     },
+     {
+      "factor": 512,
+      "set": {
+       "block_budget": 368640
+      },
+      "variables": 366951,
+      "constraints": 13869302,
+      "nonzeros": 27738620,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "(round((4*block_budget/25)**(1/3))*(5*round((4*block_budget/25)**(1/3))//2)**2 if round((4*block_budget/25)**(1/3))*(5*round((4*block_budget/25)**(1/3))//2)**2 <= block_budget else (round((4*block_budget/25)**(1/3))-1)*(5*(round((4*block_budget/25)**(1/3))-1)//2)**2)",
+     "constraints": "num_resources + 0.98*(round((4*block_budget/25)**(1/3))*(5*round((4*block_budget/25)**(1/3))//2) if round((4*block_budget/25)**(1/3))*(5*round((4*block_budget/25)**(1/3))//2)**2 <= block_budget else (round((4*block_budget/25)**(1/3))-1)*(5*(round((4*block_budget/25)**(1/3))-1)//2))**2",
+     "nonzeros": "(round((4*block_budget/25)**(1/3))*(5*round((4*block_budget/25)**(1/3))//2)**2*(1.96*round((4*block_budget/25)**(1/3))+num_resources*4094/4095) if round((4*block_budget/25)**(1/3))*(5*round((4*block_budget/25)**(1/3))//2)**2 <= block_budget else (round((4*block_budget/25)**(1/3))-1)*(5*(round((4*block_budget/25)**(1/3))-1)//2)**2*(1.96*(round((4*block_budget/25)**(1/3))-1)+num_resources*4094/4095))",
+     "trees": {
+      "variables": {
+       "if": [
+        {
+         "op": "<=",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "call": "round",
+             "args": [
+              {
+               "op": "**",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "block_budget"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 25.0
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 5.0
+                  },
+                  {
+                   "call": "round",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 4.0
+                          },
+                          {
+                           "var": "block_budget"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1.0
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "var": "block_budget"
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "call": "round",
+           "args": [
+            {
+             "op": "**",
+             "args": [
+              {
+               "op": "/",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 4.0
+                  },
+                  {
+                   "var": "block_budget"
+                  }
+                 ]
+                },
+                {
+                 "num": 25.0
+                }
+               ]
+              },
+              {
+               "op": "/",
+               "args": [
+                {
+                 "num": 1.0
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 5.0
+                },
+                {
+                 "call": "round",
+                 "args": [
+                  {
+                   "op": "**",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 4.0
+                        },
+                        {
+                         "var": "block_budget"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 25.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 1.0
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "call": "round",
+             "args": [
+              {
+               "op": "**",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "block_budget"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 25.0
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 5.0
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "call": "round",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 4.0
+                          },
+                          {
+                           "var": "block_budget"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1.0
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "var": "num_resources"
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 0.98
+          },
+          {
+           "op": "**",
+           "args": [
+            {
+             "if": [
+              {
+               "op": "<=",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "call": "round",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 4.0
+                          },
+                          {
+                           "var": "block_budget"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1.0
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "**",
+                   "args": [
+                    {
+                     "op": "//",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 5.0
+                        },
+                        {
+                         "call": "round",
+                         "args": [
+                          {
+                           "op": "**",
+                           "args": [
+                            {
+                             "op": "/",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 4.0
+                                },
+                                {
+                                 "var": "block_budget"
+                                }
+                               ]
+                              },
+                              {
+                               "num": 25.0
+                              }
+                             ]
+                            },
+                            {
+                             "op": "/",
+                             "args": [
+                              {
+                               "num": 1.0
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "var": "block_budget"
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "call": "round",
+                 "args": [
+                  {
+                   "op": "**",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 4.0
+                        },
+                        {
+                         "var": "block_budget"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 25.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 1.0
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 5.0
+                    },
+                    {
+                     "call": "round",
+                     "args": [
+                      {
+                       "op": "**",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 4.0
+                            },
+                            {
+                             "var": "block_budget"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 25.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "num": 1.0
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "call": "round",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 4.0
+                          },
+                          {
+                           "var": "block_budget"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1.0
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 5.0
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "call": "round",
+                       "args": [
+                        {
+                         "op": "**",
+                         "args": [
+                          {
+                           "op": "/",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 4.0
+                              },
+                              {
+                               "var": "block_budget"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 25.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "/",
+                           "args": [
+                            {
+                             "num": 1.0
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "if": [
+        {
+         "op": "<=",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "call": "round",
+             "args": [
+              {
+               "op": "**",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "block_budget"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 25.0
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 5.0
+                  },
+                  {
+                   "call": "round",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 4.0
+                          },
+                          {
+                           "var": "block_budget"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1.0
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "var": "block_budget"
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "call": "round",
+             "args": [
+              {
+               "op": "**",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "block_budget"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 25.0
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 5.0
+                  },
+                  {
+                   "call": "round",
+                   "args": [
+                    {
+                     "op": "**",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 4.0
+                          },
+                          {
+                           "var": "block_budget"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "num": 1.0
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 1.96
+              },
+              {
+               "call": "round",
+               "args": [
+                {
+                 "op": "**",
+                 "args": [
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 4.0
+                      },
+                      {
+                       "var": "block_budget"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 25.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "/",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "num_resources"
+                },
+                {
+                 "num": 4094.0
+                }
+               ]
+              },
+              {
+               "num": 4095.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "-",
+             "args": [
+              {
+               "call": "round",
+               "args": [
+                {
+                 "op": "**",
+                 "args": [
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 4.0
+                      },
+                      {
+                       "var": "block_budget"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 25.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 5.0
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "call": "round",
+                     "args": [
+                      {
+                       "op": "**",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 4.0
+                            },
+                            {
+                             "var": "block_budget"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 25.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "num": 1.0
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 1.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 1.96
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "call": "round",
+                 "args": [
+                  {
+                   "op": "**",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 4.0
+                        },
+                        {
+                         "var": "block_budget"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 25.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 1.0
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "/",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "var": "num_resources"
+                },
+                {
+                 "num": 4094.0
+                }
+               ]
+              },
+              {
+               "num": 4095.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0619,
+      "nonzeros": 0.1483
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 720,
+    "constraints": 3496,
+    "median_seconds": 14.66,
+    "seconds": [
+     3.78,
+     14.66,
+     15.62
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.1451,
+     "decades": 0.0833
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0957,
+     "decades": 0.6219
+    },
+    "rhs": {
+     "zero": 0.0003,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.2907
+    },
+    "upper_bounds": null
+   },
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.9486,
+    "dimensions": {
+     "variables": 3200,
+     "constraints": 26456,
+     "nonzeros": 78490,
+     "integer_variables": 3200
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "fa1af0380b20b169169564cb56c1c9a9f4f7979dd40496c323067296384da9a2",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/opm2-z10-s4/generator.py",
+    "bundle": "library/milp/opm2-z10-s4/opm2-z10-s4.zip",
+    "patterns": "library/milp/opm2-z10-s4/patterns.json"
    }
   },
   {

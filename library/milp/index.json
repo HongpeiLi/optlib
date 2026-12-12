@@ -9907,40 +9907,40 @@
       }
     },
     {
-      "id": "opm2-z10-s4/3710ce7a7a1f",
+      "id": "opm2-z10-s4/fa1af0380b20",
       "family_id": "opm2-z10-s4",
-      "version": "3710ce7a7a1f",
+      "version": "fa1af0380b20",
       "collection": "milp",
       "title": "Precedence-constrained knapsack from open-pit mining",
       "miplib_instance": "opm2-z10-s4",
       "description": "Generate new instances of the optimization problem behind MIPLIB instance opm2-z10-s4 (Precedence-constrained knapsack from open-pit mining). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-      "formulation_summary": "Choose a predecessor-closed set of whole blocks that maximizes net extraction value within every resource budget. In Chicoisne et al., equations (3a)\u2013(3f), setting the horizon to one period and initial extraction to zero makes cumulative extraction equal to extraction during the period. Section 4.2 retains both resource constraints in its two-resource experiments. The named MIPLIB instance has eight knapsack rows, so all eight resources constrain the same extraction decisions here.",
-      "problem_class": "production",
+      "formulation_summary": "Choose a set of whole blocks that is closed under the mine's slope prerequisites. Maximize its signed net extraction value subject to a separate capacity for each resource. The default mine has 8 layers, 3,200 blocks and 8 resources. At 10 layers the same geometry gives the reference mine's 6,250 blocks and 160,625 immediate precedence arcs.",
+      "problem_class": "production_and_mining",
       "tags": [],
-      "created_utc": "2026-11-24T05:25:41.078459+00:00",
+      "created_utc": "2026-12-12T20:23:48.135865+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "3710ce7a7a1f129e6113ad5ac8677787ab3b0b71709ee1b68bedd7d42db9963b",
+      "generator_sha256": "fa1af0380b20b169169564cb56c1c9a9f4f7979dd40496c323067296384da9a2",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
         {
-          "name": "capacity_scale",
-          "type": "number",
-          "role": "difficulty",
-          "description": "Multiplier on available period workload. Smaller values tighten all eight budgets.",
-          "default": 1.0,
-          "minimum": 0.35,
-          "maximum": 2.5,
+          "name": "block_budget",
+          "type": "integer",
+          "role": "size",
+          "description": "Number of blocks available to form a complete benchmark-shaped deposit. Use the largest integer height h for which h * floor(5h/2)^2 fits this budget. Budgets 50, 3200, 6250 and 25600 realize heights 2, 8, 10 and 16 respectively.",
+          "default": 720,
+          "minimum": 50,
+          "maximum": 25600,
           "adjustable": true
         },
         {
-          "name": "surface_columns",
+          "name": "num_resources",
           "type": "integer",
-          "role": "size",
-          "description": "Number of vertical block columns in the mine footprint. Each contains ten benches, giving 90 to 50000 blocks.",
-          "default": 324,
-          "minimum": 9,
-          "maximum": 5000,
+          "role": "difficulty",
+          "description": "Number of simultaneous resource limits. Each additional resource adds a separate consumption test for the same extraction decisions. Eight reproduces the reference resource count.",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 8,
           "adjustable": true
         }
       ],
@@ -9950,131 +9950,116 @@
           20261202
         ],
         "profile": {
-          "capacity_scale": 1.0,
-          "surface_columns": 625
+          "block_budget": 3200,
+          "num_resources": 8
         },
         "usefulness": "passed",
         "tiers": {
-          "medium": 2
+          "hard": 2
         },
         "diversity": "ok",
         "fidelity": {
-          "structure_score": 0.9702,
+          "structure_score": 0.9486,
           "label": "close"
         },
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 6250,
-            "constraints": 47969,
-            "nonzeros": 145914,
-            "integer_variables": 6250
+            "variables": 3200,
+            "constraints": 26456,
+            "nonzeros": 78490,
+            "integer_variables": 3200
           }
         ]
       },
       "difficulty_curve": null,
       "definition": {
-        "url": "https://mgoycool.github.io/papers/12chicoisne_or.pdf",
+        "url": "https://mgoycool.github.io/papers/15espinoza_dam.pdf",
         "relation": "submitter",
-        "title": "A New Algorithm for the Open-Pit Mine Production Scheduling Problem",
+        "title": "The precedence constrained knapsack problem: Separating maximally violated inequalities",
         "authors": [
-          "Renaud Chicoisne",
           "Daniel Espinoza",
           "Marcos Goycoolea",
-          "Eduardo Moreno",
-          "Enrique Rubio"
+          "Eduardo Moreno"
         ],
-        "year": 2012
+        "year": 2015
       },
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "num_blocks",
-          "rule": "Convert surface_columns to an integer C and return N = 10C. Each footprint cell has one block on each of ten benches, at depths 0 through 9.",
+          "field": "grid_height",
+          "rule": "Convert block_budget to an integer and start at height h = 1. Increase h by one while the next height k = h + 1 satisfies k \u00d7 \u230a5k/2\u230b\u00b2 \u2264 block_budget. Return the last height that fits.",
           "basis": "parameter",
-          "evidence": "The count uses surface_columns and the fixed ten-bench depth specified for that parameter."
-        },
-        {
-          "field": "block_coordinates",
-          "rule": "Lay out the blocks in a three-dimensional array as described by Chicoisne et al. The generator assumes the following footprint, unit spacing and numbering. With C = int(surface_columns), set width W = floor(sqrt(C \u2212 1)) + 1 and height H = ceil(C/W). For each depth z from 0 through 9, visit cells c from 0 through C \u2212 1 in increasing order. Block b = zC + c receives [c mod W, floor(c/W), z]. Each row fills from left to right, and any unused cells at the end of the last row are omitted on every bench.",
-          "basis": "assumed",
-          "evidence": "The footprint dimensions, unit grid, partial-row convention and block numbering are generator assumptions. The source establishes the three-dimensional array layout. \"For the purpose of production scheduling, open-pit mines are discretized into three-dimensional arrays known as block\nmodels.\" https://mgoycool.github.io/papers/12chicoisne_or.pdf"
-        },
-        {
-          "field": "feasibility_witness",
-          "rule": "After constructing the coordinates, create a dictionary with key 'x_b' for each integer block ID b, substituting the decimal ID for b. Set every value to 0. This plants the empty extraction plan. Every precedence inequality holds at equality, and every resource workload totals 0, within the capacities for the allowed parameter range. The generator uses the witness only as returned data. It conditions no draw, value, arc, workload or capacity on the witness.",
-          "basis": "parameter",
-          "evidence": "num_blocks determines the keys, and the fixed assignment is 0 for every key. Feasibility follows from precedence_arcs, resource_use and resource_capacities."
-        },
-        {
-          "field": "precedence_arcs",
-          "rule": "Start with an empty list. Visit each nonsurface block b in increasing ID order. For its coordinate [x,y,z], apply a centered 3-by-3 window one bench above it. Visit py from max(0,y \u2212 1) through min(H \u2212 1,y + 1), then px from max(0,x \u2212 1) through min(W \u2212 1,x + 1), both inclusive and increasing. Compute c = pyW + px. Keep the candidate only if c < C, and append [(z \u2212 1)C + c, b]. Extraction of b requires every retained predecessor, including the block directly overhead. The generator assumes this window and clips it to the occupied footprint, so edge blocks and blocks near an incomplete row can have fewer than nine predecessors. It adds no arcs for more distant benches.",
-          "basis": "assumed",
-          "evidence": "MineLib illustrates a nine-block sequencing rule. The centered window, clipping at the rectangular boundary and exclusion of unoccupied cells specify the generator's predecessor set. \"Sequencing rules can be based, for example, on the removal of \ufb01ve\nblocks above a given block, block 6 (left) or on the removal of nine blocks above\na given block, block 10 (right).\" https://mgoycool.github.io/papers/13espinoza_aor.pdf"
-        },
-        {
-          "field": "survey",
-          "rule": "Initialize one Python random.Random stream with seed. Let nx = ceil((W \u2212 1)/4) + 1 and ny = ceil((H \u2212 1)/4) + 1. Visit k = 0 through 3, then j = 0 through ny \u2212 1, then i = 0 through nx \u2212 1. At each node return [4i,4j,3k,readings], drawing ten successive uniform [0,1) readings in order. Channel 0 represents mineralization, channel 1 drilling resistance, and channels 2 through 9 the eight resource workloads. Keep the full rectangular node grid, including nodes beyond the occupied footprint. To obtain the internal readings used by subsequent fields, start ten sums at zero for each block. For each axis position p with spacing s, compute q = floor(p/s) and t = p mod s. If t = 0, use only node q with weight s. Otherwise use nodes q and q + 1 with weights s \u2212 t and t. Use spacings 3 for depth and 4 for both y and x. Visit contributing nodes in depth, y, x order and add each channel reading times wz\u00b7wy\u00b7wx/48 to its sum. The returned survey contains the original node readings.",
-          "basis": "assumed",
-          "evidence": "The seeded uniform draws, channel meanings, grid spacings and trilinear interpolation are synthetic choices. The sources give no survey sampling distribution. These node readings are the generator's only random draws."
-        },
-        {
-          "field": "block_economics",
-          "rule": "Sort all N blocks by increasing interpolated mineralization, breaking ties by increasing block ID. Set M = round(38N/N_ref), B = round((N \u2212 M)\u00b70.4261) and E = B + M, where N_ref = 6250 is the fixed reference-instance block count. The first B blocks are barren, the next M are marginal, and the remaining N \u2212 E are economic ore. For a zero-based rank h in a group of size g, define m(h,g) by percentile p = 50 if g = 1, otherwise p = 100h/(g \u2212 1). Linearly interpolate between consecutive (percentile, magnitude) knots (0,1), (5,8), (25,37), (50,90), (75,175), (95,319), (100,477), using the first interval whose upper endpoint reaches p. Empty groups produce no records. Re-sort only the barren group by increasing interpolated drilling resistance, then block ID. At barren rank h, store [0,100,0,round(m(h,B))]. For each marginal block store [100,0,57/9,32]. Keep economic ore in mineralization order and, at within-group rank h, store [100,0,(57 + m(h,N \u2212 E))/9,32]. The four entries are ore tonnes, waste tonnes, contained payable mineral in kg before recovery, and whole-block extraction cost. Finally visit records in block ID order, compute sales = 9 times contained mineral kg, and append 'plant' if sales > 25 or 'dump' otherwise.",
-          "basis": "assumed",
-          "evidence": "The 100-tonne pure ore or pure waste blocks, grade and resistance rankings, monetary constants and destination threshold are synthetic. The calibration uses 38 zero objective coefficients inferred from the reference block count minus its 6212 nonzero coefficients, a nonzero-sign split of 0.4261 and 0.5739, and the seven reported absolute-objective magnitude knots."
-        },
-        {
-          "field": "block_values",
-          "rule": "Visit the block_economics records in block ID order. Compute sales = 9 times contained payable mineral kg. If sales > 25, assign the block to the plant and use sales \u2212 25 as proceeds after processing. Otherwise assign it to the dump and use 0 as proceeds. Subtract the record's whole-block extraction cost from those proceeds and round the result to an integer. Barren blocks receive the negative of their extraction cost. Each marginal block yields 57 \u2212 25 \u2212 32 = 0. Economic ore blocks receive their rounded positive net values.",
-          "basis": "assumed",
-          "evidence": "The sales multiplier of 9, plant processing charge of 25, strict destination threshold, zero dump proceeds and rounding are generator assumptions. MineLib identifies the economic components of valuation. \"this value is based on a selling\nprice, an estimated quantity of ore and waste contained in each block, the corre-\nsponding costs associated with block extraction, and, if applicable, processing.\" https://mgoycool.github.io/papers/13espinoza_aor.pdf"
+          "evidence": "block_budget sets the maximum number of blocks in a complete grid."
         },
         {
           "field": "num_resources",
-          "rule": "Return the fixed integer 8. Resource IDs 0 through 7 index eight separately budgeted workloads in the same extraction period.",
-          "basis": "fitted",
-          "evidence": "The reference instance has eight knapsack rows. The generator uses that row count for the number of resources."
+          "rule": "Convert num_resources to an integer and return that count. Resource indices run from 0 through num_resources \u2212 1.",
+          "basis": "parameter",
+          "evidence": "The num_resources parameter supplies the resource count directly."
         },
         {
-          "field": "resource_use",
-          "rule": "For each resource r from 0 through 7, sort all blocks by increasing interpolated survey channel 2 + r, breaking ties by increasing block ID. Initialize a length-N row to zeros. For each zero-based rank h and corresponding block b, compute T as its recorded ore tonnes plus waste tonnes, and set row[b] = round(4094\u00b7T\u00b7h/(100\u00b7(N \u2212 1))). Append the row in resource ID order. Every generated block has T = 100, so the ranks span workloads from 0 through 4094 before and after rounding at the endpoints. Store all entries, including rounded zeros. The model subsequently skips zero coefficients when constructing its capacity inequalities.",
-          "basis": "fitted",
-          "evidence": "The reference knapsack rows contain 4094 distinct nonzero integer coefficients spanning 1 through 4094. Their 5th, 25th, 50th, 75th and 95th percentiles are 201, 1019, 2067, 3085 and 3893. The evenly spaced rank formula approximates that marginal distribution. Assignment to blocks by survey-channel rank is synthetic."
+          "field": "block_coordinates",
+          "rule": "Set h = grid_height and w = \u230a5h/2\u230b. Include every integer coordinate [x, y, z] with 0 \u2264 x, y < w and 0 \u2264 z < h. Enumerate layers from the bottom up, then rows in increasing y, then blocks in increasing x. The block at [x, y, z] has index b = w\u00b2z + wy + x.",
+          "basis": "source",
+          "evidence": "The paper specifies the grid dimensions. \"dimensional regular grid of size \u230a5/2 h\u230b \u00d7 \u230a5/2 h\u230b \u00d7 h\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
         },
         {
-          "field": "resource_capacities",
-          "rule": "Convert capacity_scale to a floating-point value S. After forming all workload rows, compute K = round(2144000\u00b7(N/N_ref)\u00b7S), with the fixed reference-instance count N_ref = 6250. Return eight copies of K in resource ID order. The formula uses the block count directly, without summing or filtering the sampled workloads.",
-          "basis": "fitted",
-          "evidence": "All eight reference knapsack right-hand sides equal 2144000 at the reference block count. Linear scaling by num_blocks and the parameter capacity_scale is the generator's extrapolation."
+          "field": "feasibility_witness",
+          "rule": "For every index b in block_coordinates, create a key named x_b, with b written as its decimal index, and assign it 0. This planted solution leaves every block in place. Every precedence inequality holds at equality, and every resource total is zero. The witness sets only the extraction decisions and places no conditions on later draws.",
+          "basis": "parameter",
+          "evidence": "block_coordinates determines the witness keys. The fixed value 0 represents an unextracted block."
+        },
+        {
+          "field": "precedence_arcs",
+          "rule": "For each rise d from 1 through grid_height \u2212 1, enumerate the integer offsets (u, v) satisfying u\u00b2 + v\u00b2 \u2264 d\u00b2. Visit u from \u2212d through d, set L = \u230a\u221a(d\u00b2 \u2212 u\u00b2)\u230b, and visit v from \u2212L through L. Discard (u, v, d) if any integer rise t from 1 through \u230ad/2\u230b has an integer offset (a, c) with a\u00b2 + c\u00b2 \u2264 t\u00b2 and (u \u2212 a)\u00b2 + (v \u2212 c)\u00b2 \u2264 (d \u2212 t)\u00b2. These two steps imply the same prerequisite. For each surviving offset, visit start blocks in increasing z, then y, then x, keeping only starts whose endpoint [x + u, y + v, z + d] lies inside the grid. With w = \u230a5 \u00d7 grid_height/2\u230b, append [b, b + u + wv + w\u00b2d]. The second block is an immediate prerequisite of the first.",
+          "basis": "source",
+          "evidence": "The paper specifies the Euclidean cone: \"in the L2 cone with slope 45\u00b0 above b\" https://mgoycool.github.io/papers/15espinoza_dam.pdf. It also specifies which arcs to retain: \"we only incorporated precedence constraints in the transitively reduced set.\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+        },
+        {
+          "field": "objective_function",
+          "rule": "Initialize Python\u2019s pseudorandom generator with seed. In block_coordinates order, draw one integer net value for each block at elevation z. Use the inclusive range from \u221236(grid_height \u2212 z) through 48(grid_height \u2212 z) and assign each integer probability 1/(84(grid_height \u2212 z) + 1). Keep every draw, including zero.",
+          "basis": "assumed",
+          "evidence": "The paper gives the elevation-dependent range. Equal probability for each integer is an inferred sampling assumption because the quoted passage specifies only the range. \"distribution of range {\u221236(h \u2212 z), . . . , 48(h \u2212 z)}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+        },
+        {
+          "field": "integer_coefficients",
+          "rule": "Continue on the same pseudorandom stream after all objective values are drawn. Generate num_resources rows in resource-index order. Within each row, draw one integer per block in increasing block-index order, uniformly from 0 through 4094 inclusive. Store every draw, including zero.",
+          "basis": "source",
+          "evidence": "The paper specifies the coefficient distribution. \"discrete uniform distribution of range {0, . . . , 4094}\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
+        },
+        {
+          "field": "right_hand_side",
+          "rule": "Assign capacity 2144 \u00d7 grid_height\u00b3 to each of the num_resources rows, regardless of the consumption draws.",
+          "basis": "source",
+          "evidence": "The paper gives the common capacity. \"The right-hand side for all constraints was defined as 2144h\u00b3\" https://mgoycool.github.io/papers/15espinoza_dam.pdf"
         }
       ],
       "data_fidelity": {
         "objective": {
           "zero": 0.0,
           "integral": 0.0,
-          "negative": 0.1478,
-          "decades": 0.0
+          "negative": 0.1451,
+          "decades": 0.0833
         },
         "matrix": {
           "zero": 0.0,
           "integral": 0.0,
-          "negative": 0.104,
-          "decades": 0.6349
+          "negative": 0.0957,
+          "decades": 0.6219
         },
         "rhs": {
-          "zero": 0.0002,
+          "zero": 0.0003,
           "integral": 0.0,
           "negative": 0.0,
-          "decades": 0.0
+          "decades": 0.2907
         },
         "upper_bounds": null
       },
       "level": {
         "level": 1,
-        "reason": "The mine has ten benches, and each block below the surface requires removal of every block in the three-by-three window on the bench above it. Interpolated random survey readings rank the blocks by mineralization, drilling resistance and eight resource workloads; the ranks give extraction values and workloads, and each resource budget scales with the block count and the chosen capacity factor."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Blocks fill a regular three-dimensional grid, and a 45-degree slope rule determines which overlying blocks must be removed before each block can be mined. Each block\u2019s net value is drawn from a wider range at greater depth, its use of each resource is drawn uniformly from 0 to 4,094, and each resource has a capacity of 2,144 times the cube of the mine height."
+      }
     },
     {
       "id": "parallel-machine-description/4e297f3796c3",
