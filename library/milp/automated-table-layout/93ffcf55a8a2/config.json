@@ -22,7 +22,7 @@
   "problem": {
     "title": "Automated table layout minimizing table height (Bilauca-Healy)",
     "description": "Lay out a table of r rows and c columns on a page of given width: every cell holds a text that can be broken into lines in several ways, each configuration a rectangle of a given width and height; choose one configuration per cell; a column's width is the largest width chosen in it and a row's height the largest height chosen in it; the column widths may not sum to more than the page width; minimize the total height of the table (Bilauca and Healy, A new model for automated table layout, DocEng 2010, as in the GAMS model library model TABLELAYOUT). The GAMS model gives MIP formulations: in the 'rows' formulation binary bRH_rh picks one height h for each row among the heights occurring in it, the width of cell (r, c) is then the smallest width of its configurations of height at most h, each column's width is at least the widths of its cells, the column widths fit the page, and the objective is sum bRH_rh h; the 'cols' formulation picks one width per column instead and bounds each row's height by the heights of its cells. Data: The GAMS data file tablelayout5x5.inc (a 5 x 5 table, the free_trial instance of LocalSolver) and the further LocalSolver instances. Instances: tables of 5 x 5 to 40 x 40 cells whose texts are random word sequences, every configuration a line breaking at a given line width (width the longest line, height the number of lines times the line height), and page widths between the sum of the narrowest and of the widest column configurations.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html"
     ],
@@ -32,9 +32,10 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "configurations_per_cell": 6,
-    "page_fraction": 0.35,
-    "table_size": 5
+    "configurations_per_cell": 5,
+    "num_columns": 8,
+    "num_rows": 8,
+    "page_fraction": 0.26
   },
   "collection": "milp",
   "parameter_schema": [
@@ -42,30 +43,40 @@
       "name": "configurations_per_cell",
       "type": "integer",
       "role": "difficulty",
-      "description": "Number of distinct legal rectangles offered in each cell, including its narrowest and single-line choices.",
-      "default": 6,
+      "description": "Number of distinct available line-breaking rectangles per cell, including its narrow and single-line options.",
+      "default": 5,
       "minimum": 3,
-      "maximum": 8,
+      "maximum": 7,
+      "adjustable": true
+    },
+    {
+      "name": "num_columns",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of table columns.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 64,
+      "adjustable": true
+    },
+    {
+      "name": "num_rows",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of table rows.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 64,
       "adjustable": true
     },
     {
       "name": "page_fraction",
       "type": "number",
       "role": "difficulty",
-      "description": "Fraction of the available width range granted above the narrowest feasible table. Smaller values tighten the page budget.",
-      "default": 0.35,
-      "minimum": 0.0,
-      "maximum": 1.0,
-      "adjustable": true
-    },
-    {
-      "name": "table_size",
-      "type": "integer",
-      "role": "size",
-      "description": "Number of rows and columns of the square table.",
-      "default": 5,
-      "minimum": 2,
-      "maximum": 40,
+      "description": "Fraction of the span from the narrowest feasible page to the single-line page made available. Smaller values tighten the shared width budget.",
+      "default": 0.26,
+      "minimum": 0.12,
+      "maximum": 0.65,
       "adjustable": true
     }
   ],
@@ -73,9 +84,10 @@
     {
       "name": "small",
       "profile": {
-        "configurations_per_cell": 6,
-        "page_fraction": 0.35,
-        "table_size": 3
+        "configurations_per_cell": 5,
+        "num_columns": 4,
+        "num_rows": 4,
+        "page_fraction": 0.26
       }
     }
   ],
@@ -87,7 +99,7 @@
         "type": "binary"
       },
       {
-        "name": "b",
+        "name": "y",
         "type": "binary"
       },
       {
@@ -95,7 +107,7 @@
         "type": "continuous"
       },
       {
-        "name": "a",
+        "name": "attain",
         "type": "binary"
       }
     ],
@@ -105,7 +117,7 @@
         "optional": false
       },
       {
-        "name": "rowlevel",
+        "name": "level",
         "optional": false
       },
       {
@@ -113,11 +125,7 @@
         "optional": false
       },
       {
-        "name": "heightattain",
-        "optional": false
-      },
-      {
-        "name": "minimumwidth",
+        "name": "heightsupport",
         "optional": false
       },
       {
@@ -129,7 +137,7 @@
         "optional": false
       },
       {
-        "name": "widthattain",
+        "name": "widthsupport",
         "optional": false
       },
       {

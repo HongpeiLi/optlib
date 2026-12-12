@@ -33,7 +33,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [allcolor10](allcolor10/6ca6c6406cc2/README.md) | Retail prepack optimization | Production, supply chain and natural resources | Synthetic | 1 | – | – | 0.9814 |
 | [ambulance-maximum-expected-covering](ambulance-maximum-expected-covering/c303fb207f54/README.md) | Ambulance location for maximum expected coverage | Location and layout | Scenario | 5 | 3,632 | – | – |
 | [atlanta-ip](atlanta-ip/aeabdffac963/README.md) | Network capacity planning with shortest paths under router failures | Network design and telecommunications | Scenario | 2 | 14,342 | – | 0.615 |
-| [automated-table-layout](automated-table-layout/4a9d0772c49e/README.md) | Minimum-height table layout with word wrapping | Location and layout | withdrawn | 3 | 483 | – | – |
+| [automated-table-layout](automated-table-layout/93ffcf55a8a2/README.md) | Minimum-height table layout | Location and layout | Scenario | 4 | 376 | – | – |
 | [b1c1s1](b1c1s1/686fc0672d71/README.md) | Capacitated multi-level lot sizing with shared tooling | Production, supply chain and natural resources | Imitation | 2 | 3,872 | – | 1.0 |
 | [beasleyc3](beasleyc3/a2f6959f983b/README.md) | Single-source fixed-charge network flow | Network design and telecommunications | withdrawn | 1 | 1,680 | – | 0.9993 |
 | [bnatt400](bnatt400/428b77cea55e/README.md) | Singleton attractor of a Boolean network | Logic and puzzles | Synthetic | 1 | 440 | – | 0.7913 |

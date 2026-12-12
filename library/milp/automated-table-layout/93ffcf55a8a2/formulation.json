@@ -1,0 +1,259 @@
+{
+  "generator_sha256": "93ffcf55a8a2eab5d642582c26f75e9587e9bd0e35b6e5799437daf4523bc760",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T17:33:42+00:00",
+  "title": "Minimum-height table layout",
+  "summary": "Choose one text wrap per cell $(i,j)$ using $x_{i,j,k}$ to minimize the total table height $\\sum_{i\\in I}\\sum_{t\\in T_i} t\\,y_{i,t}$. The tallest selected wrap in each row determines its height, and the widest selected wrap in each column determines its width $b_j$. The column widths must fit within the page width $p$, so $\\sum_{j\\in J} b_j \\le p$.",
+  "formulation_summary": "Binary variables select one wrap per cell and one height per row. Every selected wrap fits its row height, and at least one selected wrap in the row has exactly that height. Each column is wide enough for all its selected wraps, and one designated cell attains the column width. The objective minimizes the sum of the row heights subject to a limit on the sum of the column widths.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{i in I} sum_{t in T[i]} t * y[i,t]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "j",
+        "k"
+      ],
+      "type": "binary",
+      "description": "Equals one if cell (i,j) uses wrap k in K[i,j]."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "binary",
+      "description": "Equals one if row i has height t in T[i], measured in lines."
+    },
+    {
+      "name": "width",
+      "indices": [
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Width of column j in character units, with lower bound L[j] and upper bound U[j]."
+    },
+    {
+      "name": "attain",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "binary",
+      "description": "Equals one if row i is designated to attain the width of column j. Any one of the tied widest cells can be designated."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "choose",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "sum_{k in K[i,j]} x[i,j,k] = 1",
+      "optional": false
+    },
+    {
+      "name": "level",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{t in T[i]} y[i,t] = 1",
+      "optional": false
+    },
+    {
+      "name": "heightfit",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "sum_{k in K[i,j]} h[i,j,k] * x[i,j,k] <= sum_{t in T[i]} t * y[i,t]",
+      "optional": false
+    },
+    {
+      "name": "heightsupport",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "y[i,t] <= sum_{j in J} sum_{k in K[i,j] with h[i,j,k] = t} x[i,j,k] for t in T[i]",
+      "optional": false
+    },
+    {
+      "name": "widthfit",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "sum_{k in K[i,j]} w[i,j,k] * x[i,j,k] <= width[j]",
+      "optional": false
+    },
+    {
+      "name": "designate",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{i in I} attain[i,j] = 1",
+      "optional": false
+    },
+    {
+      "name": "widthsupport",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "width[j] <= sum_{k in K[i,j]} w[i,j,k] * x[i,j,k] + (U[j] - m[i,j]) * (1 - attain[i,j])",
+      "optional": false
+    },
+    {
+      "name": "page",
+      "indices": [],
+      "expression": "sum_{j in J} width[j] <= page_width",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Form the row set I and column set J with consecutive indices starting at zero. Their sizes are num_rows and num_columns, each an integer from 1 through 64 with default 8. Use one seeded random stream, visiting cells in row order and then column order within each row. Complete the text and wrap draws for each cell before moving to the next. 2. 2. Draw each cell's word count uniformly from the integers 24 through 40. Draw its words independently and uniformly with replacement from its column's eight-word vocabulary. Starting at column zero, the vocabularies cycle in this order: [oak, iron, glass, copper, granite, concrete, wool, ceramic], [cut, cast, drill, polish, inspect, assemble, weave, shape], [bay, port, ridge, valley, station, harbour, village, junction], [pen, book, atlas, ledger, journal, notebook, paper, folder]. 3. 3. Give each letter and each space unit width, and each line unit height. The unbroken text width is the sum of the word lengths plus the number of gaps between words. Try every integer line limit from the longest word length through the unbroken width, in increasing order. Fill each line with the longest sequence of remaining whole words that fits, using one space between adjacent words. Record the longest occupied line as the wrap width and the line count as its height. Keep wraps of one through six lines, retaining only the first rectangle at each occupied width. 4. 4. For each cell, select the narrowest retained rectangle, breaking width ties by smaller height, and the single-line rectangle. Continue until the cell has configurations_per_cell rectangles, an integer from 3 through 7 with default 5. At each draw, consider only heights with unused rectangles. Among those heights, choose uniformly from the ones with the fewest rectangles selected so far, then draw one unused rectangle uniformly at that height. Sort the selections by width and then height. Their zero-based positions form K[i,j], and w[i,j,k] and h[i,j,k] are the stored width and height. 5. 5. For each row i, compute the largest of its cells' minimum available heights. T[i] contains every distinct stored height in the row at or above this threshold. Every generated cell includes a single-line wrap, so the threshold is one. 6. 6. Set m[i,j] to the minimum stored width in cell (i,j). Set L[j] = max_{i in I} m[i,j] and U[j] = max_{i in I} max_{k in K[i,j]} w[i,j,k]. The sum of L[j] is the minimum feasible table width, and the sum of U[j] is the width with every cell on one line. Set page_width = sum_{j in J} L[j] + floor(page_fraction * sum_{j in J} (U[j] - L[j])). The parameter page_fraction ranges from 0.12 through 0.65 with default 0.26.",
+  "changes": [
+    "The generator deduplicates wraps by occupied width alone. This yields the same rectangles as deduplicating width and height together because greedy wrapping at the occupied width reproduces the same line breaks."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{i \\in I} \\sum_{t \\in T_{i}} t\\,y_{i,t}",
+    "variables": {
+      "x": {
+        "symbol": "x_{i,j,k}",
+        "domain": "x_{i,j,k} \\in \\{0,1\\}",
+        "forall": "i \\in I,\\ j \\in J,\\ k \\in K_{i,j}"
+      },
+      "y": {
+        "symbol": "y_{i,t}",
+        "domain": "y_{i,t} \\in \\{0,1\\}",
+        "forall": "i \\in I,\\ t \\in T_{i}"
+      },
+      "width": {
+        "symbol": "b_{j}",
+        "domain": "L_{j} \\le b_{j} \\le U_{j}",
+        "forall": "j \\in J"
+      },
+      "attain": {
+        "symbol": "a_{i,j}",
+        "domain": "a_{i,j} \\in \\{0,1\\}",
+        "forall": "i \\in I,\\ j \\in J"
+      }
+    },
+    "constraints": {
+      "choose": {
+        "rows": [
+          "\\sum_{k \\in K_{i,j}} x_{i,j,k} = 1"
+        ],
+        "forall": "i \\in I,\\ j \\in J",
+        "condition": ""
+      },
+      "level": {
+        "rows": [
+          "\\sum_{t \\in T_{i}} y_{i,t} = 1"
+        ],
+        "forall": "i \\in I",
+        "condition": ""
+      },
+      "heightfit": {
+        "rows": [
+          "\\sum_{k \\in K_{i,j}} h_{i,j,k}\\,x_{i,j,k} \\le \\sum_{t \\in T_{i}} t\\,y_{i,t}"
+        ],
+        "forall": "i \\in I,\\ j \\in J",
+        "condition": ""
+      },
+      "heightsupport": {
+        "rows": [
+          "y_{i,t} \\le \\sum_{j \\in J} \\sum_{k \\in K_{i,j} \\text{ with } h_{i,j,k} = t} x_{i,j,k}"
+        ],
+        "forall": "i \\in I,\\ t \\in T_{i}",
+        "condition": ""
+      },
+      "widthfit": {
+        "rows": [
+          "\\sum_{k \\in K_{i,j}} w_{i,j,k}\\,x_{i,j,k} \\le b_{j}"
+        ],
+        "forall": "i \\in I,\\ j \\in J",
+        "condition": ""
+      },
+      "designate": {
+        "rows": [
+          "\\sum_{i \\in I} a_{i,j} = 1"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "widthsupport": {
+        "rows": [
+          "b_{j} \\le \\sum_{k \\in K_{i,j}} w_{i,j,k}\\,x_{i,j,k} + (U_{j} - m_{i,j})(1 - a_{i,j})"
+        ],
+        "forall": "i \\in I,\\ j \\in J",
+        "condition": ""
+      },
+      "page": {
+        "rows": [
+          "\\sum_{j \\in J} b_{j} \\le p"
+        ],
+        "forall": "",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Zero-based row indices",
+        "field": "num_rows"
+      },
+      {
+        "symbol": "T_{i}",
+        "meaning": "Distinct stored wrap heights in the row at or above the largest cell minimum height in that row",
+        "field": ""
+      },
+      {
+        "symbol": "J",
+        "meaning": "Zero-based column indices",
+        "field": "num_columns"
+      },
+      {
+        "symbol": "K_{i,j}",
+        "meaning": "Zero-based indices of the cell's stored wraps",
+        "field": "cell_configurations"
+      },
+      {
+        "symbol": "L_{j}",
+        "meaning": "Largest of the minimum stored wrap widths of cells in the column",
+        "field": ""
+      },
+      {
+        "symbol": "U_{j}",
+        "meaning": "Largest stored wrap width in the column",
+        "field": ""
+      },
+      {
+        "symbol": "h_{i,j,k}",
+        "meaning": "Wrap height in lines",
+        "field": "cell_configurations"
+      },
+      {
+        "symbol": "w_{i,j,k}",
+        "meaning": "Wrap width in character units",
+        "field": "cell_configurations"
+      },
+      {
+        "symbol": "m_{i,j}",
+        "meaning": "Smallest stored wrap width in the cell",
+        "field": ""
+      },
+      {
+        "symbol": "p",
+        "meaning": "Page width in character units",
+        "field": "page_width"
+      }
+    ]
+  }
+}

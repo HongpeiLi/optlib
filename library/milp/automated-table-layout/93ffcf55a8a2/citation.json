@@ -9,5 +9,5 @@
   "doi": "10.1145/1860559.1860594",
   "url": "https://doi.org/10.1145/1860559.1860594",
   "verified": "crossref",
-  "why": "The paper models each cell’s possible line breaks as width–height choices and minimizes the sum of row heights subject to the column widths fitting the page."
+  "why": "The model selects a text layout for each cell and minimizes the sum of row heights, with row heights and column widths determined by the tallest and widest selected layouts in each row and column, respectively, and total column width bounded by the page width."
 }

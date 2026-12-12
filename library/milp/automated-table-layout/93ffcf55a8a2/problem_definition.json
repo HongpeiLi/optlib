@@ -1,0 +1,69 @@
+{
+  "ready": true,
+  "source": "https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html",
+  "citation": {
+    "title": "tablelayout.gms : Configuring text layout in table cells to minimize table height",
+    "authors": [],
+    "year": null
+  },
+  "relation": "other",
+  "problem": "Choose one line-breaking configuration for each cell so that the sum of the column widths fits the page and the sum of the row heights is minimized, taking each column width and row height from the widest and tallest selected configurations in that column and row, respectively.",
+  "data": {
+    "num_rows": "Positive integer count of table rows.",
+    "num_columns": "Positive integer count of table columns.",
+    "cell_texts": "Text indexed by row and then column, represented as an ordered sequence of words for synthetic generation. The GAMS instance supplies the resulting rectangles directly.",
+    "cell_configurations": "List of available configurations indexed by row and then column. Each local configuration index identifies an ordered pair of width in horizontal layout units and height in vertical layout units.",
+    "page_width": "Available page width in the same horizontal layout units as the configuration widths, given as one scalar for the table."
+  },
+  "solution": {
+    "selected_configuration": "One discrete local configuration index per cell, identifying the chosen line breaking.",
+    "column_widths": "One nonnegative width per column, determined by the selected configurations.",
+    "row_heights": "One nonnegative height per row, determined by the selected configurations."
+  },
+  "requirements": [
+    {
+      "statement": "Select at least one and at most one available configuration for each cell. Multiple available configurations may fit the same selected dimensions.",
+      "quote": "for each cell, there need to be at least one configuration that fits into the chosen column width and row height.",
+      "source": ""
+    },
+    {
+      "statement": "For each column, its width is at least the largest selected configuration width in that column and at most that same value.",
+      "quote": "The column width needs to be the same for all cells in that column, thus it is given by the maximum width of the chosen configurations over all cells in that column.",
+      "source": ""
+    },
+    {
+      "statement": "For each row, its height is at least the largest selected configuration height in that row and at most that same value.",
+      "quote": "the height of a row r is given by the maximum of the heights of the cells in row r",
+      "source": ""
+    },
+    {
+      "statement": "The sum of all column widths is at most the given page width.",
+      "quote": "defpw          'limit layout by page width'...defpw..          sum(c, xCW(c)) =l= pw;",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum of the heights of all rows.",
+    "quote": "the objective is to minimize the sum of the heights of all rows",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "cell configuration",
+      "field": "cell_configurations",
+      "made_of": "The text of the corresponding cell in cell_texts, broken into lines.",
+      "conditions": [
+        {
+          "statement": "Each configuration represents a line breaking of its own cell's text and records the width and height of the resulting rectangle.",
+          "quote": "For each cell, a number of configurations on how to break the text into several lines is given, therefore it generates various rectangles of different width and height.",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "GAMS supplies configuration rectangles for the 5-by-5 example and identifies it as the LocalSolver free_trial instance. It gives no rule for sampling texts, measuring words and lines, choosing line widths to generate configurations, or sampling page widths.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false
+}

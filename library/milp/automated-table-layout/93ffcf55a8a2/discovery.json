@@ -1,0 +1,70 @@
+{
+  "research_plan": {
+    "queries": [
+      "A new model for automated table layout Bilauca",
+      "LocalSolver table layout free_trial benchmark instance generation random words line breaks page width"
+    ],
+    "candidate_urls": [
+      "https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html"
+    ],
+    "rationale": "The title search targets the DocEng paper identified in the task as defining the minimum-height table layout problem. The supplied GAMS page is the reference for the row-height and column-width formulations and the provenance of the 5 × 5 example. The benchmark search targets the rules for generating cell configurations and choosing page widths. Any generation choices left unspecified by those sources should be recorded as synthetic assumptions. SCIP incumbent and root-node behavior are user requirements to verify computationally."
+  },
+  "search_results": [
+    {
+      "query": "A new model for automated table layout Bilauca",
+      "results": []
+    },
+    {
+      "query": "LocalSolver table layout free_trial benchmark instance generation random words line breaks page width",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "A new model for automated table layout Bilauca",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=A+new+model+for+automated+table+layout+Bilauca&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access%"
+    },
+    {
+      "query": "A new model for automated table layout Bilauca",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=A+new+model+for+automated+table+layout+Bilauca&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "A new model for automated table layout Bilauca",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20new%20model%20for%20automated%20table%20layout%20Bila"
+    },
+    {
+      "query": "LocalSolver table layout free_trial benchmark instance generation random words line breaks page width",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=LocalSolver+table+layout+free_trial+benchmark+instance+generation+random+words+line+breaks+page+width&per_page=5&sele"
+    },
+    {
+      "query": "LocalSolver table layout free_trial benchmark instance generation random words line breaks page width",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=LocalSolver+table+layout+free_trial+benchmark+instance+generation+random+words+line+breaks+page+width&limit=5&fi"
+    },
+    {
+      "query": "LocalSolver table layout free_trial benchmark instance generation random words line breaks page width",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/LocalSolver%20table%20layout%20free_trial%20benchmark%20i"
+    },
+    {
+      "url": "https://doi.org/10.1145/1860559.1860594",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://dl.acm.org/doi/10.1145/1860559.1860594"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved"
+}

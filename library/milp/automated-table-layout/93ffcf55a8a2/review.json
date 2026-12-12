@@ -1,0 +1,91 @@
+{
+  "semantic_checks": [
+    "Every feasible integer assignment selects exactly one local configuration per cell. Its row heights and column widths equal the maxima of the selected rectangles, including in nonoptimal layouts.",
+    "Every page-feasible selection has a model assignment. Choose each row's attained maximum height and designate any row attaining each column's maximum width. This also works when maxima tie, when a row or column has only one cell, and when a selected configuration is wider than another fitting option.",
+    "The model is a bounded MILP. All selection and designation variables are binary, each continuous column width has finite data-derived bounds, and every product in a constraint or objective multiplies a variable by a constant.",
+    "There are no initial conditions, terminal conditions, time indices, or flow balances. L0124 and L0131 include the last row and cell of each row. L0147–L0149 cover every column, including the last."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Select exactly one configuration per cell and use both dimensions of that choice.",
+      "executable_code": "L0132–L0135 create binary x for every k in range(len(cell)), impose pyscipopt.quicksum(x) == 1, and form cell_height and cell_width using the same x[k].",
+      "reason": "The selected local index supplies a single stored width-height pair. The model cannot combine the width of one wrap with the height of another."
+    },
+    {
+      "requirement": "Each row height equals the tallest selected cell in that row.",
+      "executable_code": "L0078–L0079 construct the levels. L0126–L0128 select one binary level and compute its height. L0136 imposes cell_height <= height. L0138–L0140 group choices by their actual height, and L0146 imposes y[t] <= pyscipopt.quicksum(support[t]).",
+      "reason": "Every selected cell fits under the chosen level, and at least one selected cell attains it. Every possible row maximum occurs in the row and is at least the largest cell minimum, so the level filter preserves it."
+    },
+    {
+      "requirement": "Each column width equals the widest selected cell in that column.",
+      "executable_code": "L0072–L0074 and L0120–L0121 bound width[j]. L0137 imposes cell_width <= width[j]. L0141–L0144 add the binary mark and impose width[j] <= cell_width + margin * (1 - mark). L0148 imposes pyscipopt.quicksum(attain[j]) == 1.",
+      "reason": "The marked cell forces equality, and every other selected cell fits. For an unmarked cell, the margin is the column upper bound minus that cell's minimum width. Adding it to any selectable width yields at least the column upper bound. The column lower bound is valid because every selection must accommodate each cell's minimum width."
+    },
+    {
+      "requirement": "Fit the page and minimize total table height.",
+      "executable_code": "L0149: model.addCons(pyscipopt.quicksum(width) <= data['page_width'], name='page'). L0129 appends each row height once. L0150: model.setObjective(pyscipopt.quicksum(row_heights), 'minimize').",
+      "reason": "The page constraint counts each exact column width once and permits equality. The objective counts each exact row height once in the required direction."
+    },
+    {
+      "requirement": "Represent the specified layout decisions in both solution mappings.",
+      "executable_code": "L0157–L0163 decode each cell's selected index. L0083–L0086 compute the two maxima from those rectangles. L0170–L0180 encode the cell indices, row levels, column widths, and first maximizing row per column.",
+      "reason": "Decoding preserves the chosen configuration even when several fit. Encoding a valid layout gives the same three solution fields on decoding. Choosing the first tied maximizing row affects only the auxiliary designation."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The word sequences, column vocabularies, unit character advances, single spaces, unit line heights, six-line candidate limit, configuration sampling, and page fraction are documented synthetic choices. L0035–L0068 and L0101–L0111 implement them.",
+    "Explicit per-cell choices and maximum-attainment indicators are formulation choices specified for this task. They preserve the identity of an arbitrary legal selection."
+  ],
+  "notes": "L0103–L0104 store each cell's words and derive its rectangles from those same words. Using the stored rectangles directly in build_model preserves the text-dependent choices. Deduplication by occupied width in L0051–L0055 is valid for greedy wrapping. At that width every existing line still fits, and every word that triggered a break still overflows the preceding line.",
+  "source_alignment": "The supplied GAMS TABLELAYOUT excerpt supports common dimensions determined by the selected maxima, a single page-width budget, and minimization of total row height. Its rows MIP precomputes a smallest fitting width. The explicit choices here implement the problem definition's additional requirement to identify the selected configuration, including a wider one that fits. The excerpt identifies the LocalSolver free_trial instance. The reviewed data are synthetic.",
+  "harness_checked_notes": [
+    "L0068 sorts configurations by width, so index zero selects a minimum-width option in every cell. L0107–L0112 use that layout to set a page width at least as large as its total width and encode its witness.",
+    "This was a static semantic review. Incumbent discovery within the solve limit and a positive gap after root cuts at the defaults remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The Bilauca–Healy automated table layout problem chooses one line-breaking configuration per cell, sets each column width and row height to the maximum selected dimension in that column or row, and minimizes total row height subject to the page-width limit.",
+    "checks": [
+      {
+        "requirement": "Each available rectangle must come from a line breaking of its own cell's text.",
+        "executable_code": "L0097–L0106 generate an ordered sequence of 24 to 40 words for each cell and pass those same words to _configurations. L0035–L0055 try integer line widths, append each next word with one space when it fits, and otherwise start a new line. They record the longest occupied line and the number of lines. L0056–L0068 retain the narrowest eligible rectangle, the full-text one-line rectangle, and additional rectangles from those computed for this cell. Unit character advances, unit line height, and the six-line cutoff define the synthetic input pool. The optimization considers every rectangle in that pool.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "The generated page width must lie between the narrowest and widest table layouts.",
+        "executable_code": "L0068 sorts each cell's rectangles by width first, so index zero has minimum width. L0082–L0086 and L0107–L0109 compute the lower endpoint by summing, over columns, the maximum of these cell minima. L0071–L0074 and L0109 compute the upper endpoint by summing the largest available width in each column. L0110–L0112 add the floored profile fraction of the difference to the lower endpoint. The fraction in L0010 is between zero and one, so the page width is within the interval and the index-zero layout fits.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Choose exactly one available configuration independently for every cell.",
+        "executable_code": "L0124 and L0131–L0135 visit every row and cell, create one binary x[k] for every local rectangle, and require their sum to equal one. When x[k] is one, all other entries are zero, so the two weighted sums equal rectangle k's height and width. Selecting none or selecting two violates the equality.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Each row height must equal the tallest selected rectangle in that row.",
+        "executable_code": "L0077–L0079 retain every occurring height at least as large as the largest cell minimum in the row. Every attainable row maximum occurs in a cell and meets that floor. L0125–L0129 choose one retained level t and compute the row height as t. L0134–L0136 bound every selected cell height by t. L0138–L0140 and L0145–L0146 require y[t] to be at most the sum of the selected-configuration indicators of height t. If y[t] is one, at least one such configuration must be selected. If all its indicators are zero, y[t] must be zero. When y[t] is zero, the support inequality imposes no restriction. Multiple cells can attain the chosen height.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Each column width must equal the widest selected rectangle, including when several cells tie.",
+        "executable_code": "L0071–L0074 and L0120–L0121 bound the column width below by the largest cell minimum and above by the largest available width U. L0135–L0137 place it above every selected width. L0141–L0144 and L0147–L0148 mark exactly one cell per column. With mark equal to one, the upper inequality forces equality to that cell's selected width. With mark equal to zero, its right side is the selected width plus U minus the cell minimum, which is at least U for every local choice. Thus an unmarked cell adds no upper restriction, and any one of several tied widest cells can be marked.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "The total column width must fit the page, and the objective must minimize total row height.",
+        "executable_code": "L0119–L0121 and L0149 sum one width for every column and bound that sum by page_width. L0124–L0129 append one selected height per row, and L0150 minimizes their unweighted sum. The objective can vary on generated data. For example, a permitted one-cell text of 24 copies of 'oak' can yield the three rectangles (15, 6), (47, 2), and (95, 1). At page_fraction 0.65, L0111 gives page width 67, so the first two choices fit and have objective values 6 and 2.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Every feasible layout must extend to a model solution, and every integer model solution must recover a feasible layout.",
+        "executable_code": "For a feasible layout, L0170–L0180 set the chosen configuration indicators, select each actual row maximum, assign each actual column maximum, and mark the first cell attaining it. These assignments satisfy the selection, support, fit, and page inequalities. Conversely, L0157–L0163 recover the unique selected index in each cell from an integer solution, and L0082–L0086 recompute the same maxima enforced by the model. The choice of witness among tied widest cells has no effect on the layout or its objective.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

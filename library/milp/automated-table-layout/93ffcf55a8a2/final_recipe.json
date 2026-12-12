@@ -1,0 +1,271 @@
+{
+  "problem": {
+    "title": "Automated table layout minimizing table height (Bilauca-Healy)",
+    "description": "Lay out a table of r rows and c columns on a page of given width: every cell holds a text that can be broken into lines in several ways, each configuration a rectangle of a given width and height; choose one configuration per cell; a column's width is the largest width chosen in it and a row's height the largest height chosen in it; the column widths may not sum to more than the page width; minimize the total height of the table (Bilauca and Healy, A new model for automated table layout, DocEng 2010, as in the GAMS model library model TABLELAYOUT). The GAMS model gives MIP formulations: in the 'rows' formulation binary bRH_rh picks one height h for each row among the heights occurring in it, the width of cell (r, c) is then the smallest width of its configurations of height at most h, each column's width is at least the widths of its cells, the column widths fit the page, and the objective is sum bRH_rh h; the 'cols' formulation picks one width per column instead and bounds each row's height by the heights of its cells. Data: The GAMS data file tablelayout5x5.inc (a 5 x 5 table, the free_trial instance of LocalSolver) and the further LocalSolver instances. Instances: tables of 5 x 5 to 40 x 40 cells whose texts are random word sequences, every configuration a line breaking at a given line width (width the longest line, height the number of lines times the line height), and page widths between the sum of the narrowest and of the widest column configurations.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Discrete text configuration selection for automated table layout",
+    "title": "Minimum-height table layout with a fixed page width",
+    "formulation_summary": "Use the GAMS row-height choice and retain an explicit configuration choice for each cell. Let K[i,j] be the local configuration indices, with dimensions (w[i,j,k], h[i,j,k]). Let T[i] contain the distinct heights occurring in row i after discarding any height at which some cell in that row has no fitting configuration. Write A[i,j] = sum_k w[i,j,k] x[i,j,k], B[i,j] = sum_k h[i,j,k] x[i,j,k], and H[i] = sum_t t y[i,t]. These are linear expressions. Explicit choices preserve every feasible selection, including a wider configuration when several fit the same row height.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "i",
+          "j",
+          "k"
+        ],
+        "type": "binary",
+        "description": "One exactly when cell (i,j) uses local configuration k."
+      },
+      {
+        "name": "y",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "type": "binary",
+        "description": "One exactly when row i has height t, for t in T[i]."
+      },
+      {
+        "name": "width",
+        "indices": [
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Actual width of column j, bounded below by L[j] = max_i min_k w[i,j,k] and above by U[j] = max_i max_k w[i,j,k]."
+      },
+      {
+        "name": "attain",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "binary",
+        "description": "One when row i is designated to attain the maximum selected width in column j. Any one of several tied rows may be designated."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_i H[i]"
+    },
+    "constraints": [
+      {
+        "name": "choose",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "sum_{k in K[i,j]} x[i,j,k] = 1",
+        "optional": false
+      },
+      {
+        "name": "level",
+        "indices": [
+          "i"
+        ],
+        "expression": "sum_{t in T[i]} y[i,t] = 1",
+        "optional": false
+      },
+      {
+        "name": "heightfit",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "B[i,j] <= H[i]",
+        "optional": false
+      },
+      {
+        "name": "heightsupport",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "expression": "y[i,t] <= sum_{j,k: h[i,j,k] = t} x[i,j,k] for t in T[i]",
+        "optional": false
+      },
+      {
+        "name": "widthfit",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "A[i,j] <= width[j]",
+        "optional": false
+      },
+      {
+        "name": "designate",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum_i attain[i,j] = 1",
+        "optional": false
+      },
+      {
+        "name": "widthsupport",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "width[j] <= A[i,j] + (U[j] - min_k w[i,j,k]) (1 - attain[i,j])",
+        "optional": false
+      },
+      {
+        "name": "page",
+        "indices": [],
+        "expression": "sum_j width[j] <= page_width",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_rows": "Positive integer count of table rows.",
+      "num_columns": "Positive integer count of table columns.",
+      "cell_texts": "cell_texts[i][j] is the ordered list of words printed in row i, column j.",
+      "cell_configurations": "cell_configurations[i][j][k] is [width, height] for local configuration k of cell (i,j), measured in character advances and line heights, respectively. Indices start at zero. Greedy wrapping of the stored text at the recorded width reproduces the synthetic configuration.",
+      "page_width": "Integer horizontal space available for the entire table, in character advances.",
+      "feasibility_witness": "Flat mapping from every indexed x, y and attain variable name to its binary value for the narrowest-column construction. The continuous widths may be omitted."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_rows",
+        "type": "integer",
+        "default": 8,
+        "minimum": 1,
+        "maximum": 64,
+        "role": "size",
+        "description": "Number of table rows."
+      },
+      {
+        "name": "num_columns",
+        "type": "integer",
+        "default": 8,
+        "minimum": 1,
+        "maximum": 64,
+        "role": "size",
+        "description": "Number of table columns."
+      },
+      {
+        "name": "configurations_per_cell",
+        "type": "integer",
+        "default": 5,
+        "minimum": 3,
+        "maximum": 7,
+        "role": "difficulty",
+        "description": "Number of distinct available line-breaking rectangles per cell, including its narrow and single-line options."
+      },
+      {
+        "name": "page_fraction",
+        "type": "number",
+        "default": 0.26,
+        "minimum": 0.12,
+        "maximum": 0.65,
+        "role": "difficulty",
+        "description": "Fraction of the span from the narrowest feasible page to the single-line page made available. Smaller values tighten the shared width budget."
+      }
+    ],
+    "data_recipe": [
+      "1. Create the rectangular grid with the requested counts. [parameter: num_rows, num_columns]",
+      "2. Give columns repeatable vocabulary themes, such as materials, processes and locations. For each cell draw a word count uniformly from 24 through 40 and draw its ordered words with replacement from its column's fixed English vocabulary. Use words of 3 through 8 lowercase letters, unit character advances, one space between adjacent words on a line, unit line height and no padding. [assumed: implements the requested random word sequences while giving text in the same column a common subject and reproducible metrics]",
+      "3. For each cell, wrap its own words at each integer line limit from its longest word through its unbroken text width. Put the longest fitting prefix of remaining whole words on each line. Record the longest occupied line and the number of lines, deduplicating equal rectangles. [source: \"For each cell, a number of configurations on how to break the text into several lines is given, therefore it generates various rectangles of different width and height.\" https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html]",
+      "4. Consider rectangles of at most six lines for the synthetic pool. Plant the narrowest of these first, breaking width ties by smaller height. Include the single-line rectangle. [assumed: the retrieved GAMS description reports about six distinct heights in its configuration data, and a narrow, tall choice gives a feasible starting layout]",
+      "5. Fill the remaining configurations_per_cell slots without replacement. Among nonempty height groups with candidates remaining, choose uniformly among those least represented so far, then choose a remaining rectangle uniformly within that height. Sort the final pairs by width then height to assign local indices. There are always more than seven candidates: limits equal to the widths of prefixes omitting zero through seven final words give eight distinct widths and at most two lines. Even the first 17 shortest words occupy more space than the last seven longest words. [assumed: sampling across line counts preserves competing height and width choices without listing every legal wrap]",
+      "6. Compute L[j] and U[j] from the stored pool. Set page_width = sum_j L[j] + floor(page_fraction * sum_j (U[j] - L[j])). [parameter: page_fraction]",
+      "7. Encode the planted narrowest choice in every cell. Set each row's height indicator from its actual tallest choice and designate the first row attaining each column maximum. Set all other binary entries to zero. The resulting widths are L[j], so their sum fits the page for every allowed profile. [assumed: a checked, width-feasible witness is required for the synthetic instances]"
+    ],
+    "boundary_conditions": {
+      "layout": "All index sets are finite and nonempty. Every word appears once in its original order with no hyphenation. Each cell makes exactly one selection. Multiple configurations may fit its final dimensions. The page has one horizontal budget and the objective counts each row height once. There are no time periods, initial or terminal states, or interperiod conservation laws.",
+      "solution_fields": {
+        "selected_configuration": "Zero-based local configuration index per cell, indexed by row then column.",
+        "column_widths": "Maximum selected configuration width in each column, in column order.",
+        "row_heights": "Maximum selected configuration height in each row, in row order."
+      },
+      "solution_mapping": "Decode the unique selected x in each cell and compute both maxima from its stored dimensions. To encode a valid solution, set every x from its local index, every y from its row height, and designate the first maximizing row per column. The support inequalities enforce the exact reported maxima even for nonoptimal layouts."
+    },
+    "assumptions": {
+      "source_supported": "The retrieved GAMS model couples cells by common row heights and column widths, caps total width, and minimizes total height. Its default rows MIP selects a row height and precomputes the smallest fitting cell width. The source identifies tablelayout5x5.inc with the LocalSolver free_trial instance.",
+      "user_specified": "Retain one selected configuration per cell and exact dimensions in the solution. Construct synthetic texts and wraps, cover the stated 5-by-5 through 40-by-40 scale, keep instances feasible, and target default instances that yield an incumbent and require branching.",
+      "synthetic_data": "The word sequences, vocabulary themes, typography, configuration samples and numerical page widths are synthetic. The two size parameters can also produce smaller validation tables.",
+      "inferred_model": "The explicit cell choices and maximum-attainment rows extend the GAMS row-height formulation to represent arbitrary legal configuration selections. All coefficients in the maximum linearization come from the available rectangles."
+    },
+    "evidence_links": [
+      "https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html"
+    ],
+    "limitations": [
+      "The retrieved evidence supplies the GAMS formulation and identifies the included instance. The original rectangle file, further LocalSolver instances and DocEng paper were not separately retrieved.",
+      "The proposed defaults have a feasible witness. Incumbent discovery within the configured solve limit and a positive gap after root cuts require computational measurement. Neither outcome has been verified for these defaults."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "configurations_per_cell",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Number of distinct available line-breaking rectangles per cell, including its narrow and single-line options.",
+      "default": 5,
+      "minimum": 3,
+      "maximum": 7,
+      "adjustable": true
+    },
+    {
+      "name": "num_columns",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of table columns.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 64,
+      "adjustable": true
+    },
+    {
+      "name": "num_rows",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of table rows.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 64,
+      "adjustable": true
+    },
+    {
+      "name": "page_fraction",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Fraction of the span from the narrowest feasible page to the single-line page made available. Smaller values tighten the shared width budget.",
+      "default": 0.26,
+      "minimum": 0.12,
+      "maximum": 0.65,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "93ffcf55a8a2eab5d642582c26f75e9587e9bd0e35b6e5799437daf4523bc760",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/automated-table-layout-minimizing-table-height-bilauca-healy/93ffcf55a8a2/config.json --generator library/milp/automated-table-layout-minimizing-table-height-bilauca-healy/93ffcf55a8a2/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

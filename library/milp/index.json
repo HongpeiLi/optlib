@@ -1656,19 +1656,19 @@
       }
     },
     {
-      "id": "automated-table-layout/4a9d0772c49e",
+      "id": "automated-table-layout/93ffcf55a8a2",
       "family_id": "automated-table-layout",
-      "version": "4a9d0772c49e",
+      "version": "93ffcf55a8a2",
       "collection": "milp",
       "title": "Automated table layout minimizing table height (Bilauca-Healy)",
       "miplib_instance": null,
       "description": "Lay out a table of r rows and c columns on a page of given width: every cell holds a text that can be broken into lines in several ways, each configuration a rectangle of a given width and height; choose one configuration per cell; a column's width is the largest width chosen in it and a row's height the largest height chosen in it; the column widths may not sum to more than the page width; minimize the total height of the table (Bilauca and Healy, A new model for automated table layout, DocEng 2010, as in the GAMS model library model TABLELAYOUT). The GAMS model gives MIP formulations: in the 'rows' formulation binary bRH_rh picks one height h for each row among the heights occurring in it, the width of cell (r, c) is then the smallest width of its configurations of height at most h, each column's width is at least the widths of its cells, the column widths fit the page, and the objective is sum bRH_rh h; the 'cols' formulation picks one width per column instead and bounds each row's height by the heights of its cells. Data: The GAMS data file tablelayout5x5.inc (a 5 x 5 table, the free_trial instance of LocalSolver) and the further LocalSolver instances. Instances: tables of 5 x 5 to 40 x 40 cells whose texts are random word sequences, every configuration a line breaking at a given line width (width the longest line, height the number of lines times the line height), and page widths between the sum of the narrowest and of the widest column configurations.",
-      "formulation_summary": "Use the GAMS row-height formulation with explicit cell choices so that every feasible layout, including a nonoptimal one, retains its chosen line breakings and exact dimensions. Let K[r,c] index the listed rectangles, with width w[r,c,k] and height d[r,c,k]. Let H[r] contain the distinct heights in row r at which every cell in that row has at least one fitting configuration. For h in H[r], define m[r,c,h] as the minimum width among configurations with d[r,c,k] <= h. Derive these sets and coefficients from the rectangles in build_model.",
+      "formulation_summary": "Use the GAMS row-height choice and retain an explicit configuration choice for each cell. Let K[i,j] be the local configuration indices, with dimensions (w[i,j,k], h[i,j,k]). Let T[i] contain the distinct heights occurring in row i after discarding any height at which some cell in that row has no fitting configuration. Write A[i,j] = sum_k w[i,j,k] x[i,j,k], B[i,j] = sum_k h[i,j,k] x[i,j,k], and H[i] = sum_t t y[i,t]. These are linear expressions. Explicit choices preserve every feasible selection, including a wider configuration when several fit the same row height.",
       "problem_class": "location",
       "tags": [],
-      "created_utc": "2026-12-04T12:56:12.027986+00:00",
+      "created_utc": "2026-12-12T17:32:06.531724+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "4a9d0772c49ead8eb3f303a6f8e9059f2e2159af0cc0477ca19f976ce9bef700",
+      "generator_sha256": "93ffcf55a8a2eab5d642582c26f75e9587e9bd0e35b6e5799437daf4523bc760",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -1676,30 +1676,40 @@
           "name": "configurations_per_cell",
           "type": "integer",
           "role": "difficulty",
-          "description": "Number of distinct legal rectangles offered in each cell, including its narrowest and single-line choices.",
-          "default": 8,
+          "description": "Number of distinct available line-breaking rectangles per cell, including its narrow and single-line options.",
+          "default": 4,
           "minimum": 3,
-          "maximum": 8,
+          "maximum": 7,
+          "adjustable": true
+        },
+        {
+          "name": "num_columns",
+          "type": "integer",
+          "role": "size",
+          "description": "Number of table columns.",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 64,
+          "adjustable": true
+        },
+        {
+          "name": "num_rows",
+          "type": "integer",
+          "role": "size",
+          "description": "Number of table rows.",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 64,
           "adjustable": true
         },
         {
           "name": "page_fraction",
           "type": "number",
           "role": "difficulty",
-          "description": "Fraction of the available width range granted above the narrowest feasible table. Smaller values tighten the page budget.",
-          "default": 0.2,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "adjustable": true
-        },
-        {
-          "name": "table_size",
-          "type": "integer",
-          "role": "size",
-          "description": "Number of rows and columns of the square table.",
-          "default": 6,
-          "minimum": 2,
-          "maximum": 40,
+          "description": "Fraction of the span from the narrowest feasible page to the single-line page made available. Smaller values tighten the shared width budget.",
+          "default": 0.26,
+          "minimum": 0.12,
+          "maximum": 0.65,
           "adjustable": true
         }
       ],
@@ -1709,24 +1719,24 @@
           20261202
         ],
         "profile": {
-          "configurations_per_cell": 6,
-          "page_fraction": 0.35,
-          "table_size": 5
+          "configurations_per_cell": 5,
+          "num_columns": 8,
+          "num_rows": 8,
+          "page_fraction": 0.26
         },
         "usefulness": "passed",
         "tiers": {
-          "trivial": 1,
-          "medium": 1
+          "medium": 2
         },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 267,
-            "constraints": 223,
-            "nonzeros": 1924,
-            "integer_variables": 262
+            "variables": 440,
+            "constraints": 321,
+            "nonzeros": 2344,
+            "integer_variables": 432
           }
         ]
       },
@@ -1741,45 +1751,47 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": [
-            "num_rows",
-            "num_columns"
-          ],
-          "rule": "Set num_rows = num_columns = int(table_size). Row indices r and column indices c both start at 0.",
-          "basis": "source",
-          "evidence": "\"there are always as many columns as rows\" https://www.gams.com/latest/gamslib_ml/libhtml/gamslib_tablelayout.html"
+          "field": "num_rows",
+          "rule": "Convert num_rows from the profile to an integer. Use it as the row count for both cell_texts and cell_configurations.",
+          "basis": "parameter",
+          "evidence": "The num_rows parameter supplies the row count directly."
+        },
+        {
+          "field": "num_columns",
+          "rule": "Convert num_columns from the profile to an integer. Use it as the column count in every row of cell_texts and cell_configurations.",
+          "basis": "parameter",
+          "evidence": "The num_columns parameter supplies the column count directly."
         },
         {
           "field": "cell_texts",
-          "rule": "Create one pseudorandom generator with random.Random(seed). Visit rows and columns in increasing index order. At the start of each row r, draw B_r uniformly from the integers 72 through 104, inclusive. For each cell (r,c), select vocabulary c mod 4, then draw D_rc uniformly from the integers 0 through 48, inclusive. Draw B_r + D_rc words uniformly with replacement from the selected vocabulary and store them in draw order. The vocabularies, in sampling order, are 0 = [tin, iron, zinc, steel, brass, copper, nickel, silica, resin, clay, carbon, alloy], 1 = [cut, mill, drill, grind, press, roll, cast, weld, polish, anneal, bend, deburr], 2 = [test, gauge, probe, sample, scan, verify, inspect, measure, record, review, check, audit], and 3 = [pack, crate, label, ship, load, truck, rail, route, depot, freight, dispatch, deliver]. Generate the cell's configurations using the same random generator before drawing the next cell's length or the next row's base.",
+          "rule": "Initialize one pseudorandom generator with seed. Visit cells in row order and, within each row, in column order. The zero-based column index modulo 4 selects one of four ordered vocabularies. Remainder 0 uses [oak, iron, glass, copper, granite, concrete, wool, ceramic], remainder 1 uses [cut, cast, drill, polish, inspect, assemble, weave, shape], remainder 2 uses [bay, port, ridge, valley, station, harbour, village, junction], and remainder 3 uses [pen, book, atlas, ledger, journal, notebook, paper, folder]. For each cell, draw its word count uniformly from the integers 24 through 40 inclusive. Draw that many words independently and uniformly with replacement from the column vocabulary and store them in draw order. Use the same generator to finish selecting that cell\u2019s configurations before drawing the next cell\u2019s word count.",
           "basis": "assumed",
-          "evidence": "The problem statement calls for random word sequences. The generator supplies the four ordered vocabularies, their column assignment, the shared row base, the length distributions, and the word sampling procedure as synthetic assumptions."
+          "evidence": "The problem statement calls for random word sequences. The four vocabularies, their column assignment, the word-count range, and the uniform sampling laws are synthetic choices."
         },
         {
           "field": "cell_configurations",
-          "rule": "For each cell's n words in reading order, set E[0] = 0 and E[i+1] = E[i] + len(word[i]) + 1. Let W_min be the longest word length and W_full = E[n] \u2212 1. Start with an empty pool. For each integer limit L from W_min through W_full, inclusive, start at word s = 0 with longest width and line count both 0. For each line, take the largest end index t > s satisfying E[t] \u2264 E[s] + L + 1. Its actual width is E[t] \u2212 E[s] \u2212 1, counting one space between adjacent words. Update the longest width, add 1 to the line count H, set s = t, and continue until s = n. Append [L,H] to the pool exactly when the longest actual line has width L and at least one of these holds: the pool is empty, H is strictly below the height of the first pool entry, or L = W_min. Start the selection with the first and last pool entries, the narrowest and single-line rectangles, and mark the first entry's height and 1 as used. Set S = int(configurations_per_cell) \u2212 2. If S > 1, draw the compact slot count C uniformly from the integers 1 through S \u2212 1, inclusive. Otherwise draw C uniformly from {0,1}. Give the expanded group S \u2212 C slots. Set P = E[n]/n. Process the compact group first with target interval [2P,9P], then the expanded group with [0.20W_full,0.82W_full]. For a group with m slots and bounds [lo,hi], visit j = 0 through m \u2212 1. Draw a fresh U uniformly on [0,1) using rng.random() and set T = lo + (hi \u2212 lo)(j + U)/m. A group with zero slots consumes no draws. Among pool entries whose height is still unused, select the one minimizing (|width \u2212 T|, width) lexicographically, so a distance tie favors the smaller width. Append it and mark its height used across both groups. Sort the selected [width,height] pairs lexicographically to obtain the local configuration indices. If a slot has no eligible entry, min raises an error. There is no retry, repair, or fallback rectangle.",
+          "rule": "For each cell, measure each word by its character count and set the single-line width F to the sum of the word lengths plus one space for each adjacent pair. Try every integer line limit from the longest word length through F in ascending order. Start the first line with the first word. Append each subsequent word with one space if the result fits the limit, including equality. Otherwise close the line and start the next line with that word. Measure width as the longest occupied line, including the final line, and height as the number of lines, with one height unit per line. Discard wraps taller than six lines. Among the remaining wraps, keep only the first occurrence of each occupied width across all heights. Group the retained [width, height] pairs by height in encounter order. Select the narrowest retained pair and [F, 1], remove both from their groups, and count the selections at each height, starting all counts at zero. Until the number selected reaches configurations_per_cell converted to an integer, consider only heights with pairs still available. Among those heights, find the smallest selection count and draw uniformly from the heights tied at that count, enumerated in ascending order. Draw one remaining pair uniformly from that height, remove it, and increment that height\u2019s count. Finally, sort the selected pairs by increasing width, then height. Index 0 is the narrowest option.",
           "basis": "assumed",
-          "evidence": "The problem statement specifies rectangles obtained by line breaking. The generator assumes character widths, one-space separators, unit line height, greedy wrapping, the pool filter, the slot and target distributions, and the selection and ordering rules. The GAMS text does not specify this sampling algorithm."
+          "evidence": "The GAMS model library page describes rectangles obtained by breaking cell text into lines. The character and space measures, greedy wrapping, six-line cutoff, duplicate-width filter, mandatory endpoints, and height-balanced sampling are synthetic choices."
         },
         {
           "field": "page_width",
-          "rule": "Before generating any text, initialize the planted choice to local index 0 in every cell. After generating and sorting all cell configurations, compute the planted column width W_c = max_r cell_configurations[r][c][0][0] and planted row height H_r = max_c cell_configurations[r][c][0][1]. Set N = \u03a3_c W_c. For each column, take the maximum over rows of the width of the last configuration in that cell, then sum these maxima to obtain F. Set page_width = N + floor(float(page_fraction) \u00d7 (F \u2212 N)). The page budget therefore accommodates the planted choices throughout the declared range of page_fraction, including equality at its lower endpoint.",
+          "rule": "Plant a layout that selects configuration index 0 in every cell. For each column, take the largest planted width among its rows. Sum these column widths to obtain L, the minimum feasible page width. For each column, also take the largest width among all retained configurations in all its cells. Sum those maxima to obtain U, the width needed for the single-line layout. Convert page_fraction to a floating-point number and return L + floor(page_fraction \u00d7 (U \u2212 L)). Flooring applies to the extra width before it is added to L, so the planted layout fits.",
           "basis": "parameter",
-          "evidence": "The calculation uses page_fraction, table_size, and the first and last entries of each sorted cell_configurations list. The problem statement specifies the width range. The interpolation and floor are deterministic generator choices."
+          "evidence": "The cell_configurations field determines both endpoints. The page_fraction parameter determines the share of the interval added to the lower endpoint, rounded down to whole character advances."
         },
         {
           "field": "feasibility_witness",
-          "rule": "Encode the planted all-index-0 layout in a flat dictionary. For each row r, compute L_r = max_c min_k height[r,c,k]. Form its row levels by collecting all configuration heights in that row that are at least L_r, removing duplicates, and sorting in increasing order. For every retained level h, set b_{r}_{h} to 1 if h equals the planted row height H_r and to 0 otherwise. For each cell in that row and each local index k, set x_{r}_{c}_{k} to 1 if k = 0 and to 0 otherwise. Then, for each column c, set width_{c} to the planted column width W_c. Find the first row in increasing index order whose index-0 rectangle has width W_c. Set a_{r}_{c} to 1 for that row and to 0 for every other row in the column. All binary entries are integers. The witness uses the same column maxima whose sum sets the lower endpoint for page_width.",
+          "rule": "Encode the same planted layout as a dictionary of model variable values using zero-based indices. In each row i, take the largest height among the index-0 rectangles as its planted height. To enumerate the row\u2019s model levels, find each cell\u2019s minimum available height, take the maximum of those minima, and keep the distinct configuration heights occurring in the row at or above that threshold, in ascending order. For every such level t, set y_i_t to 1 exactly when t equals the planted row height and to 0 otherwise. In each cell (i, j), set x_i_j_k to 1 for k = 0 and to 0 for every other available index. Set width_j to the largest planted rectangle width in column j. Scan the rows in increasing order and set attain_i_j to 1 for the first row attaining width_j and to 0 for every other row, including later ties.",
           "basis": "parameter",
-          "evidence": "The witness is computed from num_rows, num_columns, cell_configurations, and the constant planted index 0. Row and column maxima determine the encoded values, and row order resolves ties for a_{r}_{c}."
+          "evidence": "The num_rows and num_columns fields determine the planted index grid. The ordered cell_configurations field determines every selected rectangle, row level, column maximum, and first row attaining that maximum. The page_width field uses the sum of the same planted column widths as its lower endpoint."
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 1,
-        "reason": "Each cell holds a random sequence of words from a vocabulary chosen by column. Wrapping the words at different widths gives the candidate rectangles, and the page width lies a given fraction of the way from the narrowest feasible table to the width that keeps every cell on one line, rounded down."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Each cell contains 24 to 40 words drawn at random from its column\u2019s vocabulary. Wrapping those words gives the layout choices: each cell keeps its narrowest wrap, its single-line layout and a random sample balanced across line counts. The page width includes a specified fraction of the extra space needed to move from the narrowest feasible table to the single-line layout, rounded down to whole characters."
+      }
     },
     {
       "id": "b1c1s1/686fc0672d71",

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "configurations_per_cell",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Number of distinct available line-breaking rectangles per cell, including its narrow and single-line options.",
+    "default": 4,
+    "minimum": 3,
+    "maximum": 7,
+    "adjustable": true
+  },
+  {
+    "name": "num_columns",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of table columns.",
+    "default": 8,
+    "minimum": 1,
+    "maximum": 64,
+    "adjustable": true
+  },
+  {
+    "name": "num_rows",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of table rows.",
+    "default": 8,
+    "minimum": 1,
+    "maximum": 64,
+    "adjustable": true
+  },
+  {
+    "name": "page_fraction",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Fraction of the span from the narrowest feasible page to the single-line page made available. Smaller values tighten the shared width budget.",
+    "default": 0.26,
+    "minimum": 0.12,
+    "maximum": 0.65,
+    "adjustable": true
+  }
+]

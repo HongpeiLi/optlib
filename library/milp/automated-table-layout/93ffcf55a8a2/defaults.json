@@ -1,0 +1,257 @@
+{
+  "generator_sha256": "93ffcf55a8a2eab5d642582c26f75e9587e9bd0e35b6e5799437daf4523bc760",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T17:37:02+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "configurations_per_cell": 5
+  },
+  "chosen": {
+    "set": {
+      "configurations_per_cell": 4
+    },
+    "variables": 376,
+    "constraints": 321,
+    "median_seconds": 15.89,
+    "seconds": [
+      14.18,
+      15.89,
+      16.84
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 440,
+          "constraints": 321,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 25.659635,
+          "objective": 34.0,
+          "dual_bound": 34.0,
+          "gap": 0.0,
+          "nodes": 60
+        },
+        {
+          "seed": 2,
+          "variables": 440,
+          "constraints": 321,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 20.440824,
+          "objective": 31.0,
+          "dual_bound": 31.0,
+          "gap": 0.0,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 440,
+          "constraints": 321,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 15.353414,
+          "objective": 32.0,
+          "dual_bound": 32.0,
+          "gap": 0.0,
+          "nodes": 54
+        }
+      ],
+      "variables": 440,
+      "constraints": 321,
+      "seconds": [
+        25.66,
+        20.44,
+        15.35
+      ],
+      "median_seconds": 20.44,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_rows": 7,
+        "num_columns": 7,
+        "configurations_per_cell": 4,
+        "page_fraction": 0.26
+      },
+      "rationale": "With only two wraps between the narrowest and single-line options in each cell, lowering a row can require discrete width increases in several columns that the LP relaxation can satisfy fractionally.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 294,
+          "constraints": 253,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 7.081085,
+          "objective": 33.0,
+          "dual_bound": 33.0,
+          "gap": 0.0,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 293,
+          "constraints": 252,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 4.738719,
+          "objective": 33.0,
+          "dual_bound": 33.0,
+          "gap": 0.0,
+          "nodes": 3
+        },
+        {
+          "seed": 3,
+          "variables": 294,
+          "constraints": 253,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 9.706165,
+          "objective": 32.0,
+          "dual_bound": 32.0,
+          "gap": 0.0,
+          "nodes": 44
+        }
+      ],
+      "variables": 294,
+      "constraints": 253,
+      "seconds": [
+        7.08,
+        4.74,
+        9.71
+      ],
+      "median_seconds": 7.08,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_rows": 8,
+        "num_columns": 8,
+        "configurations_per_cell": 4,
+        "page_fraction": 0.26
+      },
+      "rationale": "Eight rows compete for width across eight columns, while sparse wrap choices leave gaps between attainable widths that fractional selections can bridge.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 376,
+          "constraints": 321,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 14.183407,
+          "objective": 36.0,
+          "dual_bound": 36.0,
+          "gap": 0.0,
+          "nodes": 22
+        },
+        {
+          "seed": 2,
+          "variables": 376,
+          "constraints": 321,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 15.887159,
+          "objective": 37.0,
+          "dual_bound": 37.0,
+          "gap": 0.0,
+          "nodes": 38
+        },
+        {
+          "seed": 3,
+          "variables": 376,
+          "constraints": 321,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 16.835819,
+          "objective": 37.0,
+          "dual_bound": 37.0,
+          "gap": 0.0,
+          "nodes": 5
+        }
+      ],
+      "variables": 376,
+      "constraints": 321,
+      "seconds": [
+        14.18,
+        15.89,
+        16.84
+      ],
+      "median_seconds": 15.89,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_rows": 8,
+        "num_columns": 7,
+        "configurations_per_cell": 5,
+        "page_fraction": 0.26
+      },
+      "rationale": "Five wraps give each cell more ways to meet a row-height target, but the widest selected wrap in each of seven columns must still fit alongside the other column maxima.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 391,
+          "constraints": 288,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 10.25502,
+          "objective": 30.0,
+          "dual_bound": 30.0,
+          "gap": 0.0,
+          "nodes": 44
+        },
+        {
+          "seed": 2,
+          "variables": 391,
+          "constraints": 288,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 16.098433,
+          "objective": 33.0,
+          "dual_bound": 33.0,
+          "gap": 0.0,
+          "nodes": 122
+        },
+        {
+          "seed": 3,
+          "variables": 391,
+          "constraints": 288,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 23.737156,
+          "objective": 32.0,
+          "dual_bound": 32.0,
+          "gap": 0.0,
+          "nodes": 63
+        }
+      ],
+      "variables": 391,
+      "constraints": 288,
+      "seconds": [
+        10.26,
+        16.1,
+        23.74
+      ],
+      "median_seconds": 16.1,
+      "solved": 3
+    }
+  ]
+}
