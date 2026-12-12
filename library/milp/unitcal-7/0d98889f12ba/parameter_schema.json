@@ -1,0 +1,22 @@
+[
+  {
+    "name": "num_resources",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of individual generators and purchase transactions in the California supply portfolio.",
+    "default": 7,
+    "minimum": 4,
+    "maximum": 136,
+    "adjustable": true
+  },
+  {
+    "name": "reserve_share",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Fraction of hourly net load required as spinning reserve.",
+    "default": 0.06,
+    "minimum": 0.03,
+    "maximum": 0.06,
+    "adjustable": true
+  }
+]

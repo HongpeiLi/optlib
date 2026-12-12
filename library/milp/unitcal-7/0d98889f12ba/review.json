@@ -1,0 +1,102 @@
+{
+  "semantic_checks": [
+    "The model covers every schedulable resource in each of the 168 hours. Commitment is binary. Dispatch, reserve and all auxiliary variables have finite bounds.",
+    "The transition and duration rows determine startup and shutdown exactly, including when switching costs are zero. If u=1, the downtime row forces the current shutdown to zero. If u=0, the uptime row forces the current startup to zero. The transition equality then determines the other indicator.",
+    "The objective minimizes operating, startup, shutdown and absolute output-change costs. For every feasible application schedule, the model can attain exactly its specified cost.",
+    "L0215–L0223 return exactly committed, dispatch_mw and spinning_reserve_mw in resource-hour order. L0228–L0244 reconstruct the model variables from those decisions using the same initial conditions and cost curves as build_model."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Serve hourly net load exactly after external generation and pond hydro.",
+      "executable_code": "L0086: pre_pond = [load - sum(base) for load in gross]\nL0089: hydro = [min(limit, max(0.0, load-level)) for load in pre_pond]\nL0092: 'pond_energy_mwh': math.fsum(hydro), 'pond_hydro_output_mw': hydro,\nL0093: 'net_load_mw': [load-h for load, h in zip(pre_pond, hydro)]}\nL0190: supply[t].append(p)\nL0209: model.addCons(quicksum(supply[t]) == data['net_load_mw'][t], name=f'balance_{t}')",
+      "reason": "Each resource contributes dispatch once per hour. Adding base generation and scheduled hydro back to dispatch recovers gross demand. The hydro schedule respects pond capacity and sums to the stored weekly energy over one-hour periods."
+    },
+    {
+      "requirement": "Meet hourly reserve using eligible online headroom and enforce active dispatch limits.",
+      "executable_code": "L0184: p = model.addVar(name='p'+idx, vtype='C', lb=0, ub=maximum)\nL0185: r = model.addVar(name='r'+idx, vtype='C', lb=0, ub=spin)\nL0191: spinning[t].append(r)\nL0192: model.addCons(p >= minimum*u, name='minimum'+idx)\nL0193: model.addCons(p+r <= maximum*u, name='headroom'+idx)\nL0194: model.addCons(r <= spin*u, name='eligibility'+idx)\nL0210: model.addCons(quicksum(spinning[t]) >= data['spinning_reserve_requirement_mw'][t], name=f'reserve_{t}')",
+      "reason": "Offline status forces both nonnegative quantities to zero. Online reserve is limited by both spinning capacity and unused output capacity. Only reserve enters the reserve sum. Purchases have zero spinning capacity under L0122 and L0132."
+    },
+    {
+      "requirement": "Honor pre-horizon status, elapsed run length and initial dispatch.",
+      "executable_code": "L0172: initial = int(history > 0)\nL0173: residual = max(0, (up if initial else down) - abs(history))\nL0174: prev_u = initial\nL0175: prev_p = data['initial_output_mw'][g]\nL0181: u = model.addVar(name='u'+idx, vtype='B', lb=initial if t < residual else 0, ub=initial if t < residual else 1)",
+      "reason": "The bounds fix precisely the unserved portion of the initial online or offline run. The first transition and ramp rows use the pre-horizon predecessors, so switching and movement into hour zero count toward cost."
+    },
+    {
+      "requirement": "Enforce minimum online and offline runs through hour 167, with free terminal status and dispatch within operating limits.",
+      "executable_code": "L0179: for t in range(hours):\nL0188: starts.append(v)\nL0189: stops.append(w)\nL0195: model.addCons(u-prev_u == v-w, name='transition'+idx)\nL0196: model.addCons(quicksum(starts[max(0,t-up+1):]) <= u, name='uptime'+idx)\nL0197: model.addCons(quicksum(stops[max(0,t-down+1):]) <= 1-u, name='downtime'+idx)\nL0207: prev_u, prev_p = u, p",
+      "reason": "Each slice includes the current hour. For example, a startup at hour 166 with a six-hour minimum forces online status at hours 166 and 167. The loop ends after 167. A switch into that hour incurs its ordinary charge, and no transition out of it is imposed or priced."
+    },
+    {
+      "requirement": "Apply both directional ramp limits and price absolute dispatch movement.",
+      "executable_code": "L0187: d = model.addVar(name='d'+idx, vtype='C', lb=0, ub=maximum)\nL0198: change = p-prev_p\nL0199: model.addCons(change <= data['ramp_up_mw_per_hour'][g], name='rise'+idx)\nL0200: model.addCons(-change <= data['ramp_down_mw_per_hour'][g], name='fall'+idx)\nL0201: model.addCons(d >= change, name='movement'+idx+'_0')\nL0202: model.addCons(d >= -change, name='movement'+idx+'_1')",
+      "reason": "The signs enforce the respective increase and decrease limits. Both endpoint outputs lie between zero and maximum, including the generated initial output, so the movement bound admits every physical change. Positive ramping cost makes d tight at minimum cost. Zero ramping cost makes any slack immaterial."
+    },
+    {
+      "requirement": "Minimize the three-segment operating cost and all specified transition costs.",
+      "executable_code": "L0155: levels.append(levels[-1] + rate*(breaks[k+1]-breaks[k]))\nL0186: c = model.addVar(name='c'+idx, vtype='C', lb=0, ub=levels[-1])\nL0204: intercept = levels[k] - rate*curve['breakpoints_mw'][k]\nL0205: model.addCons(c >= rate*p + intercept*u, name=f'operating{idx}_{k}')\nL0206: costs.append(c + data['startup_cost'][g]*v + data['shutdown_cost'][g]*w + data['ramping_cost'][g]*d)\nL0211: model.setObjective(quicksum(costs), 'minimize')",
+      "reason": "The levels start at the fixed minimum-output cost. Generated slopes are positive and nondecreasing, so the maximum of the three supporting lines equals the active curve, reaches its upper bound at full output and costs zero when offline. Equal slopes recover each purchase's fixed energy price."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user fixes exact hourly balance, a seven-day horizon and the three application solution fields. The specification permits a final run to continue beyond the horizon.",
+    "Fleet replication, hourly load shape, pond water availability, initial history, thermal offer variation and the reserve fraction are synthetic.",
+    "Convex thermal costs, a linear charge per MW of absolute dispatch change, numerical shutdown charges and purchase reserve ineligibility are documented modeling assumptions."
+  ],
+  "notes": "The feasibility witness sets every resource online. Those witness values do not fix commitment in build_model. Coal remains schedulable after its residual initial obligation expires.",
+  "source_alignment": "The retrieved Johnson, Oren and Svoboda excerpts support the 168-hour California study, Figure 1 resource characteristics and purchase prices, external base generation, pond peak shaving and three-segment operating costs. The retrieved Sioshansi, O’Neill and Oren appendix supports the explicit reserve cap, headroom, ramp and duration rows. With exact dispatch balance, its combined energy-plus-reserve inequality reduces to the implemented reserve requirement. MIPLIB supplies structural reference statistics. The individual historical thermal cost curves are unavailable in the supplied excerpts.",
+  "harness_checked_notes": [
+    "Static counting gives 19,992 variables and 37,464 rows at 17 resources, including 13 rows per resource-hour and two system rows per hour. The specification's 40,320-row estimate differs from that count. Every specified constraint family is present.",
+    "No solver run or harness result was supplied for this audit. Witness acceptance, incumbent timing and branching beyond the root after cuts remain empirically unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "California seven-day unit commitment chooses hourly commitment, dispatch and spinning reserve for generators and fixed-price purchases to meet net load exactly and cover reserve at minimum operating and transition cost, subject to capacity, ramp and minimum run-time limits.",
+    "checks": [
+      {
+        "requirement": "Form hourly net load after manual base loading and pond-hydro peak shaving, while keeping coal schedulable.",
+        "executable_code": "L0066–L0086 generate seven sets of 24 hourly loads and subtract constant qualified-facility, nuclear and run-of-river output. L0087–L0093 subtract pond output equal to the excess above a weekly threshold, clipped between zero and pond capacity. L0050–L0058 and L0100–L0111 retain coal steam in the schedulable fleet. The hourly load shapes and pond threshold are synthetic.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Give each resource a fixed cost at minimum output and three successive marginal-cost segments.",
+        "executable_code": "L0120–L0131 place four breakpoints from minimum to maximum output at equal intervals. The cost at minimum is the offer factor times the sum of the running charge and minimum output priced at the first rate. Each three-rate sequence in L0050–L0058 is nondecreasing, and the positive offer factor preserves that order. Purchases have zero minimum output, zero running charge, factor one and the same stated price on all three segments.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Meet net load exactly and cover the spinning-reserve requirement in every hour.",
+        "executable_code": "L0162–L0165, L0179 and L0190–L0191 collect one dispatch and one reserve variable from every resource in each hour. L0208–L0210 set the dispatch sum equal to that hour's net load and bound the reserve sum below by that hour's requirement. L0105–L0111 generate the requirement as the configured share of net load.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Apply minimum dispatch, shared dispatch-and-reserve capacity and reserve eligibility to each resource-hour.",
+        "executable_code": "L0181 and L0184–L0194 give binary status u and nonnegative dispatch p and reserve r. For u=0, p+r≤0 forces both to zero. For u=1, the rows give p≥minimum, p+r≤maximum and r≤spin. The individual upper bounds on p and r follow from these rows. L0132 and L0141 give purchases zero reserve capacity.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Identify every startup and shutdown and enforce minimum online and offline durations, including the initial run.",
+        "executable_code": "L0182–L0183 and L0188–L0197 impose v−w=u−prev_u with v,w in [0,1]. For 0→1 this forces (v,w)=(1,0), and for 1→0 it forces (0,1). For 0→0 the startup sum is bounded by zero, forcing v=0 and hence w=0. For 1→1 the shutdown sum is bounded by zero, forcing w=0 and hence v=0. A startup remains in the trailing up-hour sum through the last required online hour. A shutdown remains in the analogous down-hour sum through the last required offline hour. L0171–L0181 fix the initial status for the unserved portion of its minimum duration. L0142 generates positive pre-horizon online histories.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Limit output increases and decreases across every hourly transition and charge for output movement.",
+        "executable_code": "L0175, L0198–L0202 and L0207 take the first difference from initial output and every later difference from the preceding dispatch, bounding each difference above by the rise limit and below by the negative fall limit. The two movement rows give d≥|p−prev_p|. The upper bound maximum in L0187 accommodates every such difference because both outputs lie in [0,maximum], including the generated initial output in L0119, L0133 and L0143. With the inferred coefficients in L0144 and the minimization in L0206–L0211, steam pays for the absolute change and a zero coefficient makes d immaterial to cost.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the operating cost at the chosen dispatch plus startup, shutdown and ramping costs over the week.",
+        "executable_code": "L0151–L0156 accumulate breakpoint costs from segment widths and rates. L0203–L0205 bound c below by each segment line evaluated at p, with its intercept multiplied by u. Offline, p=0 and the least c is zero. Online, the nondecreasing slopes make the largest line equal the specified curve on each successive interval. The final breakpoint cost in L0186 bounds the entire curve because all generated rates are positive. L0206–L0211 minimize the sum of c, the two exact switching charges and the movement charge across all resource-hours. For any physical schedule the least attainable auxiliary cost is therefore its specified cost.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Leave commitment and economic dispatch as decisions, with an objective that varies across feasible schedules.",
+        "executable_code": "L0116–L0147 construct an all-online witness. L0165–L0211 build the model over every resource and hour without fixing dispatch to the witness. For example, in its last hour a sufficiently small transfer of dispatch from the combustion turbine at fleet index 2 to the purchase at index 3 preserves load, frees turbine reserve headroom and stays within both resources' full-capacity ramp limits. The purchase costs $17.50/MWh, below even the turbine's lowest generated rate, so the transfer strictly lowers cost.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

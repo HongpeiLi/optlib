@@ -1,0 +1,308 @@
+{
+  "generator_sha256": "0d98889f12badfc11a9e7f55d801907b8849fbdfac0c8c3e7c6d5bc382513576",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:43:40+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 19992,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_resources": 17,
+    "reserve_share": 0.055
+  },
+  "chosen": {
+    "set": {
+      "num_resources": 7,
+      "reserve_share": 0.06
+    },
+    "variables": 8232,
+    "constraints": 15624,
+    "median_seconds": 10.49,
+    "seconds": [
+      12.02,
+      8.97,
+      10.49
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 19992,
+          "constraints": 37464,
+          "build_seconds": 0.69,
+          "status": "time_limit",
+          "seconds": 120.017741,
+          "objective": 22977507.560822066,
+          "dual_bound": 22977396.324514057,
+          "gap": 4.841118916931285e-06,
+          "nodes": 2
+        },
+        {
+          "seed": 2,
+          "variables": 19992,
+          "constraints": 37464,
+          "build_seconds": 0.7,
+          "status": "optimal",
+          "seconds": 75.488201,
+          "objective": 22106261.967184525,
+          "dual_bound": 22106261.967184525,
+          "gap": 0.0,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 19992,
+          "constraints": 37464,
+          "build_seconds": 0.7,
+          "status": "optimal",
+          "seconds": 106.632792,
+          "objective": 23085032.78785814,
+          "dual_bound": 23085032.78785814,
+          "gap": 0.0,
+          "nodes": 15
+        }
+      ],
+      "variables": 19992,
+      "constraints": 37464,
+      "seconds": [
+        120.0,
+        75.49,
+        106.63
+      ],
+      "median_seconds": 106.63,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_resources": 6,
+        "reserve_share": 0.06
+      },
+      "rationale": "Stm5 and Stm6 have matching capacities and minimum run times, while peak reserve exceeds 200 MW and requires at least three thermal units to retain headroom.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7056,
+          "constraints": 13440,
+          "build_seconds": 0.24,
+          "status": "optimal",
+          "seconds": 5.778818,
+          "objective": 8743334.148922384,
+          "dual_bound": 8743334.148922384,
+          "gap": 0.0,
+          "nodes": 3
+        },
+        {
+          "seed": 2,
+          "variables": 7056,
+          "constraints": 13440,
+          "build_seconds": 0.24,
+          "status": "optimal",
+          "seconds": 1.965195,
+          "objective": 8362520.270341625,
+          "dual_bound": 8362520.270341625,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 7056,
+          "constraints": 13440,
+          "build_seconds": 0.24,
+          "status": "optimal",
+          "seconds": 4.101875,
+          "objective": 8852457.957150623,
+          "dual_bound": 8852457.957150623,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 7056,
+      "constraints": 13440,
+      "seconds": [
+        5.78,
+        1.97,
+        4.1
+      ],
+      "median_seconds": 4.1,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_resources": 7,
+        "reserve_share": 0.06
+      },
+      "rationale": "Stm7 adds a third gas unit with the same startup cost and six-hour minimum run, but its higher minimum output changes which combination is economical through overnight load troughs.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8232,
+          "constraints": 15624,
+          "build_seconds": 0.29,
+          "status": "optimal",
+          "seconds": 12.015471,
+          "objective": 9704086.214446,
+          "dual_bound": 9704086.214446,
+          "gap": 0.0,
+          "nodes": 28
+        },
+        {
+          "seed": 2,
+          "variables": 8232,
+          "constraints": 15624,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 8.972041,
+          "objective": 9278165.304306151,
+          "dual_bound": 9278165.304306151,
+          "gap": 0.0,
+          "nodes": 3
+        },
+        {
+          "seed": 3,
+          "variables": 8232,
+          "constraints": 15624,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 10.486944,
+          "objective": 9863609.979965538,
+          "dual_bound": 9863609.979965538,
+          "gap": 0.0,
+          "nodes": 7
+        }
+      ],
+      "variables": 8232,
+      "constraints": 15624,
+      "seconds": [
+        12.02,
+        8.97,
+        10.49
+      ],
+      "median_seconds": 10.49,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_resources": 10,
+        "reserve_share": 0.06
+      },
+      "rationale": "A second coal unit introduces another 120-hour minimum run, while three 330 MW gas units offer competing ways to cover daily peaks and carry reserve.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 11760,
+          "constraints": 22176,
+          "build_seconds": 0.4,
+          "status": "optimal",
+          "seconds": 40.226338,
+          "objective": 12841039.125480738,
+          "dual_bound": 12841039.125480738,
+          "gap": 0.0,
+          "nodes": 99
+        },
+        {
+          "seed": 2,
+          "variables": 11760,
+          "constraints": 22176,
+          "build_seconds": 0.39,
+          "status": "optimal",
+          "seconds": 18.351977,
+          "objective": 12377205.120410385,
+          "dual_bound": 12377205.120410385,
+          "gap": 0.0,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 11760,
+          "constraints": 22176,
+          "build_seconds": 0.39,
+          "status": "optimal",
+          "seconds": 31.198349,
+          "objective": 13292131.914236953,
+          "dual_bound": 13292131.914236953,
+          "gap": 0.0,
+          "nodes": 9
+        }
+      ],
+      "variables": 11760,
+      "constraints": 22176,
+      "seconds": [
+        40.23,
+        18.35,
+        31.2
+      ],
+      "median_seconds": 31.2,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_resources": 13,
+        "reserve_share": 0.055
+      },
+      "rationale": "Two 750 MW gas units each require 24 hours online after startup and 48 hours offline after shutdown, so choosing which unit to cycle affects dispatch and reserve across multiple daily peaks.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 15288,
+          "constraints": 28728,
+          "build_seconds": 0.5,
+          "status": "optimal",
+          "seconds": 56.080538,
+          "objective": 18784365.956887193,
+          "dual_bound": 18784365.956887193,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 15288,
+          "constraints": 28728,
+          "build_seconds": 0.49,
+          "status": "optimal",
+          "seconds": 37.088052,
+          "objective": 18174036.72233929,
+          "dual_bound": 18174036.72233929,
+          "gap": 0.0,
+          "nodes": 3
+        },
+        {
+          "seed": 3,
+          "variables": 15288,
+          "constraints": 28728,
+          "build_seconds": 0.49,
+          "status": "optimal",
+          "seconds": 33.623696,
+          "objective": 19101395.944922265,
+          "dual_bound": 19101395.944922265,
+          "gap": 0.0,
+          "nodes": 3
+        }
+      ],
+      "variables": 15288,
+      "constraints": 28728,
+      "seconds": [
+        56.08,
+        37.09,
+        33.62
+      ],
+      "median_seconds": 37.09,
+      "solved": 3
+    }
+  ]
+}

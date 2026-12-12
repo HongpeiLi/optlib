@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 86
+   "count": 87
   },
   {
    "id": "convex-qp",
@@ -96463,6 +96463,1098 @@
     "generator": "library/milp/tsp-time-windows-description/generator.py",
     "bundle": "library/milp/tsp-time-windows-description/tsp-time-windows-description.zip",
     "patterns": "library/milp/tsp-time-windows-description/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "unitcal-7",
+   "version": "0d98889f12ba",
+   "title": "California seven-day unit commitment",
+   "summary": "Choose hourly commitments $u_{g,t}$ and dispatch levels $p_{g,t}$ for generators and power purchases to meet net load $L_t$ exactly over seven days. Minimize total operating, startup, shutdown, and ramping costs $\\sum_{g\\in G}\\sum_{t\\in T}(c_{g,t}+A_g v_{g,t}+B_g w_{g,t}+Q_g d_{g,t})$. Online generators carry spinning reserve $r_{g,t}$ to meet requirement $R_t$, while ramp limits $\\rho_g^+$ and $\\rho_g^-$ and minimum up and down times $U_g$ and $D_g$ constrain the schedule.",
+   "problem": "Constant output from qualified facilities, nuclear plants, and run-of-river hydro reduces gross demand, and pond hydro shaves the remaining peaks. Steam units, combustion turbines, and fixed-price purchases meet the resulting hourly load exactly. Binary commitments govern dispatch and minimum up and down times, hourly ramp limits link consecutive dispatch levels, and only unused capacity on committed generators can supply spinning reserve. The objective minimizes three-segment operating costs plus charges for starts, shutdowns, and changes in steam output.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{g in G, t in T} (c[g,t] + startup[g] * v[g,t] + shutdown[g] * w[g,t] + ramp_cost[g] * d[g,t])",
+     "latex": "\\sum_{g \\in G}\\sum_{t \\in T}\\left(c_{g,t}+A_{g}v_{g,t}+B_{g}w_{g,t}+Q_{g}d_{g,t}\\right)"
+    },
+    "variables": [
+     {
+      "name": "u",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if generator g is online or purchase g is active in hour t. Every resource starts online, and its status is fixed at one for the first U[g] - history[g] hours.",
+      "symbol": "u_{g,t}",
+      "domain": "u_{g,t}\\in\\begin{cases}\\{1\\} & t<U_{g}-H_{g}\\\\ \\{0,1\\} & t\\ge U_{g}-H_{g}\\end{cases}",
+      "forall": "g \\in G,\\ t \\in T"
+     },
+     {
+      "name": "v",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Startup indicator in [0,1]. The transition and duration rows make it one exactly when the resource switches on.",
+      "symbol": "v_{g,t}",
+      "domain": "0\\le v_{g,t}\\le 1",
+      "forall": "g \\in G,\\ t \\in T"
+     },
+     {
+      "name": "w",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Shutdown indicator in [0,1]. The transition and duration rows make it one exactly when the resource switches off.",
+      "symbol": "w_{g,t}",
+      "domain": "0\\le w_{g,t}\\le 1",
+      "forall": "g \\in G,\\ t \\in T"
+     },
+     {
+      "name": "p",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Power generated or purchased in hour t, in MW, bounded by 0 and M[g].",
+      "symbol": "p_{g,t}",
+      "domain": "0\\le p_{g,t}\\le M_{g}",
+      "forall": "g \\in G,\\ t \\in T"
+     },
+     {
+      "name": "r",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Spinning reserve carried in hour t, in MW, bounded by 0 and S[g].",
+      "symbol": "r_{g,t}",
+      "domain": "0\\le r_{g,t}\\le S_{g}",
+      "forall": "g \\in G,\\ t \\in T"
+     },
+     {
+      "name": "c",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Operating cost for hour t, in dollars, bounded by 0 and the full-output cost C[g,3].",
+      "symbol": "c_{g,t}",
+      "domain": "0\\le c_{g,t}\\le F_{g,3}",
+      "forall": "g \\in G,\\ t \\in T"
+     },
+     {
+      "name": "d",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Upper bound on the absolute dispatch change from the preceding hour, in MW, between 0 and M[g]. A positive ramping charge makes it equal to the absolute change at an optimum.",
+      "symbol": "d_{g,t}",
+      "domain": "0\\le d_{g,t}\\le M_{g}",
+      "forall": "g \\in G,\\ t \\in T"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "balance",
+      "indices": [
+       "t"
+      ],
+      "expression": "sum_{g in G} p[g,t] = L[t]",
+      "optional": false,
+      "rows": [
+       "\\sum_{g \\in G}p_{g,t}=L_{t}"
+      ],
+      "forall": "t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "reserve",
+      "indices": [
+       "t"
+      ],
+      "expression": "sum_{g in G} r[g,t] >= R[t]",
+      "optional": false,
+      "rows": [
+       "\\sum_{g \\in G}r_{g,t}\\ge R_{t}"
+      ],
+      "forall": "t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "minimum",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "p[g,t] >= m[g] * u[g,t]",
+      "optional": false,
+      "rows": [
+       "p_{g,t}\\ge m_{g}u_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "headroom",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "p[g,t] + r[g,t] <= M[g] * u[g,t]",
+      "optional": false,
+      "rows": [
+       "p_{g,t}+r_{g,t}\\le M_{g}u_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "eligibility",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "r[g,t] <= S[g] * u[g,t]",
+      "optional": false,
+      "rows": [
+       "r_{g,t}\\le S_{g}u_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "transition",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "u[g,t] - u[g,t-1] = v[g,t] - w[g,t]",
+      "optional": false,
+      "rows": [
+       "u_{g,t}-u_{g,t-1}=v_{g,t}-w_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": "At $t=0$, use the initial commitment $u_{g,-1}=1$."
+     },
+     {
+      "name": "uptime",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "sum_{j=max(0,t-U[g]+1)}^{t} v[g,j] <= u[g,t]",
+      "optional": false,
+      "rows": [
+       "\\sum_{j=\\max\\{0,t-U_{g}+1\\}}^{t}v_{g,j}\\le u_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "downtime",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "sum_{j=max(0,t-D[g]+1)}^{t} w[g,j] <= 1 - u[g,t]",
+      "optional": false,
+      "rows": [
+       "\\sum_{j=\\max\\{0,t-D_{g}+1\\}}^{t}w_{g,j}\\le 1-u_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "rise",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "p[g,t] - p[g,t-1] <= RU[g]",
+      "optional": false,
+      "rows": [
+       "p_{g,t}-p_{g,t-1}\\le \\rho^{+}_{g}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": "At $t=0$, use the initial output $p_{g,-1}=I_{g}$."
+     },
+     {
+      "name": "fall",
+      "indices": [
+       "g",
+       "t"
+      ],
+      "expression": "p[g,t-1] - p[g,t] <= RD[g]",
+      "optional": false,
+      "rows": [
+       "p_{g,t-1}-p_{g,t}\\le \\rho^{-}_{g}"
+      ],
+      "forall": "g \\in G,\\ t \\in T",
+      "condition": "At $t=0$, use the initial output $p_{g,-1}=I_{g}$."
+     },
+     {
+      "name": "movement",
+      "indices": [
+       "g",
+       "t",
+       "s"
+      ],
+      "expression": "d[g,t] >= sign[s] * (p[g,t] - p[g,t-1])",
+      "optional": false,
+      "rows": [
+       "d_{g,t}\\ge s\\left(p_{g,t}-p_{g,t-1}\\right)"
+      ],
+      "forall": "g \\in G,\\ t \\in T,\\ s \\in \\{-1,1\\}",
+      "condition": "At $t=0$, use the initial output $p_{g,-1}=I_{g}$."
+     },
+     {
+      "name": "operating",
+      "indices": [
+       "g",
+       "t",
+       "k"
+      ],
+      "expression": "c[g,t] >= a[g,k] * p[g,t] + (C[g,k] - a[g,k] * b[g,k]) * u[g,t]",
+      "optional": false,
+      "rows": [
+       "c_{g,t}\\ge a_{g,k}p_{g,t}+\\left(F_{g,k}-a_{g,k}b_{g,k}\\right)u_{g,t}"
+      ],
+      "forall": "g \\in G,\\ t \\in T,\\ k \\in \\{0,1,2\\}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "G",
+      "meaning": "Dispatchable resources indexed from zero",
+      "field": "num_resources"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Consecutive scheduling hours indexed from zero",
+      "field": "num_hours"
+     },
+     {
+      "symbol": "A_{g}",
+      "meaning": "Startup cost in dollars",
+      "field": "startup_cost"
+     },
+     {
+      "symbol": "B_{g}",
+      "meaning": "Shutdown cost in dollars",
+      "field": "shutdown_cost"
+     },
+     {
+      "symbol": "Q_{g}",
+      "meaning": "Ramping charge in dollars per MW of output change",
+      "field": "ramping_cost"
+     },
+     {
+      "symbol": "U_{g}",
+      "meaning": "Minimum online duration in hours",
+      "field": "minimum_up_hours"
+     },
+     {
+      "symbol": "H_{g}",
+      "meaning": "Elapsed online hours before the horizon",
+      "field": "initial_state_hours"
+     },
+     {
+      "symbol": "M_{g}",
+      "meaning": "Maximum output in MW",
+      "field": "maximum_output_mw"
+     },
+     {
+      "symbol": "S_{g}",
+      "meaning": "Spinning reserve capacity in MW",
+      "field": "spinning_capacity_mw"
+     },
+     {
+      "symbol": "F_{g,k}",
+      "meaning": "Hourly operating cost at breakpoint k, with breakpoint 3 at full output",
+      "field": "operating_cost_curves"
+     },
+     {
+      "symbol": "L_{t}",
+      "meaning": "Net load in MW",
+      "field": "net_load_mw"
+     },
+     {
+      "symbol": "R_{t}",
+      "meaning": "Spinning reserve requirement in MW",
+      "field": "spinning_reserve_requirement_mw"
+     },
+     {
+      "symbol": "m_{g}",
+      "meaning": "Minimum committed output in MW",
+      "field": "minimum_output_mw"
+     },
+     {
+      "symbol": "D_{g}",
+      "meaning": "Minimum offline duration in hours",
+      "field": "minimum_down_hours"
+     },
+     {
+      "symbol": "\\rho^{+}_{g}",
+      "meaning": "Upward ramp limit in MW per hour",
+      "field": "ramp_up_mw_per_hour"
+     },
+     {
+      "symbol": "I_{g}",
+      "meaning": "Output immediately before the horizon in MW",
+      "field": "initial_output_mw"
+     },
+     {
+      "symbol": "\\rho^{-}_{g}",
+      "meaning": "Downward ramp limit in MW per hour",
+      "field": "ramp_down_mw_per_hour"
+     },
+     {
+      "symbol": "a_{g,k}",
+      "meaning": "Marginal operating cost on segment k in dollars per MWh",
+      "field": "operating_cost_curves"
+     },
+     {
+      "symbol": "b_{g,k}",
+      "meaning": "Output at breakpoint k in MW",
+      "field": "operating_cost_curves"
+     }
+    ],
+    "data": "1. 1. Set the fleet size n to num_resources, an integer from 4 to 136 with default 17. Use resources G = {0,...,n-1}, hours T = {0,...,167}, cost segments k in {0,1,2}, and movement directions s in {0,1} with sign[0] = 1 and sign[1] = -1. The seed controls the random draws. 2. 2. Repeat the eight reference fleet entries in order and truncate after n entries. Each tuple gives maximum output M and minimum output m in MW, startup cost in dollars, minimum up time U in hours, and minimum down time D in hours. The entries are coal steam (1000,250,100000,120,48), gas steam (330,50,15000,6,3), combustion turbine (1000,0,0,1,1), low-price purchase (500,0,0,1,1), gas steam (750,50,15000,24,48), gas steam (330,50,15000,6,3), gas steam (340,85,15000,6,3), and high-price purchase (500,0,0,1,1). Let A = sum_{g in G} M[g], F = sum_{g in G} m[g], and f = A/4750. 3. 3. Draw a synthetic daily demand shape independently for each of seven days. Draw morning amplitude uniformly from [0.495,0.605], afternoon amplitude from [0.9,1.1], morning center from [8,10], and afternoon center from [16,18], all independently and uniformly. For each local hour h from 0 through 23, sum two terms of the form amplitude * exp(-0.5 * ((h-center)/width)^2), using widths of 3 hours for morning and 4 hours for afternoon. Subtract the weekly minimum from each value and divide by the weekly range to obtain x[t]. 4. 4. Set gross demand to f * (4990 + 4759 * x[t]^e) MW. Fit the positive exponent e to the reference weekly energy by 52 bisection steps on y in [0,1], using e = y/(1-y) at each midpoint. Increase the lower endpoint when sum_{t in T} x[t]^e exceeds (1178861 - 168 * 4990)/4759 and decrease the upper endpoint otherwise. Use the last midpoint's exponent. Gross demand ranges from 4990*f to 9749*f MW and totals 1178861*f MWh to numerical precision. 5. 5. Subtract constant outputs of 1000*f MW from qualified facilities, 2000*f MW from nuclear plants, and 900*f MW from run-of-river hydro to obtain pre-pond demand z[t]. Set pond capacity H = 1500*f MW and draw a synthetic weekly shaving threshold W uniformly from [0.85*A,0.90*A] MW. Pond output is h[t] = min(H,max(0,z[t]-W)), weekly pond energy is sum_{t in T} h[t] MWh, and net load is L[t] = z[t] - h[t]. Set the hourly reserve requirement R[t] = reserve_share * L[t], where reserve_share ranges from 0.03 to 0.06 with default 0.055. 6. 6. Assign base segment prices in dollars per MWh. Coal steam uses (10,12.88,14.88), gas steam uses (14.88,21.0471,37.51), and combustion turbines use (37.51,45,60). The two purchases use their respective fixed prices of 17.5 and 30 in all three segments. Draw one offer factor uniformly from [0.95,1.05] for each thermal unit and use 1 for each purchase. Draw a separate hourly running charge uniformly from [1000,2437.5] dollars for each steam unit and use zero for turbines and purchases. 7. 7. Divide each active output range into thirds, giving breakpoints b[g,j] = m[g] + j * (M[g]-m[g])/3 for j in {0,1,2,3}. Set each slope a[g,k] to the offer factor times the corresponding base price. The cost at minimum output C[g,0] is the offer factor times the sum of the running charge and m[g] times the first base price. Accumulate costs as C[g,k+1] = C[g,k] + a[g,k] * (b[g,k+1]-b[g,k]). 8. 8. Use the fleet entry's startup cost for startup[g] and set shutdown[g] = 0.1 * startup[g]. Set ramp_cost[g] to 1 dollar per MW for steam and zero for turbines and purchases. Assign thermal spinning capacity S[g] = max(100,ceil(0.10 * (M[g]-m[g]))) MW and purchase spinning capacity S[g] = 0. 9. 9. Derive initial output and ramp limits from a proportional dispatch profile P[g,t] = m[g] + (M[g]-m[g]) * (L[t]-F)/(A-F). Set the pre-week output p[g,-1] = P[g,0]. For each steam unit, draw nominal rise and fall limits independently and uniformly from {75,150,180,300} MW per hour. Use M[g] in both directions for turbines and purchases. For t from 1 through 167, let delta[g,t] = P[g,t]-P[g,t-1]. Set RU[g] to the maximum of the nominal rise limit, m[g], and ceil(max_t delta[g,t]). Set RD[g] to the maximum of the nominal fall limit, m[g], and ceil(max_t (-delta[g,t])). Set pre-week commitment u[g,-1] = 1 and draw elapsed online time history[g] uniformly from the integers 1 through U[g].",
+    "data_rules": [
+     {
+      "field": "num_resources",
+      "rule": "Convert num_resources to an integer. Use the result as the number of schedulable resources and index them from zero in fleet order.",
+      "basis": "parameter",
+      "evidence": "The num_resources parameter determines the fleet length."
+     },
+     {
+      "field": "resource_types",
+      "rule": "Fill the fleet in this order: coal steam (Col-Stm), gas steam (Stm5), combustion turbine (CTs), fixed-price purchase (Econ01), gas steam (Stm1), gas steam (Stm6), gas steam (Stm7), fixed-price purchase (Econ02). Repeat the eight positions cyclically and stop at num_resources, including a partial final cycle. Store the corresponding labels coal_steam, gas_steam, combustion_turbine and fixed_price_purchase.",
+      "basis": "parameter",
+      "evidence": "The num_resources parameter determines which positions of the fixed cycle appear. The California paper identifies the resource archetypes. Their order and cyclic reuse are generator assumptions."
+     },
+     {
+      "field": "maximum_output_mw, minimum_output_mw, startup_cost, minimum_up_hours, minimum_down_hours",
+      "rule": "Copy five values from each selected fleet position, in the order maximum MW, minimum MW, startup dollars, minimum online hours and minimum offline hours. Col-Stm uses (1000, 250, 100000, 120, 48). Stm5 and Stm6 each use (330, 50, 15000, 6, 3). CTs uses (1000, 0, 0, 1, 1). Econ01 and Econ02 each use (500, 0, 0, 1, 1). Stm1 uses (750, 50, 15000, 24, 48). Stm7 uses (340, 85, 15000, 6, 3). Each repeated position keeps its original values.",
+      "basis": "source",
+      "evidence": "Figure 1 of the California paper gives the resource data. \"Unit Name Max Load Min Load Startup $ Min Up Min Down Fuel\nCol-Stm 1000 250 100000 120 48 Coal\nStm1 750 50 15000 24 48 Gas\nStm5 330 50 15000 6 3 Gas\nStm6 330 50 15000 6 3 Gas\nStm7 340 85 15000 6 3 Gas\nQF 1000 1000 N/A N/A N/A QF\nPond Hydro 1500 1 0 1 1 Pond Hydro (Limited)\nROR Hydro 900 0 0 1 1 ROR Hydro\nNuke 2000 0 200000 1 1 Nuke\nCTs 1000 0 0 1 1 Distillate\nEcon01 500 0 0 1 1 Transaction at $17.5/MWH\nEcon02 500 0 0 1 1 Transaction at $30/MWH\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+     },
+     {
+      "field": "num_hours",
+      "rule": "Use seven consecutive days of 24 one-hour periods, indexed from 0 through 167.",
+      "basis": "source",
+      "evidence": "The California paper specifies the horizon. \"to schedule a benchmark system over a period of 168 hours.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+     },
+     {
+      "field": "daily_peaks",
+      "rule": "For each day in chronological order, make four independent continuous uniform draws. Multiply the first draw from [0.9, 1.1] by 0.55 for the morning amplitude. Use the second draw from [0.9, 1.1] directly for the afternoon amplitude. Draw the morning center from [8, 10] and the afternoon center from [16, 18], in hours after midnight. Store the two amplitudes followed by the two centers.",
+      "basis": "assumed",
+      "evidence": "The California paper illustrates a weekly load profile. The two daily peaks, their sampling ranges and the morning amplitude multiplier supply a synthetic hourly shape."
+     },
+     {
+      "field": "gross_load_mw",
+      "rule": "Let C be the sum of maximum_output_mw and set the scale S = C/4750. For hour h from 0 through 23 of each day, use that day's amplitudes a, b and centers m, n to form z = a\u00b7exp(\u22120.5\u00b7((h\u2212m)/3)\u00b2) + b\u00b7exp(\u22120.5\u00b7((h\u2212n)/4)\u00b2). Across the full week, set x = (z\u2212min z)/(max z\u2212min z). Set the target T = (1178861\u2212168\u00b74990)/4759. Start with bounds L = 0 and R = 1. For 52 iterations take y = (L+R)/2 and e = y/(1\u2212y). If the sum of x\u1d49 over all hours exceeds T, set L = y. Otherwise set R = y. Use the exponent from the last midpoint to return S\u00b7(4990+4759\u00b7x\u1d49) MW for each hour.",
+      "basis": "parameter",
+      "evidence": "The hourly values follow from daily_peaks, num_hours and maximum_output_mw. The California paper gives a minimum of 4990 MW, a maximum of 9749 MW and weekly energy of 1178861 MWh. Their 4759 MW range and the weekly energy determine the unscaled targets. The bell widths, exponent calibration and scaling by fleet capacity are generator assumptions."
+     },
+     {
+      "field": "base_output_mw",
+      "rule": "With S = sum(maximum_output_mw)/4750, return the three constant outputs (1000\u00b7S, 2000\u00b7S, 900\u00b7S) MW in the order qualified facilities, nuclear and run-of-river hydro. Apply the same three outputs every hour.",
+      "basis": "parameter",
+      "evidence": "The sum of maximum_output_mw determines S. Figure 1 of the California paper gives the three unscaled capacities. Using each full scaled capacity as constant hourly generation is a generator assumption."
+     },
+     {
+      "field": "pond_capacity_mw",
+      "rule": "Set the pond hydro output limit to 1500\u00b7sum(maximum_output_mw)/4750 MW.",
+      "basis": "parameter",
+      "evidence": "The limit uses maximum_output_mw and the 1500 MW pond capacity in Figure 1 of the California paper. Proportional scaling is a generator assumption."
+     },
+     {
+      "field": "pond_level_mw",
+      "rule": "After forming hourly demand before pond hydro as gross_load_mw minus the sum of base_output_mw, draw one continuous uniform threshold from [0.85\u00b7C, 0.90\u00b7C], where C = sum(maximum_output_mw). Use this threshold throughout the week.",
+      "basis": "assumed",
+      "evidence": "The California paper specifies peak shaving. The weekly threshold distribution and its capacity-based bounds are synthetic."
+     },
+     {
+      "field": "pond_hydro_output_mw",
+      "rule": "Schedule pond hydro before optimizing the remaining fleet. In each hour t, subtract the sum of base_output_mw from gross_load_mw[t]. Subtract the same pond_level_mw throughout the week, replace a negative excess with zero, and take the smaller of the resulting excess and pond_capacity_mw as the hourly hydro output.",
+      "basis": "assumed",
+      "evidence": "The single weekly threshold and the clipping formula determine the hourly MW schedule and are generator assumptions. The California paper specifies external peak shaving. \"Pond Hydro is scheduled by peak shaving, and thus is\nnot included in the optimization.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+     },
+     {
+      "field": "pond_energy_mwh",
+      "rule": "Sum pond_hydro_output_mw across the week. Each period lasts one hour, so the sum of the hourly MW values gives MWh. The energy field records the resulting schedule.",
+      "basis": "parameter",
+      "evidence": "The result follows from pond_hydro_output_mw and the one-hour periods in num_hours."
+     },
+     {
+      "field": "net_load_mw",
+      "rule": "Apply hourly energy balance to obtain the demand the schedulable fleet must serve. First subtract the sum of the qualified-facility, nuclear and run-of-river outputs in base_output_mw from gross_load_mw[t]. Then subtract the externally scheduled pond_hydro_output_mw[t] from that remainder. Coal steam stays in the schedulable fleet.",
+      "basis": "source",
+      "evidence": "The California paper identifies the manually scheduled resources and reports how the commitment algorithm dispatches coal. \"The QF4 is scheduled manually as a base load unit at fixed cost (which may exceed the marginal system\ncost) hence it does not affect the optimization but is included for accounting purposes and for illustrating\nthe opportunity cost of the fixed price QF contract. The Nuclear plants and the Run of River Hydro are\nalso base-loaded manually. In addition, the Coal Steam plants were effectively base loaded by the\nalgorithm in all the runs\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf. The paper also places pond output outside the commitment decision, so its hourly schedule enters the energy balance as a deduction. \"Pond Hydro is scheduled by peak shaving, and thus is\nnot included in the optimization.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+     },
+     {
+      "field": "spinning_reserve_requirement_mw",
+      "rule": "Convert reserve_share to a floating-point number and multiply each hour's net_load_mw by that fraction.",
+      "basis": "parameter",
+      "evidence": "The reserve_share parameter specifies the fraction, and net_load_mw supplies the hourly demand to which it applies."
+     },
+     {
+      "field": "shutdown_cost",
+      "rule": "Set each resource's shutdown cost to 0.1 times its startup_cost, including zero when startup_cost is zero.",
+      "basis": "parameter",
+      "evidence": "The calculation uses startup_cost. The shutdown-to-startup cost ratio is a generator assumption."
+     },
+     {
+      "field": "offer_factor",
+      "rule": "Visit resources in fleet order. For coal steam, gas steam or a combustion turbine, draw one continuous uniform multiplier from [0.95, 1.05]. For a fixed-price purchase, use 1 without a draw. Keep the multiplier constant throughout the week.",
+      "basis": "assumed",
+      "evidence": "The distribution supplies synthetic variation in thermal offers. A unit multiplier preserves the purchase price in the California paper."
+     },
+     {
+      "field": "running_charge",
+      "rule": "After setting the resource's offer_factor, draw one continuous uniform running charge from [1000, 2437.5] dollars per hour for coal or gas steam. Use zero without a draw for a combustion turbine or purchase.",
+      "basis": "assumed",
+      "evidence": "The charge supplies a synthetic fixed component for steam resources. The original instance has a 75th percentile objective-coefficient magnitude of 2437.5, but that statistic does not specify a steam running-charge distribution."
+     },
+     {
+      "field": "operating_cost_curves",
+      "rule": "Use three piecewise-linear segments and a fixed initial no-load cost for each resource. In dollars/MWh, the unscaled segment prices are (10, 12.88, 14.88) for coal steam, (14.88, 21.0471, 37.51) for gas steam and (37.51, 45, 60) for combustion turbines. Use the fixed transaction price on all three purchase segments, 17.5 dollars/MWh for Econ01 and 30 dollars/MWh for Econ02. Let m = minimum_output_mw, M = maximum_output_mw and s = M\u2212m for the resource. After setting offer_factor and running_charge, compute fixed_cost_at_minimum as offer_factor\u00b7(m\u00b7first unscaled segment price + running_charge) in dollars/hour. Set breakpoints_mw to (m, m+s/3, m+2s/3, M). Multiply each unscaled segment price by offer_factor to obtain marginal_costs in dollars/MWh.",
+      "basis": "assumed",
+      "evidence": "The thermal segment prices, equal segment widths, offer scaling and formula for cost at minimum output are generator assumptions. The California paper specifies the curve form and fixed initial cost. \"operating cost for each resource is characterized in terms of a three segment piecewise linear  cost curve\nwith a fixed initial cost for \"no load\".\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf. Figure 1 gives the fixed purchase prices. \"Econ01 500 0 0 1 1 Transaction at $17.5/MWH\nEcon02 500 0 0 1 1 Transaction at $30/MWH\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+     },
+     {
+      "field": "spinning_capacity_mw",
+      "rule": "For each coal steam, gas steam or combustion turbine resource, take 10% of maximum_output_mw minus minimum_output_mw, meaning 0.10\u00b7(M\u2212m). Round upward to whole MW and take the larger of that value and 100 MW. Give each purchase zero spinning capacity.",
+      "basis": "parameter",
+      "evidence": "The calculation uses resource_types, maximum_output_mw and minimum_output_mw. Thermal eligibility, purchase exclusion, the percentage and the 100 MW floor are generator assumptions."
+     },
+     {
+      "field": "nominal_ramps",
+      "rule": "For each coal or gas steam resource, make two independent, equally likely choices from {75, 150, 180, 300} MW/hour, first for the rise rate and then for the fall rate. The choices can coincide. For a combustion turbine or purchase, set both rates to its maximum_output_mw without a draw.",
+      "basis": "assumed",
+      "evidence": "The four candidate magnitudes occur in the original instance's precedence-row right-hand-side statistics. Their equal probabilities, independent selection by direction and assignment to steam are synthetic. Using full capacity for both directions on other resources is also an assumption."
+     },
+     {
+      "field": "ramp_up_mw_per_hour, ramp_down_mw_per_hour",
+      "rule": "Plant an all-online dispatch. Let F = sum(minimum_output_mw) and C = sum(maximum_output_mw). In hour t, set q\u209c = (net_load_mw[t]\u2212F)/(C\u2212F). For a resource with minimum m and maximum M, set p\u209c = m+(M\u2212m)\u00b7q\u209c. Compute \u0394\u209c = p\u209c\u2212p\u209c\u208b\u2081 for each consecutive pair within the week. Set the rise rate to max(nominal rise rate, m, \u2308max \u0394\u209c\u2309). Set the fall rate to max(nominal fall rate, m, \u2308\u2212min \u0394\u209c\u2309).",
+      "basis": "parameter",
+      "evidence": "The final rates use nominal_ramps, minimum_output_mw, maximum_output_mw and net_load_mw. The planted dispatch determines how far each nominal rate must rise to accommodate the largest movement in its direction."
+     },
+     {
+      "field": "initial_state_hours",
+      "rule": "After setting each resource's ramp limits, draw an integer uniformly from 1 through its minimum_up_hours, including both endpoints. Store it as a positive count of consecutive online hours immediately before hour zero.",
+      "basis": "assumed",
+      "evidence": "The all-online planted schedule motivates the positive initial state. Uniform sampling of elapsed online time within the minimum run is a generator assumption."
+     },
+     {
+      "field": "initial_output_mw",
+      "rule": "Set each resource's output immediately before the week equal to its planted dispatch in hour zero, m+(M\u2212m)\u00b7(net_load_mw[0]\u2212F)/(C\u2212F), where F and C are the fleet sums of minimum and maximum output. The planted dispatch therefore has zero movement into the first hour.",
+      "basis": "parameter",
+      "evidence": "The initial output follows from minimum_output_mw, maximum_output_mw and the first value of net_load_mw."
+     },
+     {
+      "field": "ramping_cost",
+      "rule": "Assign 1 dollar per MW of absolute dispatch change to coal and gas steam. Assign zero to combustion turbines and purchases.",
+      "basis": "parameter",
+      "evidence": "The value depends only on resource_types. The technology-specific charges are generator assumptions."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Return values keyed by model variable, resource index g and hour t. Set u_g_t = 1 for every resource and hour, including purchases. Set p_g_t to the planted dispatch defined by the common hourly fraction (net_load_mw[t]\u2212F)/(C\u2212F). For each resource and hour, form eligible headroom a_g_t = min(spinning_capacity_mw[g], maximum_output_mw[g]\u2212p_g_t). Sum eligible headroom across the fleet to obtain A\u209c. Set r_g_t = a_g_t\u00b7spinning_reserve_requirement_mw[t]/A\u209c. For each resource, start with previous commitment equal to 1 if initial_state_hours is positive and 0 otherwise, and previous dispatch equal to initial_output_mw. In each hour set v_g_t = max(0, u_g_t\u2212previous commitment), w_g_t = max(0, previous commitment\u2212u_g_t) and d_g_t = |p_g_t\u2212previous dispatch|. For the operating cost, let b\u2080 through b\u2083 be the breakpoints, \u03bb\u2080 through \u03bb\u2082 the marginal costs and L\u2080 the fixed cost at minimum. Accumulate L\u2096\u208a\u2081 = L\u2096+\u03bb\u2096\u00b7(b\u2096\u208a\u2081\u2212b\u2096) for k = 0, 1, 2. Set c_g_t to the largest of the three values L\u2096\u00b7u_g_t+\u03bb\u2096\u00b7(p_g_t\u2212b\u2096\u00b7u_g_t). Carry the current commitment and dispatch into the next hour.",
+      "basis": "parameter",
+      "evidence": "The witness uses num_resources, num_hours, net_load_mw, minimum_output_mw, maximum_output_mw, spinning_capacity_mw, spinning_reserve_requirement_mw, initial_state_hours, initial_output_mw and operating_cost_curves. Its dispatch also determines the initial outputs and the repairs to the two ramp limits."
+     }
+    ],
+    "sources": [
+     "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf",
+     "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf",
+     "https://miplib.zib.de/instance_details_unitcal_7.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_resources",
+     "description": "Count of schedulable resources, indexed by g in fleet order."
+    },
+    {
+     "name": "num_hours",
+     "description": "Count of consecutive one-hour periods, indexed by t from zero."
+    },
+    {
+     "name": "resource_types",
+     "description": "Supply technology or purchase classification by resource g."
+    },
+    {
+     "name": "pond_hydro_output_mw",
+     "description": "Externally scheduled pond hydro output in MW by hour t."
+    },
+    {
+     "name": "net_load_mw",
+     "description": "Demand remaining after base generation and pond hydro, in MW by hour t."
+    },
+    {
+     "name": "spinning_reserve_requirement_mw",
+     "description": "Required spinning reserve from schedulable resources, in MW by hour t."
+    },
+    {
+     "name": "minimum_output_mw",
+     "description": "Minimum active generation or purchase in MW by resource g."
+    },
+    {
+     "name": "maximum_output_mw",
+     "description": "Maximum active generation or purchase in MW by resource g."
+    },
+    {
+     "name": "spinning_capacity_mw",
+     "description": "Maximum eligible spinning reserve while online, in MW by resource g."
+    },
+    {
+     "name": "ramp_up_mw_per_hour",
+     "description": "Maximum dispatch increase in MW per hour by resource g."
+    },
+    {
+     "name": "ramp_down_mw_per_hour",
+     "description": "Maximum dispatch decrease in MW per hour by resource g."
+    },
+    {
+     "name": "minimum_up_hours",
+     "description": "Minimum online run following startup, in whole hours by resource g."
+    },
+    {
+     "name": "minimum_down_hours",
+     "description": "Minimum offline run following shutdown, in whole hours by resource g."
+    },
+    {
+     "name": "initial_state_hours",
+     "description": "Signed consecutive hours in the preceding state by resource g, positive online and negative offline."
+    },
+    {
+     "name": "initial_output_mw",
+     "description": "Dispatch immediately before hour zero, in MW by resource g."
+    },
+    {
+     "name": "operating_cost_curves",
+     "description": "By g, fixed_cost_at_minimum is dollars/hour at minimum active output, breakpoints_mw lists four increasing MW levels, and marginal_costs lists dollars/MWh on the three intervals in order."
+    },
+    {
+     "name": "startup_cost",
+     "description": "Dollars per offline-to-online transition by resource g."
+    },
+    {
+     "name": "shutdown_cost",
+     "description": "Dollars per online-to-offline transition by resource g."
+    },
+    {
+     "name": "ramping_cost",
+     "description": "Dollars per MW of absolute dispatch change by resource g."
+    },
+    {
+     "name": "gross_load_mw",
+     "description": "System demand before external generation, in MW by hour t."
+    },
+    {
+     "name": "base_output_mw",
+     "description": "Constant external generation in MW, ordered qualified facilities, nuclear, run-of-river hydro."
+    },
+    {
+     "name": "pond_capacity_mw",
+     "description": "Maximum hourly pond hydro output in MW."
+    },
+    {
+     "name": "pond_energy_mwh",
+     "description": "Available pond hydro energy over the week in MWh."
+    },
+    {
+     "name": "daily_peaks",
+     "description": "By day, morning and afternoon dimensionless bell amplitudes followed by their respective center hours measured from midnight."
+    },
+    {
+     "name": "pond_level_mw",
+     "description": "Weekly peak-shaving threshold applied to demand after constant external generation, in MW."
+    },
+    {
+     "name": "offer_factor",
+     "description": "Dimensionless multiplier of the archetype operating cost by resource g."
+    },
+    {
+     "name": "running_charge",
+     "description": "Steam running charge before offer scaling in dollars/hour by resource g, zero for other resources."
+    },
+    {
+     "name": "nominal_ramps",
+     "description": "By resource g, nominal rise and fall rates in MW/hour before adjustment to the planted dispatch."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "committed",
+     "description": "Binary status by resource g and hour t, one for an online generator or active purchase."
+    },
+    {
+     "name": "dispatch_mw",
+     "description": "Generation or scheduled purchase in MW by resource g and hour t."
+    },
+    {
+     "name": "spinning_reserve_mw",
+     "description": "Unused online capacity scheduled as spinning reserve in MW by resource g and hour t."
+    }
+   ],
+   "checker": true,
+   "problem_class": "energy_and_other",
+   "miplib_instance": "unitcal_7",
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The fleet repeats a fixed sequence of California steam units, combustion turbines and fixed-price purchases, with random variation in thermal offers and steam ramp rates. Random morning and afternoon peaks shape demand over seven days, and subtracting constant generation and pond hydro gives the hourly load that the fleet must serve."
+   },
+   "reference": null,
+   "definition": {
+    "title": "Equity and Efficiency of Unit Commitment in Competitive Electricity Markets",
+    "authors": [
+     "Raymond B. Johnson",
+     "Shmuel S. Oren",
+     "Alva J. Svoboda"
+    ],
+    "year": 1996,
+    "relation": "problem_class",
+    "url": "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf",
+    "citation": "Johnson et al. (1996)",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "num_resources",
+     "role": "size",
+     "type": "integer",
+     "default": 7,
+     "minimum": 4,
+     "maximum": 136,
+     "description": "Number of individual generators and purchase transactions in the California supply portfolio.",
+     "adjustable": true
+    },
+    {
+     "name": "reserve_share",
+     "role": "difficulty",
+     "type": "number",
+     "default": 0.06,
+     "minimum": 0.03,
+     "maximum": 0.06,
+     "description": "Fraction of hourly net load required as spinning reserve.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_resources"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_resources": 4
+      },
+      "variables": 4704,
+      "constraints": 9072,
+      "nonzeros": 43774,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_resources": 5
+      },
+      "variables": 5880,
+      "constraints": 11256,
+      "nonzeros": 60173,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_resources": 7
+      },
+      "variables": 8232,
+      "constraints": 15624,
+      "nonzeros": 74575,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_resources": 10
+      },
+      "variables": 11760,
+      "constraints": 22176,
+      "nonzeros": 112642,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_resources": 14
+      },
+      "variables": 16464,
+      "constraints": 30912,
+      "nonzeros": 147152,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_resources": 21
+      },
+      "variables": 24696,
+      "constraints": 46200,
+      "nonzeros": 219729,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_resources": 28
+      },
+      "variables": 32928,
+      "constraints": 61488,
+      "nonzeros": 283108,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_resources": 42
+      },
+      "variables": 49392,
+      "constraints": 92064,
+      "nonzeros": 431754,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_resources": 56
+      },
+      "variables": 65856,
+      "constraints": 122640,
+      "nonzeros": 558446,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_resources": 84
+      },
+      "variables": 98784,
+      "constraints": 183792,
+      "nonzeros": 841554,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_resources": 112
+      },
+      "variables": 131712,
+      "constraints": 244944,
+      "nonzeros": 1116584,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_resources": 168
+      },
+      "variables": 197568,
+      "constraints": 367248,
+      "nonzeros": 1674876,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "num_resources": 224
+      },
+      "variables": 263424,
+      "constraints": 489552,
+      "nonzeros": 2237424,
+      "pattern": true
+     },
+     {
+      "factor": 48,
+      "set": {
+       "num_resources": 336
+      },
+      "variables": 395136,
+      "constraints": 734160,
+      "nonzeros": 3347232,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "7 * 168 * num_resources",
+     "constraints": "168 * (13 * num_resources + 2)",
+     "nonzeros": "7201 * num_resources + 18462 * ((num_resources + 7) // 8) - 1494 * ((num_resources + 5) // 8) - 1998 * (num_resources // 4) + 9198 * ((num_resources + 3) // 8)",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 7.0
+          },
+          {
+           "num": 168.0
+          }
+         ]
+        },
+        {
+         "var": "num_resources"
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "num": 168.0
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 13.0
+            },
+            {
+             "var": "num_resources"
+            }
+           ]
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 7201.0
+                },
+                {
+                 "var": "num_resources"
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 18462.0
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "num_resources"
+                    },
+                    {
+                     "num": 7.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 8.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 1494.0
+              },
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_resources"
+                  },
+                  {
+                   "num": 5.0
+                  }
+                 ]
+                },
+                {
+                 "num": 8.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 1998.0
+            },
+            {
+             "op": "//",
+             "args": [
+              {
+               "var": "num_resources"
+              },
+              {
+               "num": 4.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 9198.0
+          },
+          {
+           "op": "//",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "num_resources"
+              },
+              {
+               "num": 3.0
+              }
+             ]
+            },
+            {
+             "num": 8.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0016
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 8232,
+    "constraints": 15624,
+    "median_seconds": 10.49,
+    "seconds": [
+     12.02,
+     8.97,
+     10.49
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.6071,
+     "negative": 0.0,
+     "decades": 0.9021
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0744,
+     "negative": 0.042,
+     "decades": 0.0543
+    },
+    "rhs": {
+     "zero": 0.1188,
+     "integral": 0.0411,
+     "negative": 0.16,
+     "decades": 0.6329
+    },
+    "upper_bounds": {
+     "zero": 0.0392,
+     "integral": 0.1327,
+     "negative": 0.0,
+     "decades": 0.5991
+    }
+   },
+   "validation": {
+    "tiers": {
+     "medium": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.8559,
+    "dimensions": {
+     "variables": 19992,
+     "constraints": 37464,
+     "nonzeros": 185219,
+     "integer_variables": 2856
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "0d98889f12badfc11a9e7f55d801907b8849fbdfac0c8c3e7c6d5bc382513576",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/unitcal-7/generator.py",
+    "bundle": "library/milp/unitcal-7/unitcal-7.zip",
+    "patterns": "library/milp/unitcal-7/patterns.json"
    }
   },
   {

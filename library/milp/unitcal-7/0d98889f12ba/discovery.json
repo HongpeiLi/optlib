@@ -1,0 +1,60 @@
+{
+  "research_plan": {
+    "queries": [
+      "California seven-day unit commitment generator startup shutdown dispatch operating cost Sioshansi",
+      "unitcal_7 California unit commitment test instance construction generator parameters hourly demand profiles"
+    ],
+    "candidate_urls": [
+      "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf",
+      "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+    ],
+    "rationale": "Start with the two task-supplied documents and the publication cited by the MIPLIB page. The first query targets the formulation so that commitment decisions, operating constraints and cost terms can be checked against the defining source. The second targets how generator and demand data were assembled for a seven-day case. Use unitcal_7 as a size and structure reference, and label any synthetic inputs or inferred assumptions separately from documented details."
+  },
+  "search_results": [
+    {
+      "query": "California seven-day unit commitment generator startup shutdown dispatch operating cost Sioshansi",
+      "results": []
+    },
+    {
+      "query": "unitcal_7 California unit commitment test instance construction generator parameters hourly demand profiles",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "California seven-day unit commitment generator startup shutdown dispatch operating cost Sioshansi",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=California+seven-day+unit+commitment+generator+startup+shutdown+dispatch+operating+cost+Sioshansi&per_page=5&select=d"
+    },
+    {
+      "query": "California seven-day unit commitment generator startup shutdown dispatch operating cost Sioshansi",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=California+seven-day+unit+commitment+generator+startup+shutdown+dispatch+operating+cost+Sioshansi&limit=5&fields"
+    },
+    {
+      "query": "California seven-day unit commitment generator startup shutdown dispatch operating cost Sioshansi",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/California%20seven-day%20unit%20commitment%20generator%20"
+    },
+    {
+      "query": "unitcal_7 California unit commitment test instance construction generator parameters hourly demand profiles",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=unitcal_7+California+unit+commitment+test+instance+construction+generator+parameters+hourly+demand+profiles&per_page="
+    },
+    {
+      "query": "unitcal_7 California unit commitment test instance construction generator parameters hourly demand profiles",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/unitcal_7%20California%20unit%20commitment%20test%20insta"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

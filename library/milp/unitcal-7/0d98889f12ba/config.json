@@ -21,7 +21,7 @@
   "problem": {
     "title": "California seven-day unit commitment",
     "description": "Generate new instances of the optimization problem behind MIPLIB instance unitcal_7 (California seven-day unit commitment). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf",
       "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
@@ -33,9 +33,10 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "reserve_fraction": 0.03,
-    "steam_units": 4
+    "num_resources": 17,
+    "reserve_share": 0.055
   },
+  "collection": "milp",
   "reference": {
     "name": "unitcal_7",
     "dimensions": {
@@ -47,27 +48,35 @@
   },
   "parameter_schema": [
     {
-      "name": "reserve_fraction",
-      "type": "number",
-      "role": "difficulty",
-      "description": "Residual spinning obligation as a fraction of hourly net load. Larger values require more online headroom.",
-      "default": 0.03,
-      "minimum": 0.01,
-      "maximum": 0.04,
+      "name": "num_resources",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of individual generators and purchase transactions in the California supply portfolio.",
+      "default": 17,
+      "minimum": 4,
+      "maximum": 136,
       "adjustable": true
     },
     {
-      "name": "steam_units",
-      "type": "integer",
-      "role": "size",
-      "description": "Total independently committable steam machines across the four retained gas-steam stations.",
-      "default": 4,
-      "minimum": 4,
-      "maximum": 32,
+      "name": "reserve_share",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Fraction of hourly net load required as spinning reserve.",
+      "default": 0.055,
+      "minimum": 0.03,
+      "maximum": 0.06,
       "adjustable": true
     }
   ],
-  "validation_profiles": [],
+  "validation_profiles": [
+    {
+      "name": "small",
+      "profile": {
+        "num_resources": 9,
+        "reserve_share": 0.055
+      }
+    }
+  ],
   "families": {
     "sense": "minimize",
     "variables": [
@@ -76,12 +85,12 @@
         "type": "binary"
       },
       {
-        "name": "s",
-        "type": "binary"
+        "name": "v",
+        "type": "continuous"
       },
       {
-        "name": "h",
-        "type": "binary"
+        "name": "w",
+        "type": "continuous"
       },
       {
         "name": "p",
@@ -92,15 +101,11 @@
         "type": "continuous"
       },
       {
-        "name": "b",
-        "type": "continuous"
-      },
-      {
         "name": "c",
         "type": "continuous"
       },
       {
-        "name": "a",
+        "name": "d",
         "type": "continuous"
       }
     ],
@@ -122,7 +127,7 @@
         "optional": false
       },
       {
-        "name": "spinning",
+        "name": "eligibility",
         "optional": false
       },
       {
@@ -138,10 +143,6 @@
         "optional": false
       },
       {
-        "name": "carry",
-        "optional": true
-      },
-      {
         "name": "rise",
         "optional": false
       },
@@ -150,15 +151,11 @@
         "optional": false
       },
       {
+        "name": "movement",
+        "optional": false
+      },
+      {
         "name": "operating",
-        "optional": false
-      },
-      {
-        "name": "upcost",
-        "optional": false
-      },
-      {
-        "name": "downcost",
         "optional": false
       }
     ]

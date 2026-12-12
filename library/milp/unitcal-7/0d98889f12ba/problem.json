@@ -1,7 +1,7 @@
 {
   "title": "California seven-day unit commitment",
   "description": "Generate new instances of the optimization problem behind MIPLIB instance unitcal_7 (California seven-day unit commitment). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
   "source_urls": [
     "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf",
     "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"

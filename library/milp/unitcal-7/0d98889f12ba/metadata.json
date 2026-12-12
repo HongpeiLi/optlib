@@ -1,0 +1,256 @@
+{
+  "id": "unitcal-7/0d98889f12ba",
+  "family_id": "unitcal-7",
+  "version": "0d98889f12ba",
+  "collection": "milp",
+  "title": "California seven-day unit commitment",
+  "miplib_instance": "unitcal_7",
+  "description": "Generate new instances of the optimization problem behind MIPLIB instance unitcal_7 (California seven-day unit commitment). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+  "formulation_summary": "Schedule steam units, combustion turbines and fixed-price purchases jointly over 168 consecutive hours. Meet hourly net load exactly and procure spinning reserve from online headroom. Pond hydro, qualified facilities, nuclear and run-of-river generation enter the load calculation before commitment. Coal steam remains schedulable. Indices are resource g, hour t=0,...,167 and cost segment k=0,1,2.",
+  "problem_class": "energy_and_other",
+  "tags": [],
+  "created_utc": "2026-12-12T21:30:15.610145+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "0d98889f12badfc11a9e7f55d801907b8849fbdfac0c8c3e7c6d5bc382513576",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_resources",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of individual generators and purchase transactions in the California supply portfolio.",
+      "default": 7,
+      "minimum": 4,
+      "maximum": 136,
+      "adjustable": true
+    },
+    {
+      "name": "reserve_share",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Fraction of hourly net load required as spinning reserve.",
+      "default": 0.06,
+      "minimum": 0.03,
+      "maximum": 0.06,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_resources": 17,
+      "reserve_share": 0.055
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "medium": 2
+    },
+    "diversity": "ok",
+    "fidelity": {
+      "structure_score": 0.8559,
+      "label": "close"
+    },
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 19992,
+        "constraints": 37464,
+        "nonzeros": 185219,
+        "integer_variables": 2856
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf",
+    "relation": "problem_class",
+    "title": "Equity and Efficiency of Unit Commitment in Competitive Electricity Markets",
+    "authors": [
+      "Raymond B. Johnson",
+      "Shmuel S. Oren",
+      "Alva J. Svoboda"
+    ],
+    "year": 1996
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_resources",
+      "rule": "Convert num_resources to an integer. Use the result as the number of schedulable resources and index them from zero in fleet order.",
+      "basis": "parameter",
+      "evidence": "The num_resources parameter determines the fleet length."
+    },
+    {
+      "field": "resource_types",
+      "rule": "Fill the fleet in this order: coal steam (Col-Stm), gas steam (Stm5), combustion turbine (CTs), fixed-price purchase (Econ01), gas steam (Stm1), gas steam (Stm6), gas steam (Stm7), fixed-price purchase (Econ02). Repeat the eight positions cyclically and stop at num_resources, including a partial final cycle. Store the corresponding labels coal_steam, gas_steam, combustion_turbine and fixed_price_purchase.",
+      "basis": "parameter",
+      "evidence": "The num_resources parameter determines which positions of the fixed cycle appear. The California paper identifies the resource archetypes. Their order and cyclic reuse are generator assumptions."
+    },
+    {
+      "field": "maximum_output_mw, minimum_output_mw, startup_cost, minimum_up_hours, minimum_down_hours",
+      "rule": "Copy five values from each selected fleet position, in the order maximum MW, minimum MW, startup dollars, minimum online hours and minimum offline hours. Col-Stm uses (1000, 250, 100000, 120, 48). Stm5 and Stm6 each use (330, 50, 15000, 6, 3). CTs uses (1000, 0, 0, 1, 1). Econ01 and Econ02 each use (500, 0, 0, 1, 1). Stm1 uses (750, 50, 15000, 24, 48). Stm7 uses (340, 85, 15000, 6, 3). Each repeated position keeps its original values.",
+      "basis": "source",
+      "evidence": "Figure 1 of the California paper gives the resource data. \"Unit Name Max Load Min Load Startup $ Min Up Min Down Fuel\nCol-Stm 1000 250 100000 120 48 Coal\nStm1 750 50 15000 24 48 Gas\nStm5 330 50 15000 6 3 Gas\nStm6 330 50 15000 6 3 Gas\nStm7 340 85 15000 6 3 Gas\nQF 1000 1000 N/A N/A N/A QF\nPond Hydro 1500 1 0 1 1 Pond Hydro (Limited)\nROR Hydro 900 0 0 1 1 ROR Hydro\nNuke 2000 0 200000 1 1 Nuke\nCTs 1000 0 0 1 1 Distillate\nEcon01 500 0 0 1 1 Transaction at $17.5/MWH\nEcon02 500 0 0 1 1 Transaction at $30/MWH\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+    },
+    {
+      "field": "num_hours",
+      "rule": "Use seven consecutive days of 24 one-hour periods, indexed from 0 through 167.",
+      "basis": "source",
+      "evidence": "The California paper specifies the horizon. \"to schedule a benchmark system over a period of 168 hours.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+    },
+    {
+      "field": "daily_peaks",
+      "rule": "For each day in chronological order, make four independent continuous uniform draws. Multiply the first draw from [0.9, 1.1] by 0.55 for the morning amplitude. Use the second draw from [0.9, 1.1] directly for the afternoon amplitude. Draw the morning center from [8, 10] and the afternoon center from [16, 18], in hours after midnight. Store the two amplitudes followed by the two centers.",
+      "basis": "assumed",
+      "evidence": "The California paper illustrates a weekly load profile. The two daily peaks, their sampling ranges and the morning amplitude multiplier supply a synthetic hourly shape."
+    },
+    {
+      "field": "gross_load_mw",
+      "rule": "Let C be the sum of maximum_output_mw and set the scale S = C/4750. For hour h from 0 through 23 of each day, use that day's amplitudes a, b and centers m, n to form z = a\u00b7exp(\u22120.5\u00b7((h\u2212m)/3)\u00b2) + b\u00b7exp(\u22120.5\u00b7((h\u2212n)/4)\u00b2). Across the full week, set x = (z\u2212min z)/(max z\u2212min z). Set the target T = (1178861\u2212168\u00b74990)/4759. Start with bounds L = 0 and R = 1. For 52 iterations take y = (L+R)/2 and e = y/(1\u2212y). If the sum of x\u1d49 over all hours exceeds T, set L = y. Otherwise set R = y. Use the exponent from the last midpoint to return S\u00b7(4990+4759\u00b7x\u1d49) MW for each hour.",
+      "basis": "parameter",
+      "evidence": "The hourly values follow from daily_peaks, num_hours and maximum_output_mw. The California paper gives a minimum of 4990 MW, a maximum of 9749 MW and weekly energy of 1178861 MWh. Their 4759 MW range and the weekly energy determine the unscaled targets. The bell widths, exponent calibration and scaling by fleet capacity are generator assumptions."
+    },
+    {
+      "field": "base_output_mw",
+      "rule": "With S = sum(maximum_output_mw)/4750, return the three constant outputs (1000\u00b7S, 2000\u00b7S, 900\u00b7S) MW in the order qualified facilities, nuclear and run-of-river hydro. Apply the same three outputs every hour.",
+      "basis": "parameter",
+      "evidence": "The sum of maximum_output_mw determines S. Figure 1 of the California paper gives the three unscaled capacities. Using each full scaled capacity as constant hourly generation is a generator assumption."
+    },
+    {
+      "field": "pond_capacity_mw",
+      "rule": "Set the pond hydro output limit to 1500\u00b7sum(maximum_output_mw)/4750 MW.",
+      "basis": "parameter",
+      "evidence": "The limit uses maximum_output_mw and the 1500 MW pond capacity in Figure 1 of the California paper. Proportional scaling is a generator assumption."
+    },
+    {
+      "field": "pond_level_mw",
+      "rule": "After forming hourly demand before pond hydro as gross_load_mw minus the sum of base_output_mw, draw one continuous uniform threshold from [0.85\u00b7C, 0.90\u00b7C], where C = sum(maximum_output_mw). Use this threshold throughout the week.",
+      "basis": "assumed",
+      "evidence": "The California paper specifies peak shaving. The weekly threshold distribution and its capacity-based bounds are synthetic."
+    },
+    {
+      "field": "pond_hydro_output_mw",
+      "rule": "Schedule pond hydro before optimizing the remaining fleet. In each hour t, subtract the sum of base_output_mw from gross_load_mw[t]. Subtract the same pond_level_mw throughout the week, replace a negative excess with zero, and take the smaller of the resulting excess and pond_capacity_mw as the hourly hydro output.",
+      "basis": "assumed",
+      "evidence": "The single weekly threshold and the clipping formula determine the hourly MW schedule and are generator assumptions. The California paper specifies external peak shaving. \"Pond Hydro is scheduled by peak shaving, and thus is\nnot included in the optimization.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+    },
+    {
+      "field": "pond_energy_mwh",
+      "rule": "Sum pond_hydro_output_mw across the week. Each period lasts one hour, so the sum of the hourly MW values gives MWh. The energy field records the resulting schedule.",
+      "basis": "parameter",
+      "evidence": "The result follows from pond_hydro_output_mw and the one-hour periods in num_hours."
+    },
+    {
+      "field": "net_load_mw",
+      "rule": "Apply hourly energy balance to obtain the demand the schedulable fleet must serve. First subtract the sum of the qualified-facility, nuclear and run-of-river outputs in base_output_mw from gross_load_mw[t]. Then subtract the externally scheduled pond_hydro_output_mw[t] from that remainder. Coal steam stays in the schedulable fleet.",
+      "basis": "source",
+      "evidence": "The California paper identifies the manually scheduled resources and reports how the commitment algorithm dispatches coal. \"The QF4 is scheduled manually as a base load unit at fixed cost (which may exceed the marginal system\ncost) hence it does not affect the optimization but is included for accounting purposes and for illustrating\nthe opportunity cost of the fixed price QF contract. The Nuclear plants and the Run of River Hydro are\nalso base-loaded manually. In addition, the Coal Steam plants were effectively base loaded by the\nalgorithm in all the runs\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf. The paper also places pond output outside the commitment decision, so its hourly schedule enters the energy balance as a deduction. \"Pond Hydro is scheduled by peak shaving, and thus is\nnot included in the optimization.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+    },
+    {
+      "field": "spinning_reserve_requirement_mw",
+      "rule": "Convert reserve_share to a floating-point number and multiply each hour's net_load_mw by that fraction.",
+      "basis": "parameter",
+      "evidence": "The reserve_share parameter specifies the fraction, and net_load_mw supplies the hourly demand to which it applies."
+    },
+    {
+      "field": "shutdown_cost",
+      "rule": "Set each resource's shutdown cost to 0.1 times its startup_cost, including zero when startup_cost is zero.",
+      "basis": "parameter",
+      "evidence": "The calculation uses startup_cost. The shutdown-to-startup cost ratio is a generator assumption."
+    },
+    {
+      "field": "offer_factor",
+      "rule": "Visit resources in fleet order. For coal steam, gas steam or a combustion turbine, draw one continuous uniform multiplier from [0.95, 1.05]. For a fixed-price purchase, use 1 without a draw. Keep the multiplier constant throughout the week.",
+      "basis": "assumed",
+      "evidence": "The distribution supplies synthetic variation in thermal offers. A unit multiplier preserves the purchase price in the California paper."
+    },
+    {
+      "field": "running_charge",
+      "rule": "After setting the resource's offer_factor, draw one continuous uniform running charge from [1000, 2437.5] dollars per hour for coal or gas steam. Use zero without a draw for a combustion turbine or purchase.",
+      "basis": "assumed",
+      "evidence": "The charge supplies a synthetic fixed component for steam resources. The original instance has a 75th percentile objective-coefficient magnitude of 2437.5, but that statistic does not specify a steam running-charge distribution."
+    },
+    {
+      "field": "operating_cost_curves",
+      "rule": "Use three piecewise-linear segments and a fixed initial no-load cost for each resource. In dollars/MWh, the unscaled segment prices are (10, 12.88, 14.88) for coal steam, (14.88, 21.0471, 37.51) for gas steam and (37.51, 45, 60) for combustion turbines. Use the fixed transaction price on all three purchase segments, 17.5 dollars/MWh for Econ01 and 30 dollars/MWh for Econ02. Let m = minimum_output_mw, M = maximum_output_mw and s = M\u2212m for the resource. After setting offer_factor and running_charge, compute fixed_cost_at_minimum as offer_factor\u00b7(m\u00b7first unscaled segment price + running_charge) in dollars/hour. Set breakpoints_mw to (m, m+s/3, m+2s/3, M). Multiply each unscaled segment price by offer_factor to obtain marginal_costs in dollars/MWh.",
+      "basis": "assumed",
+      "evidence": "The thermal segment prices, equal segment widths, offer scaling and formula for cost at minimum output are generator assumptions. The California paper specifies the curve form and fixed initial cost. \"operating cost for each resource is characterized in terms of a three segment piecewise linear  cost curve\nwith a fixed initial cost for \"no load\".\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf. Figure 1 gives the fixed purchase prices. \"Econ01 500 0 0 1 1 Transaction at $17.5/MWH\nEcon02 500 0 0 1 1 Transaction at $30/MWH\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf"
+    },
+    {
+      "field": "spinning_capacity_mw",
+      "rule": "For each coal steam, gas steam or combustion turbine resource, take 10% of maximum_output_mw minus minimum_output_mw, meaning 0.10\u00b7(M\u2212m). Round upward to whole MW and take the larger of that value and 100 MW. Give each purchase zero spinning capacity.",
+      "basis": "parameter",
+      "evidence": "The calculation uses resource_types, maximum_output_mw and minimum_output_mw. Thermal eligibility, purchase exclusion, the percentage and the 100 MW floor are generator assumptions."
+    },
+    {
+      "field": "nominal_ramps",
+      "rule": "For each coal or gas steam resource, make two independent, equally likely choices from {75, 150, 180, 300} MW/hour, first for the rise rate and then for the fall rate. The choices can coincide. For a combustion turbine or purchase, set both rates to its maximum_output_mw without a draw.",
+      "basis": "assumed",
+      "evidence": "The four candidate magnitudes occur in the original instance's precedence-row right-hand-side statistics. Their equal probabilities, independent selection by direction and assignment to steam are synthetic. Using full capacity for both directions on other resources is also an assumption."
+    },
+    {
+      "field": "ramp_up_mw_per_hour, ramp_down_mw_per_hour",
+      "rule": "Plant an all-online dispatch. Let F = sum(minimum_output_mw) and C = sum(maximum_output_mw). In hour t, set q\u209c = (net_load_mw[t]\u2212F)/(C\u2212F). For a resource with minimum m and maximum M, set p\u209c = m+(M\u2212m)\u00b7q\u209c. Compute \u0394\u209c = p\u209c\u2212p\u209c\u208b\u2081 for each consecutive pair within the week. Set the rise rate to max(nominal rise rate, m, \u2308max \u0394\u209c\u2309). Set the fall rate to max(nominal fall rate, m, \u2308\u2212min \u0394\u209c\u2309).",
+      "basis": "parameter",
+      "evidence": "The final rates use nominal_ramps, minimum_output_mw, maximum_output_mw and net_load_mw. The planted dispatch determines how far each nominal rate must rise to accommodate the largest movement in its direction."
+    },
+    {
+      "field": "initial_state_hours",
+      "rule": "After setting each resource's ramp limits, draw an integer uniformly from 1 through its minimum_up_hours, including both endpoints. Store it as a positive count of consecutive online hours immediately before hour zero.",
+      "basis": "assumed",
+      "evidence": "The all-online planted schedule motivates the positive initial state. Uniform sampling of elapsed online time within the minimum run is a generator assumption."
+    },
+    {
+      "field": "initial_output_mw",
+      "rule": "Set each resource's output immediately before the week equal to its planted dispatch in hour zero, m+(M\u2212m)\u00b7(net_load_mw[0]\u2212F)/(C\u2212F), where F and C are the fleet sums of minimum and maximum output. The planted dispatch therefore has zero movement into the first hour.",
+      "basis": "parameter",
+      "evidence": "The initial output follows from minimum_output_mw, maximum_output_mw and the first value of net_load_mw."
+    },
+    {
+      "field": "ramping_cost",
+      "rule": "Assign 1 dollar per MW of absolute dispatch change to coal and gas steam. Assign zero to combustion turbines and purchases.",
+      "basis": "parameter",
+      "evidence": "The value depends only on resource_types. The technology-specific charges are generator assumptions."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Return values keyed by model variable, resource index g and hour t. Set u_g_t = 1 for every resource and hour, including purchases. Set p_g_t to the planted dispatch defined by the common hourly fraction (net_load_mw[t]\u2212F)/(C\u2212F). For each resource and hour, form eligible headroom a_g_t = min(spinning_capacity_mw[g], maximum_output_mw[g]\u2212p_g_t). Sum eligible headroom across the fleet to obtain A\u209c. Set r_g_t = a_g_t\u00b7spinning_reserve_requirement_mw[t]/A\u209c. For each resource, start with previous commitment equal to 1 if initial_state_hours is positive and 0 otherwise, and previous dispatch equal to initial_output_mw. In each hour set v_g_t = max(0, u_g_t\u2212previous commitment), w_g_t = max(0, previous commitment\u2212u_g_t) and d_g_t = |p_g_t\u2212previous dispatch|. For the operating cost, let b\u2080 through b\u2083 be the breakpoints, \u03bb\u2080 through \u03bb\u2082 the marginal costs and L\u2080 the fixed cost at minimum. Accumulate L\u2096\u208a\u2081 = L\u2096+\u03bb\u2096\u00b7(b\u2096\u208a\u2081\u2212b\u2096) for k = 0, 1, 2. Set c_g_t to the largest of the three values L\u2096\u00b7u_g_t+\u03bb\u2096\u00b7(p_g_t\u2212b\u2096\u00b7u_g_t). Carry the current commitment and dispatch into the next hour.",
+      "basis": "parameter",
+      "evidence": "The witness uses num_resources, num_hours, net_load_mw, minimum_output_mw, maximum_output_mw, spinning_capacity_mw, spinning_reserve_requirement_mw, initial_state_hours, initial_output_mw and operating_cost_curves. Its dispatch also determines the initial outputs and the repairs to the two ramp limits."
+    }
+  ],
+  "data_fidelity": {
+    "objective": {
+      "zero": 0.0,
+      "integral": 0.6071,
+      "negative": 0.0,
+      "decades": 0.9021
+    },
+    "matrix": {
+      "zero": 0.0,
+      "integral": 0.0744,
+      "negative": 0.042,
+      "decades": 0.0543
+    },
+    "rhs": {
+      "zero": 0.1188,
+      "integral": 0.0411,
+      "negative": 0.16,
+      "decades": 0.6329
+    },
+    "upper_bounds": {
+      "zero": 0.0392,
+      "integral": 0.1327,
+      "negative": 0.0,
+      "decades": 0.5991
+    }
+  },
+  "level": {
+    "level": 2,
+    "reason": "The fleet repeats a fixed sequence of California steam units, combustion turbines and fixed-price purchases, with random variation in thermal offers and steam ramp rates. Random morning and afternoon peaks shape demand over seven days, and subtracting constant generation and pond hydro gives the hourly load that the fleet must serve."
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "ready": true,
+  "source": "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf",
+  "citation": {
+    "title": "Equity and Efficiency of Unit Commitment in Competitive Electricity Markets",
+    "authors": [
+      "Raymond B. Johnson",
+      "Shmuel S. Oren",
+      "Alva J. Svoboda"
+    ],
+    "year": 1996
+  },
+  "relation": "problem_class",
+  "problem": "Choose the hourly commitment, dispatch and spinning reserve of the available California supply resources over seven days to serve net load at minimum operating and transition cost while respecting each resource's operating limits.",
+  "data": {
+    "num_resources": "Number of schedulable supply resources, including dispatchable generators and available purchase transactions; scalar count.",
+    "num_hours": "Number of consecutive one-hour periods; 168 for the California seven-day problem.",
+    "resource_types": "Supply type of each schedulable resource, indexed by resource; the California study includes steam generation, combustion turbines and fixed-price purchases.",
+    "pond_hydro_output_mw": "Pond hydro output scheduled by peak shaving before commitment, in MW by hour, and accounted for in net load.",
+    "net_load_mw": "Demand remaining for the schedulable resources after subtracting externally scheduled generation, in MW by hour.",
+    "spinning_reserve_requirement_mw": "Spinning reserve that the pool operator requires from the schedulable resources, in MW by hour.",
+    "minimum_output_mw": "Lowest output or purchase level while a resource is committed, in MW by resource.",
+    "maximum_output_mw": "Highest output or purchase level while a resource is committed, in MW by resource.",
+    "spinning_capacity_mw": "Maximum spinning reserve an online resource can provide, in MW by resource; the explicit cap follows the supplementary published formulation and can be zero for an ineligible resource.",
+    "ramp_up_mw_per_hour": "Maximum increase in output between successive hours, in MW per hour by resource.",
+    "ramp_down_mw_per_hour": "Maximum decrease in output between successive hours, in MW per hour by resource.",
+    "minimum_up_hours": "Minimum duration of an online run following startup, in whole hours by resource.",
+    "minimum_down_hours": "Minimum duration of an offline run following shutdown, in whole hours by resource.",
+    "initial_state_hours": "Pre-horizon run length, in whole hours by resource; the inferred encoding uses positive values for time online and negative values for time offline.",
+    "initial_output_mw": "Output immediately before the first hour, in MW by resource, used to evaluate the first ramp.",
+    "operating_cost_curves": "Hourly operating cost by resource, with a fixed cost at minimum operating output in dollars per hour, ordered output breakpoints in MW and marginal costs in dollars per MWh for the three successive segments.",
+    "startup_cost": "Cost of switching a resource from offline to online, in dollars per startup by resource.",
+    "shutdown_cost": "Cost of switching a resource from online to offline, in dollars per shutdown by resource.",
+    "ramping_cost": "Cost of a change in output, in dollars per transition, indexed by resource and evaluated at the preceding and current output; the study names ramping cost but leaves its numerical schedule open."
+  },
+  "solution": {
+    "committed": "Binary by resource and hour, equal to one when the resource is online or the purchase transaction is active; changes from the preceding status determine startups and shutdowns.",
+    "dispatch_mw": "Nonnegative continuous MW by resource and hour, representing generated power or scheduled purchases.",
+    "spinning_reserve_mw": "Nonnegative continuous MW by resource and hour, representing online capacity held available for spinning reserve."
+  },
+  "requirements": [
+    {
+      "statement": "In each hour, total dispatch must be at least net_load_mw for that hour and at most net_load_mw for that hour.",
+      "quote": "the unit commitment algorithm had to schedule the remaining units so as to serve the net load",
+      "source": ""
+    },
+    {
+      "statement": "In each hour, total spinning reserve must be at least spinning_reserve_requirement_mw for that hour.",
+      "quote": "meeting demand and spinning reserve requirements in each time interval",
+      "source": ""
+    },
+    {
+      "statement": "In each hour, each committed resource must dispatch at least its minimum_output_mw. Each offline resource must dispatch at most 0 MW.",
+      "quote": "unit minimum-load requirement: ... unit maximum-load requirement:",
+      "source": "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf"
+    },
+    {
+      "statement": "In each hour, a committed resource's dispatch plus spinning reserve must be at most its maximum_output_mw. An offline resource's dispatch plus spinning reserve must be at most 0 MW.",
+      "quote": "unit maximum-load requirement:",
+      "source": "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf"
+    },
+    {
+      "statement": "In each hour, each committed resource may supply at most its spinning_capacity_mw of spinning reserve. Each offline resource may supply at most 0 MW of spinning reserve.",
+      "quote": "maximum spinning capacity of unit i’s offer",
+      "source": "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf"
+    },
+    {
+      "statement": "Across each one-hour transition, each resource's output increase must be at most its ramp_up_mw_per_hour and its output decrease must be at most its ramp_down_mw_per_hour.",
+      "quote": "ramp up and ramp down constraints",
+      "source": ""
+    },
+    {
+      "statement": "After each startup, a resource must stay online for at least its minimum_up_hours before it can shut down.",
+      "quote": "operating characteristics such as startup costs, minimum up time, and minimum down time",
+      "source": ""
+    },
+    {
+      "statement": "After each shutdown, a resource must stay offline for at least its minimum_down_hours before it can start again.",
+      "quote": "operating characteristics such as startup costs, minimum up time, and minimum down time",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize total cost over the 168 hours by summing each committed resource's operating cost at its scheduled output, including purchased energy at its stated price, and the startup, shutdown and ramping costs incurred by changes in status or output.",
+    "quote": "minimize energy production costs over a specified time horizon (typically a week). ... The objective function consists of the fuel costs and state transition costs (switching and ramping cost)",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "Resource operating cost curve",
+      "field": "operating_cost_curves",
+      "made_of": "Three successive output segments and a fixed no-load cost",
+      "conditions": [
+        {
+          "statement": "Each resource has a three-segment piecewise-linear operating cost curve with a fixed initial no-load cost.",
+          "quote": "a three segment piecewise linear  cost curve with a fixed initial cost for \"no load\"",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "MIPLIB names the California seven-day application and gives no bibliographic reference tying its exact coefficients or constraints to the CALECO study. The study leaves the hourly reserve quantities, several transition parameters and the horizon boundary conventions open, and gives no sampling distributions for new instances.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "pond_hydro_output_mw"
+      ],
+      "rule": "Schedule pond hydro by peak shaving before optimizing the remaining resources.",
+      "quote": "Pond Hydro is scheduled by peak shaving, and thus is not included in the optimization.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "net_load_mw"
+      ],
+      "rule": "Account for manually base-loaded qualified-facility, nuclear and run-of-river generation when forming the load left for dispatch. Coal steam remained schedulable in the study and ran as base load in all reported runs.",
+      "quote": "is scheduled manually as a base load unit at fixed cost ... The Nuclear plants and the Run of River Hydro are also base-loaded manually. In addition, the Coal Steam plants were effectively base loaded by the algorithm in all the runs",
+      "source": ""
+    },
+    {
+      "fields": [
+        "operating_cost_curves"
+      ],
+      "rule": "Represent each resource's operating cost with three piecewise-linear segments and a fixed initial no-load cost.",
+      "quote": "operating cost for each resource is characterized in terms of a three segment piecewise linear  cost curve with a fixed initial cost for \"no load\".",
+      "source": ""
+    }
+  ],
+  "deterministic": false
+}

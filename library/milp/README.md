@@ -123,7 +123,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [traveling-tournament](traveling-tournament/4111709ffdd8/README.md) | Traveling tournament problem | Scheduling and timetabling | Synthetic | 1 | – | – | – |
 | [triptim1](triptim1/9cb3ffaa5a10/README.md) | Minimum fleet trip timetabling | Transportation and routing | Synthetic | 2 | 3,746 | – | 0.441 |
 | [tsp-time-windows-description](tsp-time-windows-description/b6df51af1943/README.md) | Asymmetric traveling salesman problem with time windows | Transportation and routing | Synthetic | 2 | 306 | – | – |
-| [unitcal-7](unitcal-7/461161b62ae7/README.md) | California unit commitment with spinning reserve and power purchases | Energy and utilities | withdrawn | 2 | – | – | 0.8101 |
+| [unitcal-7](unitcal-7/0d98889f12ba/README.md) | California seven-day unit commitment | – | Synthetic | 2 | 8,232 | – | 0.8559 |
 | [v150d30-2hopcds](v150d30-2hopcds/cd227ca55889/README.md) | Minimum relay selection for two-hop wireless communication | Network design and telecommunications | Scenario | 2 | 60 | – | 0.9739 |
 | [variable-speed-pump-scheduling](variable-speed-pump-scheduling/e44c97f66dfb/README.md) | Variable-speed pump scheduling in water distribution networks | Energy and utilities | Synthetic | 4 | 792 | – | – |
 | [vertex-coloring-description](vertex-coloring-description/a6c4f6f0fa5b/README.md) | Graph vertex coloring | Graph problems | Synthetic | 2 | 930 | – | – |

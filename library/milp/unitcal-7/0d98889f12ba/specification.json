@@ -1,0 +1,269 @@
+{
+  "ready": true,
+  "family": "thermal_unit_commitment",
+  "title": "California seven-day unit commitment",
+  "formulation_summary": "Schedule steam units, combustion turbines and fixed-price purchases jointly over 168 consecutive hours. Meet hourly net load exactly and procure spinning reserve from online headroom. Pond hydro, qualified facilities, nuclear and run-of-river generation enter the load calculation before commitment. Coal steam remains schedulable. Indices are resource g, hour t=0,...,167 and cost segment k=0,1,2.",
+  "variables": [
+    {
+      "name": "u",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One when the resource is online or the purchase is active. Fix the initial residual run through variable bounds."
+    },
+    {
+      "name": "v",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Startup indicator in [0,1]. The transition and duration rows determine it exactly for binary u."
+    },
+    {
+      "name": "w",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Shutdown indicator in [0,1], determined exactly as for v."
+    },
+    {
+      "name": "p",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Dispatch in MW, bounded by zero and resource capacity M[g]."
+    },
+    {
+      "name": "r",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Spinning reserve in MW, bounded by zero and spinning capacity S[g]."
+    },
+    {
+      "name": "c",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Hourly operating cost in dollars, between zero and the full-output cost C[g,3]."
+    },
+    {
+      "name": "d",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Absolute output-change cost basis in MW, between zero and M[g]."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum[g,t] (c[g,t] + startup_cost[g] v[g,t] + shutdown_cost[g] w[g,t] + ramping_cost[g] d[g,t])"
+  },
+  "constraints": [
+    {
+      "name": "balance",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum[g] p[g,t] = net_load_mw[t]",
+      "optional": false
+    },
+    {
+      "name": "reserve",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum[g] r[g,t] >= spinning_reserve_requirement_mw[t]",
+      "optional": false
+    },
+    {
+      "name": "minimum",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t] >= m[g] u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "headroom",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t] + r[g,t] <= M[g] u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "eligibility",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "r[g,t] <= S[g] u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "transition",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "u[g,t] - u[g,t-1] = v[g,t] - w[g,t]",
+      "optional": false
+    },
+    {
+      "name": "uptime",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "sum[j=max(0,t-U[g]+1)..t] v[g,j] <= u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "downtime",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "sum[j=max(0,t-D[g]+1)..t] w[g,j] <= 1-u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "rise",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t] - p[g,t-1] <= RU[g]",
+      "optional": false
+    },
+    {
+      "name": "fall",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t-1] - p[g,t] <= RD[g]",
+      "optional": false
+    },
+    {
+      "name": "movement",
+      "indices": [
+        "g",
+        "t",
+        "s"
+      ],
+      "expression": "d[g,t] >= s (p[g,t] - p[g,t-1]), with s=+1,-1 encoded by row indices 0,1",
+      "optional": false
+    },
+    {
+      "name": "operating",
+      "indices": [
+        "g",
+        "t",
+        "k"
+      ],
+      "expression": "c[g,t] >= C[g,k] u[g,t] + a[g,k] (p[g,t] - b[g,k] u[g,t]). Breakpoints b run from m to M. C[g,0] is fixed cost at minimum output and C[g,k+1]=C[g,k]+a[g,k](b[g,k+1]-b[g,k]).",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "num_resources": "Schedulable resource count G.",
+    "num_hours": "Consecutive one-hour period count, 168.",
+    "resource_types": "By resource, coal steam, gas steam, combustion turbine or fixed-price purchase.",
+    "pond_hydro_output_mw": "Externally scheduled pond hydro MW by hour.",
+    "net_load_mw": "MW remaining for schedulable resources by hour.",
+    "spinning_reserve_requirement_mw": "Required online reserve MW by hour.",
+    "minimum_output_mw": "m[g], minimum active dispatch in MW.",
+    "maximum_output_mw": "M[g], maximum active dispatch in MW.",
+    "spinning_capacity_mw": "S[g], maximum eligible online reserve in MW.",
+    "ramp_up_mw_per_hour": "RU[g], maximum hourly dispatch increase.",
+    "ramp_down_mw_per_hour": "RD[g], maximum hourly dispatch decrease.",
+    "minimum_up_hours": "U[g], whole hours required online after startup.",
+    "minimum_down_hours": "D[g], whole hours required offline after shutdown.",
+    "initial_state_hours": "Signed consecutive pre-horizon hours by resource, positive online and negative offline.",
+    "initial_output_mw": "Resource dispatch immediately before hour zero in MW.",
+    "operating_cost_curves": "By resource, a record with fixed_cost_at_minimum in dollars/hour, four ordered breakpoints_mw and three nondecreasing marginal_costs in dollars/MWh.",
+    "startup_cost": "Dollars per startup by resource.",
+    "shutdown_cost": "Dollars per shutdown by resource.",
+    "ramping_cost": "Dollars per MW of absolute dispatch change by resource.",
+    "gross_load_mw": "System demand before external generation in MW by hour.",
+    "base_output_mw": "Three constant external outputs in MW, ordered qualified facilities, nuclear, run-of-river.",
+    "pond_capacity_mw": "Pond turbine capacity in MW.",
+    "pond_energy_mwh": "Pond water available for generation over the week in MWh.",
+    "feasibility_witness": "Flat model-name map containing every u_g_t. Continuous values can be completed.",
+    "solution_fields": "The solution has exactly committed, dispatch_mw and spinning_reserve_mw, each indexed [g][t], corresponding to u, p and r. Encode status directly in both directions. Transitions and all costs can be reconstructed from these decisions and the initial conditions."
+  },
+  "parameter_schema": [
+    {
+      "name": "num_resources",
+      "type": "integer",
+      "default": 17,
+      "minimum": 4,
+      "maximum": 136,
+      "role": "size",
+      "description": "Number of individual generators and purchase transactions in the California supply portfolio."
+    },
+    {
+      "name": "reserve_share",
+      "type": "number",
+      "default": 0.055,
+      "minimum": 0.03,
+      "maximum": 0.06,
+      "role": "difficulty",
+      "description": "Fraction of hourly net load required as spinning reserve."
+    }
+  ],
+  "data_recipe": [
+    "1. Allocate num_resources schedulable entries and a common 168-hour week. [parameter: num_resources]",
+    "2. Use the Figure 1 archetypes. In order (maximum MW, minimum MW, startup dollars, up hours, down hours), coal is (1000,250,100000,120,48), Stm1 (750,50,15000,24,48), Stm5 and Stm6 (330,50,15000,6,3), Stm7 (340,85,15000,6,3), CT (1000,0,0,1,1), and both purchases (500,0,0,1,1). Purchase prices are 17.5 and 30 dollars/MWh. [source: \"Figure 1 summarizes some significant unit characteristics for the resource set.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf]",
+    "3. Repeat the sequence coal, Stm5, CT, Econ01, Stm1, Stm6, Stm7, Econ02 to the requested fleet size. Let A=sum M and f=A/4750. Scale external supply and gross demand by f so a complete archetype set reproduces the published system scale. [assumed: preserves the resource mix across sizes and includes all supply technologies at minimum size]",
+    "4. Form a smooth daily load shape with morning and stronger afternoon peaks using Gaussian bells centered at 9 and 17 hours, widths 3 and 4 hours. Independently vary daily amplitudes by ±10% and peak times by ±1 hour. Normalize the week to [0,1]. [assumed: correlated hourly demand with day-to-day weather variation]",
+    "5. Transform normalized load x to f(4990+4759 x^e) MW. Choose e by monotone bisection to match weekly energy f times 1178861 MWh. [source: \"In the case study, peak load for the 168 hour period is 9749 MW, and minimum load is 4990 MW. Total load is 1178.861 GWH\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf]",
+    "6. Manually schedule qualified facilities, nuclear and run-of-river at constant outputs f times 1000, 2000 and 900 MW respectively. Subtract them from gross demand to obtain pre-pond load z. Retain coal in the commitment fleet. [source: \"The Nuclear plants and the Run of River Hydro are also base-loaded manually. In addition, the Coal Steam plants were effectively base loaded by the algorithm in all the runs\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf]",
+    "7. Use pond capacity H=1500f. Draw a weekly target water level in load units W uniformly from [0.85A,0.90A]. Set water energy E=sum[t] min(H,max(0,z[t]-W)) MWh. [assumed: a weekly water budget consistent with the reported pond capacity and a partially shaved peak]",
+    "8. Peak-shave z before commitment. With budget E the capacity-limited water-filling schedule is h[t]=min(H,max(0,z[t]-W)). Store h and net load L=z-h. [source: \"Pond Hydro is scheduled by peak shaving, and thus is not included in the optimization.\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf]",
+    "9. Construct every curve with a fixed cost at minimum output and three successive segments reaching maximum output. [source: \"operating cost for each resource is characterized in terms of a three segment piecewise linear cost curve with a fixed initial cost for \\\"no load\\\".\" https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf]",
+    "10. Divide each operating range into thirds. Use coal marginal rates (10,12.88,14.88), gas (14.88,21.0471,37.51), CT (37.51,45,60), and fixed-price purchase rates throughout. For steam use minimum-output cost m times the first rate plus a running charge drawn uniformly from $1000–2437.50/hour. Multiply each thermal unit's rates and minimum-output cost by one unit-specific factor uniform on [0.95,1.05]. CT and purchase minimum-output costs are zero. [fitted: common energy coefficients 10, 12.88, 14.88 and 21.0471, median 37.51 and upper quartile 2437.5; segment widths, cost assignments and variation inferred]",
+    "11. Set purchase spinning capacity to zero and thermal spinning capacity to max(100,ceil(0.10(M-m))) MW. Assign steam shutdown cost 10% of startup cost and steam ramping cost $1/MW. Other shutdown and ramping costs are zero. [assumed: thermal headroom supplies reserve and steam transitions incur wear]",
+    "12. Plant all resources online. Dispatch p=m+(M-m)(L-sum m)/(A-sum m) each hour. Start at first-hour dispatch with elapsed online time drawn uniformly from 1 through U. Independently select nominal steam rise and fall rates from 75,150,180,300 MW/hour; use M for other resources. Raise each directional rate to at least m and its largest witnessed change rounded upward. Store the resulting rates and all binary witness values. [fitted: frequent transition magnitudes 75 and 180 MW and observed 150–1000 MW limits; directional adjustment preserves feasible dispatch]",
+    "13. Require reserve_share times L each hour. Allocate witness reserve in proportion to min(S,M-p) among eligible units. At peak, L/A is at most 4349/4750. Each thermal unit retains at least (1-4349/4750)(M-m) eligible headroom, and the fleet sequence keeps thermal operating range above 0.66A, sufficient even at 6%. [parameter: reserve_share]"
+  ],
+  "boundary_conditions": [
+    "At t=0 substitute the sign-derived initial status and initial_output_mw for predecessor variables. Charge first-hour switching and ramping costs.",
+    "For initial elapsed duration h, fix the first max(0,U-h) hours online or max(0,D-h) hours offline according to initial status, truncated to the horizon.",
+    "Final status and dispatch are free within operating limits. A late transition must respect its duration through the last modeled hour and can continue beyond it. There is no terminal shutdown charge.",
+    "Hourly dispatch plus external supply equals gross demand. Pond output sums to its weekly water budget. Reserved MW occupy unused online capacity and supply no scheduled energy."
+  ],
+  "assumptions": {
+    "source_supported": "The California computational study supplies the weekly horizon, gross-load statistics, fleet archetypes, manual generation schedules, pond peak shaving and three-segment costs. The supplementary appendix gives explicit spinning capacity and chronological operating limits.",
+    "user_specified": "Use synthetic instances, exact balance, all three transition costs, a checked feasible commitment and the three application solution fields. Default performance targets include an incumbent within the configured limit and branching after root cuts.",
+    "synthetic_data": "Fleet replication, hourly load shape, water availability, thermal offer variation, reserve percentage, initial history and witness dispatch are generated.",
+    "inferred_model": "Thermal costs are convex within the active operating range. Supporting lines recover the curve exactly under minimization. Absolute MW change prices ramp wear. Purchases have flat prices and zero reserve eligibility."
+  },
+  "evidence_links": [
+    "https://haas.berkeley.edu/wp-content/uploads/archive/pwp039.pdf",
+    "https://www.cmu.edu/ceic/people/rsioshan/docs/mip_lr.pdf",
+    "https://miplib.zib.de/instance_details_unitcal_7.html"
+  ],
+  "limitations": [
+    "The retrieved California excerpts reference Appendix Table A without supplying its individual curve entries. Synthetic thermal offers and transition charges therefore do not reproduce historical costs exactly.",
+    "The published energy, peak and 168 hours imply a load factor near 72%. The recipe matches those three quantities; the paper also reports 74%.",
+    "At default size the formulation has 19,992 variables, including 2,856 binaries, and 40,320 rows. Feasibility follows from the witness construction. Incumbent timing and a positive gap after root cuts require computational validation on generated instances."
+  ]
+}

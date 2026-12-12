@@ -1,0 +1,413 @@
+{
+  "generator_sha256": "0d98889f12badfc11a9e7f55d801907b8849fbdfac0c8c3e7c6d5bc382513576",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:37:42+00:00",
+  "title": "California seven-day unit commitment",
+  "summary": "Choose hourly commitments $u_{g,t}$ and dispatch levels $p_{g,t}$ for generators and power purchases to meet net load $L_t$ exactly over seven days. Minimize total operating, startup, shutdown, and ramping costs $\\sum_{g\\in G}\\sum_{t\\in T}(c_{g,t}+A_g v_{g,t}+B_g w_{g,t}+Q_g d_{g,t})$. Online generators carry spinning reserve $r_{g,t}$ to meet requirement $R_t$, while ramp limits $\\rho_g^+$ and $\\rho_g^-$ and minimum up and down times $U_g$ and $D_g$ constrain the schedule.",
+  "formulation_summary": "Constant output from qualified facilities, nuclear plants, and run-of-river hydro reduces gross demand, and pond hydro shaves the remaining peaks. Steam units, combustion turbines, and fixed-price purchases meet the resulting hourly load exactly. Binary commitments govern dispatch and minimum up and down times, hourly ramp limits link consecutive dispatch levels, and only unused capacity on committed generators can supply spinning reserve. The objective minimizes three-segment operating costs plus charges for starts, shutdowns, and changes in steam output.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{g in G, t in T} (c[g,t] + startup[g] * v[g,t] + shutdown[g] * w[g,t] + ramp_cost[g] * d[g,t])"
+  },
+  "variables": [
+    {
+      "name": "u",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if generator g is online or purchase g is active in hour t. Every resource starts online, and its status is fixed at one for the first U[g] - history[g] hours."
+    },
+    {
+      "name": "v",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Startup indicator in [0,1]. The transition and duration rows make it one exactly when the resource switches on."
+    },
+    {
+      "name": "w",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Shutdown indicator in [0,1]. The transition and duration rows make it one exactly when the resource switches off."
+    },
+    {
+      "name": "p",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Power generated or purchased in hour t, in MW, bounded by 0 and M[g]."
+    },
+    {
+      "name": "r",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Spinning reserve carried in hour t, in MW, bounded by 0 and S[g]."
+    },
+    {
+      "name": "c",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Operating cost for hour t, in dollars, bounded by 0 and the full-output cost C[g,3]."
+    },
+    {
+      "name": "d",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Upper bound on the absolute dispatch change from the preceding hour, in MW, between 0 and M[g]. A positive ramping charge makes it equal to the absolute change at an optimum."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "balance",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum_{g in G} p[g,t] = L[t]",
+      "optional": false
+    },
+    {
+      "name": "reserve",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum_{g in G} r[g,t] >= R[t]",
+      "optional": false
+    },
+    {
+      "name": "minimum",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t] >= m[g] * u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "headroom",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t] + r[g,t] <= M[g] * u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "eligibility",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "r[g,t] <= S[g] * u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "transition",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "u[g,t] - u[g,t-1] = v[g,t] - w[g,t]",
+      "optional": false
+    },
+    {
+      "name": "uptime",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "sum_{j=max(0,t-U[g]+1)}^{t} v[g,j] <= u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "downtime",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "sum_{j=max(0,t-D[g]+1)}^{t} w[g,j] <= 1 - u[g,t]",
+      "optional": false
+    },
+    {
+      "name": "rise",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t] - p[g,t-1] <= RU[g]",
+      "optional": false
+    },
+    {
+      "name": "fall",
+      "indices": [
+        "g",
+        "t"
+      ],
+      "expression": "p[g,t-1] - p[g,t] <= RD[g]",
+      "optional": false
+    },
+    {
+      "name": "movement",
+      "indices": [
+        "g",
+        "t",
+        "s"
+      ],
+      "expression": "d[g,t] >= sign[s] * (p[g,t] - p[g,t-1])",
+      "optional": false
+    },
+    {
+      "name": "operating",
+      "indices": [
+        "g",
+        "t",
+        "k"
+      ],
+      "expression": "c[g,t] >= a[g,k] * p[g,t] + (C[g,k] - a[g,k] * b[g,k]) * u[g,t]",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set the fleet size n to num_resources, an integer from 4 to 136 with default 17. Use resources G = {0,...,n-1}, hours T = {0,...,167}, cost segments k in {0,1,2}, and movement directions s in {0,1} with sign[0] = 1 and sign[1] = -1. The seed controls the random draws. 2. 2. Repeat the eight reference fleet entries in order and truncate after n entries. Each tuple gives maximum output M and minimum output m in MW, startup cost in dollars, minimum up time U in hours, and minimum down time D in hours. The entries are coal steam (1000,250,100000,120,48), gas steam (330,50,15000,6,3), combustion turbine (1000,0,0,1,1), low-price purchase (500,0,0,1,1), gas steam (750,50,15000,24,48), gas steam (330,50,15000,6,3), gas steam (340,85,15000,6,3), and high-price purchase (500,0,0,1,1). Let A = sum_{g in G} M[g], F = sum_{g in G} m[g], and f = A/4750. 3. 3. Draw a synthetic daily demand shape independently for each of seven days. Draw morning amplitude uniformly from [0.495,0.605], afternoon amplitude from [0.9,1.1], morning center from [8,10], and afternoon center from [16,18], all independently and uniformly. For each local hour h from 0 through 23, sum two terms of the form amplitude * exp(-0.5 * ((h-center)/width)^2), using widths of 3 hours for morning and 4 hours for afternoon. Subtract the weekly minimum from each value and divide by the weekly range to obtain x[t]. 4. 4. Set gross demand to f * (4990 + 4759 * x[t]^e) MW. Fit the positive exponent e to the reference weekly energy by 52 bisection steps on y in [0,1], using e = y/(1-y) at each midpoint. Increase the lower endpoint when sum_{t in T} x[t]^e exceeds (1178861 - 168 * 4990)/4759 and decrease the upper endpoint otherwise. Use the last midpoint's exponent. Gross demand ranges from 4990*f to 9749*f MW and totals 1178861*f MWh to numerical precision. 5. 5. Subtract constant outputs of 1000*f MW from qualified facilities, 2000*f MW from nuclear plants, and 900*f MW from run-of-river hydro to obtain pre-pond demand z[t]. Set pond capacity H = 1500*f MW and draw a synthetic weekly shaving threshold W uniformly from [0.85*A,0.90*A] MW. Pond output is h[t] = min(H,max(0,z[t]-W)), weekly pond energy is sum_{t in T} h[t] MWh, and net load is L[t] = z[t] - h[t]. Set the hourly reserve requirement R[t] = reserve_share * L[t], where reserve_share ranges from 0.03 to 0.06 with default 0.055. 6. 6. Assign base segment prices in dollars per MWh. Coal steam uses (10,12.88,14.88), gas steam uses (14.88,21.0471,37.51), and combustion turbines use (37.51,45,60). The two purchases use their respective fixed prices of 17.5 and 30 in all three segments. Draw one offer factor uniformly from [0.95,1.05] for each thermal unit and use 1 for each purchase. Draw a separate hourly running charge uniformly from [1000,2437.5] dollars for each steam unit and use zero for turbines and purchases. 7. 7. Divide each active output range into thirds, giving breakpoints b[g,j] = m[g] + j * (M[g]-m[g])/3 for j in {0,1,2,3}. Set each slope a[g,k] to the offer factor times the corresponding base price. The cost at minimum output C[g,0] is the offer factor times the sum of the running charge and m[g] times the first base price. Accumulate costs as C[g,k+1] = C[g,k] + a[g,k] * (b[g,k+1]-b[g,k]). 8. 8. Use the fleet entry's startup cost for startup[g] and set shutdown[g] = 0.1 * startup[g]. Set ramp_cost[g] to 1 dollar per MW for steam and zero for turbines and purchases. Assign thermal spinning capacity S[g] = max(100,ceil(0.10 * (M[g]-m[g]))) MW and purchase spinning capacity S[g] = 0. 9. 9. Derive initial output and ramp limits from a proportional dispatch profile P[g,t] = m[g] + (M[g]-m[g]) * (L[t]-F)/(A-F). Set the pre-week output p[g,-1] = P[g,0]. For each steam unit, draw nominal rise and fall limits independently and uniformly from {75,150,180,300} MW per hour. Use M[g] in both directions for turbines and purchases. For t from 1 through 167, let delta[g,t] = P[g,t]-P[g,t-1]. Set RU[g] to the maximum of the nominal rise limit, m[g], and ceil(max_t delta[g,t]). Set RD[g] to the maximum of the nominal fall limit, m[g], and ceil(max_t (-delta[g,t])). Set pre-week commitment u[g,-1] = 1 and draw elapsed online time history[g] uniformly from the integers 1 through U[g].",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{g \\in G}\\sum_{t \\in T}\\left(c_{g,t}+A_{g}v_{g,t}+B_{g}w_{g,t}+Q_{g}d_{g,t}\\right)",
+    "variables": {
+      "u": {
+        "symbol": "u_{g,t}",
+        "domain": "u_{g,t}\\in\\begin{cases}\\{1\\} & t<U_{g}-H_{g}\\\\ \\{0,1\\} & t\\ge U_{g}-H_{g}\\end{cases}",
+        "forall": "g \\in G,\\ t \\in T"
+      },
+      "v": {
+        "symbol": "v_{g,t}",
+        "domain": "0\\le v_{g,t}\\le 1",
+        "forall": "g \\in G,\\ t \\in T"
+      },
+      "w": {
+        "symbol": "w_{g,t}",
+        "domain": "0\\le w_{g,t}\\le 1",
+        "forall": "g \\in G,\\ t \\in T"
+      },
+      "p": {
+        "symbol": "p_{g,t}",
+        "domain": "0\\le p_{g,t}\\le M_{g}",
+        "forall": "g \\in G,\\ t \\in T"
+      },
+      "r": {
+        "symbol": "r_{g,t}",
+        "domain": "0\\le r_{g,t}\\le S_{g}",
+        "forall": "g \\in G,\\ t \\in T"
+      },
+      "c": {
+        "symbol": "c_{g,t}",
+        "domain": "0\\le c_{g,t}\\le F_{g,3}",
+        "forall": "g \\in G,\\ t \\in T"
+      },
+      "d": {
+        "symbol": "d_{g,t}",
+        "domain": "0\\le d_{g,t}\\le M_{g}",
+        "forall": "g \\in G,\\ t \\in T"
+      }
+    },
+    "constraints": {
+      "balance": {
+        "rows": [
+          "\\sum_{g \\in G}p_{g,t}=L_{t}"
+        ],
+        "forall": "t \\in T",
+        "condition": ""
+      },
+      "reserve": {
+        "rows": [
+          "\\sum_{g \\in G}r_{g,t}\\ge R_{t}"
+        ],
+        "forall": "t \\in T",
+        "condition": ""
+      },
+      "minimum": {
+        "rows": [
+          "p_{g,t}\\ge m_{g}u_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": ""
+      },
+      "headroom": {
+        "rows": [
+          "p_{g,t}+r_{g,t}\\le M_{g}u_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": ""
+      },
+      "eligibility": {
+        "rows": [
+          "r_{g,t}\\le S_{g}u_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": ""
+      },
+      "transition": {
+        "rows": [
+          "u_{g,t}-u_{g,t-1}=v_{g,t}-w_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": "At $t=0$, use the initial commitment $u_{g,-1}=1$."
+      },
+      "uptime": {
+        "rows": [
+          "\\sum_{j=\\max\\{0,t-U_{g}+1\\}}^{t}v_{g,j}\\le u_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": ""
+      },
+      "downtime": {
+        "rows": [
+          "\\sum_{j=\\max\\{0,t-D_{g}+1\\}}^{t}w_{g,j}\\le 1-u_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": ""
+      },
+      "rise": {
+        "rows": [
+          "p_{g,t}-p_{g,t-1}\\le \\rho^{+}_{g}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": "At $t=0$, use the initial output $p_{g,-1}=I_{g}$."
+      },
+      "fall": {
+        "rows": [
+          "p_{g,t-1}-p_{g,t}\\le \\rho^{-}_{g}"
+        ],
+        "forall": "g \\in G,\\ t \\in T",
+        "condition": "At $t=0$, use the initial output $p_{g,-1}=I_{g}$."
+      },
+      "movement": {
+        "rows": [
+          "d_{g,t}\\ge s\\left(p_{g,t}-p_{g,t-1}\\right)"
+        ],
+        "forall": "g \\in G,\\ t \\in T,\\ s \\in \\{-1,1\\}",
+        "condition": "At $t=0$, use the initial output $p_{g,-1}=I_{g}$."
+      },
+      "operating": {
+        "rows": [
+          "c_{g,t}\\ge a_{g,k}p_{g,t}+\\left(F_{g,k}-a_{g,k}b_{g,k}\\right)u_{g,t}"
+        ],
+        "forall": "g \\in G,\\ t \\in T,\\ k \\in \\{0,1,2\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "G",
+        "meaning": "Dispatchable resources indexed from zero",
+        "field": "num_resources"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Consecutive scheduling hours indexed from zero",
+        "field": "num_hours"
+      },
+      {
+        "symbol": "A_{g}",
+        "meaning": "Startup cost in dollars",
+        "field": "startup_cost"
+      },
+      {
+        "symbol": "B_{g}",
+        "meaning": "Shutdown cost in dollars",
+        "field": "shutdown_cost"
+      },
+      {
+        "symbol": "Q_{g}",
+        "meaning": "Ramping charge in dollars per MW of output change",
+        "field": "ramping_cost"
+      },
+      {
+        "symbol": "U_{g}",
+        "meaning": "Minimum online duration in hours",
+        "field": "minimum_up_hours"
+      },
+      {
+        "symbol": "H_{g}",
+        "meaning": "Elapsed online hours before the horizon",
+        "field": "initial_state_hours"
+      },
+      {
+        "symbol": "M_{g}",
+        "meaning": "Maximum output in MW",
+        "field": "maximum_output_mw"
+      },
+      {
+        "symbol": "S_{g}",
+        "meaning": "Spinning reserve capacity in MW",
+        "field": "spinning_capacity_mw"
+      },
+      {
+        "symbol": "F_{g,k}",
+        "meaning": "Hourly operating cost at breakpoint k, with breakpoint 3 at full output",
+        "field": "operating_cost_curves"
+      },
+      {
+        "symbol": "L_{t}",
+        "meaning": "Net load in MW",
+        "field": "net_load_mw"
+      },
+      {
+        "symbol": "R_{t}",
+        "meaning": "Spinning reserve requirement in MW",
+        "field": "spinning_reserve_requirement_mw"
+      },
+      {
+        "symbol": "m_{g}",
+        "meaning": "Minimum committed output in MW",
+        "field": "minimum_output_mw"
+      },
+      {
+        "symbol": "D_{g}",
+        "meaning": "Minimum offline duration in hours",
+        "field": "minimum_down_hours"
+      },
+      {
+        "symbol": "\\rho^{+}_{g}",
+        "meaning": "Upward ramp limit in MW per hour",
+        "field": "ramp_up_mw_per_hour"
+      },
+      {
+        "symbol": "I_{g}",
+        "meaning": "Output immediately before the horizon in MW",
+        "field": "initial_output_mw"
+      },
+      {
+        "symbol": "\\rho^{-}_{g}",
+        "meaning": "Downward ramp limit in MW per hour",
+        "field": "ramp_down_mw_per_hour"
+      },
+      {
+        "symbol": "a_{g,k}",
+        "meaning": "Marginal operating cost on segment k in dollars per MWh",
+        "field": "operating_cost_curves"
+      },
+      {
+        "symbol": "b_{g,k}",
+        "meaning": "Output at breakpoint k in MW",
+        "field": "operating_cost_curves"
+      }
+    ]
+  }
+}
