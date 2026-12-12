@@ -1,0 +1,74 @@
+{
+  "semantic_checks": [
+    "The model has two signed continuous state variables at each of N time points and one signed continuous control on each of N−1 transitions. The only interperiod constraints are the two required linear equalities per transition.",
+    "The objective minimizes a positive weighted sum of squares. It charges each control and each state component after the initial point exactly once, including both terminal components.",
+    "Both solution mappings preserve time and component order. L0038–L0041 and L0048–L0049 map the N-by-2 state array and the length-(N−1) control array to the same variable names in both directions."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Fix the first state component to 15 and the second to 5 at time point 1.",
+      "executable_code": "L0061: 'initial_state': [15, 5],\nL0085–L0087: for i, bound in enumerate(state_bounds, 1):\n            if t == 1:\n                lb = ub = data['initial_state'][i - 1]\nL0090: state.append(model.addVar(name=f'y_{t}_{i}', vtype='C', lb=lb, ub=ub))",
+      "reason": "At t=1, the lower and upper bounds coincide at 15 for y_1_1 and at 5 for y_1_2."
+    },
+    {
+      "requirement": "Enforce both DTOC3 dynamics on every transition, including the transition into the terminal state.",
+      "executable_code": "L0059–L0060: 'cons1': [1, s, 0, -1, 0],\n        'cons2': [-s, 1, s, 0, -1],\nL0095–L0101: rows = [data['cons1'], data['cons2']]\n    for t in range(1, n):\n        variables = [*y[t - 1], x[t - 1], *y[t]]\n        for i, row in enumerate(rows, 1):\n            terms = [c * v for c, v in zip(row, variables) if c != 0]\n            if terms:\n                model.addCons(quicksum(terms) == 0, name=f'transition_{t}_{i}')",
+      "reason": "The column order gives next first = current first + s·current second and next second = current second − s·current first + s·control. Both rows contain a coefficient of −1 on their respective next component, so both equalities are added. At t=N−1 they determine both terminal components from the preceding state and last control. The terminal state has no prescribed target."
+    },
+    {
+      "requirement": "Minimize the specified next-state and control costs with the common factor s/2.",
+      "executable_code": "L0103–L0107: objective = (data['s'] / 2) * quicksum(\n        weights[0] * y[t][0]**2 + weights[1] * y[t][1]**2 + control_weight * x[t - 1]**2\n        for t in range(1, n)\n    )\n    set_nonlinear_objective(model, objective, 'minimize')",
+      "reason": "List position y[t] is time point t+1, and x[t−1] is control t. L0055, L0058 and L0062–L0063 supply s=1/N and weights 2, 1 and 6. The last summand charges state N and control N−1."
+    },
+    {
+      "requirement": "Give costed variables finite symmetric bounds that retain every optimum.",
+      "executable_code": "L0074–L0075: zero_states = _zero_control_states(data)\n    next(zero_states)\nL0077–L0079: budget = fsum(weights[0] * a**2 + weights[1] * b**2 for a, b in zero_states)\n    state_bounds = [1.0 + sqrt(budget / w) for w in weights]\n    control_bound = 1.0 + sqrt(budget / control_weight)\nL0089: lb, ub = -bound, bound\nL0090: state.append(model.addVar(name=f'y_{t}_{i}', vtype='C', lb=lb, ub=ub))\nL0092–L0093: x = [model.addVar(name=f'x_{t}', vtype='C', lb=-control_bound, ub=control_bound)\n         for t in range(1, n)]",
+      "reason": "L0027–L0033 compute both successor components from the same preceding state with zero control. Skipping the initial state makes budget equal to 2C/s, where C is that feasible trajectory's cost. At any optimum, each nonnegative contribution (s/2)·w·v² is at most C. The implemented bound 1+sqrt(budget/w) therefore contains every optimal value of v."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The explicit deterministic problem definition governs seed handling. At a fixed horizon all seeds give the same prescribed data. There are no synthetic coefficients or initial conditions.",
+    "The specification permits horizons other than the benchmark's 5000 and introduces the finite bounds derived from the zero-control trajectory."
+  ],
+  "notes": "At the smallest supported horizon, N=2, the single transition gives terminal state (17.5, −2.5 + 0.5·x_1). This checks the last control's sign and shows that changing either terminal component alone violates a transition equality.",
+  "source_alignment": "The retrieved Princeton dtoc3.mod gives the fixed initial state, s=1/N, both signed transition equations, and the objective over next states and controls. The implementation matches those expressions. At N=5000 the AMPL index ranges give 14999 decision variables and 9998 transition equations, consistent with the problem definition.",
+  "harness_checked_notes": [
+    "This review used the supplied executable code. Witness validation, solver execution, QPS roundtrip and measured runtime remain harness checks."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "DTOC3 is the discrete-time linear-quadratic control problem of choosing one real control per transition and two real state components per time point to minimize weighted squared controls and next states, starting from (15, 5) and satisfying both linear state equations at every transition.",
+    "checks": [
+      {
+        "requirement": "Generate the deterministic DTOC3 data for the selected horizon.",
+        "executable_code": "L0053–L0064 set N from the horizon, s = 1/N, the two rows to [1, s, 0, −1, 0] and [−s, 1, s, 0, −1], the initial state to [15, 5], and the weights to [2, 1] and 6. L0026–L0033 and L0065–L0067 also compute the witness deterministically. Two seeds at the same horizon produce identical data.",
+        "verdict": "Pass under the problem definition. Its explicit determinism requirement conflicts with the task's general request for distinct models by seed."
+      },
+      {
+        "requirement": "Represent two real states at each of N time points, one real control at each of N−1 transitions, and the fixed initial state.",
+        "executable_code": "L0083–L0093 create 2N continuous state variables and N−1 continuous controls. At t = 1, equal lower and upper bounds fix the components to 15 and 5. L0036–L0050 map every state and control to and from the solution arrays. At N = 5000 there are 14,999 state and control variables.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Enforce both zero-residual dynamics equations on every transition.",
+        "executable_code": "L0095–L0101 pair each generated row with [y₁(t), y₂(t), x(t), y₁(t+1), y₂(t+1)] for t = 1 through N−1. The first dot product gives y₁(t+1) = y₁(t) + s·y₂(t). The second gives y₂(t+1) = y₂(t) − s·y₁(t) + s·x(t). Both rows have nonzero terms at every iteration, giving 9,998 transition equalities at N = 5000.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Minimize the specified nonconstant quadratic cost, including the final state.",
+        "executable_code": "L0103–L0107 minimize (s/2) times the sum of 2·y₁(t+1)² + y₂(t+1)² + 6·x(t)² for t = 1 through N−1. The zero-based index y[t] selects the next state, so each state from time 2 through N is charged once. Varying the last control by a small amount around zero is feasible and gives a quadratic in that control with positive coefficient (s/2)(6+s²). The squares are direct continuous expressions with no binary cases.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Any derived bound must preserve every optimum under the review's dominance rule.",
+        "executable_code": "L0026–L0033 and L0074–L0077 compute B as the unscaled sum of weighted state squares from time 2 through N along the feasible zero-control trajectory. Its objective is (s/2)B. L0078–L0079 and L0088–L0093 give each later state or control of weight w the magnitude bound 1 + √(B/w). Any trajectory costing at most the zero-control trajectory satisfies w·v² ≤ B for every charged variable v, because all other terms are nonnegative. The bounds therefore contain that trajectory and every optimum.",
+        "verdict": "Pass. Every excluded trajectory costs strictly more than the retained zero-control trajectory."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

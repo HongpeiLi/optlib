@@ -1,0 +1,345 @@
+{
+  "research_plan": {
+    "queries": [
+      "Coleman Liao problem 3 discrete-time linear quadratic optimal control two states one control transition equations",
+      "DTOC3 CUTE test instance generation horizon N system matrices initial conditions",
+      "A repository of convex quadratic programming problems Maros"
+    ],
+    "candidate_urls": [
+      "https://www.doc.ic.ac.uk/~im/00README.QP"
+    ],
+    "rationale": "The Coleman–Liao search targets the original statement of problem 3 for its transition matrices, quadratic cost, and boundary conditions. The instance-generation search targets DTOC3’s horizon convention and endpoint indexing, which are needed to reproduce the reported 14,999 variables and 9,998 constraints. The Maros–Mészáros paper and collection README are leads for benchmark provenance. Check which inputs the sources leave open before introducing seed-dependent variation, and label any variation of fixed benchmark data as synthetic."
+  },
+  "search_results": [
+    {
+      "query": "Coleman Liao problem 3 discrete-time linear quadratic optimal control two states one control transition equations",
+      "results": []
+    },
+    {
+      "query": "DTOC3 CUTE test instance generation horizon N system matrices initial conditions",
+      "results": []
+    },
+    {
+      "query": "A repository of convex quadratic programming problems Maros",
+      "results": [
+        {
+          "title": "A New Heuristic for the Convex Quadratic Programming Problem",
+          "year": 2015,
+          "doi": "https://doi.org/10.4236/ajor.2015.55031",
+          "urls": [
+            "https://content.scirp.org/pdf/ajor_2015090214360917.pdf",
+            "https://doi.org/10.4236/ajor.2015.55031"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "An interior point-proximal method of multipliers for convex quadratic programming",
+          "year": 2020,
+          "doi": "https://doi.org/10.1007/s10589-020-00240-9",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10589-020-00240-9.pdf",
+            "https://doi.org/10.1007/s10589-020-00240-9",
+            "https://www.research.ed.ac.uk/files/174251471/ProxIPM_22oct20.pdf",
+            "https://discovery.dundee.ac.uk/en/publications/b93dfe5b-d4b1-4218-85de-83ebd6dadc25",
+            "https://kclpure.kcl.ac.uk/portal/en/publications/ef59521c-f67e-4f75-b5f7-0e7d74927a8f",
+            "https://arxiv.org/pdf/1904.10369",
+            "http://arxiv.org/abs/1904.10369"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "On a primal-dual Newton proximal method for convex quadratic programs",
+          "year": 2022,
+          "doi": "https://doi.org/10.1007/s10589-021-00342-y",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10589-021-00342-y.pdf",
+            "https://doi.org/10.1007/s10589-021-00342-y",
+            "https://hdl.handle.net/10419/306269"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "A Practical and Optimal First-Order Method for Large-Scale Convex Quadratic Programming",
+          "year": 2025,
+          "doi": "https://doi.org/10.1007/s10107-025-02241-0",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10107-025-02241-0.pdf",
+            "https://doi.org/10.1007/s10107-025-02241-0",
+            "https://arxiv.org/pdf/2311.07710",
+            "http://arxiv.org/abs/2311.07710",
+            "https://dspace.mit.edu/bitstream/1721.1/163600/1/10107_2025_Article_2241.pdf",
+            "https://hdl.handle.net/1721.1/163600"
+          ],
+          "index": "openalex"
+        }
+      ]
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Coleman Liao problem 3 discrete-time linear quadratic optimal control two states one control transition equations",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Coleman+Liao+problem+3+discrete-time+linear+quadratic+optimal+control+two+states+one+control+transition+equation"
+    },
+    {
+      "query": "Coleman Liao problem 3 discrete-time linear quadratic optimal control two states one control transition equations",
+      "index": "arxiv",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://export.arxiv.org/api/query?search_query=all%3AColeman+AND+all%3ALiao+AND+all%3Aproblem+AND+all%3Adiscrete+AND+all%3Atime+AND+all%3Alinear&start=0&m"
+    },
+    {
+      "query": "Coleman Liao problem 3 discrete-time linear quadratic optimal control two states one control transition equations",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Coleman%20Liao%20problem%203%20discrete-time%20linear%20q"
+    },
+    {
+      "query": "DTOC3 CUTE test instance generation horizon N system matrices initial conditions",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=DTOC3+CUTE+test+instance+generation+horizon+N+system+matrices+initial+conditions&limit=5&fields=title%2Cyear%2Ce"
+    },
+    {
+      "query": "DTOC3 CUTE test instance generation horizon N system matrices initial conditions",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/DTOC3%20CUTE%20test%20instance%20generation%20horizon%20N"
+    },
+    {
+      "query": "A repository of convex quadratic programming problems Maros",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=A+repository+of+convex+quadratic+programming+problems+Maros&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAcce"
+    },
+    {
+      "query": "A repository of convex quadratic programming problems Maros",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20repository%20of%20convex%20quadratic%20programming%20"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 7,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman"
+        ],
+        "candidate_urls": [
+          "https://citeseerx.ist.psu.edu/document?doi=00c938337dc555a0787708a8689e04aef0468217&repid=rep1&type=pdf",
+          "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
+          "https://github.com/optimizers/maros-meszaros-mirror/blob/master/DTOC3.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "results": [
+            {
+              "title": "Some efficient algorithms for unconstrained discrete-time optimal control problems",
+              "year": 1997,
+              "doi": "https://doi.org/10.1016/s0096-3003(96)00228-7",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf",
+                "https://doi.org/10.1016/s0096-3003(96)00228-7"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "An unconstrained-like control-based dynamic method for optimization problems with simple bounds",
+              "year": 2025,
+              "doi": "https://doi.org/10.1109/ccdc65474.2025.11090953",
+              "urls": [
+                "https://arxiv.org/pdf/2110.09357",
+                "http://arxiv.org/abs/2110.09357"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Memory efficient approaches of second order for optimal control problems",
+              "year": 2005,
+              "doi": null,
+              "urls": [
+                "https://tud.qucosa.de/api/qucosa%3A24614/attachment/ATT-0/",
+                "https://tud.qucosa.de/id/qucosa%3A24614"
+              ],
+              "index": "openalex"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=An+efficient+trust+region+method+for+unconstrained+discrete-time+optimal+control+problems+Coleman&limit=5&fields"
+        },
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "index": "arxiv",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?search_query=all%3Aefficient+AND+all%3Atrust+AND+all%3Aregion+AND+all%3Amethod+AND+all%3Aunconstrained+AND+all%3Adiscrete&st"
+        },
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20efficient%20trust%20region%20method%20for%20unconstr"
+        },
+        {
+          "url": "https://citeseerx.ist.psu.edu/document?doi=00c938337dc555a0787708a8689e04aef0468217&repid=rep1&type=pdf",
+          "error": "HTTPError",
+          "reason": "404 Client Error: NOT FOUND for url: https://web.archive.org/web/20251230112235/https://citeseerx.ist.psu.edu//document?doi=00c938337dc555a0787708a8689e04aef0468217&repid=rep1&type=pdf"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+        },
+        {
+          "url": "https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf"
+        }
+      ],
+      "retrieved": [
+        "https://github.com/optimizers/maros-meszaros-mirror/blob/master/DTOC3.SIF",
+        "https://arxiv.org/pdf/2110.09357",
+        "https://tud.qucosa.de/api/qucosa%3A24614/attachment/ATT-0/"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman"
+        ],
+        "candidate_urls": [
+          "https://doi.org/10.1007/BF01299158",
+          "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+          "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "results": [
+            {
+              "title": "Some efficient algorithms for unconstrained discrete-time optimal control problems",
+              "year": 1997,
+              "doi": "https://doi.org/10.1016/s0096-3003(96)00228-7",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf",
+                "https://doi.org/10.1016/s0096-3003(96)00228-7"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "An unconstrained-like control-based dynamic method for optimization problems with simple bounds",
+              "year": 2025,
+              "doi": "https://doi.org/10.1109/ccdc65474.2025.11090953",
+              "urls": [
+                "https://arxiv.org/pdf/2110.09357",
+                "http://arxiv.org/abs/2110.09357"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Memory efficient approaches of second order for optimal control problems",
+              "year": 2005,
+              "doi": null,
+              "urls": [
+                "https://tud.qucosa.de/api/qucosa%3A24614/attachment/ATT-0/",
+                "https://tud.qucosa.de/id/qucosa%3A24614"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "An efficient trust region method for unconstrained discrete-time optimal control problems",
+              "year": 1995,
+              "doi": "https://doi.org/10.1007/BF01299158",
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "An e(cid:14)cient trust region method for unconstrained discrete-time optimal control problems 1",
+              "year": 1993,
+              "doi": null,
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Solving Unconstrained Discrete-time Optimal Control Problems Using Trust Region Method",
+              "year": 1995,
+              "doi": null,
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Some efficient algorithms for unconstrained discrete-time optimal control problems",
+              "year": 1997,
+              "doi": "https://doi.org/10.1016/S0096-3003(96)00228-7",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Some Eecient Algorithms for Unconstrained Discrete-time Optimal Control Problems",
+              "year": 1993,
+              "doi": null,
+              "urls": [],
+              "index": "semantic_scholar"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "index": "arxiv",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Unknown Error for url: https://export.arxiv.org/api/query?search_query=all%3Aefficient+AND+all%3Atrust+AND+all%3Aregion+AND+all%3Amethod+AND+all%3Aunconstrained+AND+all%3Adiscrete&st"
+        },
+        {
+          "query": "An efficient trust region method for unconstrained discrete-time optimal control problems Coleman",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20efficient%20trust%20region%20method%20for%20unconstr"
+        },
+        {
+          "url": "https://doi.org/10.1007/BF01299158",
+          "error": "ValueError",
+          "reason": "Too many source redirects"
+        },
+        {
+          "url": "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
+          "error": "HTTPError",
+          "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+        },
+        {
+          "url": "https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.sciencedirect.com/science/article/pii/S0096300396002287/pdf"
+        }
+      ],
+      "retrieved": [
+        "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "horizon",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations.",
+    "default": 5000,
+    "minimum": 2,
+    "maximum": 40000,
+    "adjustable": true
+  }
+]

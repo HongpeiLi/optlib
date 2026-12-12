@@ -1,0 +1,117 @@
+{
+  "generator_sha256": "817a92ee8e14dea897eebe330e7c2f409087577c0791d33245ec8103a166a422",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T13:59:38+00:00",
+  "title": "Discrete-time linear-quadratic optimal control",
+  "summary": "Choose scalar controls $x_{t}$ to minimize a weighted sum of squares of the controls and the resulting state values $y_{t+1,i}$. From the fixed initial state $y_{1,i}=a_{i}$, the two components follow coupled linear equations, with $x_{t}$ acting directly on the second component. Each step must satisfy $|x_{t}|\\le C$ and $|y_{t+1,i}|\\le B_{i}$.",
+  "formulation_summary": "The model chooses two continuous state values at each time point and one continuous control per transition. The state starts at (15, 5) and follows two linear transition equations at each step. The convex quadratic objective charges each control and each state reached, including the final state. At the default horizon of 5,000 time points, the model has 14,999 variables and 9,998 transition equations.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "(s / 2) * sum_{t in T} (sum_{i in I} w[i] * y[t+1,i]^2 + r * x[t]^2)"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "t",
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Value of state component i in I at time t in P. At t = 1, both bounds equal initial_state[i]. At each later time, the bounds are -B[i] and B[i]."
+    },
+    {
+      "name": "x",
+      "indices": [
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Scalar control applied from time t to time t+1 for t in T, with bounds -C and C."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "transition",
+      "indices": [
+        "t",
+        "i"
+      ],
+      "expression": "For each t in T, the row for i = 1 is y[t+1,1] = y[t,1] + s * y[t,2]. The row for i = 2 is y[t+1,2] = y[t,2] - s * y[t,1] + s * x[t].",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set N to the integer parameter horizon, which ranges from 2 to 40,000 and defaults to 5,000. The state time points are P = {1, ..., N}, the transition indices are T = {1, ..., N-1}, and the state components are I = {1, 2}. Set the step size s = 1/N. All data are deterministic, so different seeds give the same model at a fixed horizon. 2. 2. Set initial_state = [15, 5]. For every transition, use the coefficient rows cons1 = [1, s, 0, -1, 0] and cons2 = [-s, 1, s, 0, -1], both with right-hand side zero. The columns correspond in order to the two current state components, the control, and the two next state components. 3. 3. Set the state weights w[1] = 2 and w[2] = 1 from state_cost_weights, and set the control weight r = 6 from control_cost_weight. The common objective multiplier is s/2. 4. 4. To compute the variable bounds, start at (a[1], b[1]) = (15, 5) and follow the zero-control trajectory. For each t in T, set a[t+1] = a[t] + s * b[t] and b[t+1] = b[t] - s * a[t]. Compute Q = sum_{t in T} (w[1] * a[t+1]^2 + w[2] * b[t+1]^2). The state magnitude bound for component i after the starting point is B[i] = 1 + sqrt(Q / w[i]), and the control magnitude bound is C = 1 + sqrt(Q / r).",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{s}{2}\\sum_{t \\in T}\\left(\\sum_{i \\in I} w_{i} y_{t+1,i}^{2} + r x_{t}^{2}\\right)",
+    "variables": {
+      "y": {
+        "symbol": "y_{t,i}",
+        "domain": "y_{t,i} \\in \\begin{cases}\\{a_{i}\\} & t = 1 \\\\ [-B_{i}, B_{i}] & t > 1\\end{cases}",
+        "forall": "t \\in P,\\ i \\in I"
+      },
+      "x": {
+        "symbol": "x_{t}",
+        "domain": "-C \\le x_{t} \\le C",
+        "forall": "t \\in T"
+      }
+    },
+    "constraints": {
+      "transition": {
+        "rows": [
+          "y_{t+1,1} = y_{t,1} + s y_{t,2}",
+          "y_{t+1,2} = y_{t,2} - s y_{t,1} + s x_{t}"
+        ],
+        "forall": "t \\in T",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "s",
+        "meaning": "Time step size",
+        "field": "s"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Transition indices from 1 through the horizon minus one",
+        "field": ""
+      },
+      {
+        "symbol": "I",
+        "meaning": "Indices 1 and 2 of the two state components",
+        "field": ""
+      },
+      {
+        "symbol": "w_{i}",
+        "meaning": "Quadratic cost weight for state component i",
+        "field": "state_cost_weights"
+      },
+      {
+        "symbol": "r",
+        "meaning": "Quadratic control cost weight",
+        "field": "control_cost_weight"
+      },
+      {
+        "symbol": "a_{i}",
+        "meaning": "Initial value of state component i",
+        "field": "initial_state"
+      },
+      {
+        "symbol": "B_{i}",
+        "meaning": "One plus the square root of the ratio of total weighted state cost after the initial point under zero control to the weight of component i",
+        "field": ""
+      },
+      {
+        "symbol": "P",
+        "meaning": "State time points from 1 through the horizon",
+        "field": ""
+      },
+      {
+        "symbol": "C",
+        "meaning": "One plus the square root of the ratio of total weighted state cost after the initial point under zero control to the control cost weight",
+        "field": ""
+      }
+    ]
+  }
+}

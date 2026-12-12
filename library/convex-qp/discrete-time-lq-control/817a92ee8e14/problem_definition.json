@@ -1,0 +1,72 @@
+{
+  "ready": true,
+  "source": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+  "citation": {
+    "title": "dtoc3.mod",
+    "authors": [
+      "Hande Y. Benson"
+    ],
+    "year": 2001
+  },
+  "relation": "other",
+  "problem": "Choose one scalar control for each of N−1 transitions and a two-component state at each of N time points to minimize a convex quadratic cost, starting from (15, 5) and obeying the DTOC3 linear dynamics.",
+  "data": {
+    "horizon": "Integer N counting state time points, indexed from 1 through N. The benchmark uses N = 5000, giving 14999 variables and 9998 transition equations.",
+    "s": "Normalized time per transition, defined by the AMPL parameter s = 1/N.",
+    "cons1": "Coefficient row [1, s, 0, −1, 0] for the first state equation, in the order current state 1, current state 2, control, next state 1, next state 2. The residual is in units of state component 1.",
+    "cons2": "Coefficient row [−s, 1, s, 0, −1] for the second state equation, in the order current state 1, current state 2, control, next state 1, next state 2. The residual is in units of state component 2.",
+    "initial_state": "Fixed vector [15, 5] in state-component order at time point 1. The source specifies no physical units.",
+    "state_cost_weights": "Fixed weights [2, 1] in state-component order, applied to squared next-state values before the common factor s/2. The source specifies no physical units.",
+    "control_cost_weight": "Fixed scalar weight 6 applied to each squared control before the common factor s/2. The source specifies no physical units."
+  },
+  "solution": {
+    "state": "Real-valued array indexed by time point t = 1, …, N and component i = 1, 2.",
+    "control": "Real-valued scalar for each transition t = 1, …, N−1, from time point t to t+1."
+  },
+  "requirements": [
+    {
+      "statement": "At time point 1, the absolute difference between state component 1 and 15 is at most 0, and the absolute difference between state component 2 and 5 is at most 0.",
+      "quote": "fix y[1,1] := 15.0;\nfix y[1,2] := 5.0;\nsolve;",
+      "source": ""
+    },
+    {
+      "statement": "For each transition t = 1, …, N−1, the absolute difference between state[t+1,1] and state[t,1] + s·state[t,2] is at most 0.",
+      "quote": "subject to cons1{t in 1..n-1}:\n\ty[t,1] - y[t+1,1] + s*y[t,2] = 0;",
+      "source": ""
+    },
+    {
+      "statement": "For each transition t = 1, …, N−1, the absolute difference between state[t+1,2] and state[t,2] − s·state[t,1] + s·control[t] is at most 0.",
+      "quote": "subject to cons2{t in 1..n-1}:\n\ty[t,2] - y[t+1,2] - s*y[t,1] + s*x[t] = 0;",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize (s/2) times the sum over t = 1, …, N−1 of 2·state[t+1,1]² + state[t+1,2]² + 6·control[t]². The state costs cover time points 2 through N, including the final state.",
+    "quote": "minimize f:\n\t0.5*s*(sum{t in 1..n-1} (2*y[t+1,1]^2 + y[t+1,2]^2 + 6*x[t]^2));",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "The AMPL model fixes every coefficient and both initial-state values once N is chosen. At fixed N, producing a distinct instance for each seed would require a synthetic change to a documented datum.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "s"
+      ],
+      "rule": "Set s to 1/n, where n is the horizon.",
+      "quote": "param n := 5000;\nparam s := 1/n;\n\nvar x{1..n-1};",
+      "source": ""
+    },
+    {
+      "fields": [
+        "cons1",
+        "cons2"
+      ],
+      "rule": "For each transition t from 1 through n−1, use coefficient row [1, s, 0, −1, 0] for cons1 and [−s, 1, s, 0, −1] for cons2 in the stated variable order. Both equations have right-hand side zero.",
+      "quote": "subject to cons1{t in 1..n-1}:\n\ty[t,1] - y[t+1,1] + s*y[t,2] = 0;\nsubject to cons2{t in 1..n-1}:\n\ty[t,2] - y[t+1,2] - s*y[t,1] + s*x[t] = 0;",
+      "source": ""
+    }
+  ],
+  "deterministic": true
+}

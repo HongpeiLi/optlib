@@ -1,7 +1,7 @@
 {
   "title": "Discrete-time linear-quadratic optimal control (Coleman-Liao problem 3)",
   "description": "N time periods, 2 state variables and 1 control: minimize a convex quadratic in states and controls subject to linear state-transition equations. Maros-Meszaros size: 14999 variables, 9998 constraints. The benchmark instance DTOC3 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: horizon N and the fixed system matrices of problem 3.",
-  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
   "source_urls": [
     "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
     "https://www.doc.ic.ac.uk/~im/00README.QP",

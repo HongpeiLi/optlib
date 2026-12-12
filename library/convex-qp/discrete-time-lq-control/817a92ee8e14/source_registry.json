@@ -1,0 +1,47 @@
+{
+  "sources": [
+    {
+      "url": "https://www.doc.ic.ac.uk/~im/00README.QP",
+      "title": "This file is 00readme.qp describing an available set of convex quadratic",
+      "kind": "html",
+      "sha256": "cde81a616bbcb6379190ce845295be034c6676ca247e4484d5d8b7ead0daf4ce"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/qpbench_logs/CUTE/",
+      "title": "Index of /ftp/qpbench_logs/CUTE",
+      "kind": "html",
+      "sha256": "efde70edeffb444c3cbdc5e7998ef48db31883f9c11e358fdb6ae19b720b7be5"
+    },
+    {
+      "url": "https://content.scirp.org/pdf/ajor_2015090214360917.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "93afc011abb4e28d88a634369dc074e30ad29a0839ae022a268f4a6d88b051d3"
+    },
+    {
+      "url": "https://github.com/optimizers/maros-meszaros-mirror/blob/master/DTOC3.SIF",
+      "title": "Files",
+      "kind": "html",
+      "sha256": "e74e4165f61048f1319ed726bc761d4e2331676ff2fce581801c55b223e34a8e"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2110.09357",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "84afaf31d7f2bcb648aed4985ef2f8bf07eb2843e20ca154d394c6ca8d1906aa"
+    },
+    {
+      "url": "https://tud.qucosa.de/api/qucosa%3A24614/attachment/ATT-0/",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "ee1af1ddb1e4feaa485129e28ea3bcff59d866c4f2a7f6af4a21c9abda60acf2"
+    },
+    {
+      "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+      "title": "# AMPL Model by Hande Y. Benson",
+      "kind": "html",
+      "sha256": "fea16dbe84833a941a92e2f9d537ad62b6489c9f19741d30190db69882616a06"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

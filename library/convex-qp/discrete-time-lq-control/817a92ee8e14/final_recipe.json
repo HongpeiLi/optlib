@@ -1,0 +1,137 @@
+{
+  "problem": {
+    "title": "Discrete-time linear-quadratic optimal control (Coleman-Liao problem 3)",
+    "description": "N time periods, 2 state variables and 1 control: minimize a convex quadratic in states and controls subject to linear state-transition equations. Maros-Meszaros size: 14999 variables, 9998 constraints. The benchmark instance DTOC3 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: horizon N and the fixed system matrices of problem 3.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
+      "https://www.doc.ic.ac.uk/~im/00README.QP",
+      "https://plato.asu.edu/ftp/qpbench_logs/CUTE/"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Discrete-time linear-quadratic optimal control",
+    "title": "DTOC3 — Coleman–Liao problem 3",
+    "formulation_summary": "Choose one scalar control on each of N−1 transitions of a two-component state. Starting from (15, 5), minimize the weighted sum of squared controls and squared next-state components. The QP has 3N−1 continuous variables and 2(N−1) linear equality rows. At the benchmark horizon N=5000, these counts are 14999 and 9998. The specified data are deterministic for each N.",
+    "variables": [
+      {
+        "name": "y",
+        "indices": [
+          "t",
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Signed state component i=1,2 at time point t=1,...,N. At t=1, set both variable bounds to initial_state[i]. For t≥2, use the symmetric optimum-preserving bounds defined in boundary_conditions."
+      },
+      {
+        "name": "x",
+        "indices": [
+          "t"
+        ],
+        "type": "continuous",
+        "description": "Signed scalar control on transition t to t+1, for t=1,...,N−1. Use the symmetric optimum-preserving bounds defined in boundary_conditions."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "(s/2) Σ_{t=1}^{N−1} (2 y[t+1,1]² + y[t+1,2]² + 6 x[t]²), using the stored state and control cost weights."
+    },
+    "constraints": [
+      {
+        "name": "transition",
+        "indices": [
+          "t",
+          "i"
+        ],
+        "expression": "For t=1,...,N−1, let z[t]=(y[t,1], y[t,2], x[t], y[t+1,1], y[t+1,2]). The row for i=1 is cons1 · z[t] = 0. The row for i=2 is cons2 · z[t] = 0. Equivalently, y[t+1,1]=y[t,1]+s y[t,2] and y[t+1,2]=y[t,2]−s y[t,1]+s x[t].",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "horizon": "Integer N counting state time points, including the initial and final points.",
+      "s": "Normalized time per transition, equal to 1/N.",
+      "cons1": "Five coefficients [1,s,0,−1,0] in the order current first state, current second state, control, next first state, next second state. The residual is in first-state units.",
+      "cons2": "Five coefficients [−s,1,s,0,−1] in the same order. The residual is in second-state units.",
+      "initial_state": "Two fixed state values [15,5] in component order. Physical units are unspecified.",
+      "state_cost_weights": "Two weights [2,1] in component order for squared next-state values before the common factor s/2.",
+      "control_cost_weight": "Scalar weight 6 for squared control before the common factor s/2.",
+      "feasibility_witness": "Flat map from every x_t and y_t_i variable name, with one-based indices, to its value on the zero-control trajectory."
+    },
+    "parameter_schema": [
+      {
+        "name": "horizon",
+        "type": "integer",
+        "default": 5000,
+        "minimum": 2,
+        "maximum": 40000,
+        "role": "size",
+        "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations."
+      }
+    ],
+    "data_recipe": [
+      "1. Set N to horizon. The default reproduces the benchmark grid. [parameter: horizon]",
+      "2. Set s=1/N for every transition. [source: \"param n := 5000;\\nparam s := 1/n;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod]",
+      "3. Store cons1=[1,s,0,−1,0] and cons2=[−s,1,s,0,−1] once each. Repeat both rows with zero right-hand sides at every transition. [source: \"y[t,1] - y[t+1,1] + s*y[t,2] = 0;\" and \"y[t,2] - y[t+1,2] - s*y[t,1] + s*x[t] = 0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod]",
+      "4. Set initial_state=[15,5]. [source: \"fix y[1,1] := 15.0;\\nfix y[1,2] := 5.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod]",
+      "5. Set state_cost_weights=[2,1] and control_cost_weight=6. [source: \"0.5*s*(sum{t in 1..n-1} (2*y[t+1,1]^2 + y[t+1,2]^2 + 6*x[t]^2));\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod]",
+      "6. Construct the witness by setting every control to zero. Start from initial_state and calculate both next components from the same current state using the stored transition rows. [assumed: zero control gives a deterministic feasible trajectory and a finite upper bound on the minimum]"
+    ],
+    "boundary_conditions": [
+      "Fix y[1,1]=15 and y[1,2]=5 by variable bounds. The last transition determines y[N,1] and y[N,2], and both incur state cost. The terminal state has no prescribed target.",
+      "The two transition equalities specify all interperiod balances. There are no additional conservation laws or indicators.",
+      "For finite implementation bounds, let C be the objective of the zero-control witness. For a costed variable v with stored square weight w, use −B(w) ≤ v ≤ B(w), where B(w)=1+sqrt(2C/(s w)). Every optimal trajectory lies inside these bounds because its cost is at most C and its individual cost contribution (s/2)w v² is nonnegative."
+    ],
+    "assumptions": {
+      "source_supported": "The retrieved AMPL model fixes the initial state, time step, coupling and weights. The quadratic coefficients are positive for every control and every state component after the initial point.",
+      "user_specified": "Use the supplied deterministic problem definition. The solution has exactly two fields. state is an N-by-2 array and control is a length-(N−1) array, both in chronological order. JSON position t−1 corresponds to model time t, and component position i−1 corresponds to model component i. The two solution mappings copy these entries directly to and from y_t_i and x_t.",
+      "synthetic_data": "No sampled inputs. Horizons other than 5000 instantiate the same equations on a different time grid.",
+      "inferred_model": "The horizon range and finite implementation bounds are engineering choices. The AMPL declarations allow signed real values without explicit magnitude limits. The derived bounds retain every optimum."
+    },
+    "evidence_links": [
+      "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+      "https://www.doc.ic.ac.uk/~im/00README.QP"
+    ],
+    "limitations": [
+      "At fixed horizon, every datum is prescribed. The requirement for different seeds to produce different mathematical models conflicts with the explicit deterministic definition. All supported seeds therefore produce the same DTOC3 instance at a given horizon.",
+      "The default reproduces the documented benchmark dimensions. Its runtime on the validation solver has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "horizon",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations.",
+      "default": 5000,
+      "minimum": 2,
+      "maximum": 40000,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "817a92ee8e14dea897eebe330e7c2f409087577c0791d33245ec8103a166a422",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": "same by definition",
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/qp/discrete-time-linear-quadratic-optimal-control-coleman-liao-/817a92ee8e14/config.json --generator library/qp/discrete-time-linear-quadratic-optimal-control-coleman-liao-/817a92ee8e14/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

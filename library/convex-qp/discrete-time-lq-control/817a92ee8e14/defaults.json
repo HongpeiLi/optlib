@@ -1,0 +1,460 @@
+{
+  "generator_sha256": "817a92ee8e14dea897eebe330e7c2f409087577c0791d33245ec8103a166a422",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:02:04+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 14999,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 14999,
+    "constraints": 9998,
+    "median_seconds": 0.11,
+    "seconds": [
+      0.1,
+      0.11,
+      0.11
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 14999,
+          "constraints": 9998,
+          "build_seconds": 0.38,
+          "status": "optimal",
+          "seconds": 0.10024213790893555,
+          "objective": 235.2624810352251,
+          "dual_bound": 235.2624810352251,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 14999,
+          "constraints": 9998,
+          "build_seconds": 0.39,
+          "status": "optimal",
+          "seconds": 0.10644316673278809,
+          "objective": 235.2624810352251,
+          "dual_bound": 235.2624810352251,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 14999,
+          "constraints": 9998,
+          "build_seconds": 0.39,
+          "status": "optimal",
+          "seconds": 0.10621786117553711,
+          "objective": 235.2624810352251,
+          "dual_bound": 235.2624810352251,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 14999,
+      "constraints": 9998,
+      "seconds": [
+        0.1,
+        0.11,
+        0.11
+      ],
+      "median_seconds": 0.11,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 3
+      },
+      "rationale": "Three time points are the minimum for the first control to affect both state components through the dynamics, so this is the smallest test of that coupling.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8,
+          "constraints": 4,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0012969970703125,
+          "objective": 190.14080757008762,
+          "dual_bound": 190.14080757008762,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 8,
+          "constraints": 4,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0047800540924072266,
+          "objective": 190.14080757008762,
+          "dual_bound": 190.14080757008762,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 8,
+          "constraints": 4,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0051250457763671875,
+          "objective": 190.14080757008762,
+          "dual_bound": 190.14080757008762,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 8,
+      "constraints": 4,
+      "seconds": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 32
+      },
+      "rationale": "The first control influences all 31 subsequent states, coupling control choices across the horizon while keeping the model at 95 variables.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 95,
+          "constraints": 62,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0015881061553955078,
+          "objective": 232.12528487262418,
+          "dual_bound": 232.12528487262418,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 95,
+          "constraints": 62,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0017480850219726562,
+          "objective": 232.12528487262418,
+          "dual_bound": 232.12528487262418,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 95,
+          "constraints": 62,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.0016410350799560547,
+          "objective": 232.12528487262418,
+          "dual_bound": 232.12528487262418,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 95,
+      "constraints": 62,
+      "seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 512
+      },
+      "rationale": "At 1,535 variables, the transition equations mix unit coefficients with coefficients of magnitude 1/512, testing whether numerical scaling increases solve time.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1535,
+          "constraints": 1022,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.008296012878417969,
+          "objective": 235.08909372201109,
+          "dual_bound": 235.08909372201109,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 1535,
+          "constraints": 1022,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.008186817169189453,
+          "objective": 235.08909372201109,
+          "dual_bound": 235.08909372201109,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 1535,
+          "constraints": 1022,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.009391069412231445,
+          "objective": 235.08909372201109,
+          "dual_bound": 235.08909372201109,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 1535,
+      "constraints": 1022,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 1024
+      },
+      "rationale": "At 3,071 variables, this doubles the measured 512-point horizon and tests whether coupling controls to a longer sequence of future states adds appreciable solve time.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3071,
+          "constraints": 2046,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.014678001403808594,
+          "objective": 235.18572981008268,
+          "dual_bound": 235.18572981008268,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 3071,
+          "constraints": 2046,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.019006013870239258,
+          "objective": 235.18572981008268,
+          "dual_bound": 235.18572981008268,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 3071,
+          "constraints": 2046,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 0.0164339542388916,
+          "objective": 235.18572981008268,
+          "dual_bound": 235.18572981008268,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 3071,
+      "constraints": 2046,
+      "seconds": [
+        0.01,
+        0.02,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 2048
+      },
+      "rationale": "At 6,143 variables, each transition mixes coefficients of magnitude 1 and 1/2048, testing sensitivity to coefficient scaling while the equations remain sparse.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 6143,
+          "constraints": 4094,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.029346942901611328,
+          "objective": 235.2339985507356,
+          "dual_bound": 235.2339985507356,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 6143,
+          "constraints": 4094,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.028533935546875,
+          "objective": 235.2339985507356,
+          "dual_bound": 235.2339985507356,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 6143,
+          "constraints": 4094,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 0.02857804298400879,
+          "objective": 235.2339985507356,
+          "dual_bound": 235.2339985507356,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 6143,
+      "constraints": 4094,
+      "seconds": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "median_seconds": 0.03,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 3072
+      },
+      "rationale": "At 9,215 variables, the solver must enforce 6,142 adjacent-step equalities jointly, testing the cost of a longer chain with the same two states per time point.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9215,
+          "constraints": 6142,
+          "build_seconds": 0.14,
+          "status": "optimal",
+          "seconds": 0.041786909103393555,
+          "objective": 235.25008084938273,
+          "dual_bound": 235.25008084938273,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 9215,
+          "constraints": 6142,
+          "build_seconds": 0.15,
+          "status": "optimal",
+          "seconds": 0.04421591758728027,
+          "objective": 235.25008084938273,
+          "dual_bound": 235.25008084938273,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 9215,
+          "constraints": 6142,
+          "build_seconds": 0.15,
+          "status": "optimal",
+          "seconds": 0.04156303405761719,
+          "objective": 235.25008084938273,
+          "dual_bound": 235.25008084938273,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 9215,
+      "constraints": 6142,
+      "seconds": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "median_seconds": 0.04,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 4096
+      },
+      "rationale": "At 12,287 variables, this probes a long chain with control coefficients of 1/4096 below the already measured 5,000-point horizon.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 12287,
+          "constraints": 8190,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.057507991790771484,
+          "objective": 235.25812063532337,
+          "dual_bound": 235.25812063532337,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 12287,
+          "constraints": 8190,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.056123971939086914,
+          "objective": 235.25812063532337,
+          "dual_bound": 235.25812063532337,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 12287,
+          "constraints": 8190,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.05944395065307617,
+          "objective": 235.25812063532337,
+          "dual_bound": 235.25812063532337,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 12287,
+      "constraints": 8190,
+      "seconds": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "median_seconds": 0.06,
+      "solved": 3
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "discrete-time-lq-control/817a92ee8e14",
+  "family_id": "discrete-time-lq-control",
+  "version": "817a92ee8e14",
+  "collection": "convex-qp",
+  "title": "Discrete-time linear-quadratic optimal control (Coleman-Liao problem 3)",
+  "miplib_instance": null,
+  "description": "N time periods, 2 state variables and 1 control: minimize a convex quadratic in states and controls subject to linear state-transition equations. Maros-Meszaros size: 14999 variables, 9998 constraints. The benchmark instance DTOC3 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: horizon N and the fixed system matrices of problem 3.",
+  "formulation_summary": "Choose one scalar control on each of N\u22121 transitions of a two-component state. Starting from (15, 5), minimize the weighted sum of squared controls and squared next-state components. The QP has 3N\u22121 continuous variables and 2(N\u22121) linear equality rows. At the benchmark horizon N=5000, these counts are 14999 and 9998. The specified data are deterministic for each N.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-12T13:58:25.599022+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "817a92ee8e14dea897eebe330e7c2f409087577c0791d33245ec8103a166a422",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "horizon",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations.",
+      "default": 5000,
+      "minimum": 2,
+      "maximum": 40000,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "horizon": 5000
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "near_duplicates",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 14999,
+        "constraints": 9998,
+        "nonzeros": 34993,
+        "integer_variables": 0,
+        "quadratic_nonzeros": 14997
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+    "relation": "other",
+    "title": "dtoc3.mod",
+    "authors": [
+      "Hande Y. Benson"
+    ],
+    "year": 2001
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "horizon",
+      "rule": "Convert the profile parameter horizon to an integer and store it as horizon. Denote this number of state time points by N.",
+      "basis": "parameter",
+      "evidence": "The profile parameter horizon supplies N directly."
+    },
+    {
+      "field": "s",
+      "rule": "Set the time step s to 1.0 divided by horizon, using floating-point division.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model defines the time step in \"param s := 1/n;\n\nvar x{1..n-1};\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+    },
+    {
+      "field": "cons1, cons2",
+      "rule": "Store cons1 = [1, s, 0, \u22121, 0] and cons2 = [\u2212s, 1, s, 0, \u22121] once. At each transition t from 1 through N\u22121, the five columns multiply the first current state component, the second current state component, the control, the first next state component and the second next state component, in that order. Both right-hand sides are zero.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model specifies both equations in \"subject to cons1{t in 1..n-1}:\n\ty[t,1] - y[t+1,1] + s*y[t,2] = 0;\nsubject to cons2{t in 1..n-1}:\n\ty[t,2] - y[t+1,2] - s*y[t,1] + s*x[t] = 0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+    },
+    {
+      "field": "initial_state",
+      "rule": "Store [15, 5] in component order. These values fix the first and second state components at time point 1.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model fixes the initial state in \"fix y[1,1] := 15.0;\nfix y[1,2] := 5.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+    },
+    {
+      "field": "state_cost_weights, control_cost_weight",
+      "rule": "Store state_cost_weights = [2, 1] and control_cost_weight = 6. At each transition t, the weights multiply the squared first state component at t+1, the squared second state component at t+1 and the squared control at t, respectively. The common factor s/2 multiplies the sum over transitions.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model gives the objective as \"0.5*s*(sum{t in 1..n-1} (2*y[t+1,1]^2 + y[t+1,2]^2 + 6*x[t]^2));\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Start the state trajectory at initial_state. For each of the N\u22121 transitions, take both components (a, b) from the current state and append (1\u00b7a + s\u00b7b, (\u2212s)\u00b7a + 1\u00b7b). Both sums use the same pair (a, b). Then create N\u22121 controls, each equal to 0.0. Store the controls first under x_t for t from 1 through N\u22121, then the states under y_t_i in increasing time order from 1 through N and component order i = 1, 2. This zero-control trajectory satisfies the fixed initial state and both transition equations.",
+      "basis": "parameter",
+      "evidence": "The horizon field sets the trajectory length, initial_state supplies the first pair, and the first two entries of cons1 and cons2 supply the recurrence coefficients, including s. The generator chooses zero control to construct a feasible trajectory."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "The horizon sets the time step to its reciprocal. Every seed gives the same model at a given horizon, with initial state (15, 5), the same two transition equations at each step, and fixed weights of 2 and 1 on the squared next-state components and 6 on the squared control."
+  }
+}

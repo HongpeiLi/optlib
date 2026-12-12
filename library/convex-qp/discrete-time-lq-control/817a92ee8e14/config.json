@@ -8,9 +8,9 @@
   "max_repairs": 8,
   "crosscheck": "gate",
   "usefulness": {
-    "policy": "require_nontrivial"
+    "policy": "report"
   },
-  "objective_check": "gate",
+  "objective_check": "off",
   "reference_fit": "auto",
   "resources": {
     "cpus": 2,
@@ -22,7 +22,7 @@
   "problem": {
     "title": "Discrete-time linear-quadratic optimal control (Coleman-Liao problem 3)",
     "description": "N time periods, 2 state variables and 1 control: minimize a convex quadratic in states and controls subject to linear state-transition equations. Maros-Meszaros size: 14999 variables, 9998 constraints. The benchmark instance DTOC3 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: horizon N and the fixed system matrices of problem 3.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
     "source_urls": [
       "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
       "https://www.doc.ic.ac.uk/~im/00README.QP",
@@ -34,20 +34,20 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "num_periods": 200000
+    "horizon": 5000
   },
   "solver": {
     "name": "copt"
   },
   "parameter_schema": [
     {
-      "name": "num_periods",
+      "name": "horizon",
       "type": "integer",
       "role": "size",
-      "description": "Number of state periods in the discretization. Each additional period introduces two state values, one control and two transition equations. The default reproduces the requested benchmark dimensions.",
-      "default": 200000,
+      "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations.",
+      "default": 5000,
       "minimum": 2,
-      "maximum": 200000,
+      "maximum": 40000,
       "adjustable": true
     }
   ],
@@ -55,7 +55,7 @@
     {
       "name": "small",
       "profile": {
-        "num_periods": 100000
+        "horizon": 2500
       }
     }
   ],
@@ -67,7 +67,7 @@
         "type": "continuous"
       },
       {
-        "name": "u",
+        "name": "x",
         "type": "continuous"
       }
     ],

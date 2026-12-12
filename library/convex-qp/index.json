@@ -463,30 +463,30 @@
       }
     },
     {
-      "id": "discrete-time-lq-control/ed45a51cd42b",
+      "id": "discrete-time-lq-control/817a92ee8e14",
       "family_id": "discrete-time-lq-control",
-      "version": "ed45a51cd42b",
+      "version": "817a92ee8e14",
       "collection": "convex-qp",
       "title": "Discrete-time linear-quadratic optimal control (Coleman-Liao problem 3)",
       "miplib_instance": null,
       "description": "N time periods, 2 state variables and 1 control: minimize a convex quadratic in states and controls subject to linear state-transition equations. Maros-Meszaros size: 14999 variables, 9998 constraints. The benchmark instance DTOC3 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: horizon N and the fixed system matrices of problem 3.",
-      "formulation_summary": "Choose one scalar control on each of N\u22121 transitions. Starting from (15, 5), each control and the current state determine the next two-component state. The objective charges each control and its successor state exactly once. At the benchmark size N=5000, the formulation has 14999 variables, 9998 equality rows, 34993 nonzero row coefficients and 14997 diagonal quadratic terms, matching the Maros\u2013M\u00e9sz\u00e1ros listing.",
+      "formulation_summary": "Choose one scalar control on each of N\u22121 transitions of a two-component state. Starting from (15, 5), minimize the weighted sum of squared controls and squared next-state components. The QP has 3N\u22121 continuous variables and 2(N\u22121) linear equality rows. At the benchmark horizon N=5000, these counts are 14999 and 9998. The specified data are deterministic for each N.",
       "problem_class": "control",
       "tags": [],
-      "created_utc": "2026-11-26T16:29:05.867699+00:00",
+      "created_utc": "2026-12-12T13:58:25.599022+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "ed45a51cd42b88e282917263da0dd0d7bc4eaf9a939093f66ae635c284925277",
+      "generator_sha256": "817a92ee8e14dea897eebe330e7c2f409087577c0791d33245ec8103a166a422",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
         {
-          "name": "num_periods",
+          "name": "horizon",
           "type": "integer",
           "role": "size",
-          "description": "Number of state periods in the discretization. Each additional period introduces two state values, one control and two transition equations.",
-          "default": 200000,
+          "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations.",
+          "default": 5000,
           "minimum": 2,
-          "maximum": 200000,
+          "maximum": 40000,
           "adjustable": true
         }
       ],
@@ -496,98 +496,79 @@
           20261202
         ],
         "profile": {
-          "num_periods": 200000
+          "horizon": 5000
         },
-        "usefulness": "passed",
+        "usefulness": "flagged",
         "tiers": {
-          "medium": 2
+          "trivial": 2
         },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 599999,
-            "constraints": 399998,
-            "nonzeros": 1399993,
+            "variables": 14999,
+            "constraints": 9998,
+            "nonzeros": 34993,
             "integer_variables": 0,
-            "quadratic_nonzeros": 599997
+            "quadratic_nonzeros": 14997
           }
         ]
       },
       "difficulty_curve": null,
       "definition": {
-        "url": "https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF",
-        "relation": "submitter",
-        "title": "DTOC3",
+        "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+        "relation": "other",
+        "title": "dtoc3.mod",
         "authors": [
-          "Ph. Toint"
+          "Hande Y. Benson"
         ],
-        "year": 1993
+        "year": 2001
       },
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "num_periods",
-          "rule": "Read the required profile parameter num_periods, convert it to an integer N, and return N. The function performs no range check and supplies no fallback.",
+          "field": "horizon",
+          "rule": "Convert the profile parameter horizon to an integer and store it as horizon. Denote this number of state time points by N.",
           "basis": "parameter",
-          "evidence": "The sole input to this field is the profile parameter num_periods."
+          "evidence": "The profile parameter horizon supplies N directly."
         },
         {
-          "field": "step_size",
-          "rule": "Compute h = 1.0 / N using the converted num_periods and return h as the common step size for all N \u2212 1 transitions.",
+          "field": "s",
+          "rule": "Set the time step s to 1.0 divided by horizon, using floating-point division.",
           "basis": "source",
-          "evidence": "\"RI RN        N\n RD S         RN        1.0\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+          "evidence": "The DTOC3 AMPL model defines the time step in \"param s := 1/n;\n\nvar x{1..n-1};\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+        },
+        {
+          "field": "cons1, cons2",
+          "rule": "Store cons1 = [1, s, 0, \u22121, 0] and cons2 = [\u2212s, 1, s, 0, \u22121] once. At each transition t from 1 through N\u22121, the five columns multiply the first current state component, the second current state component, the control, the first next state component and the second next state component, in that order. Both right-hand sides are zero.",
+          "basis": "source",
+          "evidence": "The DTOC3 AMPL model specifies both equations in \"subject to cons1{t in 1..n-1}:\n\ty[t,1] - y[t+1,1] + s*y[t,2] = 0;\nsubject to cons2{t in 1..n-1}:\n\ty[t,2] - y[t+1,2] - s*y[t,1] + s*x[t] = 0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
         },
         {
           "field": "initial_state",
-          "rule": "Set the period-1 state to [15.0, 5.0] in component order. These values fix both initial state variables and initialize the feasibility witness.",
+          "rule": "Store [15, 5] in component order. These values fix the first and second state components at time point 1.",
           "basis": "source",
-          "evidence": "\"XX DTOC3     Y(1,1)    15.0\n XX DTOC3     Y(1,2)    5.0\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+          "evidence": "The DTOC3 AMPL model fixes the initial state in \"fix y[1,1] := 15.0;\nfix y[1,2] := 5.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
         },
         {
-          "field": "state_transition_matrix",
-          "rule": "With h = step_size, form the first row [1.0, h] and the second row [\u2212h, 1.0]. Both rows act on the same current state to compute the two successor components at every transition.",
+          "field": "state_cost_weights, control_cost_weight",
+          "rule": "Store state_cost_weights = [2, 1] and control_cost_weight = 6. At each transition t, the weights multiply the squared first state component at t+1, the squared second state component at t+1 and the squared control at t, respectively. The common factor s/2 multiplies the sum over transitions.",
           "basis": "source",
-          "evidence": "\"XE TT(T,1)   Y(T+1,1)  -1.0           Y(T,1)    1.0\n ZE TT(T,1)   Y(T,2)                   S\n\n XE TT(T,2)   Y(T+1,2)  -1.0           Y(T,2)    1.0\n ZE TT(T,2)   Y(T,1)                   -S\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
-        },
-        {
-          "field": "control_input_vector",
-          "rule": "Set the gains to [0.0, h], where h = step_size. The first successor component receives zero control contribution, and the second receives h times the current control.",
-          "basis": "source",
-          "evidence": "\"XE TT(T,1)   Y(T+1,1)  -1.0           Y(T,1)    1.0\n ZE TT(T,1)   Y(T,2)                   S\n\n XE TT(T,2)   Y(T+1,2)  -1.0           Y(T,2)    1.0\n ZE TT(T,2)   Y(T,1)                   -S\n ZE TT(T,2)   X(T)                     S\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
-        },
-        {
-          "field": "state_cost_weights",
-          "rule": "Set the weights to [2.0, 1.0]. On interval t, they multiply the squared first and second state components at period t + 1, respectively.",
-          "basis": "source",
-          "evidence": "\"XE O(T)      Y1SQ(T+1) 2.0            Y2SQ(T+1) 1.0\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
-        },
-        {
-          "field": "control_cost_weight",
-          "rule": "Set the weight on the squared control for each interval to 6.0.",
-          "basis": "source",
-          "evidence": "\"XE O(T)      XSQ(T)    6.0\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
-        },
-        {
-          "field": "stage_cost_multiplier",
-          "rule": "Divide step_size by 2.0. The resulting multiplier h/2 applies to all three weighted square terms on every interval, corresponding to the SIF group scale divisor 2/S with S = h.",
-          "basis": "source",
-          "evidence": "\"DO T         1                        N-1\n ZN O(T)      'SCALE'                  2/S\n OD T\" https://bitbucket.org/optrove/sif/raw/master/DTOC3.SIF"
+          "evidence": "The DTOC3 AMPL model gives the objective as \"0.5*s*(sum{t in 1..n-1} (2*y[t+1,1]^2 + y[t+1,2]^2 + 6*x[t]^2));\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
         },
         {
           "field": "feasibility_witness",
-          "rule": "Copy initial_state into y_1_1 and y_1_2, then choose one action a = 0.0 for every interval. For t from 2 through num_periods, use the same preceding state (p, q) for both matrix rows. For each row (r\u2081, r\u2082), first compute r\u2081p + r\u2082q, then add the corresponding control_input_vector gain times a only if that gain is nonzero. Store the results as y_{t}_1 and y_{t}_2 and use this pair as the next preceding state. After storing all states, assign a to u_{t} for t from 1 through num_periods \u2212 1. Return the completed mapping as a feasible assignment.",
-          "basis": "assumed",
-          "evidence": "The generator chooses the constant zero control to construct a witness. The SIF fixes the initial state and supplies the transitions, but does not prescribe this control trajectory. The choice determines all witness entries without changing any model coefficient or fixing the optimization controls."
+          "rule": "Start the state trajectory at initial_state. For each of the N\u22121 transitions, take both components (a, b) from the current state and append (1\u00b7a + s\u00b7b, (\u2212s)\u00b7a + 1\u00b7b). Both sums use the same pair (a, b). Then create N\u22121 controls, each equal to 0.0. Store the controls first under x_t for t from 1 through N\u22121, then the states under y_t_i in increasing time order from 1 through N and component order i = 1, 2. This zero-control trajectory satisfies the fixed initial state and both transition equations.",
+          "basis": "parameter",
+          "evidence": "The horizon field sets the trajectory length, initial_state supplies the first pair, and the first two entries of cons1 and cons2 supply the recurrence coefficients, including s. The generator chooses zero control to construct a feasible trajectory."
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 2,
-        "reason": "The number of periods sets the horizon; its reciprocal is the step size in the transition equations, and half the step size scales the cost of each transition. The initial state (15, 5) and the cost weights are fixed, and nothing is random."
-      },
-      "withdrawn": "Seeds 1 and 2 write the same model: the generator draws no data from the seed. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "The horizon sets the time step to its reciprocal. Every seed gives the same model at a given horizon, with initial state (15, 5), the same two transition equations at each step, and fixed weights of 2 and 1 on the squared next-state components and 6 on the squared control."
+      }
     },
     {
       "id": "elastic-plastic-torsion/d3717de64752",

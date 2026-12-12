@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 8
+   "count": 9
   },
   {
    "id": "nonconvex-qp",
@@ -82994,6 +82994,509 @@
     "generator": "library/convex-qp/dc-optimal-power-flow/generator.py",
     "bundle": "library/convex-qp/dc-optimal-power-flow/dc-optimal-power-flow.zip",
     "patterns": "library/convex-qp/dc-optimal-power-flow/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "discrete-time-lq-control",
+   "version": "817a92ee8e14",
+   "title": "Discrete-time linear-quadratic optimal control",
+   "summary": "Choose scalar controls $x_{t}$ to minimize a weighted sum of squares of the controls and the resulting state values $y_{t+1,i}$. From the fixed initial state $y_{1,i}=a_{i}$, the two components follow coupled linear equations, with $x_{t}$ acting directly on the second component. Each step must satisfy $|x_{t}|\\le C$ and $|y_{t+1,i}|\\le B_{i}$.",
+   "problem": "The model chooses two continuous state values at each time point and one continuous control per transition. The state starts at (15, 5) and follows two linear transition equations at each step. The convex quadratic objective charges each control and each state reached, including the final state. At the default horizon of 5,000 time points, the model has 14,999 variables and 9,998 transition equations.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "(s / 2) * sum_{t in T} (sum_{i in I} w[i] * y[t+1,i]^2 + r * x[t]^2)",
+     "latex": "\\frac{s}{2}\\sum_{t \\in T}\\left(\\sum_{i \\in I} w_{i} y_{t+1,i}^{2} + r x_{t}^{2}\\right)"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "t",
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Value of state component i in I at time t in P. At t = 1, both bounds equal initial_state[i]. At each later time, the bounds are -B[i] and B[i].",
+      "symbol": "y_{t,i}",
+      "domain": "y_{t,i} \\in \\begin{cases}\\{a_{i}\\} & t = 1 \\\\ [-B_{i}, B_{i}] & t > 1\\end{cases}",
+      "forall": "t \\in P,\\ i \\in I"
+     },
+     {
+      "name": "x",
+      "indices": [
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Scalar control applied from time t to time t+1 for t in T, with bounds -C and C.",
+      "symbol": "x_{t}",
+      "domain": "-C \\le x_{t} \\le C",
+      "forall": "t \\in T"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "transition",
+      "indices": [
+       "t",
+       "i"
+      ],
+      "expression": "For each t in T, the row for i = 1 is y[t+1,1] = y[t,1] + s * y[t,2]. The row for i = 2 is y[t+1,2] = y[t,2] - s * y[t,1] + s * x[t].",
+      "optional": false,
+      "rows": [
+       "y_{t+1,1} = y_{t,1} + s y_{t,2}",
+       "y_{t+1,2} = y_{t,2} - s y_{t,1} + s x_{t}"
+      ],
+      "forall": "t \\in T",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "s",
+      "meaning": "Time step size",
+      "field": "s"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Transition indices from 1 through the horizon minus one",
+      "field": ""
+     },
+     {
+      "symbol": "I",
+      "meaning": "Indices 1 and 2 of the two state components",
+      "field": ""
+     },
+     {
+      "symbol": "w_{i}",
+      "meaning": "Quadratic cost weight for state component i",
+      "field": "state_cost_weights"
+     },
+     {
+      "symbol": "r",
+      "meaning": "Quadratic control cost weight",
+      "field": "control_cost_weight"
+     },
+     {
+      "symbol": "a_{i}",
+      "meaning": "Initial value of state component i",
+      "field": "initial_state"
+     },
+     {
+      "symbol": "B_{i}",
+      "meaning": "One plus the square root of the ratio of total weighted state cost after the initial point under zero control to the weight of component i",
+      "field": ""
+     },
+     {
+      "symbol": "P",
+      "meaning": "State time points from 1 through the horizon",
+      "field": ""
+     },
+     {
+      "symbol": "C",
+      "meaning": "One plus the square root of the ratio of total weighted state cost after the initial point under zero control to the control cost weight",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set N to the integer parameter horizon, which ranges from 2 to 40,000 and defaults to 5,000. The state time points are P = {1, ..., N}, the transition indices are T = {1, ..., N-1}, and the state components are I = {1, 2}. Set the step size s = 1/N. All data are deterministic, so different seeds give the same model at a fixed horizon. 2. 2. Set initial_state = [15, 5]. For every transition, use the coefficient rows cons1 = [1, s, 0, -1, 0] and cons2 = [-s, 1, s, 0, -1], both with right-hand side zero. The columns correspond in order to the two current state components, the control, and the two next state components. 3. 3. Set the state weights w[1] = 2 and w[2] = 1 from state_cost_weights, and set the control weight r = 6 from control_cost_weight. The common objective multiplier is s/2. 4. 4. To compute the variable bounds, start at (a[1], b[1]) = (15, 5) and follow the zero-control trajectory. For each t in T, set a[t+1] = a[t] + s * b[t] and b[t+1] = b[t] - s * a[t]. Compute Q = sum_{t in T} (w[1] * a[t+1]^2 + w[2] * b[t+1]^2). The state magnitude bound for component i after the starting point is B[i] = 1 + sqrt(Q / w[i]), and the control magnitude bound is C = 1 + sqrt(Q / r).",
+    "data_rules": [
+     {
+      "field": "horizon",
+      "rule": "Convert the profile parameter horizon to an integer and store it as horizon. Denote this number of state time points by N.",
+      "basis": "parameter",
+      "evidence": "The profile parameter horizon supplies N directly."
+     },
+     {
+      "field": "s",
+      "rule": "Set the time step s to 1.0 divided by horizon, using floating-point division.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model defines the time step in \"param s := 1/n;\n\nvar x{1..n-1};\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+     },
+     {
+      "field": "cons1, cons2",
+      "rule": "Store cons1 = [1, s, 0, \u22121, 0] and cons2 = [\u2212s, 1, s, 0, \u22121] once. At each transition t from 1 through N\u22121, the five columns multiply the first current state component, the second current state component, the control, the first next state component and the second next state component, in that order. Both right-hand sides are zero.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model specifies both equations in \"subject to cons1{t in 1..n-1}:\n\ty[t,1] - y[t+1,1] + s*y[t,2] = 0;\nsubject to cons2{t in 1..n-1}:\n\ty[t,2] - y[t+1,2] - s*y[t,1] + s*x[t] = 0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+     },
+     {
+      "field": "initial_state",
+      "rule": "Store [15, 5] in component order. These values fix the first and second state components at time point 1.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model fixes the initial state in \"fix y[1,1] := 15.0;\nfix y[1,2] := 5.0;\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+     },
+     {
+      "field": "state_cost_weights, control_cost_weight",
+      "rule": "Store state_cost_weights = [2, 1] and control_cost_weight = 6. At each transition t, the weights multiply the squared first state component at t+1, the squared second state component at t+1 and the squared control at t, respectively. The common factor s/2 multiplies the sum over transitions.",
+      "basis": "source",
+      "evidence": "The DTOC3 AMPL model gives the objective as \"0.5*s*(sum{t in 1..n-1} (2*y[t+1,1]^2 + y[t+1,2]^2 + 6*x[t]^2));\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Start the state trajectory at initial_state. For each of the N\u22121 transitions, take both components (a, b) from the current state and append (1\u00b7a + s\u00b7b, (\u2212s)\u00b7a + 1\u00b7b). Both sums use the same pair (a, b). Then create N\u22121 controls, each equal to 0.0. Store the controls first under x_t for t from 1 through N\u22121, then the states under y_t_i in increasing time order from 1 through N and component order i = 1, 2. This zero-control trajectory satisfies the fixed initial state and both transition equations.",
+      "basis": "parameter",
+      "evidence": "The horizon field sets the trajectory length, initial_state supplies the first pair, and the first two entries of cons1 and cons2 supply the recurrence coefficients, including s. The generator chooses zero control to construct a feasible trajectory."
+     }
+    ],
+    "sources": [
+     "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+     "https://www.doc.ic.ac.uk/~im/00README.QP"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "horizon",
+     "description": "Number N of state time points, numbered 1 through N."
+    },
+    {
+     "name": "s",
+     "description": "Normalized time per transition, equal to 1/N."
+    },
+    {
+     "name": "cons1",
+     "description": "Five coefficients of the first zero-residual equation, ordered as current state 1, current state 2, control, next state 1, next state 2. The residual has first-state units."
+    },
+    {
+     "name": "cons2",
+     "description": "Five coefficients of the second zero-residual equation, ordered as current state 1, current state 2, control, next state 1, next state 2. The residual has second-state units."
+    },
+    {
+     "name": "initial_state",
+     "description": "State values at time point 1 in component order [1, 2]. Physical units are unspecified."
+    },
+    {
+     "name": "state_cost_weights",
+     "description": "Weights on squared next-state components in order [1, 2], before multiplication by s/2. Physical units are unspecified."
+    },
+    {
+     "name": "control_cost_weight",
+     "description": "Weight on squared control at each transition, before multiplication by s/2. Physical units are unspecified."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "state",
+     "description": "state[t-1][i-1] is the signed value of component i at time point t, for t from 1 through N and i from 1 through 2."
+    },
+    {
+     "name": "control",
+     "description": "control[t-1] is the signed scalar control from time point t to t+1, for t from 1 through N-1."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The horizon sets the time step to its reciprocal. Every seed gives the same model at a given horizon, with initial state (15, 5), the same two transition equations at each step, and fixed weights of 2 and 1 on the squared next-state components and 6 on the squared control."
+   },
+   "reference": {
+    "citation": "Benson (2001)",
+    "authors": [
+     "Benson"
+    ],
+    "year": 2001,
+    "title": "dtoc3.mod",
+    "venue": "",
+    "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod"
+   },
+   "definition": {
+    "title": "dtoc3.mod",
+    "authors": [
+     "Hande Y. Benson"
+    ],
+    "year": 2001,
+    "relation": "other",
+    "url": "https://vanderbei.princeton.edu/ampl/nlmodels/cute/dtoc3.mod",
+    "citation": "Benson (2001)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "horizon",
+     "role": "size",
+     "type": "integer",
+     "default": 5000,
+     "minimum": 2,
+     "maximum": 40000,
+     "description": "Number of state time points. Each additional point introduces two state components, one control and two transition equations.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "horizon"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "horizon": 625
+      },
+      "variables": 1874,
+      "constraints": 1248,
+      "nonzeros": 4368,
+      "pattern": true,
+      "quadratic_nonzeros": 1872
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "horizon": 1250
+      },
+      "variables": 3749,
+      "constraints": 2498,
+      "nonzeros": 8743,
+      "pattern": true,
+      "quadratic_nonzeros": 3747
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "horizon": 2500
+      },
+      "variables": 7499,
+      "constraints": 4998,
+      "nonzeros": 17493,
+      "pattern": true,
+      "quadratic_nonzeros": 7497
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "horizon": 3750
+      },
+      "variables": 11249,
+      "constraints": 7498,
+      "nonzeros": 26243,
+      "pattern": true,
+      "quadratic_nonzeros": 11247
+     },
+     {
+      "factor": 1,
+      "set": {
+       "horizon": 5000
+      },
+      "variables": 14999,
+      "constraints": 9998,
+      "nonzeros": 34993,
+      "pattern": true,
+      "quadratic_nonzeros": 14997
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "horizon": 7500
+      },
+      "variables": 22499,
+      "constraints": 14998,
+      "nonzeros": 52493,
+      "pattern": true,
+      "quadratic_nonzeros": 22497
+     },
+     {
+      "factor": 2,
+      "set": {
+       "horizon": 10000
+      },
+      "variables": 29999,
+      "constraints": 19998,
+      "nonzeros": 69993,
+      "pattern": true,
+      "quadratic_nonzeros": 29997
+     },
+     {
+      "factor": 3,
+      "set": {
+       "horizon": 15000
+      },
+      "variables": 44999,
+      "constraints": 29998,
+      "nonzeros": 104993,
+      "pattern": true,
+      "quadratic_nonzeros": 44997
+     },
+     {
+      "factor": 4,
+      "set": {
+       "horizon": 20000
+      },
+      "variables": 59999,
+      "constraints": 39998,
+      "nonzeros": 139993,
+      "pattern": true,
+      "quadratic_nonzeros": 59997
+     },
+     {
+      "factor": 6,
+      "set": {
+       "horizon": 30000
+      },
+      "variables": 89999,
+      "constraints": 59998,
+      "nonzeros": 209993,
+      "pattern": true,
+      "quadratic_nonzeros": 89997
+     },
+     {
+      "factor": 8,
+      "set": {
+       "horizon": 40000
+      },
+      "variables": 119999,
+      "constraints": 79998,
+      "nonzeros": 279993,
+      "pattern": true,
+      "quadratic_nonzeros": 119997
+     },
+     {
+      "factor": 12,
+      "set": {
+       "horizon": 60000
+      },
+      "variables": 179999,
+      "constraints": 119998,
+      "nonzeros": 419993,
+      "pattern": true,
+      "quadratic_nonzeros": 179997
+     },
+     {
+      "factor": 16,
+      "set": {
+       "horizon": 80000
+      },
+      "variables": 239999,
+      "constraints": 159998,
+      "nonzeros": 559993,
+      "pattern": true,
+      "quadratic_nonzeros": 239997
+     },
+     {
+      "factor": 24,
+      "set": {
+       "horizon": 120000
+      },
+      "variables": 359999,
+      "constraints": 239998,
+      "nonzeros": 719994,
+      "pattern": true,
+      "quadratic_nonzeros": 359997
+     }
+    ],
+    "formula": {
+     "variables": "3 * horizon - 1",
+     "constraints": "2 * (horizon - 1)",
+     "nonzeros": "round(6.875 * (horizon - 1))",
+     "trees": {
+      "variables": {
+       "op": "-",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 3.0
+          },
+          {
+           "var": "horizon"
+          }
+         ]
+        },
+        {
+         "num": 1.0
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "num": 2.0
+        },
+        {
+         "op": "-",
+         "args": [
+          {
+           "var": "horizon"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "call": "round",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 6.875
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "var": "horizon"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.1458
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 14999,
+    "constraints": 9998,
+    "median_seconds": 0.11,
+    "seconds": [
+     0.1,
+     0.11,
+     0.11
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 14999,
+     "constraints": 9998,
+     "nonzeros": 34993,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 14997
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "817a92ee8e14dea897eebe330e7c2f409087577c0791d33245ec8103a166a422",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/convex-qp/discrete-time-lq-control/generator.py",
+    "bundle": "library/convex-qp/discrete-time-lq-control/discrete-time-lq-control.zip",
+    "patterns": "library/convex-qp/discrete-time-lq-control/patterns.json"
    }
   },
   {
