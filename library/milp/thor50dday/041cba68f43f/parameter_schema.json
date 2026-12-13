@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_vertices",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of cities in the simulated world-city network. Setting 231 reproduces the reference vertex and terminal counts.",
+    "default": 31,
+    "minimum": 16,
+    "maximum": 640,
+    "adjustable": true
+  }
+]

@@ -1,0 +1,302 @@
+{
+  "generator_sha256": "041cba68f43f214d36b272b6832afcad1602512950113366c92ffd6b27468a89",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:33:45+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 12561,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_vertices": 80
+  },
+  "chosen": {
+    "set": {
+      "num_vertices": 31
+    },
+    "variables": 1830,
+    "constraints": 960,
+    "median_seconds": 38.74,
+    "seconds": [
+      45.05,
+      38.74,
+      1.16
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 12561,
+          "constraints": 6399,
+          "build_seconds": 0.16,
+          "status": "time_limit",
+          "seconds": 120.007608,
+          "objective": 59699.0,
+          "dual_bound": 19027.390740445637,
+          "gap": 2.1375295128144196,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 12561,
+          "constraints": 6399,
+          "build_seconds": 0.16,
+          "status": "time_limit",
+          "seconds": 120.011857,
+          "objective": 29732.0,
+          "dual_bound": 20812.4941400591,
+          "gap": 0.4285649667894907,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 12561,
+          "constraints": 6399,
+          "build_seconds": 0.16,
+          "status": "time_limit",
+          "seconds": 120.004543,
+          "objective": 41267.0,
+          "dual_bound": 18618.382107529735,
+          "gap": 1.2164654136790223,
+          "nodes": 1
+        }
+      ],
+      "variables": 12561,
+      "constraints": 6399,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_vertices": 21
+      },
+      "rationale": "This is the smallest setting with five terminals, and the LP relaxation can send one unit of flow toward a remote terminal cluster while paying only 1/20 of the connecting arc\u2019s cost.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 820,
+          "constraints": 440,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 2.833549,
+          "objective": 14099.000000000004,
+          "dual_bound": 14099.000000000004,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 820,
+          "constraints": 440,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 2.055536,
+          "objective": 16038.0,
+          "dual_bound": 16038.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 820,
+          "constraints": 440,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.31977099999999997,
+          "objective": 12406.0,
+          "dual_bound": 12406.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 820,
+      "constraints": 440,
+      "seconds": [
+        2.83,
+        2.06,
+        0.32
+      ],
+      "median_seconds": 2.06,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 31
+      },
+      "rationale": "With seven terminals, short arcs within a cluster can supply most of each terminal\u2019s required incoming parent selection, leaving only a fractional share of an expensive connecting arc in the relaxation.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1830,
+          "constraints": 960,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 45.045097,
+          "objective": 19522.0,
+          "dual_bound": 19522.0,
+          "gap": 0.0,
+          "nodes": 69
+        },
+        {
+          "seed": 2,
+          "variables": 1830,
+          "constraints": 960,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 38.743976,
+          "objective": 18758.0,
+          "dual_bound": 18758.0,
+          "gap": 0.0,
+          "nodes": 47
+        },
+        {
+          "seed": 3,
+          "variables": 1830,
+          "constraints": 960,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 1.15865,
+          "objective": 12621.0,
+          "dual_bound": 12621.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 1830,
+      "constraints": 960,
+      "seconds": [
+        45.05,
+        38.74,
+        1.16
+      ],
+      "median_seconds": 38.74,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 40
+      },
+      "rationale": "With nine terminals and 31 optional cities, several nearby cities can compete as junctions while the relaxation can divide incoming parent selections among them.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3081,
+          "constraints": 1599,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.000716,
+          "objective": 19799.999999999996,
+          "dual_bound": 17553.890998727336,
+          "gap": 0.12795505004762214,
+          "nodes": 770
+        },
+        {
+          "seed": 2,
+          "variables": 3081,
+          "constraints": 1599,
+          "build_seconds": 0.04,
+          "status": "time_limit",
+          "seconds": 120.002931,
+          "objective": 18879.0,
+          "dual_bound": 14095.164836787817,
+          "gap": 0.3393954748742324,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 3081,
+          "constraints": 1599,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 77.579007,
+          "objective": 12947.0,
+          "dual_bound": 12947.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 3081,
+      "constraints": 1599,
+      "seconds": [
+        120.0,
+        120.0,
+        77.58
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    },
+    {
+      "set": {
+        "num_vertices": 54
+      },
+      "rationale": "With twelve terminals, a cluster requiring four units of inflow can receive them on a connecting arc selected at just 4/53 in the relaxation, even though an integer tree must pay its full cost.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 5671,
+          "constraints": 2915,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.000237,
+          "objective": 20569.0,
+          "dual_bound": 17434.890305139303,
+          "gap": 0.17976079229686076,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 5671,
+          "constraints": 2915,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.002817,
+          "objective": 21173.999999999996,
+          "dual_bound": 15639.14005074258,
+          "gap": 0.35391076052129916,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 5671,
+          "constraints": 2915,
+          "build_seconds": 0.07,
+          "status": "time_limit",
+          "seconds": 120.005591,
+          "objective": 14695.000000000004,
+          "dual_bound": 13549.78871321701,
+          "gap": 0.08451875605011519,
+          "nodes": 1
+        }
+      ],
+      "variables": 5671,
+      "constraints": 2915,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    }
+  ]
+}

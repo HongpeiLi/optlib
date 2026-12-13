@@ -1,0 +1,106 @@
+{
+  "research_plan": {
+    "queries": [
+      "The Steiner tree problem I: Formulations, compositions and extension of facets Chopra",
+      "thor50dday Steiner tree benchmark instance generation graph construction terminal selection edge costs"
+    ],
+    "candidate_urls": [
+      "https://opus4.kobv.de/opus4-zib/files/6017/scipjack_ZIBreport.pdf",
+      "https://steinlib.zib.de/"
+    ],
+    "rationale": "Use the publication cited by MIPLIB and the supplied ZIB report to establish the problem definition. The Chopra paper provides a standard formulation to check how a minimum-cost tree connects all required terminals and may use other vertices. Use the second query and SteinLib to look for the origin and construction of thor50dday before adopting any benchmark-specific generation rules. Treat thor50dday as a size and structure reference, label undocumented sampling choices as synthetic assumptions, and verify feasibility, incumbent discovery, and a gap after root cuts separately on the generated instances."
+  },
+  "search_results": [
+    {
+      "query": "The Steiner tree problem I: Formulations, compositions and extension of facets Chopra",
+      "results": []
+    },
+    {
+      "query": "thor50dday Steiner tree benchmark instance generation graph construction terminal selection edge costs",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [
+    {
+      "doi": "10.1016/S0012-365X(00)00256-9",
+      "urls": [
+        "https://dml.cz/bitstream/handle/10338.dmlcz/402243/SingleBooks_29-1999-1_7.pdf",
+        "https://dml.cz/bitstream/handle/10338.dmlcz/500662/Jarnik_04-0000-19_1.pdf",
+        "https://www.sciencedirect.com/science/article/pii/S0012365X00002569/pdf",
+        "http://hdl.handle.net/10338.dmlcz/402243"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "query": "The Steiner tree problem I: Formulations, compositions and extension of facets Chopra",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=The+Steiner+tree+problem+I+Formulations+compositions+and+extension+of+facets+Chopra&per_page=5&select=display_name%2C"
+    },
+    {
+      "query": "The Steiner tree problem I: Formulations, compositions and extension of facets Chopra",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=The+Steiner+tree+problem+I+Formulations+compositions+and+extension+of+facets+Chopra&limit=5&fields=title%2Cyear%"
+    },
+    {
+      "query": "The Steiner tree problem I: Formulations, compositions and extension of facets Chopra",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/The%20Steiner%20tree%20problem%20I%20Formulations%20compo"
+    },
+    {
+      "query": "thor50dday Steiner tree benchmark instance generation graph construction terminal selection edge costs",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=thor50dday+Steiner+tree+benchmark+instance+generation+graph+construction+terminal+selection+edge+costs&per_page=5&sel"
+    },
+    {
+      "query": "thor50dday Steiner tree benchmark instance generation graph construction terminal selection edge costs",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=thor50dday+Steiner+tree+benchmark+instance+generation+graph+construction+terminal+selection+edge+costs&limit=5&f"
+    },
+    {
+      "query": "thor50dday Steiner tree benchmark instance generation graph construction terminal selection edge costs",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/thor50dday%20Steiner%20tree%20benchmark%20instance%20gene"
+    },
+    {
+      "url": "https://opus4.kobv.de/opus4-zib/files/6017/scipjack_ZIBreport.pdf",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/files/6017/scipjack_ZIBreport.pdf (Caused by NewConnectionError(\"HTTPSConnection(host='opus4.kobv.de', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))"
+    },
+    {
+      "url": "https://www.sciencedirect.com/science/article/pii/S0012365X00002569/pdf",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://www.sciencedirect.com/science/article/pii/S0012365X00002569/pdf"
+    },
+    {
+      "url": "http://hdl.handle.net/10338.dmlcz/402243",
+      "error": "HTTPError",
+      "reason": "500 Server Error: Internal Server Error for url: http://hdl.handle.net/10338.dmlcz/402243"
+    },
+    {
+      "url": "https://doi.org/10.1016%2FS0012-365X%2800%2900256-9",
+      "error": "ValueError",
+      "reason": "Source has insufficient extractable text"
+    },
+    {
+      "url": "https://doi.org/10.1002%2Fnet.22005",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://onlinelibrary.wiley.com/doi/10.1002/net.22005"
+    },
+    {
+      "url": "https://steinlib.zib.de/",
+      "error": "ValueError",
+      "reason": "Source has insufficient extractable text"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 5,
+  "grounding_status": "documents_retrieved"
+}

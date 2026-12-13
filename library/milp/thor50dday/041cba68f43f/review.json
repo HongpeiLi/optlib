@@ -1,0 +1,87 @@
+{
+  "semantic_checks": [
+    "The integer feasible solutions project exactly to trees on input vertices containing every terminal. Optional cities may be internal vertices or leaves.",
+    "The objective minimizes the sum of selected undirected edge weights in kilometers. Both orientations use the same edge index, and a feasible tree uses at most one orientation per edge.",
+    "Every legal tree has a bounded flow assignment. Even a spanning path with the root at one end fits the bounds exactly, with n−1 units on its first arc.",
+    "The network is static. Its boundary conditions concern root supply, nonroot demand and omitted cities. There are no initial or final time states."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Use only input vertices and available undirected edges with nonnegative weights.",
+      "executable_code": "L0073 `edges = [[i, j] for i in range(1, n + 1) for j in range(i + 1, n + 1)]`; L0080–L0083 compute each endpoint distance and append `max(1, math.floor(km + 0.5))`; L0106 `for e, i, j in _arcs(data['edges'], root):`",
+      "reason": "Each distinct city pair occurs once. Its weight occupies the same list position, and the model derives all arcs from these pairs."
+    },
+    {
+      "requirement": "Include the root and every other terminal. Allow optional cities to be omitted.",
+      "executable_code": "L0101 `root = min(terminals)`; L0091–L0094 yield each orientation only when its destination differs from the root; L0114–L0117 skip the root and create `y = model.addVar(name=f'y_{v}', vtype='B', lb=int(v in terminals), ub=1)`.",
+      "reason": "The distinguished terminal is the implicit root and has no incoming arc. Every other terminal has both bounds equal to 1. Each optional city has binary membership."
+    },
+    {
+      "requirement": "Give each included nonroot city one parent and one unit of net inflow. Link flow to selected arcs.",
+      "executable_code": "L0107–L0109 create binary `x`, continuous `f` with `lb=0, ub=n - 1`, and `model.addCons(f <= (n - 1) * x, name=f'capacity_{i}_{j}')`. L0110–L0112 index parents and inflow by destination and outflow by origin. L0121–L0122 impose `y == incoming_parents` and `y == incoming_flow - outgoing_flow`.",
+      "reason": "An omitted city has no selected incoming arc, hence zero inflow and zero outflow. An included nonroot city consumes one unit. Summing all nonroot balances cancels internal flows and forces root outflow to equal the number of included nonroot cities."
+    },
+    {
+      "requirement": "Provide exactly one simple path between every pair of tree vertices.",
+      "executable_code": "L0107–L0109 enforce binary selection and flow capacity. L0118–L0122 sum incoming parent arcs and impose the parent and balance equalities at every nonroot city.",
+      "reason": "Consider all cities unreachable from the root by positive flow. No positive flow enters that set, so its summed balance permits no included city. Every included nonroot city therefore has a positive-flow path from the root. The last arc on that path is its unique selected parent arc. These paths use all selected arcs, giving connectivity and exactly one edge per included nonroot city. This excludes cycles, including selection of both orientations of one edge."
+    },
+    {
+      "requirement": "Represent every legal tree, including a tree with optional leaves.",
+      "executable_code": "L0143–L0155 build undirected adjacency, traverse from the root and check the edge count and terminal coverage. L0158–L0159 accumulate `size[parent[j]] += size[j]`. L0160–L0164 encode membership, parent arcs and `values[f'f_{i}_{j}'] = size[j] if used else 0`.",
+      "reason": "Each child subtree receives its vertex count and sends its descendants' counts onward, leaving one unit at the child. A leaf receives one unit regardless of terminal status. Every child subtree excludes the root, so its size is at most n−1."
+    },
+    {
+      "requirement": "Return one decision per undirected edge and charge its weight once.",
+      "executable_code": "L0113 `costs.append(data['edge_weights'][e] * x)`; L0123 `model.setObjective(quicksum(costs), 'minimize')`; L0130–L0132 add each orientation's value into `selected[e]` and return the rounded entries.",
+      "reason": "The decoder and objective use the same edge index. Since at most one orientation can be selected, each decoded entry is binary and its contribution to the objective is exactly its edge weight."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "Regional center probabilities, spherical-cap placements, terminal scaling away from 231 cities and rounded great-circle distances are documented synthetic choices.",
+    "Root orientation and unit demand at every included nonroot city are formulation choices. The subtree construction establishes that they preserve every legal tree."
+  ],
+  "notes": "The terminal list supplies the membership information directly. Its separately stored count adds no independent model constraint. The reference distance quantiles are calibration targets in the specification.",
+  "source_alignment": "The retrieved Wikipedia excerpt defines the minimum-weight graph tree containing all terminals and permits additional graph vertices. The MIPLIB excerpt describes a complete 231-city graph with 50 terminals and kilometer weights. The STP excerpt confirms 26,565 edges and terminal IDs 1 through 50. These support the problem and reference structure. The original city-placement method is unspecified in the excerpts.",
+  "harness_checked_notes": [
+    "L0073–L0076 construct the terminal star on the complete graph. Its nonroot terminals each receive one unit directly from the root, which satisfies the stated balances and capacities.",
+    "The default profile gives 80 cities, 17 terminals, 3,160 edges, 6,241 arcs, 12,561 variables and 6,399 rows by the executable loop bounds.",
+    "No solver run is reported here. Incumbent discovery within the configured limit and a surviving gap after root cuts remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The Steiner tree problem in graphs asks for a minimum-weight set of undirected edges that contains every terminal in one tree, may use other input vertices, and provides exactly one simple path between each pair of tree vertices.",
+    "checks": [
+      {
+        "requirement": "Generate distinct input terminals and an undirected graph with a nonnegative weight for each edge.",
+        "executable_code": "L0070–L0074 set k to the nearest integer to 50n/231, take vertex IDs 1 through k as terminals, and emit every pair 1 ≤ i < j ≤ n exactly once. L0032–L0065 and L0077–L0085 generate synthetic city coordinates and append the rounded great-circle distance, with a minimum of 1 km, in the same loop order as the edges. At n = 231 this gives 50 terminals and 26,565 edges.",
+        "verdict": "Pass. The generated data preserve the complete city graph and satisfy the stated conditions on terminals and weights."
+      },
+      {
+        "requirement": "Include all terminals and allow each additional input vertex to participate.",
+        "executable_code": "L0089–L0094 and L0100–L0111 create a binary variable for each orientation of every input edge except orientations entering the smallest terminal, which serves as root. For every other vertex, L0114–L0122 equate the sum of incoming arc binaries to a binary y. A terminal has y fixed to 1. For any nonroot vertex, y = 0 forces every incoming binary to 0, while y = 1 forces exactly one to be 1.",
+        "verdict": "Pass. Every nonroot terminal has one parent, and every optional vertex can be included or omitted."
+      },
+      {
+        "requirement": "Connect every selected vertex to the root and exclude cycles, including selection of both directions of one edge.",
+        "executable_code": "L0108–L0112 and L0119–L0122 make an arc carry zero flow when x = 0 and permit flow from 0 through n − 1 when x = 1. Each nonroot vertex consumes exactly y units of net inflow. Let U contain all vertices unreachable from the root along selected arcs. No selected arc enters U, so summing its balances gives sum(y over U) equal to minus the flow leaving U. Both quantities must be zero. Every vertex with y = 1 is therefore reachable. If m vertices have y = 1, the parent equations select exactly m arcs in total. Reaching those m vertices from the root already requires m arcs, so all selected arcs belong to the rooted tree.",
+        "verdict": "Pass. The flow and parent equations enforce connectivity and acyclicity over the full graph, including for selected arcs whose individual capacity row permits zero flow."
+      },
+      {
+        "requirement": "Represent every legal tree without cutting one off through the root choice or flow bound.",
+        "executable_code": "L0142–L0164 orient a supplied tree away from the root and assign each parent-to-child arc flow equal to the number of vertices in the child's subtree. This gives each included nonroot vertex net inflow 1, including an optional leaf. Each child's subtree excludes the root, so its size is at most n − 1, exactly the bound in L0108–L0109. Unused arcs carry zero.",
+        "verdict": "Pass. Every terminal-containing tree has a feasible assignment, even a spanning tree that sends n − 1 units through one root arc."
+      },
+      {
+        "requirement": "Report one binary decision per undirected edge and minimize its weight exactly once when selected.",
+        "executable_code": "L0113 and L0123 minimize the sum of edge_weights[e] times each orientation's binary. L0128–L0132 sum those same binaries by undirected edge. With neither orientation selected, the reported bit and cost are zero. With either orientation selected, the bit is 1 and the cost is edge_weights[e]. The tree constraints exclude selecting both. The objective varies even on a single generated instance: adding an optional leaf to the terminal star increases its cost by that edge's positive weight. L0075–L0076 store the star as a witness, and L0097–L0124 impose no constraint fixing its edges.",
+        "verdict": "Pass. The projected decisions are exactly the tree edges, and their objective is total undirected tree weight."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

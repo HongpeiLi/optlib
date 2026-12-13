@@ -1,0 +1,129 @@
+{
+  "id": "thor50dday/041cba68f43f",
+  "family_id": "thor50dday",
+  "version": "041cba68f43f",
+  "collection": "milp",
+  "title": "Steiner tree problem in graphs",
+  "miplib_instance": "thor50dday",
+  "description": "Generate new instances of the optimization problem behind MIPLIB instance thor50dday (Steiner tree problem in graphs). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+  "formulation_summary": "Let V be the input cities, E the undirected edges, T the terminals, n=|V| and r=min(T). Form A by orienting each edge both ways and omitting arcs entering r. Orient the selected tree away from r. Every included nonroot city has one parent and consumes one unit of flow. This enforces a tree even for zero-weight edges and permits optional cities to be leaves. At the default n=80, the complete graph gives 3,160 edges, 6,241 arcs, 12,561 variables and 6,399 rows.",
+  "problem_class": "network_and_location",
+  "tags": [],
+  "created_utc": "2026-12-12T21:23:59.588698+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "041cba68f43f214d36b272b6832afcad1602512950113366c92ffd6b27468a89",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of cities in the simulated world-city network. Setting 231 reproduces the reference vertex and terminal counts.",
+      "default": 31,
+      "minimum": 16,
+      "maximum": 640,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_vertices": 80
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "ok",
+    "fidelity": {
+      "structure_score": 0.8872,
+      "label": "close"
+    },
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 12561,
+        "constraints": 6399,
+        "nonzeros": 31284,
+        "integer_variables": 6320
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://en.wikipedia.org/wiki/Steiner_tree_problem",
+    "relation": "problem_class",
+    "title": "Steiner tree problem",
+    "authors": [],
+    "year": null
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_vertices",
+      "rule": "Convert the profile parameter num_vertices to an integer n. Assign city IDs 1 through n in order.",
+      "basis": "parameter",
+      "evidence": "The parameter num_vertices supplies n directly."
+    },
+    {
+      "field": "num_terminals",
+      "rule": "Set k = \u230a(100n + 231)/462\u230b. This rounds n \u00d7 50/231 to the nearest integer.",
+      "basis": "fitted",
+      "evidence": "The MIPLIB page reports 50 terminals among 231 vertices in thor50dday. The generator uses that observed fraction to scale the terminal count with num_vertices. https://miplib.zib.de/instance_details_thor50dday.html"
+    },
+    {
+      "field": "terminals",
+      "rule": "Return the first k city IDs in increasing order, from 1 through k inclusive. These IDs determine which cities use the terminal location distribution.",
+      "basis": "parameter",
+      "evidence": "The field num_terminals determines the last ID in the list. Terminal membership is fixed before city locations are drawn."
+    },
+    {
+      "field": "edges",
+      "rule": "For each city i from 1 through n in increasing order, list [i, j] for every j from i + 1 through n in increasing order. This includes each unordered pair of distinct cities exactly once.",
+      "basis": "source",
+      "evidence": "The MIPLIB page describes the topology as a \"complete\ngraph with 231 vertices of which 50 are terminals.\" https://miplib.zib.de/instance_details_thor50dday.html"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Plant a star on the terminals before drawing any locations. For each pair [i, j] in edges, select it if i = 1 and j \u2264 k, and give every other pair a zero selection bit. Check that there is one binary bit per edge. Starting at the smallest terminal, city 1, traverse the selected edges and record each newly reached city's parent. Reject the selection if the selected edge count differs from the number of reached cities minus one or if any terminal is unreachable. Initialize each subtree size to 1 and add each reached nonroot city's size to its parent's size in reverse traversal order. Return y_v = 1 for each reached nonroot city and 0 for every other nonroot city. For each directed orientation i \u2192 j of an available edge with j \u2260 1, return x_i_j = 1 and f_i_j equal to the subtree size at j if i is its parent. Otherwise return both values as 0. In the planted star, each arc from city 1 to another terminal carries one unit of flow. The witness fixes these variable values independently of cities and edge_weights.",
+      "basis": "parameter",
+      "evidence": "The fields num_vertices, num_terminals, terminals and edges determine the star and its directed variable values. The complete graph contains every required star edge, so the construction passes the checks for every supported size."
+    },
+    {
+      "field": "cities",
+      "rule": "Use the following ordered regional centers, with coordinates in degrees (latitude, longitude). The centers are London (51, \u22121), Paris (49, 2), Berlin (52, 13), Rome (42, 12), Cairo (30, 31), Nairobi (\u22121, 37), Johannesburg (\u221226, 28), Delhi (29, 77), Bangkok (14, 101), Beijing (40, 116), Tokyo (36, 140), Sydney (\u221234, 151), Washington (39, \u221277), Mexico City (19, \u221299), Bogota (5, \u221274) and Brasilia (\u221216, \u221248). Give each of the first two centers terminal weight A\u1d62 = 231 and each of the remaining fourteen weight A\u1d62 = 27. Compute all center-to-center distances with the spherical formula in edge_weights, before rounding or applying the 1 km minimum. To choose optional-city weights, try t = 2, 3, 4, 5 in that order. Give each of the first four centers weight B\u1d62 = 21t and each of the remaining twelve weight B\u1d62 = 7(10 \u2212 t). Each weight vector totals 840. For each candidate, set m\u1d62 = kA\u1d62 + (n \u2212 k)B\u1d62. For each distance threshold d, sum m\u1d62m\u2c7c over all ordered center pairs whose distance is at most d, including pairs with i = j. Call this sum C(d). Score the candidate by summing [100C(d) \u2212 p(840n)\u00b2]\u00b2 over the five (d in km, p in percent) pairs (1135, 5), (4457, 25), (7821, 50), (11142, 75) and (16294, 95). Keep the first candidate with the lowest score. Using the Python random generator initialized with seed at the start of generation, draw one city at a time in increasing ID order. First draw its center with probability A\u1d62/840 for a terminal or B\u1d62/840 for an optional city, using the chosen B values. Next draw U uniformly on [0, 1) and set the bearing \u03b8 = 2\u03c0U. Set the cap radius R to 400 km for London or Paris and 1400 km for every other center. Draw a fresh V uniformly on [0, 1). Set c = 1 \u2212 V[1 \u2212 cos(R/6371)] and s = \u221a[(1 \u2212 c)(1 + c)]. For center latitude \u03c6 in radians, compute z = sin(\u03c6)c + cos(\u03c6)s cos(\u03b8), clamp z to [\u22121, 1], and set \u03c6\u2032 = asin(z). Compute the longitude offset \u0394\u03bb = atan2(sin(\u03b8)s cos(\u03c6), c \u2212 sin(\u03c6)sin(\u03c6\u2032)). Store the chosen center label, latitude \u03c6\u2032 in degrees, and longitude (center longitude in degrees + \u0394\u03bb in degrees + 180) modulo 360, minus 180. The draws sample uniformly by area within the chosen spherical cap. Each city keeps its first draw.",
+      "basis": "assumed",
+      "evidence": "The MIPLIB page describes cities around the world, mostly capitals. The center list, coordinates, cap radii, spherical geometry, terminal weights, optional-weight candidates and sampling distributions are synthetic assumptions. The optional-weight choice is fitted to the reference objective coefficients, whose 5th, 25th, 50th, 75th and 95th percentiles are 1135, 4457, 7821, 11142 and 16294 km. The fit scores distances between centers before sampling individual cities. https://miplib.zib.de/instance_details_thor50dday.html"
+    },
+    {
+      "field": "edge_weights",
+      "rule": "For each [i, j] in edges, read the latitude and longitude from city records i \u2212 1 and j \u2212 1, counting records from zero. Convert the two latitudes and the coordinate differences to radians. With latitudes \u03c6\u1d62, \u03c6\u2c7c and differences \u0394\u03c6 = \u03c6\u2c7c \u2212 \u03c6\u1d62 and \u0394\u03bb = \u03bb\u2c7c \u2212 \u03bb\u1d62, compute h = sin\u00b2(\u0394\u03c6/2) + cos(\u03c6\u1d62)cos(\u03c6\u2c7c)sin\u00b2(\u0394\u03bb/2). Clamp h to [0, 1] and compute d = 2 \u00d7 6371 \u00d7 asin(\u221ah) km. Store max(1, \u230ad + 0.5\u230b) in the same position as the edge. Thus even a pair that rounds to zero costs 1 km.",
+      "basis": "parameter",
+      "evidence": "The fields cities and edges determine every weight without another draw. The MIPLIB page identifies the units as kilometers. The spherical radius of 6371 km, nearest-kilometer rounding and 1 km minimum are generator assumptions. https://miplib.zib.de/instance_details_thor50dday.html"
+    }
+  ],
+  "data_fidelity": {
+    "objective": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.0,
+      "decades": 0.0865
+    },
+    "matrix": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.0985,
+      "decades": 0.3795
+    },
+    "rhs": null,
+    "upper_bounds": null
+  },
+  "level": {
+    "level": 2,
+    "reason": "About 22% of the cities are terminals, and locations are drawn around 16 regional centers, with terminals more likely to fall near London or Paris. Every pair of cities has an edge whose cost is their great-circle distance rounded to the nearest kilometer, with a minimum of one kilometer."
+  }
+}

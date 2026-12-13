@@ -4,17 +4,8 @@
     "resolved_url": "https://miplib.zib.de/instance_details_thor50dday.html",
     "kind": "html",
     "title": "thor50dday details",
-    "sha256": "29192310da5006f822dbf808f36bf640ac7cb91fb8dc7a2c0a128cf852443d84",
+    "sha256": "25b89a487ca9d1c932acfccd261521201406c4b30f95c29ff485db9b41202d56",
     "bytes": 25026,
-    "snapshot_included": false
-  },
-  {
-    "url": "https://opus4.kobv.de/opus4-zib/files/6017/scipjack_ZIBreport.pdf",
-    "resolved_url": "https://opus4.kobv.de/opus4-zib/frontdoor/deliver/index/docId/6017/file/scipjack_ZIBreport.pdf",
-    "kind": "pdf",
-    "title": "[PDF PAGE 1]",
-    "sha256": "268c215428a3912ea6a025627996e7e343dc6c42fbf3be4f950c705d0d76856d",
-    "bytes": 570556,
     "snapshot_included": false
   },
   {
@@ -22,12 +13,12 @@
     "resolved_url": "https://en.wikipedia.org/wiki/Steiner_tree_problem",
     "kind": "html",
     "title": "From Wikipedia, the free encyclopedia",
-    "sha256": "527d238b1009f4c951298e465cb17e275b10cf2bd5230baa1d8b5e5985f85593",
-    "bytes": 297833,
+    "sha256": "6ab9fd25a83427dea40d0b3d70247574052fa9331383355660937c80b8a73c68",
+    "bytes": 304069,
     "snapshot_included": false
   },
   {
-    "url": "http://dml.cz/bitstream/handle/10338.dmlcz/402243/SingleBooks_29-1999-1_7.pdf",
+    "url": "https://dml.cz/bitstream/handle/10338.dmlcz/402243/SingleBooks_29-1999-1_7.pdf",
     "resolved_url": "https://dml.cz/bitstream/handle/10338.dmlcz/402243/SingleBooks_29-1999-1_7.pdf",
     "kind": "pdf",
     "title": "[PDF PAGE 1]",
@@ -36,7 +27,7 @@
     "snapshot_included": false
   },
   {
-    "url": "http://dml.cz/bitstream/handle/10338.dmlcz/500662/Jarnik_04-0000-19_1.pdf",
+    "url": "https://dml.cz/bitstream/handle/10338.dmlcz/500662/Jarnik_04-0000-19_1.pdf",
     "resolved_url": "https://dml.cz/bitstream/handle/10338.dmlcz/500662/Jarnik_04-0000-19_1.pdf",
     "kind": "pdf",
     "title": "[PDF PAGE 1]",

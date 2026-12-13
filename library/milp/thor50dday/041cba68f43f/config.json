@@ -21,7 +21,7 @@
   "problem": {
     "title": "Steiner tree problem in graphs",
     "description": "Generate new instances of the optimization problem behind MIPLIB instance thor50dday (Steiner tree problem in graphs). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://opus4.kobv.de/opus4-zib/files/6017/scipjack_ZIBreport.pdf",
       "https://en.wikipedia.org/wiki/Steiner_tree_problem",
@@ -34,8 +34,9 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "num_vertices": 74
+    "num_vertices": 80
   },
+  "collection": "milp",
   "reference": {
     "name": "thor50dday",
     "dimensions": {
@@ -50,10 +51,10 @@
       "name": "num_vertices",
       "type": "integer",
       "role": "size",
-      "description": "Number of cities in the geographical scenario. The number of terminals scales with it. At 231 cities the recipe gives exactly 50 terminals and 26,565 edges.",
-      "default": 74,
-      "minimum": 8,
-      "maximum": 592,
+      "description": "Number of cities in the simulated world-city network. Setting 231 reproduces the reference vertex and terminal counts.",
+      "default": 80,
+      "minimum": 16,
+      "maximum": 640,
       "adjustable": true
     }
   ],
@@ -61,7 +62,7 @@
     {
       "name": "small",
       "profile": {
-        "num_vertices": 37
+        "num_vertices": 40
       }
     }
   ],
@@ -70,6 +71,10 @@
     "variables": [
       {
         "name": "x",
+        "type": "binary"
+      },
+      {
+        "name": "y",
         "type": "binary"
       },
       {

@@ -1,0 +1,145 @@
+{
+  "generator_sha256": "041cba68f43f214d36b272b6832afcad1602512950113366c92ffd6b27468a89",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:25:33+00:00",
+  "title": "Steiner tree in a complete graph",
+  "summary": "Choose arcs $x_{i,j}$ to form a tree that connects every terminal city in $T$ and minimizes total length $\\sum_{(i,j) \\in A} w_{i,j} x_{i,j}$. Every pair of cities has a direct link, and other cities may serve as junctions.",
+  "formulation_summary": "The model roots the tree at the lowest-numbered terminal and minimizes the total length of its selected arcs. Each included city except the root has exactly one parent, and every terminal belongs to the tree. Flow travels only on selected arcs, and each included city except the root consumes one unit. Together, these conditions connect every included city to the root and rule out cycles.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{(i,j) in A} w[{i,j}] * x[i,j]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "binary",
+      "description": "For each arc (i,j) in A, equals 1 if city i is the parent of city j in the tree and 0 otherwise."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "v"
+      ],
+      "type": "binary",
+      "description": "For each city v in V except r, equals 1 if the tree includes v and 0 otherwise. Fixed to 1 for every nonroot terminal."
+    },
+    {
+      "name": "f",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Flow on arc (i,j) in A, bounded between 0 and n-1. Each unit supplies one included nonroot city."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "parent",
+      "indices": [
+        "v"
+      ],
+      "expression": "sum_{i : (i,v) in A} x[i,v] = y[v] for each v in V except r",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "f[i,j] <= (n-1) * x[i,j] for each (i,j) in A",
+      "optional": false
+    },
+    {
+      "name": "balance",
+      "indices": [
+        "v"
+      ],
+      "expression": "sum_{i : (i,v) in A} f[i,v] - sum_{j : (v,j) in A} f[v,j] = y[v] for each v in V except r",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n to the integer parameter num_vertices, which ranges from 16 to 640 and defaults to 80. Number the cities V from 1 through n. Set num_terminals to k = floor(50n/231 + 0.5), using the reference ratio of 50 terminals to 231 cities. Designate T = {1, ..., k} as the terminals and r = min(T) = 1 as the root. The default has 17 terminals. 2. 2. Form the undirected edge set E from all n(n-1)/2 distinct city pairs. Store each pair with its smaller ID first, in lexicographic order. The model uses the arc set A containing both orientations of every edge except those entering r, giving (n-1)^2 arcs. 3. 3. Use 16 fixed synthetic regional centers with coordinates in degrees of latitude north and longitude east. In order, they are London (51, -1), Paris (49, 2), Berlin (52, 13), Rome (42, 12), Cairo (30, 31), Nairobi (-1, 37), Johannesburg (-26, 28), Delhi (29, 77), Bangkok (14, 101), Beijing (40, 116), Tokyo (36, 140), Sydney (-34, 151), Washington (39, -77), Mexico City (19, -99), Bogota (5, -74) and Brasilia (-16, -48). For a terminal, assign probability 231/840 to each of London and Paris and 27/840 to each remaining center. 4. 4. Choose the center probabilities for optional cities from four candidates. For each p in {0.20, 0.30, 0.40, 0.50}, assign probability p/4 to each of the first four centers and (1-p)/12 to each of the other twelve. Mix the terminal and candidate distributions in proportions k/n and (n-k)/n. For two independent draws from this mixture, including draws of the same center, compute the probability that their great-circle distance on a sphere of radius 6371 km is at most 1135, 4457, 7821, 11142 and 16294 km, respectively. Select the p with the smallest sum of squared differences from the respective target probabilities 0.05, 0.25, 0.50, 0.75 and 0.95. Break ties in favor of the smaller p. 5. 5. Using the supplied seed, draw each city's center independently in city ID order from the distribution for its terminal status. Draw its location uniformly by surface area within a spherical cap around that center. The cap radius R is 400 km for London and Paris and 1400 km elsewhere. Draw the bearing uniformly over one full turn and the cosine of the angular distance uniformly between cos(R/6371) and 1. Store the center label and resulting latitude and longitude in degrees, with longitude wrapped to [-180, 180). 6. 6. For each edge {i,j} in E, compute the great-circle distance d in kilometers between the stored locations using the haversine formula with Earth radius 6371 km. Set w[{i,j}] = max(1, floor(d + 0.5)) and store the weights in edge order. Each weight is a whole number from 1 to 20015 km and applies to either available orientation of its edge.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{(i,j) \\in A} w_{i,j} x_{i,j}",
+    "variables": {
+      "x": {
+        "symbol": "x_{i,j}",
+        "domain": "x_{i,j} \\in \\{0,1\\}",
+        "forall": "(i,j) \\in A"
+      },
+      "y": {
+        "symbol": "y_{v}",
+        "domain": "y_{v} \\in \\{0,1\\},\\quad y_{v} = 1 \\text{ if } v \\in T",
+        "forall": "v \\in V \\setminus \\{r\\}"
+      },
+      "f": {
+        "symbol": "f_{i,j}",
+        "domain": "0 \\le f_{i,j} \\le n-1",
+        "forall": "(i,j) \\in A"
+      }
+    },
+    "constraints": {
+      "parent": {
+        "rows": [
+          "\\sum_{\\substack{i \\in V \\\\ (i,v) \\in A}} x_{i,v} = y_{v}"
+        ],
+        "forall": "v \\in V \\setminus \\{r\\}",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "f_{i,j} \\le (n-1) x_{i,j}"
+        ],
+        "forall": "(i,j) \\in A",
+        "condition": ""
+      },
+      "balance": {
+        "rows": [
+          "\\sum_{\\substack{i \\in V \\\\ (i,v) \\in A}} f_{i,v} - \\sum_{\\substack{j \\in V \\\\ (v,j) \\in A}} f_{v,j} = y_{v}"
+        ],
+        "forall": "v \\in V \\setminus \\{r\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "A",
+        "meaning": "Arcs derived from both orientations of each edge, excluding arcs entering the lowest-numbered terminal",
+        "field": ""
+      },
+      {
+        "symbol": "w_{i,j}",
+        "meaning": "Length in kilometers of the undirected edge joining cities i and j",
+        "field": "edge_weights"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Set of terminal city IDs",
+        "field": "terminals"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Set of all city IDs",
+        "field": "cities"
+      },
+      {
+        "symbol": "r",
+        "meaning": "Root city ID, derived as the minimum terminal ID",
+        "field": ""
+      },
+      {
+        "symbol": "n",
+        "meaning": "Number of cities",
+        "field": "num_vertices"
+      }
+    ]
+  }
+}

@@ -117,7 +117,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [stockholm](stockholm/4cc4c6303ec4/README.md) | Toll booth placement | Location and layout | Scenario | 2 | 728 | – | 0.9276 |
 | [student-project-allocation-stable](student-project-allocation-stable/75af31d122ab/README.md) | Maximum stable student-project allocation with project preferences | Covering, partitioning and assignment | Synthetic | 3 | 1,176 | – | – |
 | [swath1](swath1/d436a9e02bd3/README.md) | Shortest radar surveillance tour | Transportation and routing | Scenario | 2 | 1,457 | – | 0.6916 |
-| [thor50dday](thor50dday/37b570114e58/README.md) | Minimum Steiner tree in a graph | Network design and telecommunications | withdrawn | 1 | 1,250 | – | 0.864 |
+| [thor50dday](thor50dday/041cba68f43f/README.md) | Steiner tree in a complete graph | – | Synthetic | 1 | 1,830 | – | 0.8872 |
 | [timtab1](timtab1/21a80681f7be/README.md) | Periodic public transport timetabling | Transportation and routing | Scenario | 2 | 301 | – | 0.8837 |
 | [toll-like](toll-like/9e5091168b14/README.md) | Minimum edge deletion for signed graph balance | Graph problems | Synthetic | 1 | 597 | – | 1.0 |
 | [traveling-tournament](traveling-tournament/4111709ffdd8/README.md) | Traveling tournament problem | Scheduling and timetabling | Synthetic | 1 | – | – | – |

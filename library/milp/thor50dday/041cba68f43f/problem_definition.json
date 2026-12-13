@@ -1,0 +1,69 @@
+{
+  "ready": true,
+  "source": "https://en.wikipedia.org/wiki/Steiner_tree_problem",
+  "citation": {
+    "title": "Steiner tree problem",
+    "authors": [],
+    "year": null
+  },
+  "relation": "problem_class",
+  "problem": "Given an undirected graph with nonnegative edge weights, choose a minimum-weight tree that contains every terminal and may use other vertices of the graph.",
+  "data": {
+    "num_vertices": "Number of input vertices, identified by integers from 1 through num_vertices; thor50dday has 231 vertices representing cities.",
+    "num_terminals": "Number of distinct required vertices in terminals; thor50dday has 50 terminals.",
+    "terminals": "Unordered list of num_terminals distinct input vertex IDs.",
+    "edges": "List of available undirected edges, each recorded as an unordered pair of vertex IDs; thor50dday has one edge per pair of distinct cities, for 26,565 edges.",
+    "edge_weights": "Nonnegative weight of each edge in the same order as edges; in thor50dday each weight is the distance between its endpoint cities in kilometers."
+  },
+  "solution": {
+    "selected_edges": "Binary decision for each edge in edges, equal to 1 if the tree uses that edge. The tree's vertices are the terminals and the endpoints of the selected edges."
+  },
+  "requirements": [
+    {
+      "statement": "The tree may omit at most 0 terminals. Any additional vertex must come from the input graph.",
+      "quote": "a tree of minimum weight that contains all terminals (but may include additional vertices)",
+      "source": ""
+    },
+    {
+      "statement": "For each pair of distinct vertices in the tree, the selected edges must provide at least 1 simple path and at most 1 simple path between them.",
+      "quote": "the Steiner tree problem in graphs requires a tree of minimum weight that contains all terminals",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum of the weights of the selected edges, counting each undirected edge once.",
+    "quote": "minimizes the total weight of its edges",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "undirected edge",
+      "field": "edges",
+      "made_of": "vertices",
+      "conditions": [
+        {
+          "statement": "Each edge joins two input vertices without a direction and has a weight of at least 0.",
+          "quote": "Given an undirected graph with non-negative edge weights",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "terminal",
+      "field": "terminals",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each terminal is a member of the input vertex set.",
+          "quote": "a subset of vertices, usually referred to as terminals",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The benchmark documents a complete graph of cities with distances in kilometers. The retrieved sources give no rule for sampling new city locations or choosing their terminals, and no default sizes with verified SCIP incumbent and root-gap behavior.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false
+}
