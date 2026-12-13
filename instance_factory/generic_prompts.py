@@ -796,6 +796,25 @@ def checker_prompt(problem: dict, data_code: str, solution_fields: str, evidence
             + "\nDATA GENERATOR AND DATA_FIELDS:\n" + data_code + "\nSOLUTION_FIELDS:\n" + solution_fields)
 
 
+def adapter_prompt(model_code: str, solution_fields: str) -> str:
+    """The adapter that reads the problem's solution from an SDP model's solution, for the validation of the entry's
+    independent checker against the solver (``sdpcheck``)."""
+    return ("Write the solution adapter of an SDP model: a module with one function solution_from_model(data, matrices, "
+            "scalars) -> dict, the solution of the problem, in the form SOLUTION_FIELDS states, that a solution of the "
+            "model represents. matrices maps the name of each matrix variable of the model build_model returns to its "
+            "value as a list of rows; scalars maps the name of each scalar variable to its value. Read what each "
+            "variable stands for from build_model and the code it uses. The values come from a solver and meet the "
+            "model's constraints to its tolerance: return them as they are, without rounding or repair. Return JSON "
+            "keys python_code and notes. Allowed imports: math, numpy, typing, collections, itertools; no I/O, no "
+            "top-level calls; only imports, literal constants and functions at module scope; do not mutate data, "
+            "matrices or scalars."
+            + "\nBUILD_MODEL AND THE CODE IT USES:\n" + model_code + "\nSOLUTION_FIELDS:\n" + solution_fields)
+
+
+CHECKER_FAILED_VALIDATION = ("A PREVIOUS CHECKER FAILED ITS VALIDATION: the solver's optimal solutions of generated "
+                             "instances, read in the form of SOLUTION_FIELDS, must pass check_solution with the "
+                             "solver's objective value, an empty solution must fail it, and the solutions "
+                             "random_solutions builds must pass it. Its findings: ")
 CHECKER_RULED_WRONG = ("A PREVIOUS CHECKER WAS RULED WRONG by an adjudication from the task and its sources; do not "
                        "repeat its mistake: ")
 
@@ -1301,6 +1320,13 @@ STATIC_FIX = ("STATIC AUDIT FIX. The trusted harness rejected this module before
               "problem and anything else that breaks the same rule; change nothing else. Return JSON with python_code "
               "(the COMPLETE corrected module, real newlines) and fixes.\n")
 
+SCHEMA_FIX = ("\nPARAMETER SCHEMA: the finding about role size concerns parameter_schema, which the harness keeps beside "
+              "the module and which a change of code alone cannot fix. Also return parameter_schema: the complete list "
+              "of parameters (name, type, role, default, minimum, maximum, description), revised so that each number of "
+              "entities with role size has a maximum at least eight times its default that the module supports, and a "
+              "parameter that shapes each entity, or that the problem or its sources hold to a narrow range, has role "
+              "difficulty or other with that range. Keep every other parameter as it is. The harness applies the "
+              "schema to every later attempt. CURRENT PARAMETER SCHEMA: ")
 UNCHANGED_REPAIR = ("REPAIR NOT APPLIED. Your previous answer returned the failing module unchanged although it "
                     "listed fixes. Return JSON with python_code (the COMPLETE module with the fixes actually applied in "
                     "the code) and fixes. The fixes you listed: ")

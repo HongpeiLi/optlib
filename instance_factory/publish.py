@@ -12,7 +12,12 @@ After acceptance the workflow publishes the generator in these steps (``STEPS``)
   ``retitle``). Typesetting checks every formula with the website's KaTeX, through Node.js.
 - defaults: small defaults that the solver does not solve quickly (``defaults.search_entry``), with the run's solver.
 - scale: the sizes and nonzero patterns of the models along the scale factor (``scale.measure_entry``).
-- sizes: expressions of the variables, constraints and nonzeros in the parameters (``sizes.write_formula``).
+- sizes: expressions of the variables, constraints and nonzeros in the parameters (``sizes.write_formula``); without
+  a formula that gives the built sizes, the scale's built steps stand for them.
+- checker: the independent checker of the problem's solutions (``problem_checker.py``). The workflow writes one for a
+  MILP, testing the model against it; an SDP entry gets the checker of the library version its run replaces (the
+  configuration's ``replaces``), else one the agent writes from the task, both validated against the solver's
+  solutions in a compute job (``sdpcheck``).
 - reference: for a task without a MIPLIB instance, the paper that states the model: the source its problem was defined
   from, else a paper the model names, as Crossref records it.
 - page: the entry's README, and in ``publish/site`` the record the website shows (``entry.json``) with
@@ -37,16 +42,18 @@ import traceback
 from pathlib import Path
 from typing import Callable
 
-from . import (classes, compute, datarules, defaults, definition, discovery, formulation, generic_prompts, imitation,
-               levels, library, machine, publicize, scale, site, sizes, solvers, sources)
-from .llm import TruncatedOutput
+from . import (classes, codeparts, compute, datarules, defaults, definition, discovery, formulation, generic_prompts,
+               imitation, levels, library, machine, publicize, scale, sdp, sdpcheck, site, sizes, solvers, sources)
+from .llm import CHECKER_FUNCTIONS, TruncatedOutput, audit_code
 
 DIRECTORY = "publish"
-STEPS = ("entry", "data_rules", "level", "formulation", "defaults", "scale", "sizes", "reference", "class", "page")
+STEPS = ("entry", "data_rules", "level", "formulation", "defaults", "scale", "sizes", "checker", "reference", "class",
+         "page")
 # The steps that read what a step makes. A data-rules revision is a new version of the entry, which no later step has
-# seen yet; new defaults change the models the scale builds, and a new scale the size formula.
-READERS = {"entry": STEPS[1:], "data_rules": STEPS[2:], "formulation": ("class",), "defaults": ("scale", "sizes"),
-           "scale": ("sizes",)}
+# seen yet; new defaults change the models the scale builds and the checker's validation, and a new scale the size
+# formula.
+READERS = {"entry": STEPS[1:], "data_rules": STEPS[2:], "formulation": ("class",),
+           "defaults": ("scale", "sizes", "checker"), "scale": ("sizes",)}
 
 
 def rerun(failed: set[str]) -> set[str]:
@@ -58,6 +65,8 @@ def rerun(failed: set[str]) -> set[str]:
     return chosen
 JOB_CPUS = 4
 REFERENCE_ATTEMPTS = 2
+CHECKER_ATTEMPTS = 2  # checkers the agent writes for an SDP entry, after the replaced version's
+CHECKER_LIMIT = 600.0  # the solve limit of the checker's validation, at the entry's defaults
 
 
 def _write(path: Path, data) -> None:
@@ -198,8 +207,107 @@ class Publisher:
         return f"{len(steps)} steps up to x{steps[-1]['factor']:g}" + (f"; {ladder['stopped']}" if ladder.get("stopped") else "")
 
     def step_sizes(self) -> str:
-        formula = sizes.write_formula(self.entry, self.client)
-        return ", ".join(f"{key} {formula.get(key)}" for key in sizes.KEYS if formula.get(key))[:300]
+        try:
+            formula = sizes.write_formula(self.entry, self.client)
+        except sizes.NoFormula as error:
+            # The scale's built steps give the sizes the website shows, interpolated between them.
+            return f"no size formula; the built sizes of the scale stand ({str(error)[-200:]})"
+        shown = ", ".join(f"{key} {formula.get(key)}" for key in sizes.KEYS if formula.get(key))[:300]
+        return shown + (f"; no formula gave the {', '.join(formula['unmatched'])}" if formula.get("unmatched") else "")
+
+    def written(self, stage: str, prompt: str, required: tuple[str, ...]) -> str:
+        """A module the agent writes for a prompt, audited for the functions it must define; the audit's finding goes
+        back once."""
+        feedback = ""
+        for attempt in range(2):
+            try:
+                answer = self.client.call(f"{stage}_{attempt}" if attempt else stage, generic_prompts.SYSTEM,
+                                          prompt + feedback)
+            except TruncatedOutput:
+                feedback = generic_prompts.COMPACT_RETRY
+                continue
+            code = answer.get("python_code") if isinstance(answer, dict) else None
+            if isinstance(code, str) and "\n" not in code and "\\n" in code:
+                code = code.encode("utf-8").decode("unicode_escape")
+            try:
+                if not isinstance(code, str):
+                    raise ValueError("python_code must be the complete module")
+                audit_code(code, required=required)
+                return code
+            except (ValueError, SyntaxError) as error:
+                feedback = "\nYOUR PREVIOUS CODE WAS REJECTED: " + f"{type(error).__name__}: {error}"[:2000]
+        raise RuntimeError(f"{stage}: {feedback.strip()[:600]}")
+
+    def replaced_checker(self) -> Path | None:
+        """The checker of the library entry the run replaces: the configuration's ``replaces`` names its collection and
+        family (``sdp/max-cut``)."""
+        named = self.config.get("replaces")
+        if not isinstance(named, str) or named.count("/") != 1:
+            return None
+        collection, family = named.split("/")
+        try:
+            path = library.current(library.ROOT / "library" / collection, family) / "problem_checker.py"
+        except ValueError:
+            return None
+        return path if path.is_file() else None
+
+    def checker_prompt(self, found: str) -> str:
+        """The workflow's prompt for an independent checker: the task, its sources and the data and solution formats,
+        never the model."""
+        source_run = publicize.source_run(self.entry) or self.run
+        generator = (self.entry / "generator.py").read_text()
+        records = json.loads((source_run / "evidence" / "index.json").read_text()) \
+            if (source_run / "evidence" / "index.json").is_file() else []
+        available = [record for record in records if record.get("snapshot_included") is not False
+                     and Path(record.get("text_path", "")).is_file()]
+        path = source_run / definition.FILE
+        defined = json.loads(path.read_text()) if path.is_file() else None
+        problem = (json.loads((source_run / "problem.json").read_text()) if (source_run / "problem.json").is_file()
+                   else self.config.get("problem") or {})
+        return generic_prompts.checker_prompt(
+            problem, codeparts.data_reference(generator), codeparts.constant(generator, "SOLUTION_FIELDS") or "",
+            discovery.context(available), generic_prompts.CHECKER_FAILED_VALIDATION + found if found else "",
+            definition.block(defined) if defined and not imitation.is_imitation(defined) else "")
+
+    def step_checker(self) -> str | None:
+        if (self.entry / "problem_checker.py").is_file():
+            return "the run's checker"
+        if self.collection != "sdp":
+            return None  # the workflow tests a MILP's model against its checker, when it writes one
+        generator = (self.entry / "generator.py").read_text()
+        fields = codeparts.constant(generator, "SOLUTION_FIELDS")
+        if not fields:
+            raise RuntimeError("the generator declares no SOLUTION_FIELDS, the form of a solution a checker reads")
+        work = self.root / "checker"
+        if work.exists():
+            shutil.rmtree(work)
+        work.mkdir(parents=True)
+        adapter = work / "adapter.py"
+        adapter.write_text(self.written("publish_checker_adapter", generic_prompts.adapter_prompt(
+            codeparts.extract(generator, "build_model"), fields), sdpcheck.ADAPTER_FUNCTIONS))
+        previous = self.replaced_checker()
+        solver = sdp.SOLVER_NAMES.get(self.solver, self.solver)
+        found = ""
+        for attempt in range(CHECKER_ATTEMPTS + (previous is not None)):
+            if attempt == 0 and previous is not None:
+                origin, code = "the checker of the version it replaces", previous.read_text()
+            else:
+                origin = "a checker written for the entry"
+                code = self.written(f"publish_checker_{attempt}", self.checker_prompt(found), CHECKER_FUNCTIONS)
+            path = work / f"checker_{attempt}.py"
+            path.write_text(code)
+            seconds = len(sdpcheck.SEEDS) * (CHECKER_LIMIT + 2 * sdpcheck.CODE_SECONDS) + 900
+            result = self.job(f"checker-{attempt}", ["checker", "--checker", str(path), "--adapter", str(adapter),
+                                                     "--solver", self.solver, "--limit", str(CHECKER_LIMIT)],
+                              cpus=1, memory="32G", seconds=seconds)
+            report = result["checker"]
+            _write(work / f"validation_{attempt}.json", report)
+            if report["ok"]:
+                shutil.copy2(path, self.entry / "problem_checker.py")
+                return (f"{origin}; it accepts {solver}'s solutions of seeds "
+                        + " and ".join(map(str, sdpcheck.SEEDS)) + " with their objective values")
+            found = sdpcheck.findings(report)
+        raise RuntimeError("no checker passed its validation against the solver: " + found[:800])
 
     def step_reference(self) -> str | None:
         meta = json.loads((self.entry / "metadata.json").read_text())
@@ -339,13 +447,15 @@ def main(argv: list[str]) -> None:
 # ---------------------------------------------------------------------- inside a compute job
 def _job(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(prog="python -m instance_factory.publish")
-    parser.add_argument("task", choices=["defaults", "scale"])
+    parser.add_argument("task", choices=["defaults", "scale", "checker"])
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--entry", type=Path, required=True)
     parser.add_argument("--candidates", type=Path)
     parser.add_argument("--solver")
     parser.add_argument("--limit", type=float)
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--checker", type=Path)
+    parser.add_argument("--adapter", type=Path)
     args = parser.parse_args(argv)
     (args.run_dir / "work").mkdir(parents=True, exist_ok=True)
     try:
@@ -353,6 +463,10 @@ def _job(argv: list[str]) -> None:
             measured = defaults.measure(args.entry, json.loads(args.candidates.read_text()), args.run_dir / "work",
                                         solver=args.solver, limit=args.limit, workers=args.workers)
             result = {"success": True, "measured": measured}
+        elif args.task == "checker":
+            report = sdpcheck.validate(args.entry, args.checker, args.adapter, args.run_dir / "work",
+                                       solver=args.solver, limit=args.limit)
+            result = {"success": True, "checker": report}
         else:
             ladder = scale.measure_entry(args.entry, args.run_dir / "work")
             result = {"success": True, "steps": len(ladder["steps"]), "stopped": ladder.get("stopped")}

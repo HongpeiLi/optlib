@@ -186,8 +186,15 @@ def problems(answer: dict, schema: list[dict], steps: list[dict],
     return found, trees, worst
 
 
+class NoFormula(ValueError):
+    """No answer gave the variables and the constraints of the built steps: the entry keeps no size formula, and the
+    website reads its sizes from the built steps of the scale."""
+
+
 def write_formula(entry: Path, client, *, attempts: int = ATTEMPTS) -> dict:
-    """Ask the agent for the entry's size formula, check it against the built steps and keep it in scale.json."""
+    """Ask the agent for the entry's size formula, check it against the built steps and keep it in scale.json. When
+    no answer gives the nonzeros but one gives the variables and the constraints, the formula keeps those two
+    (``unmatched`` names the nonzeros); when none gives those two, NoFormula."""
     ladder = scale.current(entry)
     if ladder is None or not ladder.get("steps"):
         raise ValueError(f"{entry} has no scale ladder of its generator; run library scale first")
@@ -196,7 +203,17 @@ def write_formula(entry: Path, client, *, attempts: int = ATTEMPTS) -> dict:
     prompt = generic_prompts.size_prompt((entry / "generator.py").read_text(), schema, ladder["steps"])
     stage = "sizes_" + entry.parent.name[:80]
     thinking = getattr(client, "supports_thinking", False)
-    feedback, found = "", []
+    feedback, found, partial = "", [], None
+
+    def keep(answer: dict, kept: tuple[str, ...], trees: dict, worst: dict) -> dict:
+        ladder["formula"] = {**{key: answer[key].strip() for key in kept}, "trees": {key: trees[key] for key in kept},
+                             "max_error": {key: round(worst[key], 4) for key in kept},
+                             **({"unmatched": [key for key in keys if key not in kept]} if kept != keys else {}),
+                             "model": getattr(client, "model", None),
+                             "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+        (entry / scale.FILE).write_text(json.dumps(ladder, indent=2) + "\n")
+        return ladder["formula"]
+
     for attempt in range(attempts):
         try:
             answer = client.call(f"{stage}_{attempt}", generic_prompts.SYSTEM, prompt + feedback,
@@ -206,11 +223,11 @@ def write_formula(entry: Path, client, *, attempts: int = ATTEMPTS) -> dict:
             continue
         found, trees, worst = problems(answer, schema, ladder["steps"], keys)
         if not found:
-            ladder["formula"] = {**{key: answer[key].strip() for key in keys}, "trees": trees, "max_error": {key: round(value, 4) for key, value in worst.items()},
-                                 "model": getattr(client, "model", None),
-                                 "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
-            (entry / scale.FILE).write_text(json.dumps(ladder, indent=2) + "\n")
-            return ladder["formula"]
+            return keep(answer, keys, trees, worst)
+        if partial is None and keys != KEYS[:2] and not problems(answer, schema, ladder["steps"], KEYS[:2])[0]:
+            partial = (answer, trees, worst)
         feedback = generic_prompts.MISMATCH.format(problems="; ".join(found)[:4000])
-    raise ValueError(f"{entry.parent.name}: no size formula matched the built sizes after {attempts} answers"
-                     + (": " + "; ".join(found)[:600] if found else " (output cut off)"))
+    if partial is not None:
+        return keep(partial[0], KEYS[:2], partial[1], partial[2])
+    raise NoFormula(f"{entry.parent.name}: no size formula matched the built sizes after {attempts} answers"
+                    + (": " + "; ".join(found)[:600] if found else " (output cut off)"))

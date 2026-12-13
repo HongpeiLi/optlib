@@ -398,6 +398,14 @@ SEED_LIKE = re.compile(r"(^|_)seeds?($|_)")
 SIZE_ROOM = 4  # a size parameter's maximum is at least this many times its default
 
 
+def cramped_sizes(schema: list[dict]) -> list[dict]:
+    """The parameters of role size whose maximum is below SIZE_ROOM times their default: the scale multiplies every
+    size parameter together past its maximum, so a "size" that cannot grow is a shape."""
+    return [entry for entry in schema if entry.get("role") == "size" and isinstance(entry.get("default"), (int, float))
+            and isinstance(entry.get("maximum"), (int, float)) and entry["default"] > 0
+            and entry["maximum"] < SIZE_ROOM * entry["default"]]
+
+
 def parameter_findings(tree: ast.Module, schema: list[dict]) -> list[str]:
     """Declared parameters that generate_data never reads or never uses, and undeclared keys it reads with no default.
 
@@ -432,10 +440,7 @@ def parameter_findings(tree: ast.Module, schema: list[dict]) -> list[str]:
                         + f" Read each one (profile['{(unread or dead)[0]}']) and use it for what it declares: "
                         + "; ".join(f"{entry['name']}: {entry.get('description') or entry.get('role', '')}"[:160]
                                     for entry in schema if entry["name"] in [*unread[:8], *dead[:8]]) + ".")
-    # The scale multiplies every size parameter together, past their maxima: a "size" that cannot grow is a shape.
-    cramped = [entry for entry in schema if entry.get("role") == "size" and isinstance(entry.get("default"), (int, float))
-               and isinstance(entry.get("maximum"), (int, float)) and entry["default"] > 0
-               and entry["maximum"] < SIZE_ROOM * entry["default"]]
+    cramped = cramped_sizes(schema)
     if cramped:
         problems.append("parameter_schema marks " + ", ".join(
             f"{entry['name']} (default {entry['default']}, maximum {entry['maximum']})" for entry in cramped[:6])

@@ -957,6 +957,16 @@ def test_a_size_formula_must_give_the_built_sizes(tmp_path):
     # A difference of at most 100 passes on a small step.
     assert sizes.problems({"variables": "100 * items + 90", "constraints": "1"}, SCHEMA, ladder["steps"])[0] == []
 
+    # No answer gives the nonzeros, but one gives the variables and the constraints: the formula keeps those two.
+    client = ScriptedClient([{"variables": "100 * items", "constraints": "1", "nonzeros": "5 * items"}] * 3)
+    result = sizes.write_formula(entry, client)
+    assert result["unmatched"] == ["nonzeros"] and "nonzeros" not in result
+    assert set(result["trees"]) == set(result["max_error"]) == {"variables", "constraints"}
+    assert scale.current(entry)["formula"]["unmatched"] == ["nonzeros"]
+    # No answer gives the variables: no formula, and the website reads the sizes from the built steps.
+    with pytest.raises(sizes.NoFormula, match="no size formula matched"):
+        sizes.write_formula(entry, ScriptedClient([{"variables": "7", "constraints": "1", "nonzeros": "2"}] * 3))
+
 
 def test_a_data_revision_keeps_the_model_and_grounds_every_rule():
     from instance_factory import datarules
@@ -992,6 +1002,26 @@ def test_a_data_revision_keeps_the_model_and_grounds_every_rule():
     assert datarules.problems(derived, GENERATOR, SCHEMA, sources, False) == []  # computed from another data field
     outside = {**good, "parameter_defaults": {"items": 500}}
     assert "leaves its declared range 4–80" in datarules.problems(outside, GENERATOR, SCHEMA, sources, False)[0]
+
+
+def test_rules_answer_to_the_static_checks_the_accepted_module_passed():
+    from instance_factory import datarules
+
+    rules = [{"field": "weights", "rule": "uniform integers in [1, 20]", "basis": "assumed", "evidence": "no source"}]
+    revised = GENERATOR.replace("rng.randint(1, 20)", "rng.randint(5, 40)")
+    unread = revised.replace('int(sum(weights) * profile["tightness"])', "int(sum(weights) / 2)")
+    # Against a schema the accepted module meets, a revision meets every check: one that stops reading a declared
+    # parameter is rejected.
+    assert datarules.accepted_audit(GENERATOR, SCHEMA)["schema"] == SCHEMA
+    assert "change nothing" in datarules.problems({"python_code": unread, "data_rules": rules}, GENERATOR, SCHEMA, "",
+                                                   False)[0]
+    # A size parameter whose maximum is below four times its default fails the schema check, which the workflow's
+    # last static fix sets aside: the accepted module carries it, and neither the rules written for that module nor a
+    # revision of it fail on it.
+    cramped = [{**SCHEMA[0], "maximum": 20}, SCHEMA[1]]
+    assert datarules.accepted_audit(GENERATOR, cramped)["schema"] is None
+    assert datarules.problems({"python_code": GENERATOR, "data_rules": rules}, GENERATOR, cramped, "", False) == []
+    assert datarules.problems({"python_code": revised, "data_rules": rules}, GENERATOR, cramped, "", False) == []
 
 
 def test_the_default_search_keeps_the_smallest_slow_setting_and_rewrites_the_defaults(tmp_path, monkeypatch):
@@ -1455,15 +1485,16 @@ def test_publishing_runs_each_step_sends_generated_code_to_jobs_and_writes_the_p
     status = {step["step"]: step["status"] for step in report["steps"]}
     assert list(status) == list(publish.STEPS)
     # The data-rules step failed on its own; every later step still ran on the entry as it was.
+    # A MILP run without its own checker has none to publish: the workflow writes one where it tests the model.
     assert status == {"entry": "done", "data_rules": "failed", "level": "skipped", "formulation": "done",
-                      "defaults": "done", "scale": "done", "sizes": "done", "reference": "done", "class": "done",
-                      "page": "done"}
-    assert report["steps"][8]["detail"] == "Packing, cutting and knapsack"
+                      "defaults": "done", "scale": "done", "sizes": "done", "checker": "skipped", "reference": "done",
+                      "class": "done", "page": "done"}
+    assert report["steps"][9]["detail"] == "Packing, cutting and knapsack"
     assert "no data rules matched the generator" in report["steps"][1]["detail"]
     assert [job[:3] for job in jobs] == [("defaults-0", "instance_factory.publish", "defaults"),
                                          ("defaults-1", "instance_factory.publish", "defaults"),
                                          ("scale", "instance_factory.publish", "scale")]
-    assert "40" in report["steps"][4]["detail"] and report["steps"][7]["detail"] == "Kellerer (2004)"
+    assert "40" in report["steps"][4]["detail"] and report["steps"][8]["detail"] == "Kellerer (2004)"
     entry = run / report["entry"]
     assert json.loads((entry / "citation.json").read_text())["url"] == "https://doi.org/10.1007/978-3-540-24777-7"
     page = json.loads((run / "publish" / "site" / "entry.json").read_text())
@@ -1726,7 +1757,7 @@ def test_publishing_failed_steps_again_runs_every_step_that_reads_them():
     # A data-rules revision is a new version of the entry: every later step runs on it.
     assert publish.rerun({"data_rules"}) == set(publish.STEPS[1:])
     assert publish.rerun({"level"}) == {"level", "page"}
-    assert publish.rerun({"defaults"}) == {"defaults", "scale", "sizes", "page"}
+    assert publish.rerun({"defaults"}) == {"defaults", "scale", "sizes", "checker", "page"}
     assert publish.rerun({"scale", "reference"}) == {"scale", "sizes", "reference", "page"}
     assert publish.rerun({"level"}) == {"level", "page"}  # --steps level
 

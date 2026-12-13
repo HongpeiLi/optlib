@@ -21,7 +21,7 @@ import urllib.parse
 import uuid
 from pathlib import Path
 
-from . import codeparts, compute, definition, discovery, families, features, flow, generic_prompts, generic_worker, imitation, machine, mps, netcache, parameters, providers, publicize, publish, reference, skills, solvers
+from . import codeparts, compute, definition, discovery, families, features, flow, generic_prompts, generic_worker, imitation, lint, machine, mps, netcache, parameters, providers, publicize, publish, reference, skills, solvers
 from .llm import CHECKER_FUNCTIONS, Client, TruncatedOutput, audit_code
 from .generic_validation import (COLLECTIONS, form_of, MAX_CONSTRAINTS, MAX_DATA_VALUES, MAX_VARIABLES, SIZE_LIMIT_FAILURE,
                                  describe_unlinked)
@@ -1205,7 +1205,8 @@ def main() -> None:
 
             Declared parameters that change nothing, and declared families no created name matches, are asked to be
             fixed too, but do not stop the attempt: after the last fix the audit leaves them to the review and the
-            compute job.
+            compute job. A size parameter whose maximum leaves the scale no room is a finding about the parameter
+            schema: the fix may return a revised schema, which the attempt and every later one use.
             """
             strict = bool(client and args.action == "run" and agent == "optlib")
             schema = config.get("parameter_schema") if strict else None
@@ -1226,10 +1227,22 @@ def main() -> None:
                     event(run, "agent_static_fix", attempt=attempt, error=problem[:500])
                     keep = (" build_model and every function and constant it uses must stay exactly as they are."
                             if frozen_builder is not None else "")
+                    cramped = lint.cramped_sizes(schema) if schema else []
                     answer = call_compact(client, f"02_static_fix_{attempt}_{trial + 1}", system_prompt,
-                                          generic_prompts.STATIC_FIX + "AUDIT ERROR: " + problem[:3000] + keep + "\n"
+                                          generic_prompts.STATIC_FIX + "AUDIT ERROR: " + problem[:3000] + keep
+                                          + (generic_prompts.SCHEMA_FIX + json.dumps(schema) if cramped else "") + "\n"
                                           + generic_prompts.CONTRACT + "\nCURRENT CODE:\n" + source)
                     source = code_of(answer)
+                    if cramped and isinstance(answer.get("parameter_schema"), list) and answer["parameter_schema"]:
+                        task_values = (config.get("problem") or {}).get("parameters") or {}
+                        schema = adopt_schema(None, {"parameter_schema": answer["parameter_schema"]}, task_values)
+                        plan["parameter_schema"] = schema
+                        write_json(run / "specification.json", plan)
+                        config["profile"] = parameters.base_profile(schema, task_values)
+                        config["validation_profiles"] = parameters.validation_profiles(schema, config["profile"])
+                        write_json(run / "config.json", config)
+                        event(run, "parameter_schema_changed", attempt=attempt, reason="static audit",
+                              parameters=[item["name"] for item in schema])
             return source
 
         def verdict(stage: str, prompt: str, harness: bool = True) -> dict:
@@ -1407,6 +1420,12 @@ def main() -> None:
                 source = static_fixed(source, attempt)
                 generator.write_text(source)
                 outcome["code"] = source
+                if candidate_config.get("parameter_schema") != config.get("parameter_schema"):
+                    # The static fix revised the parameter schema: the candidate is generated from the new one.
+                    candidate_config.update({key: config.get(key) for key in ("parameter_schema", "profile",
+                                                                             "validation_profiles")})
+                    write_json(candidate / "config.json", candidate_config)
+                    write_json(candidate / "specification.json", plan)
                 if frozen_builder is not None and codeparts.frozen_changes(frozen_builder, source):
                     source = restored(source, attempt)  # a static fix touched the frozen model
                     audit_code(source)

@@ -872,6 +872,33 @@ def test_declared_parameters_without_effect_get_a_static_fix_and_never_stop_the_
     assert not any(stage.startswith("04_repair") for stage in calls)
 
 
+def test_a_size_parameter_without_room_gets_its_schema_from_the_static_fix(tmp_path, monkeypatch):
+    monkeypatch.setattr(lint, "parameter_findings", PARAMETER_FINDINGS)
+    code = ("def generate_data(seed, profile):\n    return {'n': profile['cols'] * profile['rows']}\n\n"
+            "def build_model(data):\n    return None\n")
+    cramped = [{"name": "cols", "type": "integer", "default": 30, "minimum": 10, "maximum": 60, "role": "size",
+                "description": "number of candidate columns"}]
+    configs = []
+
+    def fix(prompt):
+        assert "maximum below 4 times the default" in prompt and "CURRENT PARAMETER SCHEMA" in prompt
+        assert '"maximum": 60' in prompt
+        return {"python_code": code, "parameter_schema": [{**cramped[0], "maximum": 400}]}
+
+    calls, summary, run = _mock_task(tmp_path, monkeypatch, {"02_implementation": {"python_code": code},
+                                                             "02_static_fix_0_1": fix},
+                                     lambda candidate, config, *args, **kwargs: configs.append(config) or dict(PASSED),
+                                     schema=cramped)
+    assert [stage for stage in calls if stage.startswith("02_static_fix")] == ["02_static_fix_0_1"]
+    assert summary["accepted_attempt"] == 0
+    # The attempt's compute job, the run and its specification hold the revised schema.
+    held = {item["name"]: item for item in configs[0]["parameter_schema"]}
+    assert held["cols"]["maximum"] == 400
+    assert json.loads((run / "parameter_schema.json").read_text()) == configs[0]["parameter_schema"]
+    assert json.loads((run / "attempt_0" / "specification.json").read_text())["parameter_schema"] == \
+        configs[0]["parameter_schema"]
+
+
 def test_a_few_forced_columns_in_no_constraint_are_reported_without_a_repair(tmp_path, monkeypatch):
     code = "def generate_data(seed, profile):\n    return {}\n\ndef build_model(data):\n    return None\n"
     few = {"count": 2, "of": 4480, "families": {"x#": 2}, "seed": 42,

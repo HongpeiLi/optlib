@@ -79,17 +79,33 @@ def numbers_of(run: Path, meta: dict) -> tuple[dict | None, dict | None, dict | 
     return original, generated, distance
 
 
+def accepted_audit(before: str, schema: list[dict]) -> dict:
+    """The strictest static audit the accepted module passes. The workflow's last static fix sets the schema and
+    data-field checks aside when two fixes could not meet them, so its run can still be validated: a revision answers
+    to the checks the module it revises passed, and a check that module failed is no finding against the revision."""
+    data_fields = "DATA_FIELDS" in before
+    for options in ({"schema": schema, "data_fields": data_fields}, {"schema": None, "data_fields": data_fields}):
+        try:
+            audit_code(before, **options)
+            return options
+        except (ValueError, SyntaxError):
+            continue
+    return {"schema": None, "data_fields": False}
+
+
 def problems(answer: dict, before: str, schema: list[dict], sources: str, original: bool) -> list[str]:
-    """What keeps a revision from standing: the code, the frozen model, the rules' bases and the defaults."""
+    """What keeps a revision from standing: the code, the frozen model, the rules' bases and the defaults. Rules
+    written for the accepted module itself (``describe``) leave its code as its run validated it."""
     found = []
     code = answer.get("python_code")
     if not isinstance(code, str) or "def generate_data" not in code:
         return ["python_code must be the complete module"]
-    try:
-        audit_code(code, schema=schema, data_fields="DATA_FIELDS" in before)
-    except (ValueError, SyntaxError) as error:
-        found.append(f"the static audit rejects the module: {str(error)[:400]}")
-        return found
+    if code.strip() != before.strip():
+        try:
+            audit_code(code, **accepted_audit(before, schema))
+        except (ValueError, SyntaxError) as error:
+            found.append(f"the static audit rejects the module: {str(error)[:400]}")
+            return found
     changed = codeparts.frozen_changes(before, code)
     if changed:
         found.append("build_model must stay as it is, but these of its definitions changed: " + ", ".join(changed[:12]))
