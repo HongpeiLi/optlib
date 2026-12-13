@@ -1,0 +1,58 @@
+[
+  {
+    "name": "applied_inputs",
+    "type": "string",
+    "default": [],
+    "role": "other",
+    "adjustable": false,
+    "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+  },
+  {
+    "name": "disturbance_case",
+    "type": "integer",
+    "role": "data",
+    "description": "Cases 0 through 3 select component standard-deviation fractions 0, 0.001, 0.003 and 0.01.",
+    "default": 0,
+    "minimum": 0,
+    "maximum": 3,
+    "adjustable": true
+  },
+  {
+    "name": "horizon",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of prediction intervals per MIQP.",
+    "default": 60,
+    "minimum": 20,
+    "maximum": 60,
+    "adjustable": true
+  },
+  {
+    "name": "minimum_push_scale",
+    "type": "number",
+    "role": "data",
+    "description": "Lower endpoint of the standalone synthetic push-speed interval. The published study uses a unit push for every trial.",
+    "default": 1.0,
+    "minimum": 0.9,
+    "maximum": 1.0,
+    "adjustable": true
+  },
+  {
+    "name": "optimal_solutions",
+    "type": "string",
+    "default": [],
+    "role": "other",
+    "adjustable": false,
+    "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+  },
+  {
+    "name": "trial_id",
+    "type": "integer",
+    "role": "data",
+    "description": "Disturbance-stream identifier reused at every sampling time in one trial.",
+    "default": 0,
+    "minimum": 0,
+    "maximum": 2147483647,
+    "adjustable": true
+  }
+]

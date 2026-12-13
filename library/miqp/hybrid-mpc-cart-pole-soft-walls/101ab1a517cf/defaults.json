@@ -1,0 +1,308 @@
+{
+  "generator_sha256": "101ab1a517cf07001da199f4ff7e91b570cafadf719afff206943d4cfe83a868",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-13T15:47:48+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "horizon": 57,
+    "minimum_push_scale": 0.9
+  },
+  "chosen": {
+    "set": {
+      "horizon": 60,
+      "minimum_push_scale": 1.0
+    },
+    "variables": 664,
+    "constraints": 2584,
+    "median_seconds": 10.93,
+    "seconds": [
+      8.02,
+      11.56,
+      10.93
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 631,
+          "constraints": 2548,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 9.08538293838501,
+          "objective": 22.765276945598686,
+          "dual_bound": 22.765276256581256,
+          "gap": 3.0266156279342597e-08,
+          "nodes": 76
+        },
+        {
+          "seed": 2,
+          "variables": 631,
+          "constraints": 2524,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 7.508813142776489,
+          "objective": 27.483336220244208,
+          "dual_bound": 27.483335613190846,
+          "gap": 2.208805209746385e-08,
+          "nodes": 74
+        },
+        {
+          "seed": 3,
+          "variables": 631,
+          "constraints": 2548,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 8.630250215530396,
+          "objective": 23.358541605562237,
+          "dual_bound": 23.358541574922448,
+          "gap": 1.3117167111600905e-09,
+          "nodes": 86
+        }
+      ],
+      "variables": 631,
+      "constraints": 2548,
+      "seconds": [
+        9.09,
+        7.51,
+        8.63
+      ],
+      "median_seconds": 8.63,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 20,
+        "minimum_push_scale": 1.0
+      },
+      "rationale": "At the minimum horizon, the cart starts at its velocity limit and has just one second of bounded actuation to reach the contact-free terminal set, making contact timing consequential even with only 80 binary variables.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 224,
+          "constraints": 1784,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 1.8924081325531006,
+          "objective": 27.73170846946489,
+          "dual_bound": 27.731708038882388,
+          "gap": 1.55267210983452e-08,
+          "nodes": 4
+        },
+        {
+          "seed": 2,
+          "variables": 224,
+          "constraints": 1784,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 1.201570987701416,
+          "objective": 27.76072995691355,
+          "dual_bound": 27.760483388365696,
+          "gap": 8.881918747722213e-06,
+          "nodes": 3
+        },
+        {
+          "seed": 3,
+          "variables": 224,
+          "constraints": 1784,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 1.8691349029541016,
+          "objective": 27.789851187708962,
+          "dual_bound": 27.789851187708962,
+          "gap": 0.0,
+          "nodes": 4
+        }
+      ],
+      "variables": 224,
+      "constraints": 1784,
+      "seconds": [
+        1.89,
+        1.2,
+        1.87
+      ],
+      "median_seconds": 1.87,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 43,
+        "minimum_push_scale": 1.0
+      },
+      "rationale": "The unit push keeps braking authority tight, while the extra stages allow more contact timings whose fractional indicators can admit contact force before penetration in the relaxation.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 477,
+          "constraints": 2244,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 3.3532230854034424,
+          "objective": 27.731708497075054,
+          "dual_bound": 27.731708002022533,
+          "gap": 1.785149738232542e-08,
+          "nodes": 18
+        },
+        {
+          "seed": 2,
+          "variables": 477,
+          "constraints": 2244,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 7.5613250732421875,
+          "objective": 27.760729960022644,
+          "dual_bound": 27.760729469811107,
+          "gap": 1.765845270807838e-08,
+          "nodes": 153
+        },
+        {
+          "seed": 3,
+          "variables": 477,
+          "constraints": 2244,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 3.1423561573028564,
+          "objective": 27.78985119491965,
+          "dual_bound": 27.789850622604437,
+          "gap": 2.0594396425385647e-08,
+          "nodes": 23
+        }
+      ],
+      "variables": 477,
+      "constraints": 2244,
+      "seconds": [
+        3.35,
+        7.56,
+        3.14
+      ],
+      "median_seconds": 3.35,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 57,
+        "minimum_push_scale": 1.0
+      },
+      "rationale": "At the measured baseline size, a unit push tests whether tighter force and velocity limits relative to the push make contact decisions hard enough to cross the 10-second threshold.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 631,
+          "constraints": 2524,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 8.741835117340088,
+          "objective": 27.73170854452594,
+          "dual_bound": 27.731707905042324,
+          "gap": 2.305965444775534e-08,
+          "nodes": 68
+        },
+        {
+          "seed": 2,
+          "variables": 631,
+          "constraints": 2524,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 9.22948408126831,
+          "objective": 27.76072997668929,
+          "dual_bound": 27.760729329511985,
+          "gap": 2.3312690482826573e-08,
+          "nodes": 73
+        },
+        {
+          "seed": 3,
+          "variables": 631,
+          "constraints": 2524,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 8.040322065353394,
+          "objective": 27.789851225137483,
+          "dual_bound": 27.789850415662265,
+          "gap": 2.9128447322894917e-08,
+          "nodes": 63
+        }
+      ],
+      "variables": 631,
+      "constraints": 2524,
+      "seconds": [
+        8.74,
+        9.23,
+        8.04
+      ],
+      "median_seconds": 8.74,
+      "solved": 3
+    },
+    {
+      "set": {
+        "horizon": 60,
+        "minimum_push_scale": 1.0
+      },
+      "rationale": "Three more stages than the baseline add 12 wall-sign decisions coupled through the dynamics, giving the solver more contact sequences to bound while keeping the model small.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 664,
+          "constraints": 2584,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 8.021130084991455,
+          "objective": 27.731708512994892,
+          "dual_bound": 27.731707876097662,
+          "gap": 2.2966389891480313e-08,
+          "nodes": 71
+        },
+        {
+          "seed": 2,
+          "variables": 664,
+          "constraints": 2584,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 11.557058811187744,
+          "objective": 27.760729989602254,
+          "dual_bound": 27.76072920744352,
+          "gap": 2.817500594334283e-08,
+          "nodes": 96
+        },
+        {
+          "seed": 3,
+          "variables": 664,
+          "constraints": 2584,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 10.926891088485718,
+          "objective": 27.789851107902262,
+          "dual_bound": 27.789850497159364,
+          "gap": 2.1977192164919453e-08,
+          "nodes": 94
+        }
+      ],
+      "variables": 664,
+      "constraints": 2584,
+      "seconds": [
+        8.02,
+        11.56,
+        10.93
+      ],
+      "median_seconds": 10.93,
+      "solved": 3
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "research_plan": {
+    "queries": [
+      "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems Marcucci",
+      "Marcucci Tedrake cart-pole soft walls push recovery test instances closed-loop trajectories Gaussian model errors"
+    ],
+    "candidate_urls": [
+      "https://arxiv.org/pdf/1910.08251"
+    ],
+    "rationale": "The task identifies this paper and supplies the PDF address. Use Section II for the general MIQP and Sections IX.A–B for the cart-pole dynamics, contact constraints, cost, and terminal set. The second query targets the experiment in Section IX.D, where each state reached during a push-recovery trajectory defines the initial condition for another MIQP. Check which parameters the authors varied before attributing any synthetic sampling ranges to the paper."
+  },
+  "search_results": [
+    {
+      "query": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems Marcucci",
+      "results": [
+        {
+          "title": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems",
+          "year": 2020,
+          "doi": "https://doi.org/10.1109/tac.2020.3007688",
+          "urls": [
+            "https://arxiv.org/pdf/1910.08251",
+            "http://arxiv.org/abs/1910.08251",
+            "https://hdl.handle.net/1721.1/133668"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Fast Non-Parametric Learning to Accelerate Mixed-Integer Programming for Hybrid Model Predictive Control",
+          "year": 2020,
+          "doi": "https://doi.org/10.1016/j.ifacol.2020.12.1200",
+          "urls": [
+            "https://doi.org/10.1016/j.ifacol.2020.12.1200",
+            "https://arxiv.org/pdf/1911.09214",
+            "http://arxiv.org/abs/1911.09214"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Accelerating hybrid model predictive control using warm-started generalized benders decomposition",
+          "year": 2026,
+          "doi": "https://doi.org/10.1016/j.nahs.2026.101822",
+          "urls": [
+            "https://www.sciencedirect.com/science/article/pii/S1751570X26001482/pdf",
+            "https://doi.org/10.1016/j.nahs.2026.101822",
+            "https://arxiv.org/pdf/2406.00780",
+            "http://arxiv.org/abs/2406.00780"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Mixed-integer formulations for optimal control of piecewise-affine systems",
+          "year": 2019,
+          "doi": "https://doi.org/10.1145/3302504.3311801",
+          "urls": [
+            "https://dl.acm.org/doi/pdf/10.1145/3302504.3311801",
+            "https://doi.org/10.1145/3302504.3311801"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems",
+          "year": "2019",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/1910.08251v2"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "Marcucci Tedrake cart-pole soft walls push recovery test instances closed-loop trajectories Gaussian model errors",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems Marcucci",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Warm+Start+of+Mixed-Integer+Programs+for+Model+Predictive+Control+of+Hybrid+Systems+Marcucci&limit=5&fields=titl"
+    },
+    {
+      "query": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems Marcucci",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Warm%20Start%20of%20Mixed-Integer%20Programs%20for%20Mode"
+    },
+    {
+      "query": "Marcucci Tedrake cart-pole soft walls push recovery test instances closed-loop trajectories Gaussian model errors",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Marcucci+Tedrake+cart-pole+soft+walls+push+recovery+test+instances+closed-loop+trajectories+Gaussian+model+error"
+    },
+    {
+      "query": "Marcucci Tedrake cart-pole soft walls push recovery test instances closed-loop trajectories Gaussian model errors",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Marcucci%20Tedrake%20cart-pole%20soft%20walls%20push%20re"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved"
+}

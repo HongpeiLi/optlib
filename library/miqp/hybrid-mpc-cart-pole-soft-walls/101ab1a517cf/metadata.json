@@ -1,0 +1,214 @@
+{
+  "id": "hybrid-mpc-cart-pole-soft-walls/101ab1a517cf",
+  "family_id": "hybrid-mpc-cart-pole-soft-walls",
+  "version": "101ab1a517cf",
+  "collection": "miqp",
+  "title": "Hybrid model predictive control of a cart-pole with soft walls as a mixed-integer quadratic program (Marcucci-Tedrake)",
+  "miplib_instance": null,
+  "description": "Regulate a cart-pole to the centre of a track between two soft walls, with the pole upright, using a bounded force on the cart and the contact forces that arise when the tip of the pole hits a wall. Marcucci and Tedrake (Warm start of mixed-integer programs for model predictive control of hybrid systems, 2020, Sections II and IX) solve at each time step the MIQP (2): minimize sum_t |Q x_t|^2 + sum_t |R u_t|^2 (plus a terminal penalty) subject to x_0 = the current state, x_t+1 = A x_t + B u_t, (x_t, u_t) in a polyhedron D, and binary inputs. For the cart-pole (Section IX.A): states (cart position, pole angle and their rates), linearized dynamics (21) with m_c = m_p = 1, g = 10, l = 1, explicit Euler with step h = 0.05; |u_1| <= 1 and |x| <= (d, pi/10, 1, 1) with d = 0.5; penetrations delta_2 = -x_1 + l x_2 - d and delta_3 = x_1 - l x_2 - d; soft contact forces u_i = kappa delta_i + nu delta_i' when delta_i >= 0 and kappa delta_i + nu delta_i' >= 0, else 0 (22), with kappa = 100 and nu = 10, modelled with two binary indicators per wall and the big-M inequalities (24)-(25) built from bounds on the penetrations derived from the state limits; stage weights Q_t = I and R_t penalizing u_1 only; terminal penalty from the discrete algebraic Riccati equation of the contact-free system and terminal set the maximal positive-invariant set of that closed loop (Section IX.B). With horizon T = 20 the MIQP has 144 continuous and 80 binary variables. Data: Their study (Section IX.D): the push-recovery task from x_0 = (0, 0, 1, 0) and closed-loop trajectories of 50 steps with Gaussian model errors of standard deviation c times the state bounds, c in {1e-3, 3e-3, 1e-2}, 100 trials each, every MIQP along a trajectory an instance. Instances: initial states drawn within the state bounds, horizons T from 20 to 60, and wall distances, stiffness and damping varied around the stated values.",
+  "formulation_summary": "One instance is the control problem at one sampling time. There are T input stages and T+1 state samples. Write x=(p,\u03b8,v,\u03c9), with component index i=0,\u2026,3. Wall index w=0,1 denotes left and right, with signs s\u2080=\u22121 and s\u2081=1. Define \u03b4_w=s_w(p\u2212l\u03b8)\u2212d, r_w=s_w(v\u2212l\u03c9), and f_w=\u03ba\u03b4_w+\u03bdr_w. These are affine expressions. For state limits H, set Dmin=\u2212H\u2080\u2212lH\u2081\u2212d, Dmax=H\u2080+lH\u2081\u2212d, V=H\u2082+lH\u2083, L=\u03baDmin\u2212\u03bdV, and U=\u03baDmax+\u03bdV. The MIQP has 7T+4 continuous and 4T binary variables, giving 144 and 80 at T=20.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-12T16:29:05.573076+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "101ab1a517cf07001da199f4ff7e91b570cafadf719afff206943d4cfe83a868",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "applied_inputs",
+      "type": "string",
+      "default": [],
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "disturbance_case",
+      "type": "integer",
+      "role": "data",
+      "description": "Cases 0 through 3 select component standard-deviation fractions 0, 0.001, 0.003 and 0.01.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 3,
+      "adjustable": true
+    },
+    {
+      "name": "horizon",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of prediction intervals per MIQP.",
+      "default": 60,
+      "minimum": 20,
+      "maximum": 60,
+      "adjustable": true
+    },
+    {
+      "name": "minimum_push_scale",
+      "type": "number",
+      "role": "data",
+      "description": "Lower endpoint of the standalone synthetic push-speed interval. The published study uses a unit push for every trial.",
+      "default": 1.0,
+      "minimum": 0.9,
+      "maximum": 1.0,
+      "adjustable": true
+    },
+    {
+      "name": "optimal_solutions",
+      "type": "string",
+      "default": [],
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "trial_id",
+      "type": "integer",
+      "role": "data",
+      "description": "Disturbance-stream identifier reused at every sampling time in one trial.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 2147483647,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "applied_inputs": [],
+      "disturbance_case": 0,
+      "horizon": 40,
+      "minimum_push_scale": 1.0,
+      "optimal_solutions": [],
+      "trial_id": 0
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "easy": 2
+    },
+    "diversity": "near_duplicates",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 444,
+        "constraints": 2184,
+        "nonzeros": 8688,
+        "integer_variables": 160,
+        "quadratic_nonzeros": 210
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://arxiv.org/pdf/1910.08251",
+    "relation": "other",
+    "title": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems",
+    "authors": [
+      "Tobia Marcucci",
+      "Russ Tedrake"
+    ],
+    "year": 2020
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "measurement_history.push_speed",
+      "rule": "At the start of each trial, initialize Python\u2019s random.Random with seed and draw one uniform push speed s = a + (1 \u2212 a)r, where r is the first random() draw in [0, 1). For a standalone trial, a is minimum_push_scale. Every study trial sets a = 1, so the same calculation gives a unit push. The speed sets both the initial cart velocity and the scale of wall_half_distance.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives a unit push for the experiment. The uniform distribution above minimum_push_scale and the use of the same draw to scale the wall distance are synthetic choices."
+    },
+    {
+      "field": "wall_half_distance, wall_stiffness, wall_damping",
+      "rule": "Compute W = (65537 \u00d7 seed) mod 2\u00b3\u00b9. Read three successive bit fields starting at the least significant bit, with widths 10, 10 and 11. Interpret each as a signed integer by subtracting 2\u1d47 from its unsigned value when that value is at least 2\u1d47\u207b\u00b9, where b is its width. Call the results j, k and n in that order. Set wall_half_distance to measurement_history.push_speed \u00d7 (0.5 + j \u00d7 2\u207b\u00b9\u2079) m, wall_stiffness to 100 + k \u00d7 2\u207b\u2079 N/m and wall_damping to 10 + n \u00d7 2\u207b\u00b9\u2074 N\u00b7s/m. Both walls share these values. Every trial with the same seed reuses the same three bit fields.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the nominal hardware values and calls for variation around them. The seed permutation, bit widths, increments and coupling to push speed specify the synthetic variation. There are no independent random draws for the two walls or the three offsets."
+    },
+    {
+      "field": "horizon",
+      "rule": "Convert horizon to an integer and use it as the number of prediction intervals in every MIQP. The prediction covers samples 0 through horizon, inclusive.",
+      "basis": "parameter",
+      "evidence": "The horizon parameter supplies the interval count directly."
+    },
+    {
+      "field": "cart_mass, pole_mass, gravity, pole_length, sample_period, cart_force_limit",
+      "rule": "Fix cart_mass and pole_mass at 1 kg each, gravity at 10 m/s\u00b2, pole_length at 1 m, sample_period at 0.05 s and cart_force_limit at 1 N. Use the same constants at every sample and in every trial.",
+      "basis": "assumed",
+      "evidence": "The problem statement explicitly specifies all six constants. The supplied passages from the paper do not contain a contiguous quotation for these values."
+    },
+    {
+      "field": "state_abs_limits",
+      "rule": "After computing wall_half_distance, set the absolute limits to (wall_half_distance, \u03c0/10, 1, 1) in cart position, pole angle, cart velocity and pole angular velocity order. Copy the generated wall distance directly into the position limit without another draw.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the state box (d, \u03c0/10, 1, 1). The position limit inherits the synthetic wall_half_distance rule, which multiplies measurement_history.push_speed by the nominal half-distance plus a signed offset from the seed."
+    },
+    {
+      "field": "stage_state_weights, stage_cart_force_weight",
+      "rule": "Set stage_state_weights to (1, 1, 1, 1) and stage_cart_force_weight to 1. At each input stage these coefficients multiply the four squared state components and the squared cart force. The contact forces have zero stage cost.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies an identity state weight and a penalty on the cart force alone. The generator uses a unit coefficient for that force. The supplied passages from the paper give the general quadratic objective."
+    },
+    {
+      "field": "measurement_history.noise_fraction",
+      "rule": "Convert disturbance_case to an integer. Map case 0 to 0, case 1 to 0.001, case 2 to 0.003 and case 3 to 0.01. A standalone trial uses the selected case. The study assigns the cases in that order. The fraction multiplies each component\u2019s own state_abs_limits entry.",
+      "basis": "parameter",
+      "evidence": "disturbance_case selects the fraction. The problem statement specifies a nominal trajectory and the three disturbed fractions."
+    },
+    {
+      "field": "measurement_history.trial_id",
+      "rule": "Store trial_id as an integer for a standalone trial and for the nominal study trial. For each disturbed study case, take the corresponding preferred sequence from trial_ids. If trial_ids is absent, use the profile\u2019s trial_id as the sole preference in each disturbed case. Convert each preferred identifier to an integer, reject values outside [0, 2\u00b3\u00b9), and keep only the first occurrence in that case. After the preferences, try all remaining identifiers in ascending order from 0 through 2\u00b3\u00b9 \u2212 1 until the case reaches its target or runs out of identifiers. Store the active identifier in each instance.",
+      "basis": "parameter",
+      "evidence": "trial_id and the optional trial_ids sequences determine the candidate order. The completed-trajectory counts determine how far the study advances through it."
+    },
+    {
+      "field": "current_state",
+      "rule": "Start each study trial at (0, 0, 1, 0) and each standalone trial at (0, 0, measurement_history.push_speed, 0). For a checked first action (u, L, R) in cart, left and right force order, let the current state be (p, \u03b8, v, \u03c9), the masses be m_c and m_p, the pole length be l, gravity be g and the sample period be h. Compute a = (m_p g\u03b8 + u)/m_c and \u03b1 = ((m_c + m_p)g\u03b8 + u)/(m_c l) + (R \u2212 L)/(m_p l). The Euler prediction is (p + hv, \u03b8 + h\u03c9, v + ha, \u03c9 + h\u03b1). If another sample follows, add that transition\u2019s measurement_history.errors vector componentwise. Use the sum directly, without clipping or resampling, to fix all four initial-state coordinates of the next MIQP.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies the study\u2019s unit push and the explicit Euler dynamics. The standalone initial velocity follows the assumed measurement_history.push_speed rule. The paper describes how the measured state enters the next solve. \"current state x\u03c4 +1 is measured and problem (2) is solved in a\nreceding-horizon fashion.\" https://arxiv.org/pdf/1910.08251"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Construct a candidate trajectory at the initial sample of each trial. First form the contact-free state matrix A by taking an Euler step from each of the four unit state vectors with all forces zero. Form B by taking a step from the zero state with unit cart force and zero contact forces. Set Q = diag(stage_state_weights), R = stage_cart_force_weight and P = Q. Compute K = B\u1d40PA/(R + B\u1d40PB), C = A \u2212 BK and S = Q + R K\u1d40K + C\u1d40PC. Replace S by (S + S\u1d40)/2. If max|S \u2212 P| \u2264 2 \u00d7 10\u207b\u00b9\u2074 max|P| over matrix entries, keep the current K. Otherwise set P = S and repeat. Starting at current_state, store each state component as x_t_i through t = horizon. At each input stage store u_t = \u22120.96s for t < 9, u_t = \u22120.275s for 9 \u2264 t < 20 and u_t = \u2212Kx_t thereafter, where s is the initial cart speed. For wall w = 0 on the left and w = 1 on the right, set q = 2w \u2212 1, \u03b4 = q(p \u2212 l\u03b8) \u2212 wall_half_distance and f = wall_stiffness \u00d7 \u03b4 + wall_damping \u00d7 q(v \u2212 l\u03c9). Store a_t_w = 1 if \u03b4 \u2265 0 and 0 otherwise, and b_t_w = 1 if f \u2265 0 and 0 otherwise. Store c_t_w = f when both indicators equal 1 and 0 otherwise. Advance the candidate state with these forces and the same Euler step as current_state, without measurement error. Return the assignments at the initial sample without a feasibility filter or repair. Remove the field when advancing to the next measured state.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the contact law and the contact-free regulator construction. The two initial force levels, switching times, numerical stopping rule and use of this trajectory as a witness are implementation choices. The witness assigns candidate states, forces and indicators. It does not fix these decision variables in the MIQP or supply an optimizer outcome."
+    },
+    {
+      "field": "measurement_history.inputs",
+      "rule": "Start with an empty list for each trial. Replay optimal_solutions in chronological order before consulting outcome_for. Require one applied_inputs triple for every non-null recorded solution, and require exact equality after float conversion with its first cart, left and right forces. A null outcome has no triple and ends the trial as infeasible. For each non-null outcome, require horizon + 1 state samples and four entries in each of the first two states. Use tolerance \u03b5 = 2 \u00d7 10\u207b\u2076 for the following numerical checks. The first state must match current_state componentwise within \u03b5, and current_state must satisfy state_abs_limits within \u03b5. All three first forces must be finite, and the absolute cart force must be at most cart_force_limit + \u03b5. For each wall, require binary first penetration and force-sign indicators a and b, and contact force c \u2265 \u2212\u03b5. Compute \u03b4 and f as in feasibility_witness. With H = state_abs_limits, d = wall_half_distance, l = pole_length and \u03ba = wall_stiffness, set E = H[0] + lH[1], D\u208b = \u2212E \u2212 d, D\u208a = E \u2212 d, J = wall_damping \u00d7 (H[2] + lH[3]), F\u208b = \u03baD\u208b \u2212 J and F\u208a = \u03baD\u208a + J. Check D\u208b(1 \u2212 a) \u2264 \u03b4 \u2264 D\u208aa, F\u208b(1 \u2212 b) \u2264 f \u2264 F\u208ab, c \u2264 F\u208aa, c \u2264 F\u208ab and J(a \u2212 1) \u2264 c \u2212 f \u2264 F\u208b(b \u2212 1), allowing \u03b5 on each inequality. Recompute the Euler successor, require it to match the second supplied state within \u03b5 and to satisfy the state limits within \u03b5. Reject a failed check. If another sample follows, append the checked first force triple to the successor\u2019s history. The final sample undergoes the same checks and ends the trial before an append.",
+      "basis": "parameter",
+      "evidence": "applied_inputs and optimal_solutions supply recorded actions and outcomes. The optional outcome_for function supplies further outcomes. Validation uses horizon, current_state, the physical constants, state_abs_limits, cart_force_limit and the three wall fields. The checks cover the first transition and do not certify optimality of the supplied solution."
+    },
+    {
+      "field": "measurement_history.errors[t][i]",
+      "rule": "In a disturbed trial, error component i at transition t has a normal distribution with mean zero and standard deviation \u03c3\u1d62 = measurement_history.noise_fraction \u00d7 state_abs_limits[i].",
+      "basis": "source",
+      "evidence": "The paper specifies the distribution of each component. \"the normal distribution with zero mean and standard deviation \u03c3i = cx\u00afi\" https://arxiv.org/pdf/1910.08251"
+    },
+    {
+      "field": "measurement_history.errors",
+      "rule": "At the start of a disturbed trial, initialize NumPy\u2019s PCG64 with seed, call jumped with 4 \u00d7 measurement_history.trial_id + disturbance_case, and use the resulting stream throughout that trial. Start the error history empty in every case. After a checked action, if another sample follows, draw four independent normal variates successively from their component distributions in cart position, pole angle, cart velocity and pole angular velocity order. In the nominal case, use (0, 0, 0, 0) without initializing a disturbance stream. Append the vector to the successor\u2019s history and add it to the Euler prediction without truncation, rejection or repair. A null outcome or the final solve ends the trial before this step.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies zero nominal error. The choice of PCG64, its jump index, independent sequential draws in state order and the storage of one vector per transition specify how the generator realizes the paper\u2019s component distributions for a given seed and trial."
+    },
+    {
+      "field": "measurement_history.study",
+      "rule": "Include this report when disturbance_case is 0 and minimum_push_scale equals 1, or whenever outcome_for, trial_ids or on_trajectory is supplied. Start counts at (0, 0, 0, 0) in case order. Start every study trial afresh with a unit push and empty histories. Count a trajectory only after all 50 sampling times have checked non-null outcomes. A null outcome ends that trial without incrementing its count. If on_trajectory is supplied, pass it the case, trial identifier and all 50 instance and first-action pairs only for a completed trajectory. Seek one completed nominal trajectory, then 100 completed trajectories in each disturbed case. The nominal case has one candidate. Disturbed cases use the fallback order in measurement_history.trial_id. If recorded outcomes run out and outcome_for is absent, return the pending instance with status 'awaiting_outcome', complete false, the counts so far and exhausted_case null. On reaching all targets, return the last evaluated instance with status 'complete', complete true, final counts and exhausted_case null. If a case runs out of candidates short of its target, return the last evaluated instance with status 'exhausted', complete false, the counts so far and exhausted_case equal to the first case short of target. Reject recorded outcomes that continue past termination.",
+      "basis": "parameter",
+      "evidence": "disturbance_case, minimum_push_scale and the optional arguments select study mode. optimal_solutions, applied_inputs, outcome_for and the trial order determine the counts and status. The problem statement gives the 50 sampling times and the 100 feasible trials per disturbed case."
+    },
+    {
+      "field": "measurement_history.trajectory_status",
+      "rule": "In standalone mode, return the pending instance without this field when recorded outcomes run out before termination. If a recorded outcome is null, return the instance at that sample with trajectory_status set to 'infeasible'. If all 50 samples have checked non-null outcomes, return the instance at the last sample with trajectory_status set to 'complete'. Reject any recorded outcome beyond either endpoint.",
+      "basis": "parameter",
+      "evidence": "optimal_solutions determines which standalone samples have outcomes, and applied_inputs supplies the matching first force triples. The returned status describes the last evaluated instance."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Each instance uses the same cart-pole dynamics and two soft walls. The seed varies wall spacing, stiffness and damping, while the study starts with a unit push and uses the applied forces and, in disturbed trials, Gaussian measurement errors to determine the state at the next solve."
+  }
+}

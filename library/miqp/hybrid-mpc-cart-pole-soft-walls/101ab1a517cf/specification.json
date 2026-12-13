@@ -1,0 +1,362 @@
+{
+  "ready": true,
+  "family": "Hybrid model predictive control with unilateral spring-damper contacts",
+  "title": "Cart-pole push recovery between two soft walls",
+  "formulation_summary": "One instance is the control problem at one sampling time. There are T input stages and T+1 state samples. Write x=(p,θ,v,ω), with component index i=0,…,3. Wall index w=0,1 denotes left and right, with signs s₀=−1 and s₁=1. Define δ_w=s_w(p−lθ)−d, r_w=s_w(v−lω), and f_w=κδ_w+νr_w. These are affine expressions. For state limits H, set Dmin=−H₀−lH₁−d, Dmax=H₀+lH₁−d, V=H₂+lH₃, L=κDmin−νV, and U=κDmax+νV. The MIQP has 7T+4 continuous and 4T binary variables, giving 144 and 80 at T=20.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "t",
+        "i"
+      ],
+      "type": "continuous",
+      "description": "State component at sample t=0,…,T, bounded by [−H_i,H_i]."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Actuated cart force in N at t=0,…,T−1, bounded by [−F,F]."
+    },
+    {
+      "name": "c",
+      "indices": [
+        "t",
+        "w"
+      ],
+      "type": "continuous",
+      "description": "Wall contact-force magnitude in N at each input stage, bounded by [0,U]."
+    },
+    {
+      "name": "a",
+      "indices": [
+        "t",
+        "w"
+      ],
+      "type": "binary",
+      "description": "Penetration indicator. Positive δ requires 1 and negative δ requires 0. At zero the closed contact rows govern the assignment."
+    },
+    {
+      "name": "b",
+      "indices": [
+        "t",
+        "w"
+      ],
+      "type": "binary",
+      "description": "Candidate-force sign indicator. Positive f requires 1 and negative f requires 0. At zero the closed contact rows govern the assignment."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "Σ_{t=0}^{T−1}(x_tᵀQx_t+Ru_t²)+x_TᵀPx_T. Q=diag(stage_state_weights), R=stage_cart_force_weight. Let A,B be the discrete state matrix and single cart-input column from dynamics with c=0. Use the stabilizing DARE solution P=Q+AᵀPA−AᵀPBK, where K=(R+BᵀPB)⁻¹BᵀPA. The feedback is u=−Kx. Wall forces and indicators carry zero cost."
+  },
+  "constraints": [
+    {
+      "name": "initial",
+      "indices": [
+        "i"
+      ],
+      "expression": "x[0,i]=current_state[i].",
+      "optional": false
+    },
+    {
+      "name": "dynamics",
+      "indices": [
+        "t",
+        "i"
+      ],
+      "expression": "x[t+1,i]=x[t,i]+h g_i for t=0,…,T−1. In component order, g=(v,ω,(m_p g₀θ+u)/m_c,((m_c+m_p)g₀θ+u)/(m_c l)+(c[t,1]−c[t,0])/(m_p l)), where g₀ denotes gravity and all quantities on the right are at stage t.",
+      "optional": false
+    },
+    {
+      "name": "penetration",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "Two rows in order j=0,1 per stage and wall. δ_w≥Dmin(1−a[t,w]) and δ_w≤Dmax a[t,w].",
+      "optional": false
+    },
+    {
+      "name": "forcesign",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "f_w≥L(1−b[t,w]) and f_w≤U b[t,w].",
+      "optional": false
+    },
+    {
+      "name": "activation",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "c[t,w]≤U a[t,w] and c[t,w]≤U b[t,w].",
+      "optional": false
+    },
+    {
+      "name": "constitutive",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "c[t,w]−f_w≥νV(a[t,w]−1) and c[t,w]−f_w≤L(b[t,w]−1).",
+      "optional": false
+    },
+    {
+      "name": "terminal",
+      "indices": [
+        "k",
+        "j"
+      ],
+      "expression": "G_j C^k x_T≤z_j for k=0,…,m−1 and each signed row j. C=A−BK. Gx≤z consists of |x_i|≤H_i, |Kx|≤F and |p−lθ|≤d. Choose the first m≥1 for which Σ_i |(G_j C^m)_i| H_i < z_j for every j. Such an m exists because C is Schur stable. Then C^m maps the entire state box into Gx≤z. The intersection through m−1 is invariant and equals the infinite intersection, giving the maximal set exactly.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "horizon": "Integer T in prediction intervals.",
+    "current_state": "Measured or synthetic push state [p,θ,v,ω], in m, rad, m/s, rad/s.",
+    "cart_mass": "Cart mass m_c=1 kg.",
+    "pole_mass": "Pole mass m_p=1 kg.",
+    "gravity": "Gravitational acceleration g₀=10 m/s².",
+    "pole_length": "Pole length l=1 m.",
+    "sample_period": "Explicit Euler interval h=0.05 s.",
+    "wall_half_distance": "Common wall offset d in m, nominally 0.5. Walls are at −d and +d.",
+    "wall_stiffness": "Shared spring stiffness κ in N/m, nominally 100.",
+    "wall_damping": "Shared damping ν in N·s/m, nominally 10.",
+    "state_abs_limits": "H=[d,π/10,1,1] in state order and units.",
+    "cart_force_limit": "F=1 N, the absolute actuated-force limit.",
+    "stage_state_weights": "Diagonal entries [1,1,1,1] multiplying the squared state components in state order.",
+    "stage_cart_force_weight": "R=1, multiplying squared actuated force.",
+    "feasibility_witness": "Flat map of indexed model variable names to values from the feasible rollout.",
+    "solution_fields": {
+      "state_trajectory": "x[t,i] at samples 0,…,T in current_state order and units.",
+      "cart_force": "u[t] in N at stages 0,…,T−1.",
+      "contact_forces": "c[t,w] in N at each stage, left then right.",
+      "penetration_indicators": "a[t,w] at each stage, left then right.",
+      "force_sign_indicators": "b[t,w] at each stage, left then right."
+    }
+  },
+  "parameter_schema": [
+    {
+      "name": "applied_inputs",
+      "type": "string",
+      "default": [],
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "disturbance_case",
+      "type": "integer",
+      "role": "data",
+      "description": "Cases 0 through 3 select component standard-deviation fractions 0, 0.001, 0.003 and 0.01.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 3,
+      "adjustable": true
+    },
+    {
+      "name": "horizon",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of prediction intervals per MIQP.",
+      "default": 40,
+      "minimum": 20,
+      "maximum": 60,
+      "adjustable": true
+    },
+    {
+      "name": "minimum_push_scale",
+      "type": "number",
+      "role": "data",
+      "description": "Lower endpoint of the standalone synthetic push-speed interval. The published study uses a unit push for every trial.",
+      "default": 1.0,
+      "minimum": 0.9,
+      "maximum": 1.0,
+      "adjustable": true
+    },
+    {
+      "name": "optimal_solutions",
+      "type": "string",
+      "default": [],
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "trial_id",
+      "type": "integer",
+      "role": "data",
+      "description": "Disturbance-stream identifier reused at every sampling time in one trial.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 2147483647,
+      "adjustable": true
+    }
+  ],
+  "data_recipe": [
+    "Use the supplied horizon, the specified masses, gravity, length, Euler period, state and force limits, and stage weights.",
+    "Multiply the seed by 65537 modulo 2^31. Extract signed fields i, j and k of widths 10, 10 and 11 from low to high. Use base distance 0.5+i*2^-19 m, stiffness 100+j*2^-9 N/m and damping 10+k*2^-14 N s/m.",
+    "For a standalone synthetic trajectory draw s uniformly from [minimum_push_scale,1] using the seeded local generator. For the published study use s=1 in every trial. Start at [0,0,s,0], multiply the base wall distance by s, and use state limits [d,pi/10,1,1].",
+    "At sample zero form the feasibility witness with cart forces −0.96s for stages 0–8 and −0.275s for stages 9–19, followed by contact-free DARE feedback. Evaluate both wall forces and propagate the Euler state at each stage.",
+    "For sample n, replay n preceding externally optimized solutions in order. Extract the first-stage cart and contact forces, match them to the recorded triple, and check the first-stage decisions against the measured state, contact law and predicted successor. Advance once and add independent zero-mean Gaussian component errors with standard deviations c times the state limits, or zero error for the nominal case. Reuse the same disturbance stream from the beginning on each replay.",
+    "For live generation, send each optimal solution to trajectory_instances and send None for an infeasible MIQP. A complete trajectory has 50 solved sampling times. Run one nominal trajectory and collect 100 complete feasible trajectories per disturbed level, visiting preferred trial IDs first and then unused IDs. Exhaustion before a target is reached is an incomplete study."
+  ],
+  "boundary_conditions": "All four initial components are fixed. Euler dynamics propagate both positions and both velocities at every stage with zero prediction error. The signed wall-force difference enters angular acceleration. Actuation, gravity and damped contact determine the balances. Terminal feedback starts at x_T and permits a nonzero terminal state. The two signed tip-position limits enforce nonpositive penetration at both walls throughout that continuation.",
+  "assumptions": {
+    "source_supported": "The retrieved paper gives the receding-horizon MIQP and first-action update. The supplied source-based problem definition specifies the Section IX dynamics, closed contact inequalities, physical constants, DARE penalty, invariant terminal set and experimental protocol.",
+    "user_specified": "Use one cart-pole, horizons 20–60, seeded physical variation, bounded initial states and exactly the five stated solution fields.",
+    "synthetic_data": "Hardware tolerances, their seed mapping, optional scaled pushes and witness controls are constructed. The default initial measurement follows the published push rule.",
+    "inferred_model": "The finite terminal-row stopping test is an equivalent construction of the specified maximal set. P, K and all terminal rows are derived from primitive inputs. Solution conversion in both directions copies all five decision arrays, including the selected indicator values at equality."
+  },
+  "evidence_links": [
+    "https://arxiv.org/pdf/1910.08251"
+  ],
+  "limitations": [
+    "Standalone generation supplies the initial push snapshot. Later published trial measurements require preceding optimized controls and realized disturbances. The witness rollout is a feasibility certificate and does not reconstruct those measurements.",
+    "The requested 20–60 range governs the only physical size axis. Eightfold growth or instances below 20 stages would extend that range. The 40-stage default has no measured solve-time guarantee."
+  ],
+  "amendments": [
+    {
+      "attempt": 1,
+      "reason": "source_conflict",
+      "parameter_schema": [
+        {
+          "name": "applied_inputs",
+          "type": "string",
+          "default": [],
+          "role": "other",
+          "adjustable": false,
+          "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+        },
+        {
+          "name": "disturbance_case",
+          "type": "integer",
+          "role": "data",
+          "description": "Cases 0, 1, 2 and 3 select component standard-deviation fractions 0, 0.001, 0.003 and 0.01 respectively.",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 3,
+          "adjustable": true
+        },
+        {
+          "name": "horizon",
+          "type": "integer",
+          "role": "size",
+          "description": "Number of prediction intervals per MIQP.",
+          "default": 40,
+          "minimum": 20,
+          "maximum": 60,
+          "adjustable": true
+        },
+        {
+          "name": "minimum_push_scale",
+          "type": "number",
+          "role": "data",
+          "description": "Lower endpoint of the synthetic push-speed scale. One selects the published initial push.",
+          "default": 1.0,
+          "minimum": 0.9,
+          "maximum": 1.0,
+          "adjustable": true
+        },
+        {
+          "name": "trial_id",
+          "type": "integer",
+          "role": "data",
+          "description": "Disturbance-stream identifier within a case. Reuse it across all sampling times in one trajectory.",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "adjustable": true
+        }
+      ],
+      "data_recipe": [
+        "Use the supplied horizon and the specified masses, gravity, pole length, Euler period, limits and cost weights.",
+        "Multiply the seed by 65537 modulo 2^31 and extract signed fields i, j, k of widths 10, 10 and 11 from low to high. Use base distance 0.5+i*2^-19 m, stiffness 100+j*2^-9 N/m and damping 10+k*2^-14 N s/m.",
+        "Draw push scale s uniformly from [minimum_push_scale,1] using the seeded local generator. Start at [0,0,s,0], scale the base distance by s, and use state limits [d,pi/10,1,1]. The default gives the published push.",
+        "At sample zero construct the original feasibility witness with braking forces -0.96s for stages 0 through 8 and -0.275s for stages 9 through 19, followed by contact-free DARE feedback. Evaluate each wall law and propagate the Euler state at every witness stage.",
+        "To generate sample n, replay the n supplied first-stage force triples in chronological order. Advance the measured state once with each triple, then add the measurement error. Use zero nominal error or independent zero-mean Gaussian components with standard deviations c times the state limits. Reuse the trial's disturbance stream from its beginning on every replay. Store the resulting state as current_state.",
+        "For live generation, supply each solved instance's optimal solution to trajectory_instances. It extracts the first-stage forces and yields the next measured-state MIQP through sample 49. For the study, use one nominal trajectory and count 100 completed feasible trajectories at each disturbed level. study_instances processes finite candidate trial lists and reports the counts achieved."
+      ]
+    },
+    {
+      "attempt": 2,
+      "reason": "source_conflict",
+      "parameter_schema": [
+        {
+          "name": "applied_inputs",
+          "type": "string",
+          "default": [],
+          "role": "other",
+          "adjustable": false,
+          "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+        },
+        {
+          "name": "disturbance_case",
+          "type": "integer",
+          "role": "data",
+          "description": "Cases 0 through 3 select component standard-deviation fractions 0, 0.001, 0.003 and 0.01.",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 3,
+          "adjustable": true
+        },
+        {
+          "name": "horizon",
+          "type": "integer",
+          "role": "size",
+          "description": "Number of prediction intervals per MIQP.",
+          "default": 40,
+          "minimum": 20,
+          "maximum": 60,
+          "adjustable": true
+        },
+        {
+          "name": "minimum_push_scale",
+          "type": "number",
+          "role": "data",
+          "description": "Lower endpoint of the standalone synthetic push-speed interval. The published study uses a unit push for every trial.",
+          "default": 1.0,
+          "minimum": 0.9,
+          "maximum": 1.0,
+          "adjustable": true
+        },
+        {
+          "name": "optimal_solutions",
+          "type": "string",
+          "default": [],
+          "role": "other",
+          "adjustable": false,
+          "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+        },
+        {
+          "name": "trial_id",
+          "type": "integer",
+          "role": "data",
+          "description": "Disturbance-stream identifier reused at every sampling time in one trial.",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "adjustable": true
+        }
+      ],
+      "data_recipe": [
+        "Use the supplied horizon, the specified masses, gravity, length, Euler period, state and force limits, and stage weights.",
+        "Multiply the seed by 65537 modulo 2^31. Extract signed fields i, j and k of widths 10, 10 and 11 from low to high. Use base distance 0.5+i*2^-19 m, stiffness 100+j*2^-9 N/m and damping 10+k*2^-14 N s/m.",
+        "For a standalone synthetic trajectory draw s uniformly from [minimum_push_scale,1] using the seeded local generator. For the published study use s=1 in every trial. Start at [0,0,s,0], multiply the base wall distance by s, and use state limits [d,pi/10,1,1].",
+        "At sample zero form the feasibility witness with cart forces −0.96s for stages 0–8 and −0.275s for stages 9–19, followed by contact-free DARE feedback. Evaluate both wall forces and propagate the Euler state at each stage.",
+        "For sample n, replay n preceding externally optimized solutions in order. Extract the first-stage cart and contact forces, match them to the recorded triple, and check the first-stage decisions against the measured state, contact law and predicted successor. Advance once and add independent zero-mean Gaussian component errors with standard deviations c times the state limits, or zero error for the nominal case. Reuse the same disturbance stream from the beginning on each replay.",
+        "For live generation, send each optimal solution to trajectory_instances and send None for an infeasible MIQP. A complete trajectory has 50 solved sampling times. Run one nominal trajectory and collect 100 complete feasible trajectories per disturbed level, visiting preferred trial IDs first and then unused IDs. Exhaustion before a target is reached is an incomplete study."
+      ]
+    }
+  ]
+}

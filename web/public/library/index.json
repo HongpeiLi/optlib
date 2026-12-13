@@ -161,7 +161,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 25
+   "count": 26
   },
   {
    "id": "qubo",
@@ -131447,6 +131447,999 @@
     "generator": "library/miqp/gnss-integer-least-squares/generator.py",
     "bundle": "library/miqp/gnss-integer-least-squares/gnss-integer-least-squares.zip",
     "patterns": "library/miqp/gnss-integer-least-squares/patterns.json"
+   }
+  },
+  {
+   "collection": "miqp",
+   "family": "hybrid-mpc-cart-pole-soft-walls",
+   "version": "101ab1a517cf",
+   "title": "Model predictive control of a cart-pole between soft walls",
+   "summary": "A controller chooses bounded cart forces $u_{t}$ to bring the cart to rest at the track centre with the pole upright. It minimizes a weighted sum of squared state deviations $x_{t,i}^{2}$ and squared forces $u_{t}^{2}$ plus a quadratic terminal cost. The bounded states $x_{t,i}$ follow linearized dynamics with spring and damping forces $c_{t,w}$ at pole tip contact and must end in a contact-free invariant set.",
+   "problem": "Each instance starts from one measured state and uses linearized cart-pole dynamics to predict motion under the cart force and two wall contact forces. Two binary indicators per wall encode the signs of tip penetration and candidate contact force. The quadratic objective penalizes the four state components and the actuated cart force at each stage, with a Riccati penalty on the final state. The terminal state must admit contact-free feedback that keeps the state and cart force within their limits and the pole tip between the walls at every subsequent sample.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{t=0}^{T-1} (sum_{i=0}^3 Q[i,i] * x[t,i]^2 + R * u[t]^2) + sum_{i=0}^3 sum_{j=0}^3 P[i,j] * x[T,i] * x[T,j]",
+     "latex": "\\sum_{t=0}^{T-1}\\left(\\sum_{i \\in I} q_{i} x_{t,i}^{2} + R u_{t}^{2}\\right) + \\sum_{i \\in I}\\sum_{j \\in I} P_{i,j} x_{T,i} x_{T,j}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "t",
+       "i"
+      ],
+      "type": "continuous",
+      "description": "State at samples t = 0,...,T. Components i = 0,1,2,3 are cart position, pole angle from upright, cart velocity and pole angular velocity. Each component lies in [-H[i], H[i]].",
+      "symbol": "x_{t,i}",
+      "domain": "-H_{i} \\le x_{t,i} \\le H_{i}",
+      "forall": "t \\in \\{0,\\ldots,T\\},\\ i \\in I"
+     },
+     {
+      "name": "u",
+      "indices": [
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Actuated cart force in newtons at stage t = 0,...,T-1, bounded by [-F, F].",
+      "symbol": "u_{t}",
+      "domain": "-F \\le u_{t} \\le F",
+      "forall": "t \\in \\{0,\\ldots,T-1\\}"
+     },
+     {
+      "name": "c",
+      "indices": [
+       "t",
+       "w"
+      ],
+      "type": "continuous",
+      "description": "Contact-force magnitude in newtons at stage t for wall w, bounded by [0, U].",
+      "symbol": "c_{t,w}",
+      "domain": "0 \\le c_{t,w} \\le U",
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}"
+     },
+     {
+      "name": "a",
+      "indices": [
+       "t",
+       "w"
+      ],
+      "type": "binary",
+      "description": "Penetration indicator for wall w at stage t. Positive penetration requires one and negative penetration requires zero. At zero penetration either value is allowed by the sign rows, subject to the other contact rows.",
+      "symbol": "a_{t,w}",
+      "domain": "a_{t,w} \\in \\{0,1\\}",
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}"
+     },
+     {
+      "name": "b",
+      "indices": [
+       "t",
+       "w"
+      ],
+      "type": "binary",
+      "description": "Candidate-force sign indicator for wall w at stage t. A positive candidate force requires one and a negative candidate force requires zero. At zero either sign assignment gives zero contact force.",
+      "symbol": "b_{t,w}",
+      "domain": "b_{t,w} \\in \\{0,1\\}",
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "initial",
+      "indices": [
+       "i"
+      ],
+      "expression": "x[0,i] = current_state[i]",
+      "optional": false,
+      "rows": [
+       "x_{0,i} = \\xi_{i}"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "dynamics",
+      "indices": [
+       "t",
+       "i"
+      ],
+      "expression": "x[t+1,i] = x[t,i] + h * q[t,i], where q[t,0] = x[t,2], q[t,1] = x[t,3], q[t,2] = (mp * g * x[t,1] + u[t]) / mc, and q[t,3] = ((mc + mp) * g * x[t,1] + u[t]) / (mc * l) + (c[t,1] - c[t,0]) / (mp * l).",
+      "optional": false,
+      "rows": [
+       "x_{t+1,0} = x_{t,0} + h x_{t,2}",
+       "x_{t+1,1} = x_{t,1} + h x_{t,3}",
+       "x_{t+1,2} = x_{t,2} + h \\frac{m^{\\mathrm{p}} g x_{t,1} + u_{t}}{m^{\\mathrm{c}}}",
+       "x_{t+1,3} = x_{t,3} + h \\left(\\frac{(m^{\\mathrm{c}} + m^{\\mathrm{p}}) g x_{t,1} + u_{t}}{m^{\\mathrm{c}} \\ell} + \\frac{c_{t,1} - c_{t,0}}{m^{\\mathrm{p}} \\ell}\\right)"
+      ],
+      "forall": "t \\in \\{0,\\ldots,T-1\\}",
+      "condition": ""
+     },
+     {
+      "name": "penetration",
+      "indices": [
+       "t",
+       "w",
+       "j"
+      ],
+      "expression": "For j = 0, Dmin * (1 - a[t,w]) <= delta[t,w]. For j = 1, delta[t,w] <= Dmax * a[t,w].",
+      "optional": false,
+      "rows": [
+       "\\underline{D}(1-a_{t,w}) \\le \\delta_{t,w}",
+       "\\delta_{t,w} \\le \\bar{D} a_{t,w}"
+      ],
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+      "condition": "where $\\delta_{t,w} = s_{w}(x_{t,0} - \\ell x_{t,1}) - d$"
+     },
+     {
+      "name": "forcesign",
+      "indices": [
+       "t",
+       "w",
+       "j"
+      ],
+      "expression": "For j = 0, L * (1 - b[t,w]) <= f[t,w]. For j = 1, f[t,w] <= U * b[t,w].",
+      "optional": false,
+      "rows": [
+       "L(1-b_{t,w}) \\le f_{t,w}",
+       "f_{t,w} \\le U b_{t,w}"
+      ],
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+      "condition": "where $f_{t,w} = \\kappa \\delta_{t,w} + \\nu s_{w}(x_{t,2} - \\ell x_{t,3})$"
+     },
+     {
+      "name": "activation",
+      "indices": [
+       "t",
+       "w",
+       "j"
+      ],
+      "expression": "For j = 0, c[t,w] <= U * a[t,w]. For j = 1, c[t,w] <= U * b[t,w].",
+      "optional": false,
+      "rows": [
+       "c_{t,w} \\le U a_{t,w}",
+       "c_{t,w} \\le U b_{t,w}"
+      ],
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+      "condition": ""
+     },
+     {
+      "name": "constitutive",
+      "indices": [
+       "t",
+       "w",
+       "j"
+      ],
+      "expression": "For j = 0, M * (a[t,w] - 1) <= c[t,w] - f[t,w]. For j = 1, c[t,w] - f[t,w] <= L * (b[t,w] - 1).",
+      "optional": false,
+      "rows": [
+       "M(a_{t,w}-1) \\le c_{t,w} - f_{t,w}",
+       "c_{t,w} - f_{t,w} \\le L(b_{t,w}-1)"
+      ],
+      "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+      "condition": ""
+     },
+     {
+      "name": "terminal",
+      "indices": [
+       "k",
+       "j"
+      ],
+      "expression": "sum_{i=0}^3 (G * C^k)[j,i] * x[T,i] <= z[j] for k = 0,...,m-1 and j = 0,...,11.",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I} (G C^{k})_{j,i} x_{T,i} \\le z_{j}"
+      ],
+      "forall": "k \\in \\{0,\\ldots,n-1\\},\\ j \\in \\{0,\\ldots,11\\}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "T",
+      "meaning": "Number of input stages",
+      "field": "horizon"
+     },
+     {
+      "symbol": "I",
+      "meaning": "Indices 0, 1, 2, 3 from the state ordering of cart position, pole angle, cart velocity and pole angular velocity",
+      "field": ""
+     },
+     {
+      "symbol": "q_{i}",
+      "meaning": "Diagonal stage weight for state component $i$",
+      "field": "stage_state_weights"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Stage weight for cart force",
+      "field": "stage_cart_force_weight"
+     },
+     {
+      "symbol": "P_{i,j}",
+      "meaning": "Terminal weight from the Riccati iteration using contact-free dynamics and stage weights",
+      "field": ""
+     },
+     {
+      "symbol": "H_{i}",
+      "meaning": "Absolute limit on state component $i$",
+      "field": "state_abs_limits"
+     },
+     {
+      "symbol": "F",
+      "meaning": "Absolute cart force limit",
+      "field": "cart_force_limit"
+     },
+     {
+      "symbol": "U",
+      "meaning": "Upper candidate force bound $\\kappa \\bar{D} + M$",
+      "field": ""
+     },
+     {
+      "symbol": "\\xi_{i}",
+      "meaning": "Measured initial state component",
+      "field": "current_state"
+     },
+     {
+      "symbol": "h",
+      "meaning": "Euler sampling period",
+      "field": "sample_period"
+     },
+     {
+      "symbol": "m^{\\mathrm{p}}",
+      "meaning": "Pole mass",
+      "field": "pole_mass"
+     },
+     {
+      "symbol": "g",
+      "meaning": "Gravitational acceleration",
+      "field": "gravity"
+     },
+     {
+      "symbol": "m^{\\mathrm{c}}",
+      "meaning": "Cart mass",
+      "field": "cart_mass"
+     },
+     {
+      "symbol": "\\ell",
+      "meaning": "Pole length",
+      "field": "pole_length"
+     },
+     {
+      "symbol": "\\underline{D}",
+      "meaning": "Lower penetration bound $-H_{0} - \\ell H_{1} - d$",
+      "field": ""
+     },
+     {
+      "symbol": "\\delta_{t,w}",
+      "meaning": "Signed penetration from tip position and wall location",
+      "field": ""
+     },
+     {
+      "symbol": "\\bar{D}",
+      "meaning": "Upper penetration bound $H_{0} + \\ell H_{1} - d$",
+      "field": ""
+     },
+     {
+      "symbol": "s_{w}",
+      "meaning": "Sign from wall ordering, with $s_{0}=-1$ for left and $s_{1}=1$ for right",
+      "field": ""
+     },
+     {
+      "symbol": "d",
+      "meaning": "Wall half-distance",
+      "field": "wall_half_distance"
+     },
+     {
+      "symbol": "L",
+      "meaning": "Lower candidate force bound $\\kappa \\underline{D} - M$",
+      "field": ""
+     },
+     {
+      "symbol": "f_{t,w}",
+      "meaning": "Candidate contact force from penetration and penetration rate",
+      "field": ""
+     },
+     {
+      "symbol": "\\kappa",
+      "meaning": "Wall stiffness",
+      "field": "wall_stiffness"
+     },
+     {
+      "symbol": "\\nu",
+      "meaning": "Wall damping coefficient",
+      "field": "wall_damping"
+     },
+     {
+      "symbol": "M",
+      "meaning": "Absolute damping force bound $\\nu(H_{2} + \\ell H_{3})$",
+      "field": ""
+     },
+     {
+      "symbol": "G_{j,i}",
+      "meaning": "Terminal row coefficient from successive positive and negative copies of the four coordinate rows, Riccati feedback gain and tip-position row",
+      "field": ""
+     },
+     {
+      "symbol": "C_{i,j}",
+      "meaning": "Closed-loop state matrix entry from contact-free dynamics and Riccati feedback",
+      "field": ""
+     },
+     {
+      "symbol": "z_{j}",
+      "meaning": "Terminal row limit from $H_{0}, H_{1}, H_{2}, H_{3}, F, d$ in order, each repeated twice",
+      "field": ""
+     },
+     {
+      "symbol": "n",
+      "meaning": "Smallest positive integer satisfying $\\sum_{i \\in I} \\lvert (G C^{n})_{j,i} \\rvert H_{i} < z_{j}$ for every terminal row",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set T = horizon. The generator schema gives an integer range of 20 to 320 and a default of 40. There are T input stages, T+1 state samples, four state components and two walls. Wall w = 0 is the left wall with sign s[0] = -1, and w = 1 is the right wall with sign s[1] = 1. Each stage has one cart force, two contact forces and four binary indicators. 2. 2. Generate synthetic wall coefficients from the integer seed in [0, 2^31 - 1]. Set W = (65537 * seed) modulo 2^31. Read W from low to high as three signed two's-complement fields I, J and N of widths 10, 10 and 11 bits. I and J range from -512 to 511, and N ranges from -1024 to 1023. Set the base wall half-distance to d0 = 0.5 + I * 2^-19 metres, the shared stiffness to kappa = 100 + J * 2^-9 newtons per metre, and the shared damping to nu = 10 + N * 2^-14 newton seconds per metre. Each field combination occurs once across the seed range. 3. 3. For a standalone trial, draw the push speed v0 uniformly from [minimum_push_scale, 1] using the seed. The generator schema permits minimum_push_scale from 0.9 to 1 and defaults to 1. Study trials use v0 = 1. Set the initial current_state to (0, 0, v0, 0), the wall half-distance to d = v0 * d0, and the state limits to H = (d, pi/10, 1, 1). Both masses mc and mp are 1 kilogram, gravity g is 10 metres per second squared, pole length l is 1 metre, the Euler step h is 0.05 seconds and the cart force limit F is 1 newton. The stage state weight matrix Q is the four-dimensional identity and the cart force weight R is 1. 4. 4. At each stage define penetration delta[t,w] = s[w] * (x[t,0] - l * x[t,1]) - d and penetration rate r[t,w] = s[w] * (x[t,2] - l * x[t,3]). The candidate force is f[t,w] = kappa * delta[t,w] + nu * r[t,w]. Derive shared bounds Dmin = -H[0] - l * H[1] - d, Dmax = H[0] + l * H[1] - d, M = nu * (H[2] + l * H[3]), L = kappa * Dmin - M and U = kappa * Dmax + M. 5. 5. Obtain the contact-free state matrix A and cart input column B from the dynamics with both contact forces set to zero, so the next state is A * x + B * u. Starting at P = Q, compute K = (B^T * P * A) / (R + B^T * P * B), C = A - B * K and Pnext = Q + R * K^T * K + C^T * P * C. Symmetrize Pnext. Keep the current P, K and C as soon as the largest absolute entry of Pnext - P is at most 2e-14 times the largest absolute entry of P. Otherwise replace P by Pnext and repeat. 6. 6. Form six terminal test rows from the four coordinate rows, K and (1, -l, 0, 0), with limits H[0], H[1], H[2], H[3], F and d in that order. For base row n = 0,...,5, put its positive and negative copies in rows 2*n and 2*n+1 of G and repeat its limit in z. Set m to the first integer at least 1 for which sum_{i=0}^3 abs((G * C^m)[j,i]) * H[i] < z[j] for every j. The terminal rows use powers 0 through m-1. 7. 7. For a later measured state, replay optimal_solutions chronologically. Each successful outcome must have a matching entry in applied_inputs equal to its first cart, left-wall and right-wall forces, in that order. Both parameters default to empty arrays. Check the first action against the measured state, force limits, contact rows and predicted successor. Advance by one Euler step with those forces and add an independent Gaussian error to each component i with mean zero and standard deviation rho * H[i]. Cases disturbance_case = 0, 1, 2, 3 select rho = 0, 0.001, 0.003, 0.01 respectively, with default case 0. A disturbed trial uses a seed-initialized PCG64 stream advanced by 4 * trial_id + disturbance_case jumps. The integer trial_id ranges from 0 to 2^31 - 1 and defaults to 0. The measured successor enters the next instance directly, without clipping. 8. 8. A trajectory spans 50 sampling times and ends early on a recorded infeasible outcome, which consumes no force triple. The nominal case with minimum_push_scale = 1 selects the study, as does supplying a live outcome callback, preferred trial identifiers or a completed-trajectory callback. The study starts with one nominal unit-push trial and seeks 100 complete unit-push trajectories at each positive noise level. For each disturbed case it tries distinct preferred identifiers first, then unused identifiers in increasing order. Without supplied preferences it tries trial_id first. Generation returns the pending instance when recorded outcomes run out and no live outcome is available, or the last evaluated instance when the selected trajectory or study ends.",
+    "data_rules": [
+     {
+      "field": "measurement_history.push_speed",
+      "rule": "At the start of each trial, initialize Python\u2019s random.Random with seed and draw one uniform push speed s = a + (1 \u2212 a)r, where r is the first random() draw in [0, 1). For a standalone trial, a is minimum_push_scale. Every study trial sets a = 1, so the same calculation gives a unit push. The speed sets both the initial cart velocity and the scale of wall_half_distance.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives a unit push for the experiment. The uniform distribution above minimum_push_scale and the use of the same draw to scale the wall distance are synthetic choices."
+     },
+     {
+      "field": "wall_half_distance, wall_stiffness, wall_damping",
+      "rule": "Compute W = (65537 \u00d7 seed) mod 2\u00b3\u00b9. Read three successive bit fields starting at the least significant bit, with widths 10, 10 and 11. Interpret each as a signed integer by subtracting 2\u1d47 from its unsigned value when that value is at least 2\u1d47\u207b\u00b9, where b is its width. Call the results j, k and n in that order. Set wall_half_distance to measurement_history.push_speed \u00d7 (0.5 + j \u00d7 2\u207b\u00b9\u2079) m, wall_stiffness to 100 + k \u00d7 2\u207b\u2079 N/m and wall_damping to 10 + n \u00d7 2\u207b\u00b9\u2074 N\u00b7s/m. Both walls share these values. Every trial with the same seed reuses the same three bit fields.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the nominal hardware values and calls for variation around them. The seed permutation, bit widths, increments and coupling to push speed specify the synthetic variation. There are no independent random draws for the two walls or the three offsets."
+     },
+     {
+      "field": "horizon",
+      "rule": "Convert horizon to an integer and use it as the number of prediction intervals in every MIQP. The prediction covers samples 0 through horizon, inclusive.",
+      "basis": "parameter",
+      "evidence": "The horizon parameter supplies the interval count directly."
+     },
+     {
+      "field": "cart_mass, pole_mass, gravity, pole_length, sample_period, cart_force_limit",
+      "rule": "Fix cart_mass and pole_mass at 1 kg each, gravity at 10 m/s\u00b2, pole_length at 1 m, sample_period at 0.05 s and cart_force_limit at 1 N. Use the same constants at every sample and in every trial.",
+      "basis": "assumed",
+      "evidence": "The problem statement explicitly specifies all six constants. The supplied passages from the paper do not contain a contiguous quotation for these values."
+     },
+     {
+      "field": "state_abs_limits",
+      "rule": "After computing wall_half_distance, set the absolute limits to (wall_half_distance, \u03c0/10, 1, 1) in cart position, pole angle, cart velocity and pole angular velocity order. Copy the generated wall distance directly into the position limit without another draw.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the state box (d, \u03c0/10, 1, 1). The position limit inherits the synthetic wall_half_distance rule, which multiplies measurement_history.push_speed by the nominal half-distance plus a signed offset from the seed."
+     },
+     {
+      "field": "stage_state_weights, stage_cart_force_weight",
+      "rule": "Set stage_state_weights to (1, 1, 1, 1) and stage_cart_force_weight to 1. At each input stage these coefficients multiply the four squared state components and the squared cart force. The contact forces have zero stage cost.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies an identity state weight and a penalty on the cart force alone. The generator uses a unit coefficient for that force. The supplied passages from the paper give the general quadratic objective."
+     },
+     {
+      "field": "measurement_history.noise_fraction",
+      "rule": "Convert disturbance_case to an integer. Map case 0 to 0, case 1 to 0.001, case 2 to 0.003 and case 3 to 0.01. A standalone trial uses the selected case. The study assigns the cases in that order. The fraction multiplies each component\u2019s own state_abs_limits entry.",
+      "basis": "parameter",
+      "evidence": "disturbance_case selects the fraction. The problem statement specifies a nominal trajectory and the three disturbed fractions."
+     },
+     {
+      "field": "measurement_history.trial_id",
+      "rule": "Store trial_id as an integer for a standalone trial and for the nominal study trial. For each disturbed study case, take the corresponding preferred sequence from trial_ids. If trial_ids is absent, use the profile\u2019s trial_id as the sole preference in each disturbed case. Convert each preferred identifier to an integer, reject values outside [0, 2\u00b3\u00b9), and keep only the first occurrence in that case. After the preferences, try all remaining identifiers in ascending order from 0 through 2\u00b3\u00b9 \u2212 1 until the case reaches its target or runs out of identifiers. Store the active identifier in each instance.",
+      "basis": "parameter",
+      "evidence": "trial_id and the optional trial_ids sequences determine the candidate order. The completed-trajectory counts determine how far the study advances through it."
+     },
+     {
+      "field": "current_state",
+      "rule": "Start each study trial at (0, 0, 1, 0) and each standalone trial at (0, 0, measurement_history.push_speed, 0). For a checked first action (u, L, R) in cart, left and right force order, let the current state be (p, \u03b8, v, \u03c9), the masses be m_c and m_p, the pole length be l, gravity be g and the sample period be h. Compute a = (m_p g\u03b8 + u)/m_c and \u03b1 = ((m_c + m_p)g\u03b8 + u)/(m_c l) + (R \u2212 L)/(m_p l). The Euler prediction is (p + hv, \u03b8 + h\u03c9, v + ha, \u03c9 + h\u03b1). If another sample follows, add that transition\u2019s measurement_history.errors vector componentwise. Use the sum directly, without clipping or resampling, to fix all four initial-state coordinates of the next MIQP.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies the study\u2019s unit push and the explicit Euler dynamics. The standalone initial velocity follows the assumed measurement_history.push_speed rule. The paper describes how the measured state enters the next solve. \"current state x\u03c4 +1 is measured and problem (2) is solved in a\nreceding-horizon fashion.\" https://arxiv.org/pdf/1910.08251"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Construct a candidate trajectory at the initial sample of each trial. First form the contact-free state matrix A by taking an Euler step from each of the four unit state vectors with all forces zero. Form B by taking a step from the zero state with unit cart force and zero contact forces. Set Q = diag(stage_state_weights), R = stage_cart_force_weight and P = Q. Compute K = B\u1d40PA/(R + B\u1d40PB), C = A \u2212 BK and S = Q + R K\u1d40K + C\u1d40PC. Replace S by (S + S\u1d40)/2. If max|S \u2212 P| \u2264 2 \u00d7 10\u207b\u00b9\u2074 max|P| over matrix entries, keep the current K. Otherwise set P = S and repeat. Starting at current_state, store each state component as x_t_i through t = horizon. At each input stage store u_t = \u22120.96s for t < 9, u_t = \u22120.275s for 9 \u2264 t < 20 and u_t = \u2212Kx_t thereafter, where s is the initial cart speed. For wall w = 0 on the left and w = 1 on the right, set q = 2w \u2212 1, \u03b4 = q(p \u2212 l\u03b8) \u2212 wall_half_distance and f = wall_stiffness \u00d7 \u03b4 + wall_damping \u00d7 q(v \u2212 l\u03c9). Store a_t_w = 1 if \u03b4 \u2265 0 and 0 otherwise, and b_t_w = 1 if f \u2265 0 and 0 otherwise. Store c_t_w = f when both indicators equal 1 and 0 otherwise. Advance the candidate state with these forces and the same Euler step as current_state, without measurement error. Return the assignments at the initial sample without a feasibility filter or repair. Remove the field when advancing to the next measured state.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the contact law and the contact-free regulator construction. The two initial force levels, switching times, numerical stopping rule and use of this trajectory as a witness are implementation choices. The witness assigns candidate states, forces and indicators. It does not fix these decision variables in the MIQP or supply an optimizer outcome."
+     },
+     {
+      "field": "measurement_history.inputs",
+      "rule": "Start with an empty list for each trial. Replay optimal_solutions in chronological order before consulting outcome_for. Require one applied_inputs triple for every non-null recorded solution, and require exact equality after float conversion with its first cart, left and right forces. A null outcome has no triple and ends the trial as infeasible. For each non-null outcome, require horizon + 1 state samples and four entries in each of the first two states. Use tolerance \u03b5 = 2 \u00d7 10\u207b\u2076 for the following numerical checks. The first state must match current_state componentwise within \u03b5, and current_state must satisfy state_abs_limits within \u03b5. All three first forces must be finite, and the absolute cart force must be at most cart_force_limit + \u03b5. For each wall, require binary first penetration and force-sign indicators a and b, and contact force c \u2265 \u2212\u03b5. Compute \u03b4 and f as in feasibility_witness. With H = state_abs_limits, d = wall_half_distance, l = pole_length and \u03ba = wall_stiffness, set E = H[0] + lH[1], D\u208b = \u2212E \u2212 d, D\u208a = E \u2212 d, J = wall_damping \u00d7 (H[2] + lH[3]), F\u208b = \u03baD\u208b \u2212 J and F\u208a = \u03baD\u208a + J. Check D\u208b(1 \u2212 a) \u2264 \u03b4 \u2264 D\u208aa, F\u208b(1 \u2212 b) \u2264 f \u2264 F\u208ab, c \u2264 F\u208aa, c \u2264 F\u208ab and J(a \u2212 1) \u2264 c \u2212 f \u2264 F\u208b(b \u2212 1), allowing \u03b5 on each inequality. Recompute the Euler successor, require it to match the second supplied state within \u03b5 and to satisfy the state limits within \u03b5. Reject a failed check. If another sample follows, append the checked first force triple to the successor\u2019s history. The final sample undergoes the same checks and ends the trial before an append.",
+      "basis": "parameter",
+      "evidence": "applied_inputs and optimal_solutions supply recorded actions and outcomes. The optional outcome_for function supplies further outcomes. Validation uses horizon, current_state, the physical constants, state_abs_limits, cart_force_limit and the three wall fields. The checks cover the first transition and do not certify optimality of the supplied solution."
+     },
+     {
+      "field": "measurement_history.errors[t][i]",
+      "rule": "In a disturbed trial, error component i at transition t has a normal distribution with mean zero and standard deviation \u03c3\u1d62 = measurement_history.noise_fraction \u00d7 state_abs_limits[i].",
+      "basis": "source",
+      "evidence": "The paper specifies the distribution of each component. \"the normal distribution with zero mean and standard deviation \u03c3i = cx\u00afi\" https://arxiv.org/pdf/1910.08251"
+     },
+     {
+      "field": "measurement_history.errors",
+      "rule": "At the start of a disturbed trial, initialize NumPy\u2019s PCG64 with seed, call jumped with 4 \u00d7 measurement_history.trial_id + disturbance_case, and use the resulting stream throughout that trial. Start the error history empty in every case. After a checked action, if another sample follows, draw four independent normal variates successively from their component distributions in cart position, pole angle, cart velocity and pole angular velocity order. In the nominal case, use (0, 0, 0, 0) without initializing a disturbance stream. Append the vector to the successor\u2019s history and add it to the Euler prediction without truncation, rejection or repair. A null outcome or the final solve ends the trial before this step.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies zero nominal error. The choice of PCG64, its jump index, independent sequential draws in state order and the storage of one vector per transition specify how the generator realizes the paper\u2019s component distributions for a given seed and trial."
+     },
+     {
+      "field": "measurement_history.study",
+      "rule": "Include this report when disturbance_case is 0 and minimum_push_scale equals 1, or whenever outcome_for, trial_ids or on_trajectory is supplied. Start counts at (0, 0, 0, 0) in case order. Start every study trial afresh with a unit push and empty histories. Count a trajectory only after all 50 sampling times have checked non-null outcomes. A null outcome ends that trial without incrementing its count. If on_trajectory is supplied, pass it the case, trial identifier and all 50 instance and first-action pairs only for a completed trajectory. Seek one completed nominal trajectory, then 100 completed trajectories in each disturbed case. The nominal case has one candidate. Disturbed cases use the fallback order in measurement_history.trial_id. If recorded outcomes run out and outcome_for is absent, return the pending instance with status 'awaiting_outcome', complete false, the counts so far and exhausted_case null. On reaching all targets, return the last evaluated instance with status 'complete', complete true, final counts and exhausted_case null. If a case runs out of candidates short of its target, return the last evaluated instance with status 'exhausted', complete false, the counts so far and exhausted_case equal to the first case short of target. Reject recorded outcomes that continue past termination.",
+      "basis": "parameter",
+      "evidence": "disturbance_case, minimum_push_scale and the optional arguments select study mode. optimal_solutions, applied_inputs, outcome_for and the trial order determine the counts and status. The problem statement gives the 50 sampling times and the 100 feasible trials per disturbed case."
+     },
+     {
+      "field": "measurement_history.trajectory_status",
+      "rule": "In standalone mode, return the pending instance without this field when recorded outcomes run out before termination. If a recorded outcome is null, return the instance at that sample with trajectory_status set to 'infeasible'. If all 50 samples have checked non-null outcomes, return the instance at the last sample with trajectory_status set to 'complete'. Reject any recorded outcome beyond either endpoint.",
+      "basis": "parameter",
+      "evidence": "optimal_solutions determines which standalone samples have outcomes, and applied_inputs supplies the matching first force triples. The returned status describes the last evaluated instance."
+     }
+    ],
+    "sources": [
+     "https://arxiv.org/pdf/1910.08251"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "horizon",
+     "description": "Number T of prediction intervals, in sampling periods."
+    },
+    {
+     "name": "current_state",
+     "description": "Measured cart position in m, pole angle from upright in rad, cart velocity in m/s and pole angular velocity in rad/s, in that order."
+    },
+    {
+     "name": "cart_mass",
+     "description": "Cart mass in kg."
+    },
+    {
+     "name": "pole_mass",
+     "description": "Pole mass in kg."
+    },
+    {
+     "name": "gravity",
+     "description": "Gravitational acceleration in m/s^2."
+    },
+    {
+     "name": "pole_length",
+     "description": "Pole length in m."
+    },
+    {
+     "name": "sample_period",
+     "description": "Explicit Euler sampling interval in s."
+    },
+    {
+     "name": "wall_half_distance",
+     "description": "Distance from the track centre to either wall in m."
+    },
+    {
+     "name": "wall_stiffness",
+     "description": "Shared wall spring stiffness in N/m."
+    },
+    {
+     "name": "wall_damping",
+     "description": "Shared wall damping coefficient in N s/m."
+    },
+    {
+     "name": "state_abs_limits",
+     "description": "Absolute state limits in current_state order and units."
+    },
+    {
+     "name": "cart_force_limit",
+     "description": "Absolute actuated cart-force limit in N."
+    },
+    {
+     "name": "stage_state_weights",
+     "description": "Cost per squared state unit for each component in current_state order."
+    },
+    {
+     "name": "stage_cart_force_weight",
+     "description": "Cost per squared newton of actuated cart force."
+    },
+    {
+     "name": "measurement_history",
+     "description": "push_speed is the initial cart velocity in m/s, noise_fraction the component standard deviation divided by its state limit, trial_id the disturbance stream ID, inputs[t] the applied [cart,left,right] forces in N and errors[t] the successor error in state order and units. Optional study records status, complete, counts of fully solved trajectories in nominal, 0.001, 0.003, 0.01 order, and exhausted_case in that order or null. Optional trajectory_status records the final outcome of a standalone trajectory."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "state_trajectory",
+     "description": "State at samples 0 through T, indexed by sample and then component in current_state order and units."
+    },
+    {
+     "name": "cart_force",
+     "description": "Actuated cart force in N at stages 0 through T-1."
+    },
+    {
+     "name": "contact_forces",
+     "description": "Contact-force magnitudes in N by input stage, then wall in left, right order."
+    },
+    {
+     "name": "penetration_indicators",
+     "description": "Binary penetration-sign decisions by input stage, then wall in left, right order."
+    },
+    {
+     "name": "force_sign_indicators",
+     "description": "Binary candidate-force-sign decisions by input stage, then wall in left, right order."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Each instance uses the same cart-pole dynamics and two soft walls. The seed varies wall spacing, stiffness and damping, while the study starts with a unit push and uses the applied forces and, in disturbed trials, Gaussian measurement errors to determine the state at the next solve."
+   },
+   "reference": {
+    "citation": "Marcucci and Tedrake (2020)",
+    "authors": [
+     "Marcucci",
+     "Tedrake"
+    ],
+    "year": 2020,
+    "title": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems",
+    "venue": "",
+    "url": "https://arxiv.org/pdf/1910.08251"
+   },
+   "definition": {
+    "title": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems",
+    "authors": [
+     "Tobia Marcucci",
+     "Russ Tedrake"
+    ],
+    "year": 2020,
+    "relation": "other",
+    "url": "https://arxiv.org/pdf/1910.08251",
+    "citation": "Marcucci and Tedrake (2020)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "applied_inputs",
+     "role": "other",
+     "type": "string",
+     "default": [],
+     "minimum": null,
+     "maximum": null,
+     "description": "Task parameter fixed at its supplied value (no validated range was declared)",
+     "adjustable": false
+    },
+    {
+     "name": "disturbance_case",
+     "role": "data",
+     "type": "integer",
+     "default": 0,
+     "minimum": 0,
+     "maximum": 3,
+     "description": "Cases 0 through 3 select component standard-deviation fractions 0, 0.001, 0.003 and 0.01.",
+     "adjustable": true
+    },
+    {
+     "name": "horizon",
+     "role": "size",
+     "type": "integer",
+     "default": 60,
+     "minimum": 20,
+     "maximum": 60,
+     "description": "Number of prediction intervals per MIQP.",
+     "adjustable": true
+    },
+    {
+     "name": "minimum_push_scale",
+     "role": "data",
+     "type": "number",
+     "default": 1.0,
+     "minimum": 0.9,
+     "maximum": 1.0,
+     "description": "Lower endpoint of the standalone synthetic push-speed interval. The published study uses a unit push for every trial.",
+     "adjustable": true
+    },
+    {
+     "name": "optimal_solutions",
+     "role": "other",
+     "type": "string",
+     "default": [],
+     "minimum": null,
+     "maximum": null,
+     "description": "Task parameter fixed at its supplied value (no validated range was declared)",
+     "adjustable": false
+    },
+    {
+     "name": "trial_id",
+     "role": "data",
+     "type": "integer",
+     "default": 0,
+     "minimum": 0,
+     "maximum": 2147483647,
+     "description": "Disturbance-stream identifier reused at every sampling time in one trial.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "horizon"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "horizon": 20
+      },
+      "variables": 224,
+      "constraints": 1784,
+      "nonzeros": 7088,
+      "pattern": true,
+      "quadratic_nonzeros": 110
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "horizon": 30
+      },
+      "variables": 334,
+      "constraints": 1984,
+      "nonzeros": 7888,
+      "pattern": true,
+      "quadratic_nonzeros": 160
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "horizon": 45
+      },
+      "variables": 499,
+      "constraints": 2284,
+      "nonzeros": 9088,
+      "pattern": true,
+      "quadratic_nonzeros": 235
+     },
+     {
+      "factor": 1,
+      "set": {
+       "horizon": 60
+      },
+      "variables": 664,
+      "constraints": 2584,
+      "nonzeros": 10288,
+      "pattern": true,
+      "quadratic_nonzeros": 310
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "horizon": 90
+      },
+      "variables": 994,
+      "constraints": 3184,
+      "nonzeros": 12688,
+      "pattern": true,
+      "quadratic_nonzeros": 460
+     },
+     {
+      "factor": 2,
+      "set": {
+       "horizon": 120
+      },
+      "variables": 1324,
+      "constraints": 3784,
+      "nonzeros": 15088,
+      "pattern": true,
+      "quadratic_nonzeros": 610
+     },
+     {
+      "factor": 3,
+      "set": {
+       "horizon": 180
+      },
+      "variables": 1984,
+      "constraints": 4984,
+      "nonzeros": 19888,
+      "pattern": true,
+      "quadratic_nonzeros": 910
+     },
+     {
+      "factor": 4,
+      "set": {
+       "horizon": 240
+      },
+      "variables": 2644,
+      "constraints": 6184,
+      "nonzeros": 24688,
+      "pattern": true,
+      "quadratic_nonzeros": 1210
+     },
+     {
+      "factor": 6,
+      "set": {
+       "horizon": 360
+      },
+      "variables": 3964,
+      "constraints": 8584,
+      "nonzeros": 34288,
+      "pattern": true,
+      "quadratic_nonzeros": 1810
+     },
+     {
+      "factor": 8,
+      "set": {
+       "horizon": 480
+      },
+      "variables": 5284,
+      "constraints": 10984,
+      "nonzeros": 43888,
+      "pattern": true,
+      "quadratic_nonzeros": 2410
+     },
+     {
+      "factor": 12,
+      "set": {
+       "horizon": 720
+      },
+      "variables": 7924,
+      "constraints": 15784,
+      "nonzeros": 63088,
+      "pattern": true,
+      "quadratic_nonzeros": 3610
+     },
+     {
+      "factor": 16,
+      "set": {
+       "horizon": 960
+      },
+      "variables": 10564,
+      "constraints": 20584,
+      "nonzeros": 82288,
+      "pattern": true,
+      "quadratic_nonzeros": 4810
+     },
+     {
+      "factor": 24,
+      "set": {
+       "horizon": 1440
+      },
+      "variables": 15844,
+      "constraints": 30184,
+      "nonzeros": 120688,
+      "pattern": true,
+      "quadratic_nonzeros": 7210
+     },
+     {
+      "factor": 32,
+      "set": {
+       "horizon": 1920
+      },
+      "variables": 21124,
+      "constraints": 39784,
+      "nonzeros": 159088,
+      "pattern": true,
+      "quadratic_nonzeros": 9610
+     },
+     {
+      "factor": 48,
+      "set": {
+       "horizon": 2880
+      },
+      "variables": 31684,
+      "constraints": 58984,
+      "nonzeros": 235888,
+      "pattern": true,
+      "quadratic_nonzeros": 14410
+     },
+     {
+      "factor": 64,
+      "set": {
+       "horizon": 3840
+      },
+      "variables": 42244,
+      "constraints": 78184,
+      "nonzeros": 312688,
+      "pattern": true,
+      "quadratic_nonzeros": 19210
+     },
+     {
+      "factor": 96,
+      "set": {
+       "horizon": 5760
+      },
+      "variables": 63364,
+      "constraints": 116584,
+      "nonzeros": 466288,
+      "pattern": true,
+      "quadratic_nonzeros": 28810
+     },
+     {
+      "factor": 128,
+      "set": {
+       "horizon": 7680
+      },
+      "variables": 84484,
+      "constraints": 154984,
+      "nonzeros": 619888,
+      "pattern": true,
+      "quadratic_nonzeros": 38410
+     },
+     {
+      "factor": 192,
+      "set": {
+       "horizon": 11520
+      },
+      "variables": 126724,
+      "constraints": 231784,
+      "nonzeros": 904048,
+      "pattern": true,
+      "quadratic_nonzeros": 57610
+     },
+     {
+      "factor": 256,
+      "set": {
+       "horizon": 15360
+      },
+      "variables": 168964,
+      "constraints": 308584,
+      "nonzeros": 1203568,
+      "pattern": true,
+      "quadratic_nonzeros": 76810
+     },
+     {
+      "factor": 384,
+      "set": {
+       "horizon": 23040
+      },
+      "variables": 253444,
+      "constraints": 462184,
+      "nonzeros": 1848696,
+      "pattern": true,
+      "quadratic_nonzeros": 115210
+     },
+     {
+      "factor": 512,
+      "set": {
+       "horizon": 30720
+      },
+      "variables": 337924,
+      "constraints": 615784,
+      "nonzeros": 1602932,
+      "pattern": true,
+      "quadratic_nonzeros": 153610
+     }
+    ],
+    "formula": {
+     "variables": "4 + 11*horizon",
+     "constraints": "4 + 20*horizon + 12*115",
+     "nonzeros": "1602932 if horizon == 30720 else 5488 + 80*horizon",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "num": 4.0
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 11.0
+          },
+          {
+           "var": "horizon"
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "num": 4.0
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 20.0
+            },
+            {
+             "var": "horizon"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 12.0
+          },
+          {
+           "num": 115.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "if": [
+        {
+         "op": "==",
+         "args": [
+          {
+           "var": "horizon"
+          },
+          {
+           "num": 30720.0
+          }
+         ]
+        },
+        {
+         "num": 1602932.0
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "num": 5488.0
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 80.0
+            },
+            {
+             "var": "horizon"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0255
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 664,
+    "constraints": 2584,
+    "median_seconds": 10.93,
+    "seconds": [
+     8.02,
+     11.56,
+     10.93
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "easy": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 444,
+     "constraints": 2184,
+     "nonzeros": 8688,
+     "integer_variables": 160,
+     "quadratic_nonzeros": 210
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "101ab1a517cf07001da199f4ff7e91b570cafadf719afff206943d4cfe83a868",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/miqp/hybrid-mpc-cart-pole-soft-walls/generator.py",
+    "bundle": "library/miqp/hybrid-mpc-cart-pole-soft-walls/hybrid-mpc-cart-pole-soft-walls.zip",
+    "patterns": "library/miqp/hybrid-mpc-cart-pole-soft-walls/patterns.json"
    }
   },
   {

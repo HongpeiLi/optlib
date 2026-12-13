@@ -1,0 +1,99 @@
+{
+  "ready": true,
+  "source": "https://arxiv.org/pdf/1910.08251",
+  "citation": {
+    "title": "Warm Start of Mixed-Integer Programs for Model Predictive Control of Hybrid Systems",
+    "authors": [
+      "Tobia Marcucci",
+      "Russ Tedrake"
+    ],
+    "year": 2020
+  },
+  "relation": "other",
+  "problem": "At each sampling time, choose a finite sequence of cart forces to regulate the cart to the track centre and the pole to upright, accounting for the predicted soft-wall contact forces and requiring the terminal state to admit continued contact-free regulation.",
+  "data": {
+    "horizon": "Integer number T of prediction intervals, giving T input stages and T+1 state samples. The paper reports 144 continuous and 80 binary variables at T = 20.",
+    "current_state": "Measured four-vector in the order cart position p (m), pole angle θ from upright (rad), cart velocity v (m/s), and pole angular velocity ω (rad/s). The regulation target is zero in all four coordinates.",
+    "cart_mass": "Cart mass m_c in kg, equal to 1 in the paper.",
+    "pole_mass": "Pole mass m_p in kg, equal to 1 in the paper.",
+    "gravity": "Gravitational acceleration g in m/s², equal to 10 in the paper.",
+    "pole_length": "Pole length l in m, equal to 1 in the paper.",
+    "sample_period": "Explicit Euler time step h in seconds, equal to 0.05 in the paper.",
+    "wall_half_distance": "Distance d in m from the track centre to either wall. The two wall positions are −d and +d, with nominal d = 0.5.",
+    "wall_stiffness": "Spring stiffness κ in N/m, shared by the left and right walls, with nominal value 100.",
+    "wall_damping": "Damping coefficient ν in N·s/m, shared by the left and right walls, with nominal value 10.",
+    "state_abs_limits": "Componentwise absolute state limits in current_state order and units, equal to (wall_half_distance, π/10, 1, 1).",
+    "cart_force_limit": "Absolute limit on the actuated cart force in N, equal to 1.",
+    "stage_state_weights": "Four numerical weights multiplying the squared state components in current_state order, equal to (1, 1, 1, 1).",
+    "stage_cart_force_weight": "Numerical weight multiplying squared cart force, equal to 1. Both wall forces and all four binary inputs have zero stage-cost weight."
+  },
+  "solution": {
+    "state_trajectory": "Real array indexed by state sample t = 0,…,T and then by (p, θ, v, ω), in current_state order and units.",
+    "cart_force": "Real actuated force in N at each input stage t = 0,…,T−1, denoted u₁ in the paper.",
+    "contact_forces": "Nonnegative contact-force magnitudes in N at each input stage, indexed by (t, wall) in left, right order, denoted u₂ and u₃.",
+    "penetration_indicators": "Binary variables indexed by (t, wall) for the sign of each wall penetration, in left, right order, denoted u₄ and u₅.",
+    "force_sign_indicators": "Binary variables indexed by (t, wall) for the sign of each candidate spring-damper force, in left, right order, denoted u₆ and u₇."
+  },
+  "requirements": [
+    {
+      "statement": "The four components of state_trajectory at t = 0 equal current_state component by component.",
+      "quote": "Given the current state xτ , we formulate\nthe MIQP",
+      "source": ""
+    },
+    {
+      "statement": "At every input stage, set x(t+1) = x(t) + h·(v, ω, a, α), using that stage's state and forces. Equation (21) gives a = (m_p·g·θ + u₁)/m_c and α = ((m_c+m_p)·g·θ + u₁)/(m_c·l) + (u₃−u₂)/(m_p·l). The open-loop prediction uses zero model error.",
+      "quote": "Under the assumption of a perfect model (eτ = 0 for all τ),\nan MPC controller regulates system (1) to the origin by solving\nan open-loop optimal control problem at each time step.",
+      "source": ""
+    },
+    {
+      "statement": "At every input stage, absolute cart position is at most d m, absolute pole angle is at most π/10 rad, absolute cart velocity is at most 1 m/s, absolute pole angular velocity is at most 1 rad/s, and absolute cart force is at most 1 N.",
+      "quote": "corresponding to the MLD constraints (2d)",
+      "source": ""
+    },
+    {
+      "statement": "At each input stage, compute left and right penetrations δ as −p+l·θ−d and p−l·θ−d, respectively, and their rates r as −v+l·ω and v−l·ω. For each wall let f = κ·δ+ν·r. The constitutive law (22) sets contact force u to f if δ is at least 0 m and f is at least 0 N, and to 0 N otherwise. The published MIQP implements this law with the closed inequalities (24)–(25). Specifically, let δ_min, δ_max, r_min and r_max be the extrema over the state box, L = κ·δ_min+ν·r_min, and U = κ·δ_max+ν·r_max. For penetration indicator a and force-sign indicator b, δ is at least δ_min·(1−a) and at most δ_max·a, and f is at least L·(1−b) and at most U·b. The contact force u is at least 0 N, at most U·a, and at most U·b. The residual u−f is at least ν·r_max·(a−1) and at most L·(b−1).",
+      "quote": "two binary indicators per contact",
+      "source": ""
+    },
+    {
+      "statement": "The state at t = T belongs to the maximal positive-invariant set for the discrete contact-free system under its stabilizing DARE feedback. Equivalently, starting at that state and applying the feedback for every subsequent step, each absolute state component is at most its state_abs_limits entry, absolute feedback force is at most 1 N, left penetration is at most 0 m, and right penetration is at most 0 m.",
+      "quote": "the maximal positive-invariant set",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum of p(t)² + θ(t)² + v(t)² + ω(t)² + cart_force(t)² over t = 0,…,T−1, plus x(T)ᵀP x(T). Here P is the stabilizing discrete-time Riccati value matrix for the same Euler dynamics with both contact forces set to zero, state weight I₄ and cart-force weight 1. In the paper's squared-norm notation, Q_TᵀQ_T = P.",
+    "quote": "Given the current state xτ , we formulate\nthe MIQP\nmin\nT∑\nt=0\n|Qxt|τ|2 +\nT−1∑\nt=0\n|Rut|τ|2 (2a)",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "The paper gives nominal wall parameters and a disturbed push-recovery experiment. The task supplies the separate synthetic family with bounded starting states and varied wall parameters, leaving their sampling ranges and distributions open.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "current_state"
+      ],
+      "rule": "For the published push-recovery experiment, start at (0, 0, 1, 0). Apply the first optimized input and use the resulting measured state as current_state for the next MIQP in the 50-step trajectory. The nominal trajectory has zero error. In the disturbed trials, add an error to the predicted successor at each step. Its ith component is normal with mean zero and standard deviation c times state_abs_limits[i]. The study reports 100 feasible trajectories for each c in {0.001, 0.003, 0.01}.",
+      "quote": "initial state to x0 := (0, 0, 1, 0)...the normal distribution with zero mean and standard deviation σi = cx¯i...100 feasible trial trajectories",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "horizon": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 60,
+      "default": 60,
+      "description": "Prediction intervals per MIQP. The default gives 424 continuous and 240 binary variables. It selects the longest requested horizon for difficulty. Solve time at this size is unverified."
+    }
+  },
+  "synthetic_assumptions": [
+    "For the task's synthetic family, use symmetric wall parameters with d in [0.45, 0.55] m, κ in [90, 110] N/m, and ν in [9, 11] N·s/m. These inferred ranges allow 10 percent variation about each published nominal value.",
+    "For distinct model data across all permitted seeds, compute j = (1103515245·seed + 12345) mod 2³¹ using integer arithmetic. Use its low 10 bits, next 10 bits, and high 11 bits as indices into equally spaced inclusive grids of 1024 wall distances, 1024 stiffnesses, and 2048 damping coefficients, respectively. The odd multiplier permutes all 31-bit integers. Each seed therefore selects a unique triple that enters the MIQP coefficients or bounds. Preserve the grid values at full precision.",
+    "Draw the four synthetic current_state components independently and uniformly within their respective signed state limits using the seed. This sampling rule can produce infeasible MIQPs. The published trajectory experiment instead reports trials that stayed feasible.",
+    "At exactly zero penetration with positive candidate force, equation (22) selects the candidate force, while the weak sign inequalities in (24)–(25) admit either zero or the candidate force. Use the published inequalities for the requested MIQP, including their boundary behaviour."
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "generator_sha256": "101ab1a517cf07001da199f4ff7e91b570cafadf719afff206943d4cfe83a868",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-13T15:43:42+00:00",
+  "title": "Model predictive control of a cart-pole between soft walls",
+  "summary": "A controller chooses bounded cart forces $u_{t}$ to bring the cart to rest at the track centre with the pole upright. It minimizes a weighted sum of squared state deviations $x_{t,i}^{2}$ and squared forces $u_{t}^{2}$ plus a quadratic terminal cost. The bounded states $x_{t,i}$ follow linearized dynamics with spring and damping forces $c_{t,w}$ at pole tip contact and must end in a contact-free invariant set.",
+  "formulation_summary": "Each instance starts from one measured state and uses linearized cart-pole dynamics to predict motion under the cart force and two wall contact forces. Two binary indicators per wall encode the signs of tip penetration and candidate contact force. The quadratic objective penalizes the four state components and the actuated cart force at each stage, with a Riccati penalty on the final state. The terminal state must admit contact-free feedback that keeps the state and cart force within their limits and the pole tip between the walls at every subsequent sample.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{t=0}^{T-1} (sum_{i=0}^3 Q[i,i] * x[t,i]^2 + R * u[t]^2) + sum_{i=0}^3 sum_{j=0}^3 P[i,j] * x[T,i] * x[T,j]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "t",
+        "i"
+      ],
+      "type": "continuous",
+      "description": "State at samples t = 0,...,T. Components i = 0,1,2,3 are cart position, pole angle from upright, cart velocity and pole angular velocity. Each component lies in [-H[i], H[i]]."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Actuated cart force in newtons at stage t = 0,...,T-1, bounded by [-F, F]."
+    },
+    {
+      "name": "c",
+      "indices": [
+        "t",
+        "w"
+      ],
+      "type": "continuous",
+      "description": "Contact-force magnitude in newtons at stage t for wall w, bounded by [0, U]."
+    },
+    {
+      "name": "a",
+      "indices": [
+        "t",
+        "w"
+      ],
+      "type": "binary",
+      "description": "Penetration indicator for wall w at stage t. Positive penetration requires one and negative penetration requires zero. At zero penetration either value is allowed by the sign rows, subject to the other contact rows."
+    },
+    {
+      "name": "b",
+      "indices": [
+        "t",
+        "w"
+      ],
+      "type": "binary",
+      "description": "Candidate-force sign indicator for wall w at stage t. A positive candidate force requires one and a negative candidate force requires zero. At zero either sign assignment gives zero contact force."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "initial",
+      "indices": [
+        "i"
+      ],
+      "expression": "x[0,i] = current_state[i]",
+      "optional": false
+    },
+    {
+      "name": "dynamics",
+      "indices": [
+        "t",
+        "i"
+      ],
+      "expression": "x[t+1,i] = x[t,i] + h * q[t,i], where q[t,0] = x[t,2], q[t,1] = x[t,3], q[t,2] = (mp * g * x[t,1] + u[t]) / mc, and q[t,3] = ((mc + mp) * g * x[t,1] + u[t]) / (mc * l) + (c[t,1] - c[t,0]) / (mp * l).",
+      "optional": false
+    },
+    {
+      "name": "penetration",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "For j = 0, Dmin * (1 - a[t,w]) <= delta[t,w]. For j = 1, delta[t,w] <= Dmax * a[t,w].",
+      "optional": false
+    },
+    {
+      "name": "forcesign",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "For j = 0, L * (1 - b[t,w]) <= f[t,w]. For j = 1, f[t,w] <= U * b[t,w].",
+      "optional": false
+    },
+    {
+      "name": "activation",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "For j = 0, c[t,w] <= U * a[t,w]. For j = 1, c[t,w] <= U * b[t,w].",
+      "optional": false
+    },
+    {
+      "name": "constitutive",
+      "indices": [
+        "t",
+        "w",
+        "j"
+      ],
+      "expression": "For j = 0, M * (a[t,w] - 1) <= c[t,w] - f[t,w]. For j = 1, c[t,w] - f[t,w] <= L * (b[t,w] - 1).",
+      "optional": false
+    },
+    {
+      "name": "terminal",
+      "indices": [
+        "k",
+        "j"
+      ],
+      "expression": "sum_{i=0}^3 (G * C^k)[j,i] * x[T,i] <= z[j] for k = 0,...,m-1 and j = 0,...,11.",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set T = horizon. The generator schema gives an integer range of 20 to 320 and a default of 40. There are T input stages, T+1 state samples, four state components and two walls. Wall w = 0 is the left wall with sign s[0] = -1, and w = 1 is the right wall with sign s[1] = 1. Each stage has one cart force, two contact forces and four binary indicators. 2. 2. Generate synthetic wall coefficients from the integer seed in [0, 2^31 - 1]. Set W = (65537 * seed) modulo 2^31. Read W from low to high as three signed two's-complement fields I, J and N of widths 10, 10 and 11 bits. I and J range from -512 to 511, and N ranges from -1024 to 1023. Set the base wall half-distance to d0 = 0.5 + I * 2^-19 metres, the shared stiffness to kappa = 100 + J * 2^-9 newtons per metre, and the shared damping to nu = 10 + N * 2^-14 newton seconds per metre. Each field combination occurs once across the seed range. 3. 3. For a standalone trial, draw the push speed v0 uniformly from [minimum_push_scale, 1] using the seed. The generator schema permits minimum_push_scale from 0.9 to 1 and defaults to 1. Study trials use v0 = 1. Set the initial current_state to (0, 0, v0, 0), the wall half-distance to d = v0 * d0, and the state limits to H = (d, pi/10, 1, 1). Both masses mc and mp are 1 kilogram, gravity g is 10 metres per second squared, pole length l is 1 metre, the Euler step h is 0.05 seconds and the cart force limit F is 1 newton. The stage state weight matrix Q is the four-dimensional identity and the cart force weight R is 1. 4. 4. At each stage define penetration delta[t,w] = s[w] * (x[t,0] - l * x[t,1]) - d and penetration rate r[t,w] = s[w] * (x[t,2] - l * x[t,3]). The candidate force is f[t,w] = kappa * delta[t,w] + nu * r[t,w]. Derive shared bounds Dmin = -H[0] - l * H[1] - d, Dmax = H[0] + l * H[1] - d, M = nu * (H[2] + l * H[3]), L = kappa * Dmin - M and U = kappa * Dmax + M. 5. 5. Obtain the contact-free state matrix A and cart input column B from the dynamics with both contact forces set to zero, so the next state is A * x + B * u. Starting at P = Q, compute K = (B^T * P * A) / (R + B^T * P * B), C = A - B * K and Pnext = Q + R * K^T * K + C^T * P * C. Symmetrize Pnext. Keep the current P, K and C as soon as the largest absolute entry of Pnext - P is at most 2e-14 times the largest absolute entry of P. Otherwise replace P by Pnext and repeat. 6. 6. Form six terminal test rows from the four coordinate rows, K and (1, -l, 0, 0), with limits H[0], H[1], H[2], H[3], F and d in that order. For base row n = 0,...,5, put its positive and negative copies in rows 2*n and 2*n+1 of G and repeat its limit in z. Set m to the first integer at least 1 for which sum_{i=0}^3 abs((G * C^m)[j,i]) * H[i] < z[j] for every j. The terminal rows use powers 0 through m-1. 7. 7. For a later measured state, replay optimal_solutions chronologically. Each successful outcome must have a matching entry in applied_inputs equal to its first cart, left-wall and right-wall forces, in that order. Both parameters default to empty arrays. Check the first action against the measured state, force limits, contact rows and predicted successor. Advance by one Euler step with those forces and add an independent Gaussian error to each component i with mean zero and standard deviation rho * H[i]. Cases disturbance_case = 0, 1, 2, 3 select rho = 0, 0.001, 0.003, 0.01 respectively, with default case 0. A disturbed trial uses a seed-initialized PCG64 stream advanced by 4 * trial_id + disturbance_case jumps. The integer trial_id ranges from 0 to 2^31 - 1 and defaults to 0. The measured successor enters the next instance directly, without clipping. 8. 8. A trajectory spans 50 sampling times and ends early on a recorded infeasible outcome, which consumes no force triple. The nominal case with minimum_push_scale = 1 selects the study, as does supplying a live outcome callback, preferred trial identifiers or a completed-trajectory callback. The study starts with one nominal unit-push trial and seeks 100 complete unit-push trajectories at each positive noise level. For each disturbed case it tries distinct preferred identifiers first, then unused identifiers in increasing order. Without supplied preferences it tries trial_id first. Generation returns the pending instance when recorded outcomes run out and no live outcome is available, or the last evaluated instance when the selected trajectory or study ends.",
+  "changes": [
+    "The executable horizon schema extends the planned upper limit from 60 to 320. Its default is 40, matching the displayed model counts. The separate parameter listing gives a default of 57.",
+    "The executable default for minimum_push_scale is 1, as in the amended specification. The separate parameter listing gives 0.9. The executable defaults select the nominal unit-push study.",
+    "The executable schema defines applied_inputs and optimal_solutions as arrays of data. The amended parameter table labels them as strings. A null solution records an infeasible solve and consumes no force triple.",
+    "The Riccati coefficients use a numerical iteration with a relative stopping tolerance to implement the specified stabilizing solution."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{t=0}^{T-1}\\left(\\sum_{i \\in I} q_{i} x_{t,i}^{2} + R u_{t}^{2}\\right) + \\sum_{i \\in I}\\sum_{j \\in I} P_{i,j} x_{T,i} x_{T,j}",
+    "variables": {
+      "x": {
+        "symbol": "x_{t,i}",
+        "domain": "-H_{i} \\le x_{t,i} \\le H_{i}",
+        "forall": "t \\in \\{0,\\ldots,T\\},\\ i \\in I"
+      },
+      "u": {
+        "symbol": "u_{t}",
+        "domain": "-F \\le u_{t} \\le F",
+        "forall": "t \\in \\{0,\\ldots,T-1\\}"
+      },
+      "c": {
+        "symbol": "c_{t,w}",
+        "domain": "0 \\le c_{t,w} \\le U",
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}"
+      },
+      "a": {
+        "symbol": "a_{t,w}",
+        "domain": "a_{t,w} \\in \\{0,1\\}",
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}"
+      },
+      "b": {
+        "symbol": "b_{t,w}",
+        "domain": "b_{t,w} \\in \\{0,1\\}",
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}"
+      }
+    },
+    "constraints": {
+      "initial": {
+        "rows": [
+          "x_{0,i} = \\xi_{i}"
+        ],
+        "forall": "i \\in I",
+        "condition": ""
+      },
+      "dynamics": {
+        "rows": [
+          "x_{t+1,0} = x_{t,0} + h x_{t,2}",
+          "x_{t+1,1} = x_{t,1} + h x_{t,3}",
+          "x_{t+1,2} = x_{t,2} + h \\frac{m^{\\mathrm{p}} g x_{t,1} + u_{t}}{m^{\\mathrm{c}}}",
+          "x_{t+1,3} = x_{t,3} + h \\left(\\frac{(m^{\\mathrm{c}} + m^{\\mathrm{p}}) g x_{t,1} + u_{t}}{m^{\\mathrm{c}} \\ell} + \\frac{c_{t,1} - c_{t,0}}{m^{\\mathrm{p}} \\ell}\\right)"
+        ],
+        "forall": "t \\in \\{0,\\ldots,T-1\\}",
+        "condition": ""
+      },
+      "penetration": {
+        "rows": [
+          "\\underline{D}(1-a_{t,w}) \\le \\delta_{t,w}",
+          "\\delta_{t,w} \\le \\bar{D} a_{t,w}"
+        ],
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+        "condition": "where $\\delta_{t,w} = s_{w}(x_{t,0} - \\ell x_{t,1}) - d$"
+      },
+      "forcesign": {
+        "rows": [
+          "L(1-b_{t,w}) \\le f_{t,w}",
+          "f_{t,w} \\le U b_{t,w}"
+        ],
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+        "condition": "where $f_{t,w} = \\kappa \\delta_{t,w} + \\nu s_{w}(x_{t,2} - \\ell x_{t,3})$"
+      },
+      "activation": {
+        "rows": [
+          "c_{t,w} \\le U a_{t,w}",
+          "c_{t,w} \\le U b_{t,w}"
+        ],
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+        "condition": ""
+      },
+      "constitutive": {
+        "rows": [
+          "M(a_{t,w}-1) \\le c_{t,w} - f_{t,w}",
+          "c_{t,w} - f_{t,w} \\le L(b_{t,w}-1)"
+        ],
+        "forall": "t \\in \\{0,\\ldots,T-1\\},\\ w \\in \\{0,1\\}",
+        "condition": ""
+      },
+      "terminal": {
+        "rows": [
+          "\\sum_{i \\in I} (G C^{k})_{j,i} x_{T,i} \\le z_{j}"
+        ],
+        "forall": "k \\in \\{0,\\ldots,n-1\\},\\ j \\in \\{0,\\ldots,11\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "T",
+        "meaning": "Number of input stages",
+        "field": "horizon"
+      },
+      {
+        "symbol": "I",
+        "meaning": "Indices 0, 1, 2, 3 from the state ordering of cart position, pole angle, cart velocity and pole angular velocity",
+        "field": ""
+      },
+      {
+        "symbol": "q_{i}",
+        "meaning": "Diagonal stage weight for state component $i$",
+        "field": "stage_state_weights"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Stage weight for cart force",
+        "field": "stage_cart_force_weight"
+      },
+      {
+        "symbol": "P_{i,j}",
+        "meaning": "Terminal weight from the Riccati iteration using contact-free dynamics and stage weights",
+        "field": ""
+      },
+      {
+        "symbol": "H_{i}",
+        "meaning": "Absolute limit on state component $i$",
+        "field": "state_abs_limits"
+      },
+      {
+        "symbol": "F",
+        "meaning": "Absolute cart force limit",
+        "field": "cart_force_limit"
+      },
+      {
+        "symbol": "U",
+        "meaning": "Upper candidate force bound $\\kappa \\bar{D} + M$",
+        "field": ""
+      },
+      {
+        "symbol": "\\xi_{i}",
+        "meaning": "Measured initial state component",
+        "field": "current_state"
+      },
+      {
+        "symbol": "h",
+        "meaning": "Euler sampling period",
+        "field": "sample_period"
+      },
+      {
+        "symbol": "m^{\\mathrm{p}}",
+        "meaning": "Pole mass",
+        "field": "pole_mass"
+      },
+      {
+        "symbol": "g",
+        "meaning": "Gravitational acceleration",
+        "field": "gravity"
+      },
+      {
+        "symbol": "m^{\\mathrm{c}}",
+        "meaning": "Cart mass",
+        "field": "cart_mass"
+      },
+      {
+        "symbol": "\\ell",
+        "meaning": "Pole length",
+        "field": "pole_length"
+      },
+      {
+        "symbol": "\\underline{D}",
+        "meaning": "Lower penetration bound $-H_{0} - \\ell H_{1} - d$",
+        "field": ""
+      },
+      {
+        "symbol": "\\delta_{t,w}",
+        "meaning": "Signed penetration from tip position and wall location",
+        "field": ""
+      },
+      {
+        "symbol": "\\bar{D}",
+        "meaning": "Upper penetration bound $H_{0} + \\ell H_{1} - d$",
+        "field": ""
+      },
+      {
+        "symbol": "s_{w}",
+        "meaning": "Sign from wall ordering, with $s_{0}=-1$ for left and $s_{1}=1$ for right",
+        "field": ""
+      },
+      {
+        "symbol": "d",
+        "meaning": "Wall half-distance",
+        "field": "wall_half_distance"
+      },
+      {
+        "symbol": "L",
+        "meaning": "Lower candidate force bound $\\kappa \\underline{D} - M$",
+        "field": ""
+      },
+      {
+        "symbol": "f_{t,w}",
+        "meaning": "Candidate contact force from penetration and penetration rate",
+        "field": ""
+      },
+      {
+        "symbol": "\\kappa",
+        "meaning": "Wall stiffness",
+        "field": "wall_stiffness"
+      },
+      {
+        "symbol": "\\nu",
+        "meaning": "Wall damping coefficient",
+        "field": "wall_damping"
+      },
+      {
+        "symbol": "M",
+        "meaning": "Absolute damping force bound $\\nu(H_{2} + \\ell H_{3})$",
+        "field": ""
+      },
+      {
+        "symbol": "G_{j,i}",
+        "meaning": "Terminal row coefficient from successive positive and negative copies of the four coordinate rows, Riccati feedback gain and tip-position row",
+        "field": ""
+      },
+      {
+        "symbol": "C_{i,j}",
+        "meaning": "Closed-loop state matrix entry from contact-free dynamics and Riccati feedback",
+        "field": ""
+      },
+      {
+        "symbol": "z_{j}",
+        "meaning": "Terminal row limit from $H_{0}, H_{1}, H_{2}, H_{3}, F, d$ in order, each repeated twice",
+        "field": ""
+      },
+      {
+        "symbol": "n",
+        "meaning": "Smallest positive integer satisfying $\\sum_{i \\in I} \\lvert (G C^{n})_{j,i} \\rvert H_{i} < z_{j}$ for every terminal row",
+        "field": ""
+      }
+    ]
+  }
+}
