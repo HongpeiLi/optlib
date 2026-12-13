@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 87
+   "count": 88
   },
   {
    "id": "convex-qp",
@@ -100152,6 +100152,681 @@
     "generator": "library/milp/vertex-coloring-description/generator.py",
     "bundle": "library/milp/vertex-coloring-description/vertex-coloring-description.zip",
     "patterns": "library/milp/vertex-coloring-description/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "wachplan",
+   "version": "b044cdeb6c53",
+   "title": "Crew watch scheduling for a sail training trip",
+   "summary": "Choose assignments $x_{i,t}$ for crew members $i \\in C$ and watches $t \\in T$ to maximize the common number of watches $k$ per member. Each watch needs two or three members, every pair must serve together at least once, and some assignments on the second and third watches are fixed. On the cyclic schedule, no member stands consecutive watches or more than two in any six consecutive watches.",
+   "problem": "Each watch has one team of two or three, and the selected team determines which crew members stand that watch. The schedule maximizes the common number of watches per member while requiring every pair to serve together at least once. Across the cyclic schedule, no member stands consecutive watches or more than two watches in any six consecutive slots. Members one, two and three stand the second watch, and members four and five stand the third.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "k",
+     "latex": "k"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For i in C and t in T, equals 1 exactly when member i stands watch t.",
+      "symbol": "x_{i,t}",
+      "domain": "x_{i,t} \\in \\{0,1\\}",
+      "forall": "i \\in C,\\ t \\in T"
+     },
+     {
+      "name": "ytwo",
+      "indices": [
+       "i",
+       "j",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j) in w2 and t in T, equals 1 exactly when i and j form the entire team on watch t.",
+      "symbol": "y^{(2)}_{i,j,t}",
+      "domain": "y^{(2)}_{i,j,t} \\in \\{0,1\\}",
+      "forall": "(i,j) \\in W^{(2)},\\ t \\in T"
+     },
+     {
+      "name": "ythree",
+      "indices": [
+       "i",
+       "j",
+       "l",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j,l) in w3 and t in T, equals 1 exactly when i, j and l form the entire team on watch t.",
+      "symbol": "y^{(3)}_{i,j,\\ell,t}",
+      "domain": "y^{(3)}_{i,j,\\ell,t} \\in \\{0,1\\}",
+      "forall": "(i,j,\\ell) \\in W^{(3)},\\ t \\in T"
+     },
+     {
+      "name": "k",
+      "indices": [],
+      "type": "integer",
+      "description": "Common number of watches per member, from 0 through min(floor(m/3), floor(3*m/n)), inclusive.",
+      "symbol": "k",
+      "domain": "k \\in \\mathbb{Z}_{\\ge 0},\\quad k \\le \\min\\!\\left\\{\\left\\lfloor \\frac{m}{3} \\right\\rfloor,\\left\\lfloor \\frac{3m}{n} \\right\\rfloor\\right\\}",
+      "forall": ""
+     }
+    ],
+    "constraints": [
+     {
+      "name": "minstaff",
+      "indices": [
+       "t"
+      ],
+      "expression": "sum_{i in C} x[i,t] >= 2 for each t in T",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in C} x_{i,t} \\ge 2"
+      ],
+      "forall": "t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "maxstaff",
+      "indices": [
+       "t"
+      ],
+      "expression": "sum_{i in C} x[i,t] <= 3 for each t in T",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in C} x_{i,t} \\le 3"
+      ],
+      "forall": "t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "membership",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "x[i,t] = sum_{(a,b) in w2 with i in {a,b}} ytwo[a,b,t] + sum_{(a,b,c) in w3 with i in {a,b,c}} ythree[a,b,c,t] for each i in C and t in T",
+      "optional": false,
+      "rows": [
+       "x_{i,t} = \\sum_{\\substack{(a,b) \\in W^{(2)} \\\\ i \\in \\{a,b\\}}} y^{(2)}_{a,b,t} + \\sum_{\\substack{(a,b,c) \\in W^{(3)} \\\\ i \\in \\{a,b,c\\}}} y^{(3)}_{a,b,c,t}"
+      ],
+      "forall": "i \\in C,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "meet",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "sum_{t in T} (ytwo[i,j,t] + sum_{(a,b,c) in w3 with {i,j} a subset of {a,b,c}} ythree[a,b,c,t]) >= 1 for each (i,j) in w2",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in T} \\left(y^{(2)}_{i,j,t} + \\sum_{\\substack{(a,b,c) \\in W^{(3)} \\\\ \\{i,j\\} \\subseteq \\{a,b,c\\}}} y^{(3)}_{a,b,c,t}\\right) \\ge 1"
+      ],
+      "forall": "(i,j) \\in W^{(2)}",
+      "condition": ""
+     },
+     {
+      "name": "rest",
+      "indices": [
+       "i",
+       "p"
+      ],
+      "expression": "sum_{h=0}^5 x[i,s(p+h)] <= 2 for each i in C and p in P",
+      "optional": false,
+      "rows": [
+       "\\sum_{h=0}^{5} x_{i,s_{p+h}} \\le 2"
+      ],
+      "forall": "i \\in C,\\ p \\in P",
+      "condition": ""
+     },
+     {
+      "name": "adjacent",
+      "indices": [
+       "i",
+       "p"
+      ],
+      "expression": "x[i,s(p)] + x[i,s(p+1)] <= 1 for each i in C and p in P",
+      "optional": false,
+      "rows": [
+       "x_{i,s_{p}} + x_{i,s_{p+1}} \\le 1"
+      ],
+      "forall": "i \\in C,\\ p \\in P",
+      "condition": ""
+     },
+     {
+      "name": "equalwork",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{t in T} x[i,t] = k for each i in C",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in T} x_{i,t} = k"
+      ],
+      "forall": "i \\in C",
+      "condition": ""
+     },
+     {
+      "name": "start",
+      "indices": [
+       "i"
+      ],
+      "expression": "x[i,s(1)] = 1 for i in {1,2,3}, and x[i,s(2)] = 1 for i in {4,5}",
+      "optional": false,
+      "rows": [
+       "x_{i,s_{1}} = 1 \\quad \\text{if } i \\in \\{1,2,3\\}",
+       "x_{i,s_{2}} = 1 \\quad \\text{if } i \\in \\{4,5\\}"
+      ],
+      "forall": "i \\in \\{1,2,3,4,5\\}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "C",
+      "meaning": "Crew members numbered from one through the crew count",
+      "field": "crew_count"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Watch identifiers numbered from zero through the shift count minus one",
+      "field": "shift_count"
+     },
+     {
+      "symbol": "W^{(2)}",
+      "meaning": "Two-member teams listed as increasing pairs",
+      "field": "w2"
+     },
+     {
+      "symbol": "W^{(3)}",
+      "meaning": "Three-member teams listed as increasing triples",
+      "field": "w3"
+     },
+     {
+      "symbol": "m",
+      "meaning": "Number of watches",
+      "field": "shift_count"
+     },
+     {
+      "symbol": "n",
+      "meaning": "Number of crew members",
+      "field": "crew_count"
+     },
+     {
+      "symbol": "s_{p}",
+      "meaning": "Watch identifier at zero-based position p modulo the shift count",
+      "field": "shift_order"
+     },
+     {
+      "symbol": "P",
+      "meaning": "Chronological positions numbered from zero through the shift count minus one",
+      "field": "shift_count"
+     }
+    ],
+    "data": "1. 1. Set D to the integer size parameter trip_days, from 5 through 56 with default 7. Allow four watches per day, giving m = shift_count = 4*D. Set n = crew_count to 8 when D < 14 and to 12 otherwise. Members form C = {1,...,n}. The default has eight members and 28 watches. Four watches per day and the larger crew for longer trips are synthetic trip-design choices. 2. 2. Give the watches fixed identifiers T = {0,...,m-1} and use P = {0,...,m-1} for chronological positions. To construct shift_order, place identifiers 0 and 1 first and use the supplied integer seed from 0 through 2147483647 as the zero-based lexicographic rank of the permutation of identifiers 2 through m-1. At each position with q identifiers remaining in sorted order, divide the remaining rank by (q-1)!. Select and remove the identifier at the zero-based quotient and carry the remainder to the next position. Define s(p) as the identifier at position p modulo m. This synthetic labeling rule gives each seed a distinct labeled watch order. 3. 3. Enumerate every increasing pair from C in lexicographic order to form w2, with n*(n-1)/2 teams. Enumerate every increasing triple in the same way to form w3, with n*(n-1)*(n-2)/6 teams. Each team is eligible on every watch. 4. 4. Use unit counts for assignments, team membership and pair meetings. The fixed roster rules require two to three members per watch, at least one meeting per pair, at most two watches per member in six consecutive slots, and at most one in two consecutive slots. Fix members 1 through 3 at position 1 and members 4 and 5 at position 2, counting positions from zero. The upper bound on k is the smaller of floor(m/3), from the cyclic six-watch limit, and floor(3*m/n), from total staffing and equal workloads.",
+    "data_rules": [
+     {
+      "field": "crew_count",
+      "rule": "Convert trip_days to an integer. Set crew_count to 8 if trip_days < 14 and to 12 otherwise. Assign crew identifiers from 1 through crew_count inclusive.",
+      "basis": "parameter",
+      "evidence": "trip_days determines crew_count. The submitted Zimpl model supplies the eight-person reference crew. The cutoff at 14 days and the twelve-person crew for longer trips are assumptions of the generator."
+     },
+     {
+      "field": "shift_count",
+      "rule": "Set shift_count to 4 \u00d7 int(trip_days). Assign fixed shift identifiers from 0 through shift_count \u2212 1 inclusive.",
+      "basis": "parameter",
+      "evidence": "The trip_days parameter specifies four watches per sailing day. Multiplying trip_days by four gives the number of shift identifiers."
+     },
+     {
+      "field": "shift_order",
+      "rule": "Use seed as a zero-based permutation rank. Start the chronological order with shift identifiers [0, 1] and put identifiers 2 through shift_count \u2212 1 in an increasing list. While r identifiers remain, divide the current rank by (r \u2212 1)! using integer division. Remove the identifier at the zero-based quotient index, append it to the order, and use the remainder as the next rank. Stop when the list is empty.",
+      "basis": "parameter",
+      "evidence": "seed and shift_count determine every position. The problem statement requires distinct models for distinct allowed seeds. Fixing the first two identifiers and ranking the remaining permutations is the generator\u2019s choice. For every allowed trip_days, the suffix has at least 2\u00b3\u00b9 permutations, so each allowed seed selects a distinct order without a random draw."
+     },
+     {
+      "field": "w2",
+      "rule": "Take crew identifiers 1 through crew_count in increasing order. List every pair [i, j] with i < j exactly once, in lexicographic order.",
+      "basis": "source",
+      "evidence": "The submitted Zimpl model defines the pairs. \"# Zweierwachen\nset W2  := { <i,j> in C*C with i < j };\" https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl"
+     },
+     {
+      "field": "w3",
+      "rule": "Take crew identifiers 1 through crew_count in increasing order. List every triple [i, j, k] with i < j < k exactly once, in lexicographic order.",
+      "basis": "source",
+      "evidence": "The submitted Zimpl model defines the triples. \"# Dreierwachen\nset W3  := { <i,j,k> in C*C*C with i < j and j < k };\" https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Construct a roster using temporary member identifiers. For crew_count = 8, start with the ordered pattern [[1,5,6], [0,3], [2,4], [5,7], [1,3,4]]. For s = 0, 1, 2, 3 in that order, append all five teams in pattern order, replacing each identifier i by 4\u230ai/4\u230b + ((i + s) mod 4). For each zero-based day d with 5 \u2264 d < trip_days, append [[1,3], [0,5], [4,6], [2,7]] in that order. For crew_count = 12, use the group-index sequence G = [0,0,1,1,2,2,3,3,3,2,1]. On each zero-based day d from 0 through trip_days \u2212 1, initialize four ordered groups as [[0], [], [], []]. Visit seats s = 0 through 10 in increasing order, appending temporary member s + 1 to group G[(s + min(d,10)) mod 11]. On days 11, 12 and 13, remove the member at zero-based position d \u2212 11 from each group after filling it. Append the four groups to the roster in group-index order. For either crew size, form the member order by taking all identifiers from the first roster team in increasing order, then the two smallest identifiers from the second team, then all temporary identifiers from 0 through crew_count \u2212 1 that are still absent, in increasing order. Assign final crew identifiers 1 through crew_count in this order. Initialize on_watch to zero for every member and shift. For each zero-based roster position p, set t = shift_order[(p + 1) mod shift_count] and set on_watch to 1 for each member of that team at shift t. Set k to the sum of final crew member 1\u2019s on_watch row. For every shift t, visit final crew identifiers i in increasing order, copy on_watch[i \u2212 1][t] to x_i_t, and collect the identifiers whose value is 1 into an ordered list. For every team in w2 followed by every team in w3, set its indicator at t to 1 exactly when the team equals that entire list, and to 0 otherwise. Return k, all x_i_t values, and all team indicators in the witness. Pair indicator names start with ytwo and triple indicator names start with ythree, followed by the team identifiers and t, separated by underscores.",
+      "basis": "parameter",
+      "evidence": "trip_days and crew_count determine the synthetic roster. shift_count and shift_order place its teams at fixed shift identifiers. w2 and w3 determine which team indicators receive values. The team patterns, rotations and removals are assumed constructions. The member numbering and one-position shift put crew members 1, 2 and 3 at chronological position 1 and members 4 and 5 at position 2, as required by the starting assignments in the submitted Zimpl model."
+     }
+    ],
+    "sources": [
+     "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl",
+     "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt",
+     "https://miplib.zib.de/instance_details_wachplan.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "crew_count",
+     "description": "Number of people on the trip, with member identifiers 1 through crew_count."
+    },
+    {
+     "name": "shift_count",
+     "description": "Number of watch slots on the trip, with fixed shift identifiers 0 through shift_count - 1."
+    },
+    {
+     "name": "shift_order",
+     "description": "shift_order[p] is the shift identifier at chronological position p, starting at zero and wrapping after the last position."
+    },
+    {
+     "name": "w2",
+     "description": "w2[a] lists the two member identifiers of eligible team a in increasing order, with teams in lexicographic order."
+    },
+    {
+     "name": "w3",
+     "description": "w3[a] lists the three member identifiers of eligible team a in increasing order, with teams in lexicographic order."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "on_watch",
+     "description": "on_watch[i-1][t] is 1 if member i stands the watch with fixed shift identifier t and 0 otherwise."
+    },
+    {
+     "name": "shifts_per_member",
+     "description": "Common number of watches stood by each crew member over the trip, measured in watches per person."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": "wachplan",
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Trips under 14 days have eight crew members, and longer trips have twelve. Each day has four watches, every pair or triple of crew members is eligible for each watch, and the seed determines the chronological order of the watch identifiers after the first two."
+   },
+   "reference": null,
+   "definition": {
+    "title": "Wachplan f\u00fcr das Segeln mit 8 Leuten",
+    "authors": [],
+    "year": null,
+    "relation": "submitter",
+    "url": "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl",
+    "citation": null,
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "trip_days",
+     "role": "size",
+     "type": "integer",
+     "default": 6,
+     "minimum": 5,
+     "maximum": 56,
+     "description": "Number of sailing days at four watches per day. Trips of at least 14 days carry a larger training crew. The range spans 20 to 224 watches and includes the submitted eight-person, 28-watch trip.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "trip_days"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "trip_days": 5
+      },
+      "variables": 1841,
+      "constraints": 561,
+      "nonzeros": 10333,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "trip_days": 6
+      },
+      "variables": 2209,
+      "constraints": 665,
+      "nonzeros": 12397,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "trip_days": 9
+      },
+      "variables": 3313,
+      "constraints": 977,
+      "nonzeros": 18589,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "trip_days": 12
+      },
+      "variables": 4417,
+      "constraints": 1289,
+      "nonzeros": 24781,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "trip_days": 18
+      },
+      "variables": 21457,
+      "constraints": 2819,
+      "nonzeros": 119681,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "trip_days": 24
+      },
+      "variables": 28609,
+      "constraints": 3731,
+      "nonzeros": 159569,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "trip_days": 36
+      },
+      "variables": 42913,
+      "constraints": 5555,
+      "nonzeros": 239345,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "trip_days": 48
+      },
+      "variables": 57217,
+      "constraints": 7379,
+      "nonzeros": 319121,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "trip_days": 72
+      },
+      "variables": 85825,
+      "constraints": 11027,
+      "nonzeros": 478673,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "trip_days": 96
+      },
+      "variables": 114433,
+      "constraints": 14675,
+      "nonzeros": 638225,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "trip_days": 144
+      },
+      "variables": 171649,
+      "constraints": 21971,
+      "nonzeros": 957329,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "trip_days": 192
+      },
+      "variables": 228865,
+      "constraints": 29267,
+      "nonzeros": 1276433,
+      "pattern": true
+     },
+     {
+      "factor": 48,
+      "set": {
+       "trip_days": 288
+      },
+      "variables": 343297,
+      "constraints": 43859,
+      "nonzeros": 1914641,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "1 + trip_days * (368 if trip_days < 14 else 1192)",
+     "constraints": "104 * trip_days + 41 if trip_days < 14 else 152 * trip_days + 83",
+     "nonzeros": "2064 * trip_days + 13 if trip_days < 14 else 6648 * trip_days + 17",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "num": 1.0
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "trip_days"
+          },
+          {
+           "if": [
+            {
+             "op": "<",
+             "args": [
+              {
+               "var": "trip_days"
+              },
+              {
+               "num": 14.0
+              }
+             ]
+            },
+            {
+             "num": 368.0
+            },
+            {
+             "num": 1192.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "if": [
+        {
+         "op": "<",
+         "args": [
+          {
+           "var": "trip_days"
+          },
+          {
+           "num": 14.0
+          }
+         ]
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 104.0
+            },
+            {
+             "var": "trip_days"
+            }
+           ]
+          },
+          {
+           "num": 41.0
+          }
+         ]
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 152.0
+            },
+            {
+             "var": "trip_days"
+            }
+           ]
+          },
+          {
+           "num": 83.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "if": [
+        {
+         "op": "<",
+         "args": [
+          {
+           "var": "trip_days"
+          },
+          {
+           "num": 14.0
+          }
+         ]
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2064.0
+            },
+            {
+             "var": "trip_days"
+            }
+           ]
+          },
+          {
+           "num": 13.0
+          }
+         ]
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 6648.0
+            },
+            {
+             "var": "trip_days"
+            }
+           ]
+          },
+          {
+           "num": 17.0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 2209,
+    "constraints": 665,
+    "median_seconds": 29.4,
+    "seconds": [
+     29.4,
+     15.57,
+     39.75
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 1.0,
+     "decades": 0.0
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.514,
+     "decades": 0.0
+    },
+    "rhs": {
+     "zero": 0.3525,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0
+    },
+    "upper_bounds": null
+   },
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.8041,
+    "dimensions": {
+     "variables": 2577,
+     "constraints": 769,
+     "nonzeros": 14461,
+     "integer_variables": 2577
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "b044cdeb6c53fcffcdba1776a5f957ee1af4158529b980ee650364eada68b730",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/wachplan/generator.py",
+    "bundle": "library/milp/wachplan/wachplan.zip",
+    "patterns": "library/milp/wachplan/patterns.json"
    }
   },
   {

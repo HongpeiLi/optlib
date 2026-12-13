@@ -1,0 +1,121 @@
+{
+  "ready": true,
+  "source": "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl",
+  "citation": {
+    "title": "Wachplan für das Segeln mit 8 Leuten",
+    "authors": [],
+    "year": null
+  },
+  "relation": "submitter",
+  "problem": "Assign crew members to watches on a sail training trip so that every pair stands watch together, each watch is staffed, cyclic rest limits are respected, and everyone stands the same maximum possible number of watches.",
+  "data": {
+    "crew_count": "Number of distinct crew members, measured in people and indexed from 1 through crew_count. The submitted model uses 8.",
+    "shift_count": "Number of successive watch slots in the trip, measured in shifts. The submitted model uses 28, with chronological positions indexed from 0.",
+    "shift_order": "List of shift identifiers indexed by chronological position, with wraparound from the last position to the first. The source uses consecutive identifiers in order. For synthetic instances, keep identifiers 0 and 1 first and use the seed as the zero-based lexicographic rank of a permutation of the remaining identifiers. With at least 15 shifts, 13! exceeds 2³¹, so every allowed seed gives a distinct labeled adjacency relation when model variables are indexed by the fixed identifiers. This varies the labeling while preserving the scheduling problem.",
+    "w2": "Derived list of eligible two-person crews, indexed by pairs of crew identifiers in increasing order. Each entry is one possible watch team.",
+    "w3": "Derived list of eligible three-person crews, indexed by triples of crew identifiers in increasing order. Each entry is one possible watch team."
+  },
+  "parameter_schema": {
+    "crew_count": {
+      "type": "integer",
+      "minimum": 5,
+      "default": 8,
+      "description": "Number of crew members. The submitted starting assignments refer to five distinct people."
+    },
+    "shift_count": {
+      "type": "integer",
+      "minimum": 15,
+      "default": 28,
+      "description": "Number of watch slots. The minimum supports the synthetic seed encoding. The defaults reproduce the submitted dimensions, for which the submitter reports that three solvers found an incumbent immediately."
+    }
+  },
+  "solution": {
+    "on_watch": "Binary for each crew member and shift identifier, equal to 1 when that person stands that watch. The people assigned to a shift specify its team.",
+    "shifts_per_member": "Nonnegative integer giving the common number of watches stood by each crew member over the trip."
+  },
+  "requirements": [
+    {
+      "statement": "Assign at least 2 crew members and at most 3 crew members to each shift.",
+      "quote": "all shifts have 2 or 3 crew members",
+      "source": "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt"
+    },
+    {
+      "statement": "Assign each unordered pair of distinct crew members together on at least 1 shift during the trip.",
+      "quote": "everybody has a shift with everybody else at least once",
+      "source": "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt"
+    },
+    {
+      "statement": "Assign each crew member at most 2 watches in every 6 consecutive shifts, including windows that cross the end of the trip and continue at the beginning.",
+      "quote": "subto breaks:\n   forall <i> in C :\n      forall <t> in { 0 to tmax-1 } :\n         x[i,t] + x[i,(t+1) mod tmax]\n                + x[i,(t+2) mod tmax]\n                + x[i,(t+3) mod tmax]\n                + x[i,(t+4) mod tmax]\n                + x[i,(t+5) mod tmax]\n         <= 2;",
+      "source": ""
+    },
+    {
+      "statement": "Assign each crew member at most 1 watch in every 2 consecutive shifts, including the last shift paired with the first.",
+      "quote": "subto nodoubleshifts:\n   forall <i> in C :\n      forall <t> in { 0 to tmax-1 } :\n         x[i,t] + x[i,(t+1) mod tmax] <= 1 ;",
+      "source": ""
+    },
+    {
+      "statement": "Assign every crew member at least shifts_per_member watches and at most shifts_per_member watches over the trip.",
+      "quote": "all crew members have the same total number of shifts during the trip",
+      "source": "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt"
+    },
+    {
+      "statement": "For the submitted model's symmetry convention, assign at least 1 watch to each of members 1, 2 and 3 at chronological position 1, and at least 1 watch to each of members 4 and 5 at chronological position 2. These are the second and third shifts.",
+      "quote": "subto start1:\n   x[1,1] == 1;\n\nsubto start2:\n   x[2,1] == 1;\n\nsubto start3:\n   x[3,1] == 1;\n\nsubto start4:\n   x[4,2] == 1;\n\nsubto start5:\n   x[5,2] == 1;",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "statement": "Maximize shifts_per_member, the number of watches that every crew member stands.",
+    "quote": "all crew members have the same total number of shifts during the trip. This number is maximized to maximize the training effect.",
+    "source": "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt"
+  },
+  "objects": [
+    {
+      "kind": "Two-person watch team",
+      "field": "w2",
+      "made_of": "crew members",
+      "conditions": [
+        {
+          "statement": "Each team consists of two distinct crew members, represented once with the smaller identifier first.",
+          "quote": "set W2  := { <i,j> in C*C with i < j };",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "Three-person watch team",
+      "field": "w3",
+      "made_of": "crew members",
+      "conditions": [
+        {
+          "statement": "Each team consists of three distinct crew members, represented once in increasing identifier order.",
+          "quote": "set W3  := { <i,j,k> in C*C*C with i < j and j < k };",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "Sebastian Orlowski's submission note dates the model's construction to 2007 and mentions limiting two-person watches for sleep. The executable model gives no separate numerical cap on their count, and neither source gives a random instance-generation procedure.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "w2"
+      ],
+      "rule": "Enumerate every pair of crew identifiers in increasing order.",
+      "quote": "# Zweierwachen\nset W2  := { <i,j> in C*C with i < j };",
+      "source": ""
+    },
+    {
+      "fields": [
+        "w3"
+      ],
+      "rule": "Enumerate every triple of crew identifiers in increasing order.",
+      "quote": "# Dreierwachen\nset W3  := { <i,j,k> in C*C*C with i < j and j < k };",
+      "source": ""
+    }
+  ],
+  "deterministic": false
+}

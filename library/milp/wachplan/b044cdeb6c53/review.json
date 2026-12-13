@@ -1,0 +1,85 @@
+{
+  "semantic_checks": [
+    "The model and the stated problem admit the same rosters. Every integer model solution selects exactly one eligible team per watch. Conversely, every valid roster extends to a model solution by selecting its assigned team on each watch and setting k to the common workload.",
+    "Crew identifiers run from 1 through n. Assignment variables use fixed shift identifiers from 0 through m−1. The rest and starting constraints translate chronological positions through shift_order.",
+    "The model maximizes the common integer workload. Both upper bounds on k follow from required constraints and preserve every feasible roster.",
+    "The solution mappings preserve both required decisions. L0122–L0124 decode on_watch by member and fixed shift identifier and read shifts_per_member from k. L0128–L0142 reconstruct the same assignments and select the unique matching team."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Each watch has one eligible team of two or three distinct members.",
+      "executable_code": "L0065, L0070–L0071 enumerate increasing pairs and triples. L0093 and L0097 declare binary assignment and team variables. L0101–L0102 impose `staff >= 2` and `staff <= 3`. L0104–L0106 impose `x[i][t] == qsum(y[a][t] for a in containing)`.",
+      "reason": "Summing the membership equalities over people counts each selected pair twice and each selected triple three times. Zero selected teams give zero staff, and two selected teams give at least four. Exactly one team is selected, and the equalities identify its members."
+    },
+    {
+      "requirement": "Every unordered pair has stood watch together by the end of the trip.",
+      "executable_code": "L0111 iterates `for i, j in data['w2']`. L0112 selects teams with `i in team and j in team`. L0113 imposes `qsum(y[a][t] for a in together for t in shifts) >= 1`.",
+      "reason": "A meeting counts whether the pair works alone or with a third member, on any watch including the last. This enforces the source's terminal condition directly. In the source, every earlier prefix indicator can be zero, and the final indicator can equal one exactly when the pair has met."
+    },
+    {
+      "requirement": "Each member stands at most two watches in every six consecutive positions and at most one in every adjacent pair, including across trip closure.",
+      "executable_code": "L0088 sets `shifts = range(m)` as part of the crew and shift assignment. L0107 iterates `for p in shifts`. L0108 uses `qsum(x[i][order[(p + h) % m]] for h in range(6)) <= 2`. L0109 uses `x[i][order[p]] + x[i][order[(p + 1) % m]] <= 1`.",
+      "reason": "All m starts are present. At p = m−1, the six-watch row includes the final position and positions 0 through 4, and the adjacent row pairs the final position with position 0."
+    },
+    {
+      "requirement": "Position 0 is staffed. Members 1, 2 and 3 work at position 1, and members 4 and 5 work at position 2.",
+      "executable_code": "L0099–L0102 impose staffing for every shift identifier. L0114–L0116 execute `for i in range(1, 6)`, `p = 1 if i <= 3 else 2`, and `model.addCons(x[i][order[p]] == 1, name=f'start_{i}')`.",
+      "reason": "The five equalities fix each required member at the specified chronological position. The staffing cap fills position 1 exactly with members 1–3. Position 2 permits a third member subject to the remaining constraints."
+    },
+    {
+      "requirement": "Every member stands exactly k watches, and k is maximized.",
+      "executable_code": "L0098 declares `k = model.addVar(name='k', vtype='I', lb=0, ub=min(m // 3, 3 * m // n))`. L0110 imposes `qsum(x[i]) == k` for each member. L0117 calls `model.setObjective(k, 'maximize')`.",
+      "reason": "Summing one member's m cyclic six-watch limits counts each assignment six times, giving 6k ≤ 2m. Summing staffing over all watches gives nk ≤ 3m. Integrality justifies both floors."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "Four watches per day, the twelve-member complement for trips of at least fourteen days, and the planted rosters are documented synthetic choices. The submitted source uses eight members and 28 watches.",
+    "Seed-ranked watch labeling is user-specified. L0021–L0026 and L0069 implement lexicographic unranking with 0 and 1 fixed first. The labeled adjacency rows recover the cycle uniquely by starting at 0 and proceeding to 1, so distinct allowed seeds yield distinct labeled models."
+  ],
+  "notes": "The default formulation removes the source's 784 pair-prefix variables and directly enforces the 28 end-of-trip meeting requirements. The planted roster does not restrict optimization because build_model reads the counts, shift order and team catalogs only.",
+  "source_alignment": "The staffing, equal-workload, pair-meeting and maximization requirements agree with the retrieved submitter description. The team catalogs, membership equations, cyclic rest limits and five fixed assignments agree with the retrieved wachplan.zpl. The MIPLIB listing reports −8, while the submitter reports eight watches per member and the executable ZPL explicitly maximizes k. L0117 follows that objective.",
+  "harness_checked_notes": [
+    "This is a static semantic review. Witness feasibility, solver timing, MPS roundtrip and incumbent validation were not independently tested here."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Wachplan maximizes the common number of watches per crew member while staffing each shift with two or three people, bringing every pair together at least once, enforcing cyclic rest limits, and fixing the specified assignments on the second and third shifts.",
+    "checks": [
+      {
+        "requirement": "Generate the prescribed shift order and every eligible team.",
+        "executable_code": "L0062–L0071 set m to four times the trip length in days and use crew identifiers 1 through n. L0020–L0026 fix identifiers 0 and 1 first, then repeatedly select from the sorted remaining identifiers using the quotient by the next factorial and carry forward the remainder. This produces the permutation at the seed's zero-based lexicographic rank. For m ≥ 15, all allowed seeds fit. Distinct orders give distinct labeled cycles because the initial directed edge 0 to 1 fixes the traversal. L0070–L0071 enumerate every increasing pair and triple exactly once.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Staff each shift with exactly one eligible team of two or three, with assignment indicators that agree with the selected team.",
+        "executable_code": "L0093–L0097 create binary person and team indicators for every shift. L0099–L0106 bound the sum of person indicators between two and three and equate each person's indicator to the sum of selected teams containing them. With no team selected, staffing is zero. Two overlapping teams would give a shared person an indicator of at least two. Two disjoint teams would staff at least four people. Thus exactly one team is selected. If any listed member is absent, that team's indicator is zero. If all are present and nobody else is present, its indicator is one. If both members of a pair and a third person are present, the triple's indicator is one and the two-person team's indicator is zero.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Every unordered crew pair must share at least one watch, including watches with a third person.",
+        "executable_code": "L0111–L0113 build one row per generated pair and sum over every shift and every team containing both members. On a given shift the contribution is one when both attend, whether the selected team is the pair or a triple. It is zero when only the first attends, only the second attends, or neither attends. The lower bound of one therefore requires an actual shared watch for every pair.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Each member may work at most twice in six consecutive shifts and at most once in two consecutive shifts, including across the trip boundary.",
+        "executable_code": "L0103 and L0107–L0109 visit every member and all m starting positions. The first row sums assignments at chronological offsets 0 through 5 and caps the sum at two. The second sums offsets 0 and 1 and caps the sum at one. Both resolve wrapped positions through shift_order, so the last-to-first transition and all six-shift windows crossing it are covered.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Give everyone the same watch total and maximize that total without excluding a valid workload.",
+        "executable_code": "L0110 equates each member's sum over all shift identifiers to the same integer k, and L0117 maximizes k with coefficient one. Both upper bounds in L0098 follow from required rows. Summing all m cyclic six-shift rows for one member counts each of their k assignments six times, giving 6k ≤ 2m. Summing staffing across the trip gives nk ≤ 3m. Integer division therefore preserves every feasible k, and its lower bound of zero follows from the binary assignments.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Apply the five fixed assignments at their specified chronological positions.",
+        "executable_code": "L0114–L0116 fix members 1, 2 and 3 to one at order[1], and members 4 and 5 to one at order[2]. The staffing cap makes the second shift's team exactly {1, 2, 3}. The third shift can include an eligible third member. L0087–L0118 build the model without reading the generated witness, so its other assignments impose no restrictions.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

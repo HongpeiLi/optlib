@@ -1,0 +1,249 @@
+{
+  "generator_sha256": "b044cdeb6c53fcffcdba1776a5f957ee1af4158529b980ee650364eada68b730",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T17:11:56+00:00",
+  "title": "Crew watch scheduling for a sail training trip",
+  "summary": "Choose assignments $x_{i,t}$ for crew members $i \\in C$ and watches $t \\in T$ to maximize the common number of watches $k$ per member. Each watch needs two or three members, every pair must serve together at least once, and some assignments on the second and third watches are fixed. On the cyclic schedule, no member stands consecutive watches or more than two in any six consecutive watches.",
+  "formulation_summary": "Each watch has one team of two or three, and the selected team determines which crew members stand that watch. The schedule maximizes the common number of watches per member while requiring every pair to serve together at least once. Across the cyclic schedule, no member stands consecutive watches or more than two watches in any six consecutive slots. Members one, two and three stand the second watch, and members four and five stand the third.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "k"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For i in C and t in T, equals 1 exactly when member i stands watch t."
+    },
+    {
+      "name": "ytwo",
+      "indices": [
+        "i",
+        "j",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j) in w2 and t in T, equals 1 exactly when i and j form the entire team on watch t."
+    },
+    {
+      "name": "ythree",
+      "indices": [
+        "i",
+        "j",
+        "l",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For (i,j,l) in w3 and t in T, equals 1 exactly when i, j and l form the entire team on watch t."
+    },
+    {
+      "name": "k",
+      "indices": [],
+      "type": "integer",
+      "description": "Common number of watches per member, from 0 through min(floor(m/3), floor(3*m/n)), inclusive."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "minstaff",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum_{i in C} x[i,t] >= 2 for each t in T",
+      "optional": false
+    },
+    {
+      "name": "maxstaff",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum_{i in C} x[i,t] <= 3 for each t in T",
+      "optional": false
+    },
+    {
+      "name": "membership",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "x[i,t] = sum_{(a,b) in w2 with i in {a,b}} ytwo[a,b,t] + sum_{(a,b,c) in w3 with i in {a,b,c}} ythree[a,b,c,t] for each i in C and t in T",
+      "optional": false
+    },
+    {
+      "name": "meet",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "sum_{t in T} (ytwo[i,j,t] + sum_{(a,b,c) in w3 with {i,j} a subset of {a,b,c}} ythree[a,b,c,t]) >= 1 for each (i,j) in w2",
+      "optional": false
+    },
+    {
+      "name": "rest",
+      "indices": [
+        "i",
+        "p"
+      ],
+      "expression": "sum_{h=0}^5 x[i,s(p+h)] <= 2 for each i in C and p in P",
+      "optional": false
+    },
+    {
+      "name": "adjacent",
+      "indices": [
+        "i",
+        "p"
+      ],
+      "expression": "x[i,s(p)] + x[i,s(p+1)] <= 1 for each i in C and p in P",
+      "optional": false
+    },
+    {
+      "name": "equalwork",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{t in T} x[i,t] = k for each i in C",
+      "optional": false
+    },
+    {
+      "name": "start",
+      "indices": [
+        "i"
+      ],
+      "expression": "x[i,s(1)] = 1 for i in {1,2,3}, and x[i,s(2)] = 1 for i in {4,5}",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set D to the integer size parameter trip_days, from 5 through 56 with default 7. Allow four watches per day, giving m = shift_count = 4*D. Set n = crew_count to 8 when D < 14 and to 12 otherwise. Members form C = {1,...,n}. The default has eight members and 28 watches. Four watches per day and the larger crew for longer trips are synthetic trip-design choices. 2. 2. Give the watches fixed identifiers T = {0,...,m-1} and use P = {0,...,m-1} for chronological positions. To construct shift_order, place identifiers 0 and 1 first and use the supplied integer seed from 0 through 2147483647 as the zero-based lexicographic rank of the permutation of identifiers 2 through m-1. At each position with q identifiers remaining in sorted order, divide the remaining rank by (q-1)!. Select and remove the identifier at the zero-based quotient and carry the remainder to the next position. Define s(p) as the identifier at position p modulo m. This synthetic labeling rule gives each seed a distinct labeled watch order. 3. 3. Enumerate every increasing pair from C in lexicographic order to form w2, with n*(n-1)/2 teams. Enumerate every increasing triple in the same way to form w3, with n*(n-1)*(n-2)/6 teams. Each team is eligible on every watch. 4. 4. Use unit counts for assignments, team membership and pair meetings. The fixed roster rules require two to three members per watch, at least one meeting per pair, at most two watches per member in six consecutive slots, and at most one in two consecutive slots. Fix members 1 through 3 at position 1 and members 4 and 5 at position 2, counting positions from zero. The upper bound on k is the smaller of floor(m/3), from the cyclic six-watch limit, and floor(3*m/n), from total staffing and equal workloads.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "k",
+    "variables": {
+      "x": {
+        "symbol": "x_{i,t}",
+        "domain": "x_{i,t} \\in \\{0,1\\}",
+        "forall": "i \\in C,\\ t \\in T"
+      },
+      "ytwo": {
+        "symbol": "y^{(2)}_{i,j,t}",
+        "domain": "y^{(2)}_{i,j,t} \\in \\{0,1\\}",
+        "forall": "(i,j) \\in W^{(2)},\\ t \\in T"
+      },
+      "ythree": {
+        "symbol": "y^{(3)}_{i,j,\\ell,t}",
+        "domain": "y^{(3)}_{i,j,\\ell,t} \\in \\{0,1\\}",
+        "forall": "(i,j,\\ell) \\in W^{(3)},\\ t \\in T"
+      },
+      "k": {
+        "symbol": "k",
+        "domain": "k \\in \\mathbb{Z}_{\\ge 0},\\quad k \\le \\min\\!\\left\\{\\left\\lfloor \\frac{m}{3} \\right\\rfloor,\\left\\lfloor \\frac{3m}{n} \\right\\rfloor\\right\\}",
+        "forall": ""
+      }
+    },
+    "constraints": {
+      "minstaff": {
+        "rows": [
+          "\\sum_{i \\in C} x_{i,t} \\ge 2"
+        ],
+        "forall": "t \\in T",
+        "condition": ""
+      },
+      "maxstaff": {
+        "rows": [
+          "\\sum_{i \\in C} x_{i,t} \\le 3"
+        ],
+        "forall": "t \\in T",
+        "condition": ""
+      },
+      "membership": {
+        "rows": [
+          "x_{i,t} = \\sum_{\\substack{(a,b) \\in W^{(2)} \\\\ i \\in \\{a,b\\}}} y^{(2)}_{a,b,t} + \\sum_{\\substack{(a,b,c) \\in W^{(3)} \\\\ i \\in \\{a,b,c\\}}} y^{(3)}_{a,b,c,t}"
+        ],
+        "forall": "i \\in C,\\ t \\in T",
+        "condition": ""
+      },
+      "meet": {
+        "rows": [
+          "\\sum_{t \\in T} \\left(y^{(2)}_{i,j,t} + \\sum_{\\substack{(a,b,c) \\in W^{(3)} \\\\ \\{i,j\\} \\subseteq \\{a,b,c\\}}} y^{(3)}_{a,b,c,t}\\right) \\ge 1"
+        ],
+        "forall": "(i,j) \\in W^{(2)}",
+        "condition": ""
+      },
+      "rest": {
+        "rows": [
+          "\\sum_{h=0}^{5} x_{i,s_{p+h}} \\le 2"
+        ],
+        "forall": "i \\in C,\\ p \\in P",
+        "condition": ""
+      },
+      "adjacent": {
+        "rows": [
+          "x_{i,s_{p}} + x_{i,s_{p+1}} \\le 1"
+        ],
+        "forall": "i \\in C,\\ p \\in P",
+        "condition": ""
+      },
+      "equalwork": {
+        "rows": [
+          "\\sum_{t \\in T} x_{i,t} = k"
+        ],
+        "forall": "i \\in C",
+        "condition": ""
+      },
+      "start": {
+        "rows": [
+          "x_{i,s_{1}} = 1 \\quad \\text{if } i \\in \\{1,2,3\\}",
+          "x_{i,s_{2}} = 1 \\quad \\text{if } i \\in \\{4,5\\}"
+        ],
+        "forall": "i \\in \\{1,2,3,4,5\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "C",
+        "meaning": "Crew members numbered from one through the crew count",
+        "field": "crew_count"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Watch identifiers numbered from zero through the shift count minus one",
+        "field": "shift_count"
+      },
+      {
+        "symbol": "W^{(2)}",
+        "meaning": "Two-member teams listed as increasing pairs",
+        "field": "w2"
+      },
+      {
+        "symbol": "W^{(3)}",
+        "meaning": "Three-member teams listed as increasing triples",
+        "field": "w3"
+      },
+      {
+        "symbol": "m",
+        "meaning": "Number of watches",
+        "field": "shift_count"
+      },
+      {
+        "symbol": "n",
+        "meaning": "Number of crew members",
+        "field": "crew_count"
+      },
+      {
+        "symbol": "s_{p}",
+        "meaning": "Watch identifier at zero-based position p modulo the shift count",
+        "field": "shift_order"
+      },
+      {
+        "symbol": "P",
+        "meaning": "Chronological positions numbered from zero through the shift count minus one",
+        "field": "shift_count"
+      }
+    ]
+  }
+}

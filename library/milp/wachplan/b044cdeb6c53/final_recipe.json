@@ -1,0 +1,216 @@
+{
+  "problem": {
+    "title": "Shift planning of crew members for a sail training trip",
+    "description": "Generate new instances of the optimization problem behind MIPLIB instance wachplan (Shift planning of crew members for a sail training trip). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the validation solver finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt",
+      "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {},
+    "miplib_instance": "wachplan"
+  },
+  "specification": {
+    "ready": true,
+    "family": "Cyclic crew watch rostering with pair coverage",
+    "title": "Shift planning of crew members for a sail training trip",
+    "formulation_summary": "Choose a two- or three-person team for each watch. Maximize the common number of watches per member while ensuring that every pair meets and each member receives the required cyclic rest. Let C={1,...,n}, T={0,...,m-1}, and s(p)=shift_order[p mod m]. Variables use fixed shift identifiers t. Rest windows and starting assignments use chronological positions p. At the default, the formulation has 2,577 variables and 769 rows.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "type": "binary",
+        "description": "One exactly when member i stands watch t."
+      },
+      {
+        "name": "ytwo",
+        "indices": [
+          "i",
+          "j",
+          "t"
+        ],
+        "type": "binary",
+        "description": "For (i,j) in w2, one exactly when this pair is the entire team on watch t."
+      },
+      {
+        "name": "ythree",
+        "indices": [
+          "i",
+          "j",
+          "l",
+          "t"
+        ],
+        "type": "binary",
+        "description": "For (i,j,l) in w3, one exactly when this triple is the entire team on watch t."
+      },
+      {
+        "name": "k",
+        "indices": [],
+        "type": "integer",
+        "description": "Common watches per member, bounded from zero to min(floor(m/3),floor(3m/n)). The first upper bound follows by summing the cyclic six-watch limits."
+      }
+    ],
+    "objective": {
+      "sense": "maximize",
+      "expression": "k"
+    },
+    "constraints": [
+      {
+        "name": "minstaff",
+        "indices": [
+          "t"
+        ],
+        "expression": "sum_i x[i,t] >= 2",
+        "optional": false
+      },
+      {
+        "name": "maxstaff",
+        "indices": [
+          "t"
+        ],
+        "expression": "sum_i x[i,t] <= 3",
+        "optional": false
+      },
+      {
+        "name": "membership",
+        "indices": [
+          "i",
+          "t"
+        ],
+        "expression": "x[i,t] = sum_{P in w2 containing i} ytwo[P,t] + sum_{G in w3 containing i} ythree[G,t]",
+        "optional": false
+      },
+      {
+        "name": "meet",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "For each (i,j) in w2, sum_t (ytwo[i,j,t] + sum_{G in w3 containing both i and j} ythree[G,t]) >= 1",
+        "optional": false
+      },
+      {
+        "name": "rest",
+        "indices": [
+          "i",
+          "p"
+        ],
+        "expression": "sum_{h=0}^5 x[i,s(p+h)] <= 2",
+        "optional": false
+      },
+      {
+        "name": "adjacent",
+        "indices": [
+          "i",
+          "p"
+        ],
+        "expression": "x[i,s(p)] + x[i,s(p+1)] <= 1",
+        "optional": false
+      },
+      {
+        "name": "equalwork",
+        "indices": [
+          "i"
+        ],
+        "expression": "sum_t x[i,t] = k",
+        "optional": false
+      },
+      {
+        "name": "start",
+        "indices": [
+          "i"
+        ],
+        "expression": "x[i,s(1)] = 1 for i in {1,2,3}, and x[i,s(2)] = 1 for i in {4,5}",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "crew_count": "Number n of people, identified by 1 through n.",
+      "shift_count": "Number m of successive watch slots, identified by 0 through m-1.",
+      "shift_order": "List indexed by chronological position p giving the fixed identifier of that watch.",
+      "w2": "Lexicographically ordered list of all eligible two-person teams, each an increasing list of member identifiers.",
+      "w3": "Lexicographically ordered list of all eligible three-person teams, each an increasing list of member identifiers.",
+      "feasibility_witness": "Flat mapping from every model variable name to its integer value. Append each index to its family name with an underscore, in declared order. Use the bare name k."
+    },
+    "parameter_schema": [
+      {
+        "name": "trip_days",
+        "type": "integer",
+        "default": 7,
+        "minimum": 5,
+        "maximum": 56,
+        "role": "size",
+        "description": "Number of sailing days at four watches per day. Trips of at least 14 days carry a larger training crew. The range spans 20 to 224 watches and includes the submitted eight-person, 28-watch trip."
+      }
+    ],
+    "data_recipe": [
+      "1. Read D=trip_days. Create m=4D successive watches and a complement of n=8 members for D<14 or n=12 otherwise. Four watches per day and the larger complement are synthetic trip-design choices. [parameter: trip_days]",
+      "2. Give the watches identifiers 0 through m-1. Apply the required synthetic labeling: keep 0 and 1 first, then lexicographically unrank the seed over the sorted remaining identifiers using factorial block sizes and zero-based rank. The minimum m is 20, so every allowed seed fits. [source: \"set T   := { 0 to tmax-1 };\" https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl]",
+      "3. Form w2 from the crew by enumerating each increasing pair once. [source: \"set W2  := { <i,j> in C*C with i < j };\" https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl]",
+      "4. Form w3 from the same crew by enumerating each increasing triple once. [source: \"set W3  := { <i,j,k> in C*C*C with i < j and j < k };\" https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl]",
+      "5. For an eight-person witness, temporarily name the members A0 through A3 and B0 through B3. Use the five successive teams (A1,B1,B2), (A0,A3), (A2,B0), (B1,B3), (A1,A3,B0). Develop this motif four times, adding respectively 0, 1, 2 and 3 modulo four to every subscript. Append D-5 days, each with watches (A1,A3), (A0,B1), (B0,B2), (A2,B3). The developed motif covers all 28 pairs and gives each member six watches. Each appended day adds one per member. [assumed: a cyclic construction supplies a feasible roster for short trips]",
+      "6. For a twelve-person witness, use four daily watch groups numbered 0 through 3. Keep one member in group 0. Place the other eleven on a ring whose successive seats belong to groups 0,0,1,1,2,2,3,3,3,2,1. For the first eleven days start with one member per seat and advance everyone on the ring one seat per day. Freeze the eleventh day's seating for the remaining days. On extra days one, two and three respectively, excuse the first, second and third member of each group in a fixed member ordering. Every member then works D-1 watches. Each cyclic seat distance from one through five occurs within a group, so the eleven rotations cover every moving pair. Each moving member also meets the stationary member. Neighboring seats differ by at most one watch position, including across the ring closure. Successive duties are therefore at least three slots apart, including at trip closure. [assumed: rotating training groups provide pair coverage and a feasible longer-trip roster]",
+      "7. Rotate the constructed roster so its original first team, a triple, falls at chronological position 1. Assign its members identifiers 1,2,3 and two members of the following team identifiers 4,5. Resolve all choices by the temporary member order and number the remaining crew consecutively. Write each team at identifier s(p), set its team indicator and its members' x indicators to one, set all other indicators to zero, and record the common count in k. [assumed: deterministic relabeling realizes the submitted starting convention and supplies a complete witness]"
+    ],
+    "boundary_conditions": [
+      "Apply both rest limits at every chronological position, including windows crossing from the last watch to the first. Position zero is an ordinary staffed watch. The five fixed assignments use positions one and two.",
+      "Pair coverage is measured over the entire trip. The submitted prefix indicator has an upper bound at each prefix and a required value of one at the final position. Eliminating it gives exactly the direct meet inequality: earlier indicators may all be zero.",
+      "Summing membership over people counts two assignments per selected pair team and three per selected triple team. Together with staffing, this selects exactly one team per watch. Total person-watches equal n*k.",
+      "The solution fields are exactly on_watch and shifts_per_member. Store on_watch as an n-by-m binary list with entry [i-1][t] for member i and fixed identifier t. Decode it from x and decode shifts_per_member from k. In reverse, the complete member set on each watch identifies its unique team indicator."
+    ],
+    "assumptions": {
+      "source_supported": "The submitted executable model specifies eight people, 28 watches, both team catalogs, staffing, pair meetings, both cyclic rest limits, equal workloads, five starting assignments and maximization of k. The submitter reports an optimum of eight watches per member.",
+      "user_specified": "Use the seed as the lexicographic permutation rank with identifiers 0 and 1 fixed first. The labeled adjacency rows distinguish all seeds: starting at 0 and proceeding to 1 uniquely orients and recovers the cycle.",
+      "synthetic_data": "Trip duration, four watches per day, the longer-trip crew complement and both witness constructions define the generated trips. The witness supplies feasible values without restricting which eligible teams the optimizer may select.",
+      "inferred_model": "Direct pair coverage is the exact projection of the submitted prefix indicators. The finite upper bound on k follows from rest and staffing. All model coefficients come from counting people, watches or meetings."
+    },
+    "evidence_links": [
+      "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl",
+      "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt",
+      "https://miplib.zib.de/instance_details_wachplan.html"
+    ],
+    "limitations": [
+      "At a fixed duration, distinct seeds produce distinct labeled models that are isomorphic under watch relabeling, as prescribed.",
+      "The chronological witness constructions were checked for staffing, pair coverage, equal workloads and cyclic rest at all 52 allowed durations. Solver timing for the projected formulation has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "trip_days",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of sailing days at four watches per day. Trips of at least 14 days carry a larger training crew. The range spans 20 to 224 watches and includes the submitted eight-person, 28-watch trip.",
+      "default": 7,
+      "minimum": 5,
+      "maximum": 56,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "b044cdeb6c53fcffcdba1776a5f957ee1af4158529b980ee650364eada68b730",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/wachplan/b044cdeb6c53/config.json --generator library/milp/wachplan/b044cdeb6c53/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

@@ -1,7 +1,7 @@
 {
   "title": "Shift planning of crew members for a sail training trip",
   "description": "Generate new instances of the optimization problem behind MIPLIB instance wachplan (Shift planning of crew members for a sail training trip). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the validation solver finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the validation solver finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
   "source_urls": [
     "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt",
     "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/wachplan.zpl"

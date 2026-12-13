@@ -1,0 +1,248 @@
+{
+  "generator_sha256": "b044cdeb6c53fcffcdba1776a5f957ee1af4158529b980ee650364eada68b730",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T17:16:54+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "trip_days": 7
+  },
+  "chosen": {
+    "set": {
+      "trip_days": 6
+    },
+    "variables": 2209,
+    "constraints": 665,
+    "median_seconds": 29.4,
+    "seconds": [
+      29.4,
+      15.57,
+      39.75
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2577,
+          "constraints": 769,
+          "build_seconds": 0.03,
+          "status": "time_limit",
+          "seconds": 120.000204,
+          "objective": 8.000000000000002,
+          "dual_bound": 8.999999999999998,
+          "gap": 0.12499999999999953,
+          "nodes": 1478
+        },
+        {
+          "seed": 2,
+          "variables": 2577,
+          "constraints": 769,
+          "build_seconds": 0.03,
+          "status": "time_limit",
+          "seconds": 120.000129,
+          "objective": 8.0,
+          "dual_bound": 9.0,
+          "gap": 0.125,
+          "nodes": 1375
+        },
+        {
+          "seed": 3,
+          "variables": 2577,
+          "constraints": 769,
+          "build_seconds": 0.03,
+          "status": "time_limit",
+          "seconds": 120.000217,
+          "objective": 8.0,
+          "dual_bound": 9.0,
+          "gap": 0.125,
+          "nodes": 524
+        }
+      ],
+      "variables": 2577,
+      "constraints": 769,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "trip_days": 5
+      },
+      "rationale": "At the attainable optimum of six watches per member, the 20 watches must comprise eight triples and twelve pairs, leaving only eight repeat pair encounters while satisfying cyclic rest.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1841,
+          "constraints": 561,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 12.615901,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 245
+        },
+        {
+          "seed": 2,
+          "variables": 1841,
+          "constraints": 561,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 8.556578,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 199
+        },
+        {
+          "seed": 3,
+          "variables": 1841,
+          "constraints": 561,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 7.130851,
+          "objective": 6.0,
+          "dual_bound": 6.0,
+          "gap": 0.0,
+          "nodes": 52
+        }
+      ],
+      "variables": 1841,
+      "constraints": 561,
+      "seconds": [
+        12.62,
+        8.56,
+        7.13
+      ],
+      "median_seconds": 8.56,
+      "solved": 3
+    },
+    {
+      "set": {
+        "trip_days": 6
+      },
+      "rationale": "At eight watches per member, every six-watch rest window would be tight, forcing a six-watch repeating roster that can cover at most 18 of the 28 required pairs, so the solver must rule out its nominal upper bound.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2209,
+          "constraints": 665,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 29.399091,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 154
+        },
+        {
+          "seed": 2,
+          "variables": 2209,
+          "constraints": 665,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 15.573219,
+          "objective": 7.000000000000002,
+          "dual_bound": 7.000000000000002,
+          "gap": 0.0,
+          "nodes": 30
+        },
+        {
+          "seed": 3,
+          "variables": 2209,
+          "constraints": 665,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 39.749559,
+          "objective": 7.0,
+          "dual_bound": 7.0,
+          "gap": 0.0,
+          "nodes": 230
+        }
+      ],
+      "variables": 2209,
+      "constraints": 665,
+      "seconds": [
+        29.4,
+        15.57,
+        39.75
+      ],
+      "median_seconds": 29.4,
+      "solved": 3
+    },
+    {
+      "set": {
+        "trip_days": 8
+      },
+      "rationale": "At ten watches per member, each member has only four units of total slack across 32 cyclic rest windows, while the relaxation can split a watch fractionally among several teams.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2945,
+          "constraints": 873,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 28.82288,
+          "objective": 10.0,
+          "dual_bound": 10.0,
+          "gap": 0.0,
+          "nodes": 120
+        },
+        {
+          "seed": 2,
+          "variables": 2945,
+          "constraints": 873,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 11.363073,
+          "objective": 10.0,
+          "dual_bound": 10.0,
+          "gap": 0.0,
+          "nodes": 66
+        },
+        {
+          "seed": 3,
+          "variables": 2945,
+          "constraints": 873,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 27.68274,
+          "objective": 10.0,
+          "dual_bound": 10.0,
+          "gap": 0.0,
+          "nodes": 176
+        }
+      ],
+      "variables": 2945,
+      "constraints": 873,
+      "seconds": [
+        28.82,
+        11.36,
+        27.68
+      ],
+      "median_seconds": 27.68,
+      "solved": 3
+    }
+  ]
+}

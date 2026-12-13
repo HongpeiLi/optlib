@@ -1,0 +1,64 @@
+{
+  "research_plan": {
+    "queries": [
+      "Sebastian Orlowski wachplan sail training trip crew watch assignment",
+      "Sebastian Orlowski Wachplanung Segeltörn Mannschaft Wacheinteilung",
+      "wachplan Orlowski test instance generation crew roster watch periods"
+    ],
+    "candidate_urls": [
+      "https://miplib2010.zib.de/contrib/submission2010/sebastian_orlowski/daten_1273137683_Sebastian_Orlowski.txt"
+    ],
+    "rationale": "Start with the user-supplied submission text and any publication cited by the MIPLIB page. The English and German queries target the decision of which crew member stands each watch. The third query seeks the origin of the roster and watch-period data so documented generation rules can be distinguished from assumptions used to create new trips. Use wachplan as a reference for size and structure only."
+  },
+  "search_results": [
+    {
+      "query": "Sebastian Orlowski wachplan sail training trip crew watch assignment",
+      "results": []
+    },
+    {
+      "query": "Sebastian Orlowski Wachplanung Segeltörn Mannschaft Wacheinteilung",
+      "results": []
+    },
+    {
+      "query": "wachplan Orlowski test instance generation crew roster watch periods",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Sebastian Orlowski wachplan sail training trip crew watch assignment",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Sebastian%20Orlowski%20wachplan%20sail%20training%20trip%"
+    },
+    {
+      "query": "Sebastian Orlowski Wachplanung Segeltörn Mannschaft Wacheinteilung",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Sebastian+Orlowski+Wachplanung+Segelt%C3%B6rn+Mannschaft+Wacheinteilung&limit=5&fields=title%2Cyear%2CexternalId"
+    },
+    {
+      "query": "Sebastian Orlowski Wachplanung Segeltörn Mannschaft Wacheinteilung",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Sebastian%20Orlowski%20Wachplanung%20Segelt%C3%B6rn%20Man"
+    },
+    {
+      "query": "wachplan Orlowski test instance generation crew roster watch periods",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=wachplan+Orlowski+test+instance+generation+crew+roster+watch+periods&limit=5&fields=title%2Cyear%2CexternalIds%2"
+    },
+    {
+      "query": "wachplan Orlowski test instance generation crew roster watch periods",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/wachplan%20Orlowski%20test%20instance%20generation%20crew"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

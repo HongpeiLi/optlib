@@ -1,0 +1,12 @@
+[
+  {
+    "name": "trip_days",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of sailing days at four watches per day. Trips of at least 14 days carry a larger training crew. The range spans 20 to 224 watches and includes the submitted eight-person, 28-watch trip.",
+    "default": 6,
+    "minimum": 5,
+    "maximum": 56,
+    "adjustable": true
+  }
+]

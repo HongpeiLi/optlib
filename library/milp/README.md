@@ -127,5 +127,5 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [v150d30-2hopcds](v150d30-2hopcds/cd227ca55889/README.md) | Minimum relay selection for two-hop wireless communication | Network design and telecommunications | Scenario | 2 | 60 | – | 0.9739 |
 | [variable-speed-pump-scheduling](variable-speed-pump-scheduling/e44c97f66dfb/README.md) | Variable-speed pump scheduling in water distribution networks | Energy and utilities | Synthetic | 4 | 792 | – | – |
 | [vertex-coloring-description](vertex-coloring-description/a6c4f6f0fa5b/README.md) | Graph vertex coloring | Graph problems | Synthetic | 2 | 930 | – | – |
-| [wachplan](wachplan/8527d54e3695/README.md) | Cyclic watch scheduling for a sail training crew | Scheduling and timetabling | withdrawn | 1 | 3,445 | – | 0.8108 |
+| [wachplan](wachplan/b044cdeb6c53/README.md) | Crew watch scheduling for a sail training trip | Scheduling and timetabling | Synthetic | 1 | 2,209 | – | 0.8041 |
 | [wind-farm-cable-routing-interference](wind-farm-cable-routing-interference/2f87c1e2e951/README.md) | Offshore wind turbine placement and cable routing with wake effects | Energy and utilities | Scenario | 1 | 1,163 | – | – |
