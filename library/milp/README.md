@@ -27,7 +27,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [30n20b8](30n20b8/47a584c1bff8/README.md) | Multi-mode workforce leveling with shift availability | Scheduling and timetabling | Scenario | 3 | 2,124 | – | 0.877 |
 | [50v-10](50v-10/a448f3032cc9/README.md) | Single-sink network loading | Network design and telecommunications | Scenario | 4 | 327 | – | 0.8384 |
 | [academictimetablesmall](academictimetablesmall/747c4a4ab494/README.md) | Academic course timetabling with student subgroup enrollment | Scheduling and timetabling | withdrawn | 2 | 11,894 | – | 0.8891 |
-| [acc-tight5](acc-tight5/84a7b8f16101/README.md) | Atlantic Coast Conference basketball scheduling | Scheduling and timetabling | withdrawn | 1 | 1,104 | – | 0.8554 |
+| [acc-tight5](acc-tight5/e99e30e1d11f/README.md) | Atlantic Coast Conference basketball scheduling | Scheduling and timetabling | Synthetic | 1 | – | – | 0.6628 |
 | [aflow40b](aflow40b/7f165136ca77/README.md) | Minimum-cost capacitated spanning arborescence | Network design and telecommunications | Imitation | 1 | 2,738 | – | 0.9998 |
 | [air05](air05/12f65bb3ea7d/README.md) | Minimum-cost airline crew pairing | Transportation and routing | Scenario | 2 | – | – | 0.958 |
 | [allcolor10](allcolor10/6ca6c6406cc2/README.md) | Retail prepack optimization | Production, supply chain and natural resources | Synthetic | 1 | – | – | 0.9814 |

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "team_count",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of universities in the specified conference. Read this parameter when constructing the roster and its 2\u00b7team_count dates.",
+    "default": 9,
+    "minimum": 9,
+    "maximum": 9,
+    "adjustable": false
+  }
+]

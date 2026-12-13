@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 92
+   "count": 93
   },
   {
    "id": "convex-qp",
@@ -3989,6 +3989,1175 @@
     "generator": "library/milp/50v-10/generator.py",
     "bundle": "library/milp/50v-10/50v-10.zip",
     "patterns": "library/milp/50v-10/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "acc-tight5",
+   "version": "e99e30e1d11f",
+   "title": "Atlantic Coast Conference basketball scheduling",
+   "summary": "Schedule a double round robin for the nine teams in $I$ over the eighteen dates in $T$, with four games and one bye per date. Choosing $x_{i,j,k}=1$ sends team $i$ to team $j$ on date $k$ and gives team $i$ the return game at home on date $r(k)$. The goal is a feasible schedule that meets weekend quotas on $W$, respects streak limits and honors team commitments.",
+   "problem": "Choosing the visitor, host and first date of a series also schedules the return game with the venues reversed. Each first date has a matching network in which a complete path pairs eight teams for four games and assigns the ninth a bye. Home, away and bye indicators enforce weekend quotas, streak limits and team commitments across dates. The objective is constant, so every feasible schedule is optimal.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "0",
+     "latex": "0"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "i",
+       "j",
+       "k"
+      ],
+      "type": "binary",
+      "description": "One if team i visits team j on first date k and hosts j on return date r(k). Exists only for eligible orientations (i,j,k) in E.",
+      "symbol": "x_{i,j,k}",
+      "domain": "x_{i,j,k} \\in \\{0,1\\}",
+      "forall": "(i,j,k) \\in E"
+     },
+     {
+      "name": "h",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if team i hosts on date t. Fixed to zero for forbidden home assignments.",
+      "symbol": "h_{i,t}",
+      "domain": "h_{i,t} \\in \\{0,1\\},\\quad h_{i,t} \\le \\bar{h}_{i,t}",
+      "forall": "i \\in I,\\ t \\in T"
+     },
+     {
+      "name": "a",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if team i visits on date t. Fixed to zero for forbidden away assignments.",
+      "symbol": "a_{i,t}",
+      "domain": "a_{i,t} \\in \\{0,1\\},\\quad a_{i,t} \\le \\bar{a}_{i,t}",
+      "forall": "i \\in I,\\ t \\in T"
+     },
+     {
+      "name": "b",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "type": "binary",
+      "description": "One if team i has a bye on date t. Fixed to one for required byes and to zero on dates when the team must play.",
+      "symbol": "b_{i,t}",
+      "domain": "b_{i,t} \\in \\{0,1\\},\\quad \\underline{b}_{i,t} \\le b_{i,t} \\le \\bar{b}_{i,t}",
+      "forall": "i \\in I,\\ t \\in T"
+     },
+     {
+      "name": "arc",
+      "indices": [
+       "k",
+       "m",
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Flow between zero and one on the arc that pairs vertices i and j and removes them from the remaining-vertex mask m on first date k. Pairing a team with the dummy vertex assigns its bye.",
+      "symbol": "y_{k,m,i,j}",
+      "domain": "0 \\le y_{k,m,i,j} \\le 1",
+      "forall": "k \\in K,\\ (m,i,j) \\in A_{k}"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "series",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "sum_{k in K} M(i,j,k) = 1 for each i < j in I with an eligible orientation on at least one first date.",
+      "optional": false,
+      "rows": [
+       "\\sum_{k \\in K}\\sum_{(u,v,s) \\in U_{i,j,k}} x_{u,v,s} = 1"
+      ],
+      "forall": "i,j \\in I,\\ i<j \\text{ with } U_{i,j,k} \\ne \\varnothing \\text{ for some } k \\in K",
+      "condition": ""
+     },
+     {
+      "name": "hosting",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "h[i,t] = sum_{j in I, j != i} G(j,i,t) for i in I and t in T.",
+      "optional": false,
+      "rows": [
+       "h_{i,t} = \\sum_{\\substack{j \\in I \\\\ j \\ne i}}\\sum_{(u,v,k) \\in V_{j,i,t}} x_{u,v,k}"
+      ],
+      "forall": "i \\in I,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "visiting",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "a[i,t] = sum_{j in I, j != i} G(i,j,t) for i in I and t in T.",
+      "optional": false,
+      "rows": [
+       "a_{i,t} = \\sum_{\\substack{j \\in I \\\\ j \\ne i}}\\sum_{(u,v,k) \\in V_{i,j,t}} x_{u,v,k}"
+      ],
+      "forall": "i \\in I,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "status",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "h[i,t] + a[i,t] + b[i,t] = 1 for i in I and t in T.",
+      "optional": false,
+      "rows": [
+       "h_{i,t} + a_{i,t} + b_{i,t} = 1"
+      ],
+      "forall": "i \\in I,\\ t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "games",
+      "indices": [
+       "t"
+      ],
+      "expression": "sum_{i in I} h[i,t] = 4 for t in T.",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I} h_{i,t} = 4"
+      ],
+      "forall": "t \\in T",
+      "condition": ""
+     },
+     {
+      "name": "weekend",
+      "indices": [
+       "i",
+       "q"
+      ],
+      "expression": "sum_{t in W} z[i,t] = n for i in I, with (z,n) equal to (h,4), (a,4), (b,1) for q = 0, 1, 2 respectively.",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in W} h_{i,t} = 4",
+       "\\sum_{t \\in W} a_{i,t} = 4",
+       "\\sum_{t \\in W} b_{i,t} = 1"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "streak",
+      "indices": [
+       "i",
+       "c",
+       "q",
+       "p"
+      ],
+      "expression": "sum_{t in window(C_c,p,L+1)} z[i,t] <= L for i in I and every zero-based start p that fits the window. C_0 = T and C_1 = W. For q = 0, 1, 2, 3 respectively, z is a, h, a+b, h+b, with sums taken pointwise. The corresponding limits L are (2,2,3,4) for c = 0 and (2,2,3,3) for c = 1.",
+      "optional": false,
+      "rows": [
+       "\\sum_{u=p}^{p+\\ell_{c,q}} \\left(\\alpha_{q} a_{i,d_{c,u}} + \\beta_{q} h_{i,d_{c,u}} + \\gamma_{q} b_{i,d_{c,u}}\\right) \\le \\ell_{c,q}"
+      ],
+      "forall": "i \\in I,\\ c \\in \\{0,1\\},\\ q \\in \\{0,1,2,3\\},\\ p \\in \\{0,\\ldots,\\lvert C_{c} \\rvert-\\ell_{c,q}-1\\}",
+      "condition": "The ordered calendars are $C_{0}=T$ and $C_{1}=W$, with $d_{c,u}$ the date at zero-based position $u$ in $C_{c}$. For $q=0,1,2,3$ in order, the triples $(\\alpha_{q},\\beta_{q},\\gamma_{q})$ are $(1,0,0)$, $(0,1,0)$, $(1,0,1)$ and $(0,1,1)$. In the same order, the limits $\\ell_{0,q}$ are $2,2,3,4$ and the limits $\\ell_{1,q}$ are $2,2,3,3$."
+     },
+     {
+      "name": "recruiting",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{t in first five dates of W} (h[i,t] + b[i,t]) >= 2 for i in I.",
+      "optional": false,
+      "rows": [
+       "\\sum_{u=0}^{4} \\left(h_{i,d_{1,u}} + b_{i,d_{1,u}}\\right) \\ge 2"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "finalweek",
+      "indices": [
+       "i"
+      ],
+      "expression": "a[i,17] + a[i,18] <= 1 for i in I.",
+      "optional": false,
+      "rows": [
+       "a_{i,17} + a_{i,18} \\le 1"
+      ],
+      "forall": "i \\in I",
+      "condition": ""
+     },
+     {
+      "name": "rival",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "M(i,j,18) + b[i,18] + b[j,18] >= 1 for each rival pair in R, indexed with i < j.",
+      "optional": false,
+      "rows": [
+       "\\sum_{(u,v,k) \\in U_{i,j,18}} x_{u,v,k} + b_{i,18} + b_{j,18} \\ge 1"
+      ],
+      "forall": "(i,j) \\in R,\\ i<j",
+      "condition": ""
+     },
+     {
+      "name": "february",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "sum_{t in F} M(i,j,t) >= 1 for each pair (i,j) in P with an eligible meeting in F.",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in F}\\sum_{(u,v,k) \\in U_{i,j,t}} x_{u,v,k} \\ge 1"
+      ],
+      "forall": "(i,j) \\in P \\text{ with } U_{i,j,t} \\ne \\varnothing \\text{ for some } t \\in F",
+      "condition": ""
+     },
+     {
+      "name": "visits",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "sum_{s in {t,t+1}} sum_{j in H} G(i,j,s) <= 1 for i in I outside H and t = 1,...,17, whenever the sum contains an eligible visit.",
+      "optional": false,
+      "rows": [
+       "\\sum_{s \\in \\{t,t+1\\}}\\sum_{j \\in J}\\sum_{(u,v,k) \\in V_{i,j,s}} x_{u,v,k} \\le 1"
+      ],
+      "forall": "i \\in I \\setminus J,\\ t \\in \\{1,\\ldots,17\\} \\text{ with } V_{i,j,s} \\ne \\varnothing \\text{ for some } (j,s) \\in J \\times \\{t,t+1\\}",
+      "condition": ""
+     },
+     {
+      "name": "opponents",
+      "indices": [
+       "i",
+       "t"
+      ],
+      "expression": "sum_{s in {t,t+1,t+2}} sum_{j in O} M(i,j,s) <= 2 for i in I outside O and t = 1,...,16, whenever the sum contains an eligible meeting.",
+      "optional": false,
+      "rows": [
+       "\\sum_{s \\in \\{t,t+1,t+2\\}}\\sum_{j \\in O}\\sum_{(u,v,k) \\in U_{i,j,s}} x_{u,v,k} \\le 2"
+      ],
+      "forall": "i \\in I \\setminus O,\\ t \\in \\{1,\\ldots,16\\} \\text{ with } U_{i,j,s} \\ne \\varnothing \\text{ for some } (j,s) \\in O \\times \\{t,t+1,t+2\\}",
+      "condition": ""
+     },
+     {
+      "name": "commitment",
+      "indices": [
+       "t",
+       "i",
+       "j"
+      ],
+      "expression": "M(i,j,t) = 1 for each fixed matchup (t,i,j) in D with an eligible meeting on t.",
+      "optional": false,
+      "rows": [
+       "\\sum_{(u,v,k) \\in U_{i,j,t}} x_{u,v,k} = 1"
+      ],
+      "forall": "(t,i,j) \\in D \\text{ with } U_{i,j,t} \\ne \\varnothing",
+      "condition": ""
+     },
+     {
+      "name": "balance",
+      "indices": [
+       "k",
+       "m"
+      ],
+      "expression": "sum_{e in Out_k(m)} arc[k,e] = 1 if m is the full mask, and sum_{e in Out_k(m)} arc[k,e] = sum_{e in In_k(m)} arc[k,e] otherwise. Rows apply to k in K and masks m with outgoing arcs.",
+      "optional": false,
+      "rows": [
+       "\\sum_{(m,i,j) \\in A_{k}} y_{k,m,i,j} = \\begin{cases} 1 & m=1023 \\\\ \\displaystyle\\sum_{\\substack{(n,u,v) \\in A_{k} \\\\ n-2^{u}-2^{v}=m}} y_{k,n,u,v} & m\\ne 1023 \\end{cases}"
+      ],
+      "forall": "k \\in K,\\ m \\in N_{k}",
+      "condition": ""
+     },
+     {
+      "name": "matchlink",
+      "indices": [
+       "k",
+       "i",
+       "j"
+      ],
+      "expression": "M(i,j,k) = sum_{e in A_k pairing i and j} arc[k,e] for k in K and i < j in I with at least one eligible orientation on k. An empty arc sum equals zero.",
+      "optional": false,
+      "rows": [
+       "\\sum_{(u,v,s) \\in U_{i,j,k}} x_{u,v,s} = \\sum_{\\substack{(m,u,v) \\in A_{k} \\\\ \\{u,v\\}=\\{i,j\\}}} y_{k,m,u,v}"
+      ],
+      "forall": "k \\in K,\\ i,j \\in I,\\ i<j \\text{ with } U_{i,j,k} \\ne \\varnothing",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "E",
+      "meaning": "Eligible visitor, host and first-date triples derived from mirror pairs, required byes, venue prohibitions and fixed matchups on both dates",
+      "field": ""
+     },
+     {
+      "symbol": "\\bar{h}_{i,t}",
+      "meaning": "Zero for a forbidden home assignment and one otherwise",
+      "field": "forbidden_home_slots"
+     },
+     {
+      "symbol": "I",
+      "meaning": "Teams in roster order",
+      "field": "teams"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Season dates in chronological order",
+      "field": "slots"
+     },
+     {
+      "symbol": "\\bar{a}_{i,t}",
+      "meaning": "Zero for a forbidden away assignment and one otherwise",
+      "field": "forbidden_away_slots"
+     },
+     {
+      "symbol": "\\underline{b}_{i,t}",
+      "meaning": "One for a required bye and zero otherwise",
+      "field": "required_byes"
+     },
+     {
+      "symbol": "\\bar{b}_{i,t}",
+      "meaning": "Zero for a forbidden bye and one otherwise",
+      "field": "forbidden_bye_slots"
+     },
+     {
+      "symbol": "K",
+      "meaning": "First dates of the listed first and return date pairs",
+      "field": "mirror_pairs"
+     },
+     {
+      "symbol": "A_{k}",
+      "meaning": "Matching arcs on complete paths, derived from eligible pairings, dummy-vertex bye eligibility and the rival-record vertex order. Each triple gives the starting mask and the two vertices removed",
+      "field": ""
+     },
+     {
+      "symbol": "U_{i,j,t}",
+      "meaning": "Eligible series triples scheduling a meeting between the two teams on the indicated date, derived from eligible orientations and mirror pairs using either venue order",
+      "field": ""
+     },
+     {
+      "symbol": "V_{i,j,t}",
+      "meaning": "Eligible series triples scheduling the first team as visitor to the second on the indicated date, derived from eligible orientations by reversing venues on the return date",
+      "field": ""
+     },
+     {
+      "symbol": "W",
+      "meaning": "Weekend dates in chronological order",
+      "field": "weekend_slots"
+     },
+     {
+      "symbol": "\\ell_{c,q}",
+      "meaning": "Streak limit from the stated limits for each calendar and status combination",
+      "field": ""
+     },
+     {
+      "symbol": "\\alpha_{q}",
+      "meaning": "Away coefficient from the stated streak status combination",
+      "field": ""
+     },
+     {
+      "symbol": "d_{c,u}",
+      "meaning": "Date obtained by zero-based indexing within the selected calendar",
+      "field": ""
+     },
+     {
+      "symbol": "\\beta_{q}",
+      "meaning": "Home coefficient from the stated streak status combination",
+      "field": ""
+     },
+     {
+      "symbol": "\\gamma_{q}",
+      "meaning": "Bye coefficient from the stated streak status combination",
+      "field": ""
+     },
+     {
+      "symbol": "C_{c}",
+      "meaning": "Ordered calendar selected from all season dates and weekend dates",
+      "field": ""
+     },
+     {
+      "symbol": "R",
+      "meaning": "Rival pairs indexed by smaller team index first for the rival rows",
+      "field": "rival_pairs"
+     },
+     {
+      "symbol": "F",
+      "meaning": "February dates",
+      "field": "february_slots"
+     },
+     {
+      "symbol": "P",
+      "meaning": "Pairs required to meet in February",
+      "field": "february_pairs"
+     },
+     {
+      "symbol": "J",
+      "meaning": "Restricted hosts for consecutive visits",
+      "field": "restricted_away_opponents"
+     },
+     {
+      "symbol": "O",
+      "meaning": "Restricted opponents for three-date windows",
+      "field": "restricted_opponents"
+     },
+     {
+      "symbol": "D",
+      "meaning": "Fixed date, team and opponent triples",
+      "field": "fixed_matchups"
+     },
+     {
+      "symbol": "N_{k}",
+      "meaning": "Masks with outgoing arcs, derived from the starting masks of the matching arcs",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. The season data describe the 1997\u201398 conference. The only profile parameter, team_count, has default, minimum and maximum 9. It selects the first nine entries of the published roster and sets the calendar length to twice team_count. The team index set I is 0 through 8, in the order Clem, Duke, FSU, GT, UMD, UNC, NCSt, UVA, Wake. 2. 2. The ordered calendar T contains dates 1 through 18, with one weekday and one weekend date per week. The weekend calendar W contains the nine even dates, and the February set F contains dates 11 through 18 inclusive. A window on T or W consists of consecutive entries in that calendar. 3. 3. The ordered pairs (k,r(k)) of first and return dates are (1,8), (2,9), (3,12), (4,13), (5,14), (6,15), (7,16), (10,17), (11,18). K contains their nine first dates. Both games of a series use the same pair of dates. 4. 4. The four rival records R are Clem\u2013GT, Duke\u2013UNC, UMD\u2013UVA and NCSt\u2013Wake, in that order. The only random data are their endpoint orders. For each record, one fair bit from the seeded generator determines whether to reverse its endpoints. This preserves the rival pairings but can change the matching networks. The four required February pairs P are Duke\u2013GT, Duke\u2013Wake, GT\u2013UNC and UNC\u2013Wake. The restricted host set H is {Duke, UNC}, and the restricted opponent set O is {Duke, UNC, Wake}. 5. 5. The three fixed matchups D, listed as (date,team,opponent), are (2,UNC,Clem), (11,Duke,UNC) and (18,Duke,UNC). Wake must have a bye on date 1 and Duke on date 16. Wake cannot host on date 17. Clem, FSU, GT and Wake cannot visit on date 1, and Clem, Duke, UMD and Wake cannot visit on date 18. UNC must play on date 1, and FSU and NCSt must play on date 18. 6. 6. To form the eligible orientations E, consider each k in K and each ordered pair of distinct teams i and j. Keep (i,j,k) if both games, i visiting j on k and j visiting i on r(k), respect the required byes, home and away prohibitions, and any fixed opponent of either team on that date. For each retained orientation define G(i,j,k) = G(j,i,r(k)) = x[i,j,k]. All unassigned G entries are zero. M(i,j,t) = G(i,j,t) + G(j,i,t) counts a meeting at either venue. 7. 7. For each k in K, form an undirected graph on the nine teams and dummy vertex 9. Join two teams if E permits either orientation on k. A team can be joined to the dummy only if neither date in (k,r(k)) requires it to play, whether through a forbidden bye or a fixed matchup. If either date has a required bye, only a team with a required bye in that date pair may be joined to the dummy. Otherwise every team passing the must-play check is joined to the dummy. 8. 8. Order the vertices by taking the first endpoint of each rival record in record order, then the unpaired team FSU, then the second endpoint of each record, then the dummy. A mask m encodes the remaining vertices, with bit v set for vertex v. Starting at the full mask 1023, take the first remaining vertex i in this order and pair it with each eligible remaining neighbor j. The child mask removes i and j. Retain the arcs on paths that reach the empty mask. A_k is the resulting arc set for date k. For an arc e = (m,i,j), arc[k,e] denotes arc[k,m,i,j]. Out_k(m) and In_k(m) are the arcs leaving and entering mask m.",
+    "data_rules": [
+     {
+      "field": "teams",
+      "rule": "Convert team_count to an integer. Read the first team_count abbreviations from the fixed roster in this order: Clem, Duke, FSU, GT, UMD, UNC, NCSt, UVA, Wake. A team's zero-based position in this list is its index throughout the witness.",
+      "basis": "parameter",
+      "evidence": "team_count determines how many entries to take. The roster order follows Walser's ACC model. \"set Teams ordered        := { 'Clem', 'Duke', 'FSU', 'GT', 'UMD', \n                              'UNC',  'NCSt', 'UVA', 'Wake' };\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+     },
+     {
+      "field": "slots",
+      "rule": "List the integers from 1 through 2\u00b7team_count, inclusive, in increasing order.",
+      "basis": "parameter",
+      "evidence": "team_count determines the last date. Walser's ACC model gives the same calendar formula. \"set Rounds ordered       := { 1..2*card(Teams) };\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+     },
+     {
+      "field": "weekend_slots",
+      "rule": "Start with the second entry of slots and take every other entry through the end. Keep the original date numbers and order.",
+      "basis": "parameter",
+      "evidence": "slots supplies the dates. The starting position and stride select the even-numbered dates, as in Walser's ACC model. \"set Weekends ordered     := { 2..last(Rounds) by 2 };\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+     },
+     {
+      "field": "february_slots",
+      "rule": "Take entries of slots from zero-based position 10 up to, but excluding, position 18. Keep the original date numbers and order.",
+      "basis": "parameter",
+      "evidence": "slots supplies the dates. The fixed slice selects the February interval in Walser's ACC model. \"set February ordered     := { 11..18} ;\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+     },
+     {
+      "field": "mirror_pairs",
+      "rule": "Use the ordered first-date and return-date pairs (1,8), (2,9), (3,12), (4,13), (5,14), (6,15), (7,16), (10,17), (11,18). Each pair repeats the opponents with the venues reversed. The witness reads its venue letters in this pair order.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the mirror scheme. \"m = {(1,8),(2,9),(3,12), (4, 13), (5, 14),(6, 15),(7, 16),(10, 17), (11,18)}\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "rival_pairs",
+      "rule": "Initialize a pseudorandom generator with seed. Visit (Clem,GT), (Duke,UNC), (UMD,UVA), (NCSt,Wake) in that order. Draw one fair bit per pair from the same generator. Reverse the two endpoints on 1 and keep their listed order on 0. Keep the four records in their original sequence for every draw.",
+      "basis": "assumed",
+      "evidence": "Henz's paper specifies the opponents. The fair-bit draw is a synthetic choice for listing an unordered pair. \"The rival pairs are\nClem-GT, Duke-UNC, UMD-UVA, and NCSt-Wake.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "february_pairs",
+      "rule": "List (Duke,GT), (Duke,Wake), (GT,UNC), (UNC,Wake) in that order. Each pair must meet at least once on a date in february_slots, at either venue.",
+      "basis": "source",
+      "evidence": "Henz's paper specifies the February games. \"The following pairings must occur at least once\nin dates 11 to 18: Duke-GT, Duke-Wake, GT-UNC, UNC-Wake.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "restricted_away_opponents",
+      "rule": "List Duke followed by UNC as the hosts for the restriction on away games across two consecutive dates.",
+      "basis": "source",
+      "evidence": "Henz's paper identifies the hosts and the date window. \"No team plays in two consecutive dates away\nagainst Duke and UNC.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "restricted_opponents",
+      "rule": "List Duke, UNC, Wake in that order as the opponents for the restriction across three consecutive dates at either venue.",
+      "basis": "source",
+      "evidence": "Henz's paper identifies the opponents and the date window. \"No team plays in three consecutive dates against Duke,\nUNC and Wake (independent of home/away).\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "fixed_matchups",
+      "rule": "List the records (2,UNC,Clem), (11,Duke,UNC), (18,Duke,UNC) in that order. Each record fixes the date and both opponents and permits either team to host.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the commitments. \"UNC plays its rival Duke in the last date and in date 11.\nUNC plays Clem in the second date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "required_byes",
+      "rule": "List (Wake,1) followed by (Duke,16). Each named team must sit out its listed date.",
+      "basis": "source",
+      "evidence": "Henz's paper gives both byes. \"Duke has a bye in date 16. Wake does not play\nhome in date 17. Wake has a bye in the \ufb01rst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "forbidden_home_slots",
+      "rule": "Use the single record (Wake,17), which prohibits Wake from hosting on date 17.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the venue restriction. \"Wake does not play\nhome in date 17.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "forbidden_away_slots",
+      "rule": "Pair Clem, FSU, GT, Wake with date 1 in that order. Append Clem, Duke, UMD, Wake paired with date 18 in that order. Each record prohibits an away game for its team on its date.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the two groups. \"Clem, Duke, UMD and Wake\ndo not play away in the last date. Clem, FSU, GT and Wake do not play away in\nthe \ufb01rst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "forbidden_bye_slots",
+      "rule": "List (UNC,1), (FSU,18), (NCSt,18) in that order. Each named team must play on its listed date.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the participation requirements. \"Neither FSU nor NCSt have a bye in last date. UNC does not have\na bye in the \ufb01rst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Construct the planted schedule after setting all other fields. Assign these venue words in roster order: Clem HAHAAHAHB, Duke AHHAHABHA, FSU HBAHHAHHA, GT HHAHAAHBH, UMD HAAHABHAA, UNC AHBAHHAAH, NCSt AAHBAHAAH, UVA AHAHBAHAH, Wake BAHAHHAHA. Each letter describes the first date of the corresponding mirror pair: H means home, A means away, and B means bye. Take the final date from the last entry of slots and locate its mirror pair. Treat rival_pairs and february_pairs as unordered for game placement. Build the eligible orientations for distinct teams. For a visit by i to j on the first date, exclude either team's required bye, a forbidden away date for i, a forbidden home date for j, or a fixed matchup assigning either team a different opponent. Apply the same checks with the venues reversed on the return date. Next, visit unordered team pairs in increasing roster-index order. For each pair, scan mirror_pairs in list order. Keep a mirror pair only if its letters are AH or HA, the indicated orientation is eligible, and the two dates include every fixed matchup date for those opponents. If the opponents are rivals and neither has B in the final mirror pair, require the pair of dates to include the final date. For opponents in february_pairs, require at least one of the two dates to belong to february_slots. Start with all teams free. Place FSU\u2013Wake on first date 4, Clem\u2013GT on first date 3, and FSU\u2013UNC on first date 1, in that order. For each placement, remove the team pair from consideration, require the selected mirror pair to be eligible and free for both teams, mark both teams busy for that mirror pair, and record both games with opposite venues. Repeatedly take the first remaining team pair with exactly one eligible mirror pair free for both teams and place it there. An invalid placement or a pass with no such pair raises an error. Convert the recorded games to a set of (away,home,date) triples. For every eligible first-date orientation, set x_i_j_k to 1 exactly when i visits j on date k. For every team i and date t, set h_i_t and a_i_t to the indicators of hosting and visiting, respectively, and set b_i_t to 1 exactly when neither occurs. Then construct the matching arcs for each mirror pair (k,r). Give the bye a dummy index equal to the length of teams. Order the vertices by taking the first endpoint of each rival record, then the unpaired teams in roster order, then the second endpoint of each rival record, then the dummy. Include an undirected team edge if either orientation is eligible for (k,r). Connect a team to the dummy only if it has neither a forbidden bye nor a fixed matchup on either date and, when either date has a required bye, the team is among those required to sit out. Represent the remaining vertices by a bit mask, starting with all bits set. From each mask, take its first remaining vertex i in the stated vertex order and try each distinct remaining neighbor j in increasing numerical index order. Remove i and j to form the child mask. Treat the empty mask as complete, cache whether each mask can reach it, and keep an arc only when its child can reach it. Raise an error if the full mask has no completion. On date k, assign each team its planted opponent, using the dummy for an idle team. Initialize every retained arc_k_mask_i_j to 0. Starting at the full mask, follow the arc pairing i with its planted partner, set it to 1, and repeat from its child until the mask is empty. A missing path step raises an error. Return the combined x, h, a, b, and arc values. The construction uses no repair, resampling, or fallback.",
+      "basis": "assumed",
+      "evidence": "The venue words and three initial placements form a fixed synthetic certificate recipe. The remaining games follow from the eligibility filters, occupied dates, and forced placements. The model-variable values encode that schedule. The recipe supplies the witness only after the conference fields have been set."
+     }
+    ],
+    "sources": [
+     "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
+     "https://www.ps.uni-saarland.de/~walser/acc/model.html",
+     "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf",
+     "https://miplib.zib.de/instance_details_acc-tight5.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "teams",
+     "description": "teams[i] is the abbreviation of university i in zero-based published roster order."
+    },
+    {
+     "name": "slots",
+     "description": "Chronological playing dates numbered 1 through 18, two dates per week."
+    },
+    {
+     "name": "weekend_slots",
+     "description": "Weekend playing dates in chronological order, numbered on the full calendar."
+    },
+    {
+     "name": "february_slots",
+     "description": "February playing dates in chronological order, numbered on the full calendar."
+    },
+    {
+     "name": "mirror_pairs",
+     "description": "Ordered [first date, return date] records for meetings with reversed venues."
+    },
+    {
+     "name": "rival_pairs",
+     "description": "Unordered [team, team] records identifying final-date rivals by abbreviation. Either endpoint may be listed first."
+    },
+    {
+     "name": "february_pairs",
+     "description": "Unordered [team, team] records identifying opponents required to meet in February."
+    },
+    {
+     "name": "restricted_away_opponents",
+     "description": "Host abbreviations subject to the two-date restriction on visits."
+    },
+    {
+     "name": "restricted_opponents",
+     "description": "Opponent abbreviations subject to the three-date restriction at either venue."
+    },
+    {
+     "name": "fixed_matchups",
+     "description": "[date, team, opponent] records requiring a meeting at either venue on the numbered date."
+    },
+    {
+     "name": "required_byes",
+     "description": "[team, date] records requiring the named university to be idle."
+    },
+    {
+     "name": "forbidden_home_slots",
+     "description": "[team, date] records prohibiting the named university from hosting."
+    },
+    {
+     "name": "forbidden_away_slots",
+     "description": "[team, date] records prohibiting the named university from visiting."
+    },
+    {
+     "name": "forbidden_bye_slots",
+     "description": "[team, date] records requiring the named university to play."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "scheduled_game",
+     "description": "Sparse list of [away team, home team, date] triples with value one. Teams use roster abbreviations and dates are one-based. All omitted triples have value zero."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": "acc-tight5",
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Every instance uses the same nine ACC teams and 18 dates, with fixed return dates, rivalry pairings, and team commitments that determine which games can be played at each venue. Only the order of the two teams in each listed rivalry is random, and that order determines how the model enumerates possible matchups for each date."
+   },
+   "reference": null,
+   "definition": {
+    "title": "Scheduling a Major College Basketball Conference",
+    "authors": [
+     "George L. Nemhauser",
+     "Michael A. Trick"
+    ],
+    "year": 1998,
+    "relation": "cited",
+    "url": "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
+    "citation": "Nemhauser and Trick (1998)",
+    "relation_label": "The publication MIPLIB cites for this instance."
+   },
+   "parameters": [
+    {
+     "name": "team_count",
+     "role": "size",
+     "type": "integer",
+     "default": 9,
+     "minimum": 9,
+     "maximum": 9,
+     "description": "Number of universities in the specified conference. Read this parameter when constructing the roster and its 2\u00b7team_count dates.",
+     "adjustable": false
+    }
+   ],
+   "scale": {
+    "parameters": [],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {},
+      "variables": 3016,
+      "constraints": 2455,
+      "nonzeros": 16235,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "6*team_count**2 + 512 + 2013",
+     "constraints": "team_count*(team_count-1)//2 + 6*team_count**2 + 2*team_count + 5*team_count + team_count*(12*team_count-21) + 4 + 4 + 3 + 118 + 96 + 274 + 583.5",
+     "nonzeros": "6*512 + 15*team_count**2 + team_count*(6*(2*team_count-2) + 8*(2*team_count-3) + 10*(2*team_count-4) + 6*(team_count-2) + 16*(team_count-3) + 12) + 12 + 42 + 4 + 362 + 1356 + 3923.75 + 1693.875",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 6.0
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "var": "team_count"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 512.0
+          }
+         ]
+        },
+        {
+         "num": 2013.0
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "op": "//",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "var": "team_count"
+                                },
+                                {
+                                 "op": "-",
+                                 "args": [
+                                  {
+                                   "var": "team_count"
+                                  },
+                                  {
+                                   "num": 1.0
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "num": 2.0
+                              }
+                             ]
+                            },
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 6.0
+                              },
+                              {
+                               "op": "**",
+                               "args": [
+                                {
+                                 "var": "team_count"
+                                },
+                                {
+                                 "num": 2.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "var": "team_count"
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 5.0
+                          },
+                          {
+                           "var": "team_count"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "var": "team_count"
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 12.0
+                            },
+                            {
+                             "var": "team_count"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 21.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 4.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 4.0
+                  }
+                 ]
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              },
+              {
+               "num": 118.0
+              }
+             ]
+            },
+            {
+             "num": 96.0
+            }
+           ]
+          },
+          {
+           "num": 274.0
+          }
+         ]
+        },
+        {
+         "num": 583.5
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 6.0
+                          },
+                          {
+                           "num": 512.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 15.0
+                          },
+                          {
+                           "op": "**",
+                           "args": [
+                            {
+                             "var": "team_count"
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "var": "team_count"
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "+",
+                           "args": [
+                            {
+                             "op": "+",
+                             "args": [
+                              {
+                               "op": "+",
+                               "args": [
+                                {
+                                 "op": "+",
+                                 "args": [
+                                  {
+                                   "op": "*",
+                                   "args": [
+                                    {
+                                     "num": 6.0
+                                    },
+                                    {
+                                     "op": "-",
+                                     "args": [
+                                      {
+                                       "op": "*",
+                                       "args": [
+                                        {
+                                         "num": 2.0
+                                        },
+                                        {
+                                         "var": "team_count"
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "num": 2.0
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "op": "*",
+                                   "args": [
+                                    {
+                                     "num": 8.0
+                                    },
+                                    {
+                                     "op": "-",
+                                     "args": [
+                                      {
+                                       "op": "*",
+                                       "args": [
+                                        {
+                                         "num": 2.0
+                                        },
+                                        {
+                                         "var": "team_count"
+                                        }
+                                       ]
+                                      },
+                                      {
+                                       "num": 3.0
+                                      }
+                                     ]
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                {
+                                 "op": "*",
+                                 "args": [
+                                  {
+                                   "num": 10.0
+                                  },
+                                  {
+                                   "op": "-",
+                                   "args": [
+                                    {
+                                     "op": "*",
+                                     "args": [
+                                      {
+                                       "num": 2.0
+                                      },
+                                      {
+                                       "var": "team_count"
+                                      }
+                                     ]
+                                    },
+                                    {
+                                     "num": 4.0
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 6.0
+                                },
+                                {
+                                 "op": "-",
+                                 "args": [
+                                  {
+                                   "var": "team_count"
+                                  },
+                                  {
+                                   "num": 2.0
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 16.0
+                              },
+                              {
+                               "op": "-",
+                               "args": [
+                                {
+                                 "var": "team_count"
+                                },
+                                {
+                                 "num": 3.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "num": 12.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 12.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 42.0
+                  }
+                 ]
+                },
+                {
+                 "num": 4.0
+                }
+               ]
+              },
+              {
+               "num": 362.0
+              }
+             ]
+            },
+            {
+             "num": 1356.0
+            }
+           ]
+          },
+          {
+           "num": 3923.75
+          }
+         ]
+        },
+        {
+         "num": 1693.875
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0017,
+      "constraints": 0.002,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 3014,
+    "constraints": 2452,
+    "median_seconds": 83.43,
+    "seconds": [
+     83.43,
+     39.91,
+     92.54
+    ]
+   },
+   "data_fidelity": {
+    "objective": null,
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.2049,
+     "decades": 0.0
+    },
+    "rhs": {
+     "zero": 0.0649,
+     "integral": 0.0,
+     "negative": 0.1213,
+     "decades": 0.0954
+    },
+    "upper_bounds": null
+   },
+   "validation": {
+    "tiers": {
+     "medium": 1,
+     "unsolved": 1
+    },
+    "crosscheck": "inconclusive",
+    "fidelity": 0.6628,
+    "dimensions": {
+     "variables": 3001,
+     "constraints": 2439,
+     "nonzeros": 16224,
+     "integer_variables": 998
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "e99e30e1d11f225f82efa247f6ab1d73077acca3bcfeaa7f446b6bc7c9f6dc0c",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/acc-tight5/generator.py",
+    "bundle": "library/milp/acc-tight5/acc-tight5.zip",
+    "patterns": "library/milp/acc-tight5/patterns.json"
    }
   },
   {

@@ -1,0 +1,198 @@
+{
+  "ready": true,
+  "source": "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
+  "citation": {
+    "title": "Scheduling a Major College Basketball Conference",
+    "authors": [
+      "George L. Nemhauser",
+      "Michael A. Trick"
+    ],
+    "year": 1998
+  },
+  "relation": "cited",
+  "problem": "Find a feasible nine-week ACC basketball schedule that assigns every pair of teams one game at each venue while satisfying the calendar, home-away-bye patterns, rivalries, opponent ordering and season-specific commitments used at tightness level 5.",
+  "data": {
+    "teams": "Nine team identifiers in the published order, Clemson, Duke, Florida State, Georgia Tech, Maryland, North Carolina, North Carolina State, Virginia and Wake Forest, abbreviated Clem, Duke, FSU, GT, UMD, UNC, NCSt, UVA and Wake.",
+    "slots": "The 18 chronological playing dates, indexed 1 through 18 as in Walser and Henz. Subtract one to obtain the slot number in Nemhauser and Trick.",
+    "weekend_slots": "The nine weekend slot indices, 2, 4, 6, 8, 10, 12, 14, 16 and 18. Each preceding odd slot is the weekday date of the same week.",
+    "february_slots": "The eight slot indices 11 through 18 used for the February pairing requirements.",
+    "mirror_pairs": "Nine ordered pairs of slot indices (first meeting, return meeting), namely (1,8), (2,9), (3,12), (4,13), (5,14), (6,15), (7,16), (10,17) and (11,18).",
+    "rival_pairs": "Four unordered pairs of team identifiers, Clem–GT, Duke–UNC, UMD–UVA and NCSt–Wake. FSU has no designated rival.",
+    "february_pairs": "Four unordered pairs of team identifiers with a February appearance requirement, Duke–GT, Duke–Wake, GT–UNC and UNC–Wake.",
+    "restricted_away_opponents": "The two teams Duke and UNC whose venues are subject to the consecutive-visit restriction.",
+    "restricted_opponents": "The three teams Duke, UNC and Wake subject to the three-slot opponent restriction at either venue.",
+    "fixed_matchups": "Three records indexed by (slot, team, opponent), namely (2, UNC, Clem), (11, Duke, UNC) and (18, Duke, UNC). The final-slot away restriction on Duke fixes the venues of both Duke–UNC games.",
+    "required_byes": "Two (team, slot) records, (Wake, 1) and (Duke, 16), requiring a bye.",
+    "forbidden_home_slots": "One (team, slot) record, (Wake, 17), prohibiting a home game.",
+    "forbidden_away_slots": "Eight (team, slot) records, one for each of Clem, FSU, GT and Wake in slot 1 and one for each of Clem, Duke, UMD and Wake in slot 18.",
+    "forbidden_bye_slots": "Three (team, slot) records, (UNC, 1), (FSU, 18) and (NCSt, 18), requiring the team to play."
+  },
+  "solution": {
+    "scheduled_game": "Binary, indexed by (away_team, home_team, slot) for distinct teams. A value of one schedules the visitor at the host's venue on that date. A team has a bye when it appears in no game on that date."
+  },
+  "requirements": [
+    {
+      "statement": "For each ordered pair of distinct teams, schedule at least one and at most one game with the first team visiting the second over the season.",
+      "quote": "Every team plays every other team twice, once at home and once away.",
+      "source": ""
+    },
+    {
+      "statement": "Each team plays at most one game in each slot.",
+      "quote": "every team plays at most one match per date",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "Each slot contains at least four and at most four games and gives at least one and at most one team a bye.",
+      "quote": "there are four home teams in a slot, four away teams, and one team with a bye",
+      "source": ""
+    },
+    {
+      "statement": "For each team, the season contains at least eight and at most eight home games, at least eight and at most eight away games, and at least two and at most two byes.",
+      "quote": "Every team plays eight slots at home, eight away, and two bye slots.",
+      "source": ""
+    },
+    {
+      "statement": "For each mirror pair, repeat every first-slot matchup in the return slot with the venues reversed. Give the same team the bye in both slots.",
+      "quote": "In a mirrored schedule, a round-robin schedule is repeated, reversing the home and away teams.",
+      "source": ""
+    },
+    {
+      "statement": "Each team has at most two consecutive away games, at most two consecutive home games, at most three consecutive slots consisting of away games or byes, and at most four consecutive slots consisting of home games or byes.",
+      "quote": "No team may have more than two away matches in a row. No team may have more than two home matches in a row. No team may have more than three away matches or byes in a row. No team may have more than four home matches or byes in a row.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "Counting weekend slots alone, each team has at most two consecutive away weekends, at most two consecutive home weekends, at most three consecutive away-or-bye weekends, and at most three consecutive home-or-bye weekends. The last bound is the right-hand side of Walser's SEQ4w constraint.",
+      "quote": "subject to SEQ1w {i in Teams, t in Weekends...subject to SEQ3w {i in Teams, t in Weekends...subject to SEQ2w {i in Teams, t in Weekends...subject to SEQ4w {i in Teams, t in Weekends...sum {s in t .. next(t,Weekends,3): s in Weekends} (T[i,i,s] + T[i,'Bye',s]) <= 3;",
+      "source": "https://www.ps.uni-saarland.de/~walser/acc/model.html"
+    },
+    {
+      "statement": "Each team has at least four and at most four weekend home games, at least four and at most four weekend away games, and at least one and at most one weekend bye.",
+      "quote": "each team to have four weekend home slots, four weekend away slots, and one weekend bye slot",
+      "source": ""
+    },
+    {
+      "statement": "Each team has at least two home-or-bye slots among the first five weekends.",
+      "quote": "Each team must have home matches or byes at least on two of the ﬁrst ﬁve weekends.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "Each team plays at most one away game across slots 17 and 18.",
+      "quote": "no team can be away for both slots in the ﬁnal week",
+      "source": ""
+    },
+    {
+      "statement": "In slot 18, schedule at least three of the four designated rival games. Each rival pair whose two members are playing must meet.",
+      "quote": "if neither of the two teams in a rival pair has the bye in the last slot, then they must play each other",
+      "source": ""
+    },
+    {
+      "statement": "Schedule at least one February meeting for each of Duke–GT, Duke–Wake, GT–UNC and UNC–Wake.",
+      "quote": "The following pairings must occur at least once in dates 11 to 18: Duke-GT, Duke-Wake, GT-UNC, UNC-Wake.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "For each team outside Duke and UNC, at most one game in any two consecutive slots may be a visit to Duke or UNC.",
+      "quote": "No team plays in two consecutive dates away against Duke and UNC.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "For each team outside Duke, UNC and Wake, at most two games in any three consecutive slots may be against those three opponents, counting both venues.",
+      "quote": "No team plays in three consecutive dates against Duke, UNC and Wake (independent of home/away).",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "Schedule at least one Duke–UNC game in slot 11, at least one Duke–UNC game in slot 18 and at least one UNC–Clem game in slot 2.",
+      "quote": "UNC plays its rival Duke in the last date and in date 11. UNC plays Clem in the second date.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "Duke plays at most zero games in slot 16. Wake plays at most zero home games in slot 17 and at most zero games in slot 1.",
+      "quote": "Duke has a bye in date 16. Wake does not play home in date 17. Wake has a bye in the ﬁrst date.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "Each of Clem, Duke, UMD and Wake plays at most zero away games in slot 18. Each of Clem, FSU, GT and Wake plays at most zero away games in slot 1.",
+      "quote": "Clem, Duke, UMD and Wake do not play away in the last date. Clem, FSU, GT and Wake do not play away in the ﬁrst date.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "statement": "FSU and NCSt each play at least one game in slot 18. UNC plays at least one game in slot 1.",
+      "quote": "Neither FSU nor NCSt have a bye in last date. UNC does not have a bye in the ﬁrst date.",
+      "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    }
+  ],
+  "objective": {
+    "sense": "none",
+    "statement": "Any schedule satisfying the level-5 requirements is a solution. Its objective value is zero.",
+    "quote": "The problem was to ﬁnd a DDRR timetable whose 18 dates are distributed over the period of nine weeks",
+    "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+  },
+  "objects": [
+    {
+      "kind": "playing slot",
+      "field": "slots",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each week has one weekday slot followed by one weekend slot.",
+          "quote": "The schedule always ends on a weekend, so the ﬁrst slot is a weekday slot.",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "mirror pair",
+      "field": "mirror_pairs",
+      "made_of": "slots",
+      "conditions": [
+        {
+          "statement": "The nine pairs partition the 18 slots according to the published mirroring scheme.",
+          "quote": "Nemhauser and Trick ﬁx the mirroring scheme to m = {(1,8),(2,9),(3,12), (4, 13), (5, 14),(6, 15),(7, 16),(10, 17), (11,18)}",
+          "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+        },
+        {
+          "statement": "Each pair contains one weekday slot and one weekend slot.",
+          "quote": "it is necessary to have even slots mirror odd slots",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "rival pair",
+      "field": "rival_pairs",
+      "made_of": "teams",
+      "conditions": [
+        {
+          "statement": "The four pairs are disjoint and cover each team except FSU once.",
+          "quote": "Every team except FSU has a traditional rival. The rival pairs are Clem-GT, Duke-UNC, UMD-UVA, and NCSt-Wake.",
+          "source": "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+        }
+      ]
+    }
+  ],
+  "missing": "The sources give the historical season and its tightness levels but no sampling rule for new feasible seasons. A constant-zero feasibility model can require branching to find an incumbent, but its feasible root relaxation and every feasible integer schedule have the same objective value, so the requested positive objective gap is impossible.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "num_teams": {
+        "type": "integer",
+        "const": 9,
+        "default": 9,
+        "description": "Number of teams in the documented ACC season. The team-specific requirements use all nine roles."
+      },
+      "num_slots": {
+        "type": "integer",
+        "const": 18,
+        "default": 18,
+        "description": "Number of chronological playing slots. The mirror pairs and season commitments use this calendar."
+      }
+    },
+    "additionalProperties": false
+  },
+  "benchmark_scope": "Walser's Table 5.4 identifies level 5 as the 1,339-variable, 3,052-constraint formulation through requirements R6–R9. The opening-away criterion enters at level 6, February broadcast-quality quotas at level 7, aggregate pattern penalties at level 8, and revised season requirements at level 9. [Walser, Table 5.4](https://www.ps.uni-saarland.de/Publications/documents/WalserThesis_98.pdf#page=89)",
+  "solver_validation": "The defaults describe the published instance size. No SCIP run or synthetic instance is reported, so incumbent time and branching beyond the root are unverified."
+}

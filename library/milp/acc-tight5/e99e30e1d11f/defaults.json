@@ -1,0 +1,82 @@
+{
+  "generator_sha256": "e99e30e1d11f225f82efa247f6ab1d73077acca3bcfeaa7f446b6bc7c9f6dc0c",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-13T17:20:41+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 3014,
+    "constraints": 2452,
+    "median_seconds": 83.43,
+    "seconds": [
+      83.43,
+      39.91,
+      92.54
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3014,
+          "constraints": 2452,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 83.425898,
+          "objective": 0.0,
+          "dual_bound": 0.0,
+          "gap": 0.0,
+          "nodes": 294
+        },
+        {
+          "seed": 2,
+          "variables": 3019,
+          "constraints": 2459,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 39.90814,
+          "objective": 0.0,
+          "dual_bound": 0.0,
+          "gap": 0.0,
+          "nodes": 59
+        },
+        {
+          "seed": 3,
+          "variables": 3001,
+          "constraints": 2439,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 92.542588,
+          "objective": 0.0,
+          "dual_bound": 0.0,
+          "gap": 0.0,
+          "nodes": 495
+        }
+      ],
+      "variables": 3014,
+      "constraints": 2452,
+      "seconds": [
+        83.43,
+        39.91,
+        92.54
+      ],
+      "median_seconds": 83.43,
+      "solved": 3
+    }
+  ]
+}

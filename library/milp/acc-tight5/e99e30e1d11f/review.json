@@ -1,0 +1,125 @@
+{
+  "semantic_checks": [
+    "The model represents all 36 unordered series and all 72 directed games. Each selected series contributes one game at each venue, on the specified mirror dates.",
+    "Every game and team-status decision is binary. The auxiliary matching flows are continuous and bounded between zero and one. All constraints are linear, and every feasible schedule has objective zero.",
+    "The schedule mapping works in both directions. L0192–L0195 decode both legs of each selected series. L0200–L0225 encode a valid schedule by its first legs, derive each team's status from participation, and select a matching path for each first date."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Exactly one visit in each direction for every pair, with reversed venues and the same bye on mirror dates.",
+      "executable_code": "L0082 tests `i != j and allowed(u, v, k) and allowed(v, u, r)`. L0260 assigns `g[i, j, k] = g[j, i, r] = x`. L0262–L0268 impose `quicksum(terms) == 1` over both orientations on first dates.",
+      "reason": "Every pair has eligible terms, including on the unrestricted mirror pair (3,12). Selecting one term fixes both directed meetings. Reversal preserves the set of participants, so it also preserves the bye."
+    },
+    {
+      "requirement": "At most one game per team per date, exactly four games and one bye per date, and season totals of eight home, eight away and two byes per team.",
+      "executable_code": "L0277–L0280 equate `h[i, t]` and `a[i, t]` to incoming and outgoing game counts. L0281 imposes `h[i, t] + a[i, t] + b[i, t] == 1`. L0283 sets the host count to four.",
+      "reason": "Four hosts imply four games and four visitors. Exclusive status leaves one of the nine teams idle. Each team's eight mirrored series provide eight games at each venue, leaving two idle dates."
+    },
+    {
+      "requirement": "Weekend balance, streak limits on both calendars, and two recruiting opportunities in the first five weekends.",
+      "executable_code": "L0044 uses `slots[1::2]`. L0286–L0287 impose weekend counts `(h, 4), (a, 4), (b, 1)`. L0288–L0294 apply `(((a,), 2), ((h,), 2), ((a, b), 3), ((h, b), 4 - c))` to `calendar[p:p + limit + 1]` for `p in range(len(calendar) - limit)`. L0295 counts `h[i, t] + b[i, t]` over `weekends[:5]`.",
+      "reason": "The last start position includes the final date of each calendar without wrapping. Weekend windows skip weekdays. The home-or-bye limit is four on the full calendar and three on weekends."
+    },
+    {
+      "requirement": "Opening and closing commitments, including the final-week away limit.",
+      "executable_code": "L0051–L0055 supply the dated records. L0274–L0276 set the home and away upper bounds from the prohibition lists and both bye bounds from the required and forbidden bye lists. L0296 imposes `a[i, 17] + a[i, 18] <= 1`. L0307–L0311 impose `quicksum(terms) == 1` on each fixed matchup.",
+      "reason": "On date 1 Wake is idle, Clem, FSU, GT and Wake cannot visit, and UNC must play. UNC meets Clem on date 2. Duke is idle on date 16 and Wake cannot host on date 17. On date 18 Clem, Duke, UMD and Wake cannot visit, while FSU and NCSt must play. The Duke–UNC commitments on dates 11 and 18 and Duke's closing away prohibition force Duke to host on 18 and visit on 11. No team can visit on both final dates."
+    },
+    {
+      "requirement": "Final-date rivalries and February appearances.",
+      "executable_code": "L0300–L0301 sum `meeting(i, j, [18]) + [b[i, 18], b[j, 18]]` with lower bound one. L0302–L0306 require a meeting for each February pair over `data['february_slots']`, defined by `slots[10:18]` at L0045.",
+      "reason": "Each rival pair must meet if both members play. The single bye can interrupt at most one of the four disjoint pairs, forcing at least three rival games. The February rows count either venue on dates 11 through 18 inclusive."
+    },
+    {
+      "requirement": "Two-date restricted visits and three-date restricted opponents.",
+      "executable_code": "L0316–L0320 count `g[i, j, s]` over `slots[p:p + 2]` for teams outside `hosts`, with upper bound one. L0321–L0325 count both orientations via `meeting(i, j, slots[p:p + 3])` for teams outside `opponents`, with upper bound two.",
+      "reason": "The first rule counts only visits to Duke or UNC. The second counts either venue against Duke, UNC or Wake. The last windows cover dates 17–18 and 16–18 respectively."
+    },
+    {
+      "requirement": "The auxiliary matching formulation must preserve every valid schedule and conserve flow through its terminal state.",
+      "executable_code": "L0095–L0103 try every eligible remaining partner of the selected vertex, compute `child = mask ^ (1 << i) ^ (1 << j)`, and retain transitions with a completion to mask zero. L0239–L0241 impose unit supply at `full` and balance every other outgoing mask. L0243–L0247 equate game selection to total flow using the corresponding edge.",
+      "reason": "Every valid four-game date extends to a perfect matching by pairing its idle team with the dummy under L0122–L0127. Choosing partners from that matching gives a complete path in any vertex order. Each arc removes two vertices, and zero is the only terminal mask. Summing the balance equations therefore forces exactly one unit into zero. Continuous flow cannot bypass the binary game links."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The supplied level-5 definition fixes the nine-team season, the opponent-group exemptions and the zero objective.",
+    "The venue words and three planted matchups construct a synthetic certificate. `build_model` does not use them to restrict schedules."
+  ],
+  "notes": "L0047 can reverse unordered rival records, and L0114–L0117 use their endpoint order to choose the matching diagram's vertex order. This can change the auxiliary formulation across seeds while preserving the same ACC scheduling problem. L0008 labels team_count as 'other' although the specification labels it a size parameter. Its only permitted value is nine, so the label has no model consequence.",
+  "source_alignment": "The supplied Nemhauser–Trick and Henz excerpts support the double round robin, calendar, mirroring and dated commitments. The weekend home-or-bye bound matches Walser's executable SEQ4w right-hand side of three. The model uses the opponent rules and feasibility objective in the supplied problem definition. MIPLIB provides the reference instance statistics.",
+  "harness_checked_notes": [
+    "This was a semantic code review. Witness acceptance, solver runtime, time to first incumbent and branch count were not measured.",
+    "L0327 sets the objective to zero. A feasible root relaxation and a feasible integer schedule therefore have identical objective values, making the requested positive root objective gap impossible under the specified objective. Whether the solver needs to branch to find a schedule is a separate empirical question."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Find a feasible nine-week ACC double round robin in which every pair plays once at each venue and the schedule satisfies the level-5 calendar, mirroring, home-away-bye patterns, rivalries, opponent ordering and team commitments.",
+    "checks": [
+      {
+        "requirement": "Generate the specified teams, calendar and mirror pairs.",
+        "executable_code": "L0006–L0009 and L0035–L0046 fix the supported roster at nine teams in published order and generate slots 1–18. The slices select even slots 2–18 for weekends and slots 11–18 for February. The nine listed mirror pairs partition all 18 dates, each pairing one weekday with one weekend.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Generate the specified rivalries, opponent groups and commitments.",
+        "executable_code": "L0040 and L0047–L0055 produce the four disjoint rival pairs covering everyone except FSU, the four February pairs, both restricted opponent groups, all three fixed games and the specified team-slot records. The seed can reverse the endpoints of a rival record. L0114–L0117 use that order to choose which vertex to process first, and L0298–L0301 treat both endpoints symmetrically. Every seed therefore represents the same rivalries.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Schedule one game at each venue for every pair and reverse venues on the prescribed return date.",
+        "executable_code": "L0065–L0083 enumerate both orientations of every distinct pair on every first date, retaining an orientation exactly when both legs respect required byes, venue bans and fixed opponents. L0256–L0268 assign the same binary to a visit on the first date and its reverse on the return date. Summing both orientations over all first dates to one selects exactly one such series for each of the 36 unordered pairs. Dates 3 and 12 have no team-specific restrictions, so every pair has terms in its equality. L0189–L0195 expand each selected binary into the two scheduled games.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Allow at most one game per team and date, with four games and one bye per date, and eight home games, eight away games and two byes per team.",
+        "executable_code": "L0270–L0283 equate binary h and a to the counts of games hosted and visited, then require h+a+b=1. No game forces b=1. One hosted or visited game forces the corresponding status to one and b=0. Two games in the same role exceed its binary bound, and one in each role violates the status equality. The four-host equality therefore selects four games involving eight distinct teams, leaving one bye. The eight opponent series give each team eight games in each role and two idle dates. Reversing every game preserves the idle team on the mirror date.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Represent every eligible date matching without restricting the schedule to a sample or to the feasibility witness.",
+        "executable_code": "L0118–L0128 create an undirected edge for each eligible game and a dummy edge for each eligible bye. L0088–L0108 take the first remaining vertex and try every eligible remaining partner, retaining each transition whose child can reach the empty set. Every legal four-game matching plus its bye determines such a path. L0232–L0247 send one unit from the full set, conserve it at each intermediate set and equate each real edge's flow to its two orientation binaries summed together. If both orientations are zero, edge flow is zero. If either alone is one, edge flow is one. Selecting both violates the one-game status rows. Every legal matching can send one unit down its path, so the bounds from zero to one preserve it. L0057 stores the certificate as a witness; L0250–L0328 never use it to fix a game.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Enforce all season and weekend streak limits.",
+        "executable_code": "L0288–L0294 take every window of length limit+1, including the last window, on each of the two chronological calendars. Across all 18 dates the caps for away, home, away-or-bye and home-or-bye are respectively 2, 2, 3 and 4. Across the nine weekend dates they are 2, 2, 3 and 3. Since the statuses are mutually exclusive, each date contributes exactly one when its status is in the counted group and zero otherwise. A window violates its row exactly when every date in it has a counted status.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Balance weekend roles, provide recruiting weekends and prevent two final-week away games.",
+        "executable_code": "For every team, L0285–L0287 impose weekend totals of four home, four away and one bye. L0295 counts home games and byes on slots 2, 4, 6, 8 and 10 and requires at least two. L0296 permits at most one away status across slots 17 and 18.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Schedule each active rival pair in slot 18 and at least three rival games overall in that slot.",
+        "executable_code": "L0298–L0301 sum the two possible game orientations and the two bye indicators for each rival pair, with a lower bound of one. If both teams play, both bye indicators are zero and a meeting is forced. If only the first team has a bye, or only the second does, the row is satisfied and the status equations force the meeting to zero. Both teams having byes is impossible because there is exactly one bye. That bye can excuse at most one of the four disjoint pairs, forcing at least three rival games.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Schedule all four February pairings and all three date-specific matchups.",
+        "executable_code": "L0262–L0263 and L0302–L0311 count both venues. Each February pair must meet at least once in slots 11–18, and each fixed pair must meet exactly once on its specified date. The February sums all contain eligible slot-12 terms. UNC–Clem has eligible terms on date 2. Duke–UNC has the eligible mirrored series with Duke visiting UNC on date 11 and hosting UNC on date 18, as required by Duke's final away ban. Thus the nonempty-term guards omit no required row.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Apply both opponent-ordering rules to every applicable team and consecutive window.",
+        "executable_code": "L0313–L0320 count only visits to Duke or UNC for each of the seven other teams, with a cap of one on every two-date window starting in slots 1–17. L0321–L0325 count games at either venue against Duke, UNC or Wake for each of the six other teams, with a cap of two on every three-date window starting in slots 1–16. An empty sum already satisfies its upper bound.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Enforce every team-specific bye and venue restriction.",
+        "executable_code": "L0052–L0055 and L0273–L0281 fix the bye indicator to one for Wake on date 1 and Duke on date 16, and to zero for UNC on date 1 and FSU and NCSt on date 18. They fix Wake's home indicator to zero on date 17. They fix the away indicator to zero for Clem, FSU, GT and Wake on date 1 and for Clem, Duke, UMD and Wake on date 18. The status-to-game equalities enforce these bounds on actual games.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Give every feasible schedule objective value zero.",
+        "executable_code": "L0327 sets the minimization objective to the literal zero. It has no game, status or flow terms, so every feasible schedule has the value specified by the problem definition.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

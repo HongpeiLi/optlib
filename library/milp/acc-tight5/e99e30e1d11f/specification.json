@@ -1,0 +1,240 @@
+{
+  "ready": true,
+  "family": "Mirrored double round-robin sports scheduling",
+  "title": "ACC basketball scheduling at tightness level 5",
+  "formulation_summary": "Find a feasible 1997–98 ACC schedule. Let K contain the first date of each mirror pair and let r(k) be its return date. One binary decision schedules both games of a series. Write G(i,j,k)=x[i,j,k] and G(i,j,r(k))=x[j,i,k] for team i visiting team j. An ineligible orientation has G=0. Write M(i,j,t)=G(i,j,t)+G(j,i,t). The formulation uses the named teams directly and enforces their commitments jointly with the venue patterns.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "j",
+        "k"
+      ],
+      "type": "binary",
+      "description": "One if i visits j on first date k and hosts j on r(k). Create for distinct teams and eligible orientations only. Screen both games against required byes, forbidden home and away assignments, and fixed matchups involving either participant and a different opponent."
+    },
+    {
+      "name": "h",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if i hosts on date t. Upper bound zero at forbidden_home_slots."
+    },
+    {
+      "name": "a",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if i visits on date t. Upper bound zero at forbidden_away_slots."
+    },
+    {
+      "name": "b",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "type": "binary",
+      "description": "One if i has a bye on date t. Fix to one at required_byes and zero at forbidden_bye_slots."
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "expression": "0"
+  },
+  "constraints": [
+    {
+      "name": "series",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "For i<j in roster order, sum over k in K of M(i,j,k) = 1.",
+      "optional": false
+    },
+    {
+      "name": "hosting",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "h[i,t] - sum over j != i of G(j,i,t) = 0.",
+      "optional": false
+    },
+    {
+      "name": "visiting",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "a[i,t] - sum over j != i of G(i,j,t) = 0.",
+      "optional": false
+    },
+    {
+      "name": "status",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "h[i,t]+a[i,t]+b[i,t] = 1.",
+      "optional": false
+    },
+    {
+      "name": "games",
+      "indices": [
+        "t"
+      ],
+      "expression": "sum over i of h[i,t] = 4.",
+      "optional": false
+    },
+    {
+      "name": "weekend",
+      "indices": [
+        "i",
+        "q"
+      ],
+      "expression": "For q=0,1,2 respectively select z=h,a,b and c=4,4,1. Sum z[i,t] over weekend_slots = c.",
+      "optional": false
+    },
+    {
+      "name": "streak",
+      "indices": [
+        "i",
+        "c",
+        "q",
+        "p"
+      ],
+      "expression": "Calendar c=0 is slots and c=1 is weekend_slots, each in chronological order. For q=0,1,2,3 use z=a,h,a+b,h+b respectively. The corresponding limits L are (2,2,3,4) for c=0 and (2,2,3,3) for c=1. For every start position p with L+1 entries remaining, sum z[i,t] over those L+1 successive entries <= L.",
+      "optional": false
+    },
+    {
+      "name": "recruiting",
+      "indices": [
+        "i"
+      ],
+      "expression": "Sum of h[i,t]+b[i,t] over the first five weekend slots >= 2.",
+      "optional": false
+    },
+    {
+      "name": "finalweek",
+      "indices": [
+        "i"
+      ],
+      "expression": "a[i,17]+a[i,18] <= 1.",
+      "optional": false
+    },
+    {
+      "name": "rival",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "For each rival pair, M(i,j,18)+b[i,18]+b[j,18] >= 1.",
+      "optional": false
+    },
+    {
+      "name": "february",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "For each february_pair, sum of M(i,j,t) over february_slots >= 1.",
+      "optional": false
+    },
+    {
+      "name": "visits",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "For i outside restricted_away_opponents and t=1,...,17, sum G(i,j,s) over those opponents j and s=t,t+1 <= 1. Omit identically zero rows.",
+      "optional": false
+    },
+    {
+      "name": "opponents",
+      "indices": [
+        "i",
+        "t"
+      ],
+      "expression": "For i outside restricted_opponents and t=1,...,16, sum M(i,j,s) over those opponents j and s=t,t+1,t+2 <= 2. Omit identically zero rows.",
+      "optional": false
+    },
+    {
+      "name": "commitment",
+      "indices": [
+        "t",
+        "i",
+        "j"
+      ],
+      "expression": "For each fixed_matchups record, M(i,j,t) = 1.",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "teams": "Ordered list of team identifiers. Model names use zero-based roster positions. Data records identify teams by their listed abbreviations.",
+    "slots": "Chronological playing dates numbered 1 through 18.",
+    "weekend_slots": "Ordered list of even playing dates.",
+    "february_slots": "Broadcast scheduling block containing dates 11 through 18 inclusive.",
+    "mirror_pairs": "Ordered [first_date,return_date] records partitioning the calendar.",
+    "rival_pairs": "Unordered [team,team] records for final-date rivalries.",
+    "february_pairs": "Unordered [team,team] records requiring a February meeting.",
+    "restricted_away_opponents": "Host identifiers for the two-date visit rule.",
+    "restricted_opponents": "Opponent identifiers for the three-date rule at either venue.",
+    "fixed_matchups": "[date,team,opponent] records requiring a meeting at either venue.",
+    "required_byes": "[team,date] records requiring an idle date.",
+    "forbidden_home_slots": "[team,date] records prohibiting hosting.",
+    "forbidden_away_slots": "[team,date] records prohibiting visiting.",
+    "forbidden_bye_slots": "[team,date] records requiring participation.",
+    "feasibility_witness": "Flat dictionary giving every x, h, a and b by its exact model name.",
+    "solution_fields": {
+      "scheduled_game": "Sole solution field. Sparse list of [away_team,home_team,date] triples with value one. All omitted triples have value zero. Decode both legs of each selected x. Encode x from the first dates and derive h, a and b from game participation."
+    }
+  },
+  "parameter_schema": [
+    {
+      "name": "team_count",
+      "type": "integer",
+      "default": 9,
+      "minimum": 9,
+      "maximum": 9,
+      "role": "size",
+      "description": "Number of universities in the specified conference. Read this parameter when constructing the roster and its 2·team_count dates."
+    }
+  ],
+  "data_recipe": [
+    "1. Use the published roster in order: Clem, Duke, FSU, GT, UMD, UNC, NCSt, UVA, Wake. [source: \"set Teams ordered\" https://www.ps.uni-saarland.de/~walser/acc/model.html]",
+    "2. Give each team_count week one weekday and one weekend date, numbered consecutively from 1. Take the even dates as weekends and dates 11–18 as February. [source: \"set Weekends ordered := { 2..last(Rounds) by 2 };\" and \"set February ordered := { 11..18} ;\" https://www.ps.uni-saarland.de/~walser/acc/model.html]",
+    "3. Pair the dates in the stated order. [source: \"m = {(1,8),(2,9),(3,12), (4, 13), (5, 14),(6, 15),(7, 16),(10, 17), (11,18)}\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf]",
+    "4. Create the four disjoint rival pairs and the four February pairs from the roster. [source: \"The rival pairs are Clem-GT, Duke-UNC, UMD-UVA, and NCSt-Wake.\" and \"The following pairings must occur at least once in dates 11 to 18: Duke-GT, Duke-Wake, GT-UNC, UNC-Wake.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf]",
+    "5. Populate the two opponent groups in the order named. [source: \"No team plays in two consecutive dates away against Duke and UNC. No team plays in three consecutive dates against Duke, UNC and Wake (independent of home/away).\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf]",
+    "6. Enter the fixed matchups, required byes and home prohibition on the one-based calendar. [source: \"UNC plays its rival Duke in the last date and in date 11. UNC plays Clem in the second date. Duke has a bye in date 16. Wake does not play home in date 17. Wake has a bye in the ﬁrst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf]",
+    "7. Populate the opening and closing away and bye prohibitions. [source: \"Clem, Duke, UMD and Wake do not play away in the last date. Clem, FSU, GT and Wake do not play away in the ﬁrst date. Neither FSU nor NCSt have a bye in last date. UNC does not have a bye in the ﬁrst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf]",
+    "8. Construct the certificate separately from the model. On the nine first dates in mirror_pairs order, the verified H/A/B words in roster order are HAHAAHAHB, AHHAHABHA, HBAHHAHHA, HHAHAAHBH, HAAHABHAA, AHBAHHAAH, AAHBAHAAH, AHAHBAHAH and BAHAHHAHA. For certificate construction only, place FSU–Wake on date 4, Clem–GT on date 3 and FSU–UNC on date 1. For each remaining unordered series retain first dates with opposite H/A letters, unoccupied participants and compatibility with its fixed matchup, February and final-rival requirements on both legs. Repeatedly place a series with a single remaining date, breaking ties by roster order. On these fixed words this completes all 36 series without branching. Orient games by the letters, reverse the return legs, then encode the witness through the same solution mapping. [assumed: deterministic certificate construction checked against all level-5 requirements]"
+  ],
+  "boundary_conditions": [
+    "All windows end within their own calendar. A weekend window skips weekdays. Dates 18 and 1 are never adjacent. There is no initial or terminal state variable.",
+    "Each game contributes one host and one visitor. Four games and exclusive team status leave exactly one bye each date. Each series gives each participant one home and one away game, so each team finishes with eight of each and two byes. Reversing all four games preserves the bye across mirror dates.",
+    "The single final bye can interrupt at most one of the four disjoint rivalries. The rival rows therefore guarantee at least three final rival games. Duke hosts UNC on date 18 and visits UNC on date 11."
+  ],
+  "assumptions": {
+    "source_supported": "The published roster, calendar, mirroring, commitments and pattern rules determine the application data. Walser’s executable SEQ4w gives the weekend home-or-bye limit of three.",
+    "user_specified": "Use the supplied level-5 problem definition, its opponent-group exemptions, its sole scheduled_game solution field and its zero objective.",
+    "synthetic_data": "Only the feasibility certificate is constructed. Its words and three certificate matchups impose no restrictions on model solutions.",
+    "inferred_model": "One first-date variable represents both directed games. Binary status variables keep the sequence rows short. The profile uses the only roster size compatible with the named teams and exact counts."
+  },
+  "evidence_links": [
+    "https://www.ps.uni-saarland.de/~walser/acc/model.html",
+    "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
+    "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf",
+    "https://miplib.zib.de/instance_details_acc-tight5.html"
+  ],
+  "limitations": [
+    "The fixed data yield the same mathematical instance for every seed. Distinct instances or a wider roster range require changing a stated application requirement.",
+    "Every feasible LP and integer solution has objective zero, including after valid root cuts. A positive root objective gap is impossible. Branching may still be needed to find a schedule.",
+    "The reconstructed certificate passed direct checks of all 72 games. SCIP time to first incumbent and root-node behavior for this formulation have not been measured."
+  ]
+}

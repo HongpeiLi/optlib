@@ -21,7 +21,7 @@
   "problem": {
     "title": "ACC basketball scheduling",
     "description": "Generate new instances of the optimization problem behind MIPLIB instance acc-tight5 (ACC basketball scheduling). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://www.ps.uni-saarland.de/~walser/acc/model.html",
       "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
@@ -34,8 +34,9 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "additional_listings": 6
+    "team_count": 9
   },
+  "collection": "milp",
   "reference": {
     "name": "acc-tight5",
     "dimensions": {
@@ -47,24 +48,17 @@
   },
   "parameter_schema": [
     {
-      "name": "additional_listings",
+      "name": "team_count",
       "type": "integer",
       "role": "size",
-      "description": "Number of additional distinct directed, day-specific fixtures in the broadcaster's coverage plan. Changes the television portfolio and score coefficients. Conference membership is fixed by the problem definition.",
-      "default": 6,
-      "minimum": 0,
-      "maximum": 64,
-      "adjustable": true
+      "description": "Number of universities in the specified conference. Read this parameter when constructing the roster and its 2·team_count dates.",
+      "default": 9,
+      "minimum": 9,
+      "maximum": 9,
+      "adjustable": false
     }
   ],
-  "validation_profiles": [
-    {
-      "name": "small",
-      "profile": {
-        "additional_listings": 3
-      }
-    }
-  ],
+  "validation_profiles": [],
   "families": {
     "sense": "minimize",
     "variables": [
@@ -81,33 +75,29 @@
         "type": "binary"
       },
       {
-        "name": "run",
-        "type": "binary"
-      },
-      {
-        "name": "tv",
+        "name": "b",
         "type": "binary"
       }
     ],
     "constraints": [
       {
-        "name": "host",
+        "name": "series",
         "optional": false
       },
       {
-        "name": "visitor",
+        "name": "hosting",
         "optional": false
       },
       {
-        "name": "participation",
+        "name": "visiting",
         "optional": false
       },
       {
-        "name": "roundload",
+        "name": "status",
         "optional": false
       },
       {
-        "name": "meeting",
+        "name": "games",
         "optional": false
       },
       {
@@ -115,7 +105,7 @@
         "optional": false
       },
       {
-        "name": "sequence",
+        "name": "streak",
         "optional": false
       },
       {
@@ -127,15 +117,7 @@
         "optional": false
       },
       {
-        "name": "opening",
-        "optional": false
-      },
-      {
-        "name": "rivalry",
-        "optional": false
-      },
-      {
-        "name": "booking",
+        "name": "rival",
         "optional": false
       },
       {
@@ -143,31 +125,15 @@
         "optional": false
       },
       {
-        "name": "bye",
+        "name": "visits",
         "optional": false
       },
       {
-        "name": "unavailable",
+        "name": "opponents",
         "optional": false
       },
       {
-        "name": "opposition",
-        "optional": false
-      },
-      {
-        "name": "recognition",
-        "optional": false
-      },
-      {
-        "name": "patterncap",
-        "optional": false
-      },
-      {
-        "name": "rating",
-        "optional": false
-      },
-      {
-        "name": "broadcast",
+        "name": "commitment",
         "optional": false
       }
     ]

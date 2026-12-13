@@ -1,0 +1,181 @@
+{
+  "id": "acc-tight5/e99e30e1d11f",
+  "family_id": "acc-tight5",
+  "version": "e99e30e1d11f",
+  "collection": "milp",
+  "title": "ACC basketball scheduling",
+  "miplib_instance": "acc-tight5",
+  "description": "Generate new instances of the optimization problem behind MIPLIB instance acc-tight5 (ACC basketball scheduling). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+  "formulation_summary": "Find a feasible 1997\u201398 ACC schedule. Let K contain the first date of each mirror pair and let r(k) be its return date. One binary decision schedules both games of a series. Write G(i,j,k)=x[i,j,k] and G(i,j,r(k))=x[j,i,k] for team i visiting team j. An ineligible orientation has G=0. Write M(i,j,t)=G(i,j,t)+G(j,i,t). The formulation uses the named teams directly and enforces their commitments jointly with the venue patterns.",
+  "problem_class": "scheduling",
+  "tags": [],
+  "created_utc": "2026-12-12T18:45:34.621060+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "e99e30e1d11f225f82efa247f6ab1d73077acca3bcfeaa7f446b6bc7c9f6dc0c",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "team_count",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of universities in the specified conference. Read this parameter when constructing the roster and its 2\u00b7team_count dates.",
+      "default": 9,
+      "minimum": 9,
+      "maximum": 9,
+      "adjustable": false
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "team_count": 9
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "medium": 1,
+      "unsolved": 1
+    },
+    "diversity": "ok",
+    "fidelity": {
+      "structure_score": 0.6628,
+      "label": "similar"
+    },
+    "crosscheck": "inconclusive",
+    "dimensions": [
+      {
+        "variables": 3001,
+        "constraints": 2439,
+        "nonzeros": 16224,
+        "integer_variables": 998
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
+    "relation": "cited",
+    "title": "Scheduling a Major College Basketball Conference",
+    "authors": [
+      "George L. Nemhauser",
+      "Michael A. Trick"
+    ],
+    "year": 1998
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "teams",
+      "rule": "Convert team_count to an integer. Read the first team_count abbreviations from the fixed roster in this order: Clem, Duke, FSU, GT, UMD, UNC, NCSt, UVA, Wake. A team's zero-based position in this list is its index throughout the witness.",
+      "basis": "parameter",
+      "evidence": "team_count determines how many entries to take. The roster order follows Walser's ACC model. \"set Teams ordered        := { 'Clem', 'Duke', 'FSU', 'GT', 'UMD', \n                              'UNC',  'NCSt', 'UVA', 'Wake' };\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+    },
+    {
+      "field": "slots",
+      "rule": "List the integers from 1 through 2\u00b7team_count, inclusive, in increasing order.",
+      "basis": "parameter",
+      "evidence": "team_count determines the last date. Walser's ACC model gives the same calendar formula. \"set Rounds ordered       := { 1..2*card(Teams) };\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+    },
+    {
+      "field": "weekend_slots",
+      "rule": "Start with the second entry of slots and take every other entry through the end. Keep the original date numbers and order.",
+      "basis": "parameter",
+      "evidence": "slots supplies the dates. The starting position and stride select the even-numbered dates, as in Walser's ACC model. \"set Weekends ordered     := { 2..last(Rounds) by 2 };\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+    },
+    {
+      "field": "february_slots",
+      "rule": "Take entries of slots from zero-based position 10 up to, but excluding, position 18. Keep the original date numbers and order.",
+      "basis": "parameter",
+      "evidence": "slots supplies the dates. The fixed slice selects the February interval in Walser's ACC model. \"set February ordered     := { 11..18} ;\" https://www.ps.uni-saarland.de/~walser/acc/model.html"
+    },
+    {
+      "field": "mirror_pairs",
+      "rule": "Use the ordered first-date and return-date pairs (1,8), (2,9), (3,12), (4,13), (5,14), (6,15), (7,16), (10,17), (11,18). Each pair repeats the opponents with the venues reversed. The witness reads its venue letters in this pair order.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the mirror scheme. \"m = {(1,8),(2,9),(3,12), (4, 13), (5, 14),(6, 15),(7, 16),(10, 17), (11,18)}\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "rival_pairs",
+      "rule": "Initialize a pseudorandom generator with seed. Visit (Clem,GT), (Duke,UNC), (UMD,UVA), (NCSt,Wake) in that order. Draw one fair bit per pair from the same generator. Reverse the two endpoints on 1 and keep their listed order on 0. Keep the four records in their original sequence for every draw.",
+      "basis": "assumed",
+      "evidence": "Henz's paper specifies the opponents. The fair-bit draw is a synthetic choice for listing an unordered pair. \"The rival pairs are\nClem-GT, Duke-UNC, UMD-UVA, and NCSt-Wake.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "february_pairs",
+      "rule": "List (Duke,GT), (Duke,Wake), (GT,UNC), (UNC,Wake) in that order. Each pair must meet at least once on a date in february_slots, at either venue.",
+      "basis": "source",
+      "evidence": "Henz's paper specifies the February games. \"The following pairings must occur at least once\nin dates 11 to 18: Duke-GT, Duke-Wake, GT-UNC, UNC-Wake.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "restricted_away_opponents",
+      "rule": "List Duke followed by UNC as the hosts for the restriction on away games across two consecutive dates.",
+      "basis": "source",
+      "evidence": "Henz's paper identifies the hosts and the date window. \"No team plays in two consecutive dates away\nagainst Duke and UNC.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "restricted_opponents",
+      "rule": "List Duke, UNC, Wake in that order as the opponents for the restriction across three consecutive dates at either venue.",
+      "basis": "source",
+      "evidence": "Henz's paper identifies the opponents and the date window. \"No team plays in three consecutive dates against Duke,\nUNC and Wake (independent of home/away).\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "fixed_matchups",
+      "rule": "List the records (2,UNC,Clem), (11,Duke,UNC), (18,Duke,UNC) in that order. Each record fixes the date and both opponents and permits either team to host.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the commitments. \"UNC plays its rival Duke in the last date and in date 11.\nUNC plays Clem in the second date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "required_byes",
+      "rule": "List (Wake,1) followed by (Duke,16). Each named team must sit out its listed date.",
+      "basis": "source",
+      "evidence": "Henz's paper gives both byes. \"Duke has a bye in date 16. Wake does not play\nhome in date 17. Wake has a bye in the \ufb01rst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "forbidden_home_slots",
+      "rule": "Use the single record (Wake,17), which prohibits Wake from hosting on date 17.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the venue restriction. \"Wake does not play\nhome in date 17.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "forbidden_away_slots",
+      "rule": "Pair Clem, FSU, GT, Wake with date 1 in that order. Append Clem, Duke, UMD, Wake paired with date 18 in that order. Each record prohibits an away game for its team on its date.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the two groups. \"Clem, Duke, UMD and Wake\ndo not play away in the last date. Clem, FSU, GT and Wake do not play away in\nthe \ufb01rst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "forbidden_bye_slots",
+      "rule": "List (UNC,1), (FSU,18), (NCSt,18) in that order. Each named team must play on its listed date.",
+      "basis": "source",
+      "evidence": "Henz's paper gives the participation requirements. \"Neither FSU nor NCSt have a bye in last date. UNC does not have\na bye in the \ufb01rst date.\" https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Construct the planted schedule after setting all other fields. Assign these venue words in roster order: Clem HAHAAHAHB, Duke AHHAHABHA, FSU HBAHHAHHA, GT HHAHAAHBH, UMD HAAHABHAA, UNC AHBAHHAAH, NCSt AAHBAHAAH, UVA AHAHBAHAH, Wake BAHAHHAHA. Each letter describes the first date of the corresponding mirror pair: H means home, A means away, and B means bye. Take the final date from the last entry of slots and locate its mirror pair. Treat rival_pairs and february_pairs as unordered for game placement. Build the eligible orientations for distinct teams. For a visit by i to j on the first date, exclude either team's required bye, a forbidden away date for i, a forbidden home date for j, or a fixed matchup assigning either team a different opponent. Apply the same checks with the venues reversed on the return date. Next, visit unordered team pairs in increasing roster-index order. For each pair, scan mirror_pairs in list order. Keep a mirror pair only if its letters are AH or HA, the indicated orientation is eligible, and the two dates include every fixed matchup date for those opponents. If the opponents are rivals and neither has B in the final mirror pair, require the pair of dates to include the final date. For opponents in february_pairs, require at least one of the two dates to belong to february_slots. Start with all teams free. Place FSU\u2013Wake on first date 4, Clem\u2013GT on first date 3, and FSU\u2013UNC on first date 1, in that order. For each placement, remove the team pair from consideration, require the selected mirror pair to be eligible and free for both teams, mark both teams busy for that mirror pair, and record both games with opposite venues. Repeatedly take the first remaining team pair with exactly one eligible mirror pair free for both teams and place it there. An invalid placement or a pass with no such pair raises an error. Convert the recorded games to a set of (away,home,date) triples. For every eligible first-date orientation, set x_i_j_k to 1 exactly when i visits j on date k. For every team i and date t, set h_i_t and a_i_t to the indicators of hosting and visiting, respectively, and set b_i_t to 1 exactly when neither occurs. Then construct the matching arcs for each mirror pair (k,r). Give the bye a dummy index equal to the length of teams. Order the vertices by taking the first endpoint of each rival record, then the unpaired teams in roster order, then the second endpoint of each rival record, then the dummy. Include an undirected team edge if either orientation is eligible for (k,r). Connect a team to the dummy only if it has neither a forbidden bye nor a fixed matchup on either date and, when either date has a required bye, the team is among those required to sit out. Represent the remaining vertices by a bit mask, starting with all bits set. From each mask, take its first remaining vertex i in the stated vertex order and try each distinct remaining neighbor j in increasing numerical index order. Remove i and j to form the child mask. Treat the empty mask as complete, cache whether each mask can reach it, and keep an arc only when its child can reach it. Raise an error if the full mask has no completion. On date k, assign each team its planted opponent, using the dummy for an idle team. Initialize every retained arc_k_mask_i_j to 0. Starting at the full mask, follow the arc pairing i with its planted partner, set it to 1, and repeat from its child until the mask is empty. A missing path step raises an error. Return the combined x, h, a, b, and arc values. The construction uses no repair, resampling, or fallback.",
+      "basis": "assumed",
+      "evidence": "The venue words and three initial placements form a fixed synthetic certificate recipe. The remaining games follow from the eligibility filters, occupied dates, and forced placements. The model-variable values encode that schedule. The recipe supplies the witness only after the conference fields have been set."
+    }
+  ],
+  "data_fidelity": {
+    "objective": null,
+    "matrix": {
+      "zero": 0.0,
+      "integral": 0.0,
+      "negative": 0.2049,
+      "decades": 0.0
+    },
+    "rhs": {
+      "zero": 0.0649,
+      "integral": 0.0,
+      "negative": 0.1213,
+      "decades": 0.0954
+    },
+    "upper_bounds": null
+  },
+  "level": {
+    "level": 2,
+    "reason": "Every instance uses the same nine ACC teams and 18 dates, with fixed return dates, rivalry pairings, and team commitments that determine which games can be played at each venue. Only the order of the two teams in each listed rivalry is random, and that order determines how the model enumerates possible matchups for each date."
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "research_plan": {
+    "queries": [
+      "Scheduling a Major College Basketball Conference Nemhauser",
+      "Walser ACC basketball scheduling acc-tight5 test instance generation tightness"
+    ],
+    "candidate_urls": [
+      "https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/NemhauserTrick.pdf",
+      "https://www.ps.uni-saarland.de/~walser/acc/model.html",
+      "https://www.comp.nus.edu.sg/~henz/publications/pdf/acc.pdf"
+    ],
+    "rationale": "Use the Nemhauser and Trick paper to identify the scheduling decisions, conference rules, input data, and any stated objective. Compare the supplied Walser and Henz documents with that definition to distinguish conference requirements from choices specific to a formulation or test case. The second query targets how the tight instances were generated. Use acc-tight5 only as a size and structure reference. If the sources leave generation rules unspecified, label replacements as synthetic assumptions. Feasibility, an incumbent within the solve limit, and a gap after root cuts are user requirements for the new instances."
+  },
+  "search_results": [
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "results": []
+    },
+    {
+      "query": "Walser ACC basketball scheduling acc-tight5 test instance generation tightness",
+      "results": []
+    },
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "reference": "NemhauserTrick1998",
+      "results": [
+        {
+          "title": "Scheduling A Major College Basketball Conference",
+          "year": 1998,
+          "doi": "https://doi.org/10.1287/opre.46.1.1",
+          "urls": [
+            "https://doi.org/10.1287/opre.46.1.1"
+          ],
+          "index": "semantic_scholar"
+        }
+      ]
+    },
+    {
+      "query": "Solving the ACC Basketball Scheduling Problem with Integer Local Search Walser",
+      "reference": "Walser1998",
+      "results": []
+    }
+  ],
+  "references": [
+    {
+      "key": "NemhauserTrick1998",
+      "title": "Scheduling a Major College Basketball Conference",
+      "author": "G. L. Nemhauser and M. A. Trick",
+      "year": "1998",
+      "candidates": [
+        "https://doi.org/10.1287/opre.46.1.1"
+      ]
+    },
+    {
+      "key": "Walser1998",
+      "title": "Solving the ACC Basketball Scheduling Problem with Integer Local Search",
+      "author": "J. P. Walser",
+      "year": "1998",
+      "candidates": []
+    }
+  ],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Scheduling+a+Major+College+Basketball+Conference+Nemhauser&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2C"
+    },
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Scheduling+a+Major+College+Basketball+Conference+Nemhauser&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAcces"
+    },
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Scheduling%20a%20Major%20College%20Basketball%20Conferenc"
+    },
+    {
+      "query": "Walser ACC basketball scheduling acc-tight5 test instance generation tightness",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Walser+ACC+basketball+scheduling+acc-tight5+test+instance+generation+tightness&per_page=5&select=display_name%2Cdoi%2"
+    },
+    {
+      "query": "Walser ACC basketball scheduling acc-tight5 test instance generation tightness",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Walser%20ACC%20basketball%20scheduling%20acc-tight5%20tes"
+    },
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22Scheduling+a+Major+College+Basketball+Conference%22&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen"
+    },
+    {
+      "query": "Scheduling a Major College Basketball Conference Nemhauser",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Scheduling%20a%20Major%20College%20Basketball%20Conferenc"
+    },
+    {
+      "query": "Solving the ACC Basketball Scheduling Problem with Integer Local Search Walser",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22Solving+the+ACC+Basketball+Scheduling+Problem+with+Integer+Local+Search%22&per_page=5&select=display_name%2Cdoi%2C"
+    },
+    {
+      "query": "Solving the ACC Basketball Scheduling Problem with Integer Local Search Walser",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Solving%20the%20ACC%20Basketball%20Scheduling%20Problem%2"
+    },
+    {
+      "url": "https://doi.org/10.1287/opre.46.1.1",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://pubsonline.informs.org/doi/10.1287/opre.46.1.1"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 4,
+  "grounding_status": "documents_retrieved"
+}
