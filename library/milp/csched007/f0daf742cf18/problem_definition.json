@@ -1,0 +1,106 @@
+{
+  "ready": true,
+  "source": "http://moya.bus.miami.edu/~tallys/cusplib/",
+  "citation": {
+    "title": "CuSPLIB 1.0: A Library of Single-Machine Cumulative Scheduling Problems",
+    "authors": [
+      "Tallys Yunes"
+    ],
+    "year": 2009
+  },
+  "relation": "cited",
+  "problem": "Choose an integer start time for every job on one machine so that each job runs without interruption within its execution window, concurrent jobs respect the machine capacity, and the total weighted time from release to start is minimized.",
+  "data": {
+    "num_jobs": "Number of jobs, indexed by j from 1 through num_jobs.",
+    "time_horizon": "Length of the scheduling horizon in time units, with integer time points from 0 through time_horizon.",
+    "machine_capacity": "Total processing capacity of the single machine in capacity units.",
+    "job_durations": "Processing time in time units for each job j, denoted by processing_times[j] in the requirements.",
+    "release_dates": "Earliest start time in time units from the horizon origin for each job, indexed by j.",
+    "due_dates": "Latest permitted completion time in time units from the horizon origin for each job, indexed by j.",
+    "job_window_widths": "Generated execution window width in time units for each job j, equal to due_dates[j] minus release_dates[j].",
+    "job_sizes": "Machine capacity units occupied throughout processing by each job j, denoted by capacity_demands[j] in the requirements.",
+    "weights": "Objective weight per time unit of start delay for each job, indexed by j."
+  },
+  "solution": {
+    "start_times": "Integer start time for each job, indexed by j."
+  },
+  "requirements": [
+    {
+      "statement": "Assign each job at least one start and at most one start.",
+      "quote": "subto c04: forall <j> in Jobs do\n\tsum <t> in TJ[j]: x[j,t] == 1;",
+      "source": "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl"
+    },
+    {
+      "statement": "The start time of job j is at least release_dates[j] and at most due_dates[j] minus processing_times[j].",
+      "quote": "set TJ[<j> in Jobs] := {<t> in Times with R[j] <= t and t <= D[j]-P[j]};",
+      "source": "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl"
+    },
+    {
+      "statement": "Starting at its assigned time, job j occupies capacity_demands[j] units continuously until its start time plus processing_times[j], when it releases those units.",
+      "quote": "z[t] == z[t-1]\n                + sum <j> in Jobs with R[j] <= t and t <= D[j]-P[j]: C[j]*x[j,t]\n                - sum <j> in Jobs with R[j]+P[j] <= t and t <= D[j]: C[j]*x[j,t-P[j]];",
+      "source": "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl"
+    },
+    {
+      "statement": "At every time point from 0 through time_horizon, the sum of the capacity demands of running jobs is at most machine_capacity.",
+      "quote": "given a time 0 <= t <= T, the sum of cj over all jobs running at time t is always less than or equal to Cap",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum over all jobs j of weights[j] times (start_times[j] minus release_dates[j]).",
+    "quote": "minimize totdelay: sum <j> in Jobs : W[j]*delay[j];...subto c03: forall <j> in Jobs do\n        delay[j] >= s[j] - R[j];",
+    "source": "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl"
+  },
+  "objects": [
+    {
+      "kind": "machine",
+      "field": "machine_capacity",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "The single machine has at least 2 capacity units.",
+          "quote": "one machine M with processing capacity Cap >= 2",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The retrieved generator description specifies how to draw job window widths but leaves their placement within the horizon and the rounding of percentage-based draws unspecified. The retrieved sources give no default sizes verified to yield both a SCIP incumbent within the configured limit and a positive gap after root cuts.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "job_sizes"
+      ],
+      "rule": "Draw each job's size uniformly between cmin percent and cmax percent of machine_capacity.",
+      "quote": "Job sizes are uniformly drawn between cmin% and cmax% of Cap",
+      "source": ""
+    },
+    {
+      "fields": [
+        "job_window_widths"
+      ],
+      "rule": "Draw each job's execution window width uniformly between wmin percent and wmax percent of time_horizon.",
+      "quote": "the width of job execution windows are uniformly drawn between wmin% and wmax% of T",
+      "source": ""
+    },
+    {
+      "fields": [
+        "job_durations"
+      ],
+      "rule": "Draw each job's duration uniformly between pmin percent and pmax percent of its own execution window width.",
+      "quote": "job durations are uniformly drawn between pmin% and pmax% of the width of their respective execution windows",
+      "source": ""
+    },
+    {
+      "fields": [
+        "weights"
+      ],
+      "rule": "Draw each job's weight uniformly between emin and emax.",
+      "quote": "job weights are uniformly drawn between emin and emax",
+      "source": ""
+    }
+  ],
+  "deterministic": false
+}

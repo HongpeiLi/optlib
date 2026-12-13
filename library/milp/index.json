@@ -4052,19 +4052,19 @@
       }
     },
     {
-      "id": "csched007/ad4abea3c3ea",
+      "id": "csched007/f0daf742cf18",
       "family_id": "csched007",
-      "version": "ad4abea3c3ea",
+      "version": "f0daf742cf18",
       "collection": "milp",
       "title": "Cumulative scheduling problem",
       "miplib_instance": "csched007",
       "description": "Generate new instances of the optimization problem behind MIPLIB instance csched007 (Cumulative scheduling problem). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-      "formulation_summary": "Use the retrieved minimum-delay ZIMPL formulation. For each job j, let A_j be all integers from r_j through d_j\u2212p_j inclusive. A binary selects one start in A_j. A load balance adds the job's demand at its start and removes it at completion. The machine can run several jobs simultaneously. At the default of 50 jobs and T=200, the formulation has 351 rows and 301 continuous variables. The number of binaries follows from the generated execution windows.",
+      "formulation_summary": "Use the CuSPLIB time-indexed formulation for minimum delay. For job j, write p_j, r_j, d_j, c_j and w_j for duration, release, due date, capacity demand and weight. Its legal starts are A_j = {r_j,...,d_j-p_j}. A machine-load balance records starts and completions at each integer time. At the default size the model has 351 rows, 301 continuous variables and one binary per legal start.",
       "problem_class": "scheduling",
       "tags": [],
-      "created_utc": "2026-11-24T07:02:52.607153+00:00",
+      "created_utc": "2026-12-12T18:06:43.637277+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "ad4abea3c3ea0962a93b46d86a09bc4ff9150ee155dc94f5d8d8f0cc64a56023",
+      "generator_sha256": "f0daf742cf18fd3fad3068f1f4c94c4ed4fe5cd1d26816e5cf51b7b05962c005",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -4072,9 +4072,9 @@
           "name": "num_jobs",
           "type": "integer",
           "role": "size",
-          "description": "Number of individual jobs to schedule.",
-          "default": 24,
-          "minimum": 4,
+          "description": "Number of jobs competing for the single machine.",
+          "default": 30,
+          "minimum": 2,
           "maximum": 400,
           "adjustable": true
         }
@@ -4089,21 +4089,21 @@
         },
         "usefulness": "passed",
         "tiers": {
-          "trivial": 1,
-          "medium": 1
+          "hard": 1,
+          "unsolved": 1
         },
         "diversity": "ok",
         "fidelity": {
-          "structure_score": 0.9511,
+          "structure_score": 0.9185,
           "label": "close"
         },
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 1593,
+            "variables": 1639,
             "constraints": 351,
-            "nonzeros": 5163,
-            "integer_variables": 1292
+            "nonzeros": 5680,
+            "integer_variables": 1338
           }
         ]
       },
@@ -4121,63 +4121,63 @@
       "data_rules": [
         {
           "field": "num_jobs",
-          "rule": "Initialize one pseudorandom generator with seed. Set n to the integer conversion of profile['num_jobs'] and return n. All subsequent draws, samples and shuffles use that same generator. Array index i corresponds to job label i + 1.",
+          "rule": "Convert the profile parameter num_jobs to an integer n. Label the jobs 1 through n and store job j at position j \u2212 1 in each job array.",
           "basis": "parameter",
-          "evidence": "The input parameter num_jobs determines the returned count and the length of each job array."
+          "evidence": "The num_jobs parameter determines the job count and the length of each job array."
         },
         {
           "field": "time_horizon",
-          "rule": "Set T = 200 for every generated instance.",
-          "basis": "assumed",
-          "evidence": "The displayed CuSPLIB series uses this horizon. Keeping it fixed as num_jobs varies is a generator assumption."
+          "rule": "Set the number of blocks to B = floor((num_jobs + 49)/50). Set time_horizon to H = 200B. The integer time points run from 0 through H, inclusive.",
+          "basis": "parameter",
+          "evidence": "The generator computes time_horizon from num_jobs using blocks of up to 50 jobs and 200 time units per block."
         },
         {
           "field": "machine_capacity",
-          "rule": "Compute scale = floor((n + 49) / 50), then set Cap = 25 \u00d7 scale. Before drawing job data, compute the per-pair size limit B = floor(Cap \u00d7 floor(20 / scale) / 100) and the number of lanes L = 5 \u00d7 scale.",
-          "basis": "parameter",
-          "evidence": "num_jobs determines scale, which determines machine_capacity and L. machine_capacity and scale determine B. The scaling formulas are generator assumptions."
-        },
-        {
-          "field": "job_window_widths",
-          "rule": "Sample n distinct positions uniformly without replacement from the integers 0 through 10L \u2212 1, assigning them to jobs in sample order. Append each job i to global slot floor(position[i] / 2), preserving job order within each slot. Initialize widths, sizes, durations and reserve starts to zero. Visit lanes in increasing order. For each lane, independently draw integers a and k uniformly from 0 through 60. Compute h = (k + 30) mod 61 and uniformly shuffle the five widths [20 + a, 80 \u2212 a, 20 + k, 20 + h, 20 + (90 \u2212 k \u2212 h)]. Match shuffled width s to global slot 5 \u00d7 lane + s for s from 0 through 4. Skip empty slots. In each occupied slot, draw the size share before processing its jobs, then assign the slot width to each job immediately before its size. The source supports the uniform marginal distribution of each job's width. The endpoints wmin = 10% and wmax = 40% are fitted to the displayed CuSPLIB series and give integer widths from 20 through 80 inclusive. The position sampling, lane construction, shuffle and slot sharing are assumed. The five widths in each lane sum to 250 before empty slots are skipped, and jobs in the same slot have identical widths.",
+          "rule": "Set the capacity of the single machine to 25 for every instance.",
           "basis": "source",
-          "evidence": "\"the width of job execution windows\nare uniformly drawn between wmin% and wmax% of T\" http://moya.bus.miami.edu/~tallys/cusplib/"
+          "evidence": "\"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
         },
         {
           "field": "job_sizes",
-          "rule": "Use the previously computed B = floor(Cap \u00d7 floor(20 / scale) / 100). Draw one integer q uniformly from 0 through B inclusive for each occupied slot, including a slot with just one job. Immediately after assigning each job its width, assign size q if its sampled position is even and B \u2212 q if it is odd. Retain zero sizes. The source supports the uniform marginal distribution of each job's size. The base percentages cmin = 0% and cmax = 20% are fitted to the displayed CuSPLIB series. Replacing the upper percentage by floor(20 / scale)%, rounding the resulting capacity bound down, and sharing one draw between complementary positions are assumed. Two jobs in one slot therefore have combined size B.",
-          "basis": "source",
-          "evidence": "\"Job sizes are uniformly drawn\nbetween cmin% and cmax% of Cap\" http://moya.bus.miami.edu/~tallys/cusplib/"
+          "rule": "Use one random number generator initialized with seed for all shuffles and draws. Start with the num_jobs job labels in ascending order, shuffle the whole list uniformly once, and assign consecutive groups of up to 50 labels to successive blocks. On entering each block, append empty slots after its labels until the list has 50 slots, then uniformly shuffle all 50 slots together. This second shuffle assigns each label and each empty slot to a lane and a position. Read the slots as five consecutive pairs of lanes, with five slots in the first lane of each pair followed by five in the second. Process the entire block before shuffling the slots of the next block. For each pair, before drawing either lane's widths, draw one integer q uniformly from 0 through 5, inclusive, even if both lanes are empty. Assign demand q to every job in the first lane and 5 \u2212 q to every job in the second lane. Keep zero-demand jobs. Each job's demand is uniform over the integers from 0 through 20% of machine_capacity. Jobs in the same lane share their demand, and the demands of the two lanes sum to 5.",
+          "basis": "assumed",
+          "evidence": "CuSPLIB specifies the per-job distribution and lists cmin = 0 and cmax = 20. The shuffle that assigns labels to blocks, the padding and shuffle that place jobs and empty slots within each block, and the pairing of lanes are synthetic choices. Sharing demand within each lane and using complementary demands across a pair limits the pair's planted load to 5. \"Job sizes are uniformly drawn between cmin% and cmax% of Cap\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
+        },
+        {
+          "field": "job_window_widths",
+          "rule": "Before shuffling the job labels, use the block count B and time_horizon H to set L = floor(H \u00d7 floor(10/B)/100), U = floor(H \u00d7 floor(40/B)/100), and S = U \u2212 L + 1. Use the same block, lane, and slot placement as job_sizes. Process the first lane of each pair before the second. On entering every lane, including an empty one, draw one integer offset o uniformly from 0 through S \u2212 1. For k = 0 through 4, take v = o when k is even and v = S \u2212 1 \u2212 o when k is odd. Form the width L + floor((kS + v)/5). Uniformly shuffle the five widths and match them in order to the five slots already placed in that lane. Store each occupied slot's width under its job label. Discard each empty slot's width without replacement or redraw. Each occupied slot has a uniform integer width from L through U, but the five widths in a lane depend on the same offset.",
+          "basis": "assumed",
+          "evidence": "CuSPLIB states the per-job distribution and lists the base settings wmin = 10 and wmax = 40. Dividing those percentages by B and rounding down is a synthetic scaling choice. Using one offset, its reflection, and a shuffle is a synthetic way to spread widths across a lane while retaining the uniform distribution for each slot. \"the width of job execution windows are uniformly drawn between wmin% and wmax% of T\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
         },
         {
           "field": "job_durations",
-          "rule": "After shuffling a lane's widths and before visiting its slots, set elapsed = 0. Skip empty slots without drawing a share or advancing elapsed. For each job in an occupied slot, immediately after assigning its size, draw its duration p uniformly from the integers floor((w + 4) / 5) through floor(3w / 4) inclusive, where w is its assigned width. The source supports the uniform draw conditional on w. The percentages pmin = 20% and pmax = 75% are fitted to the displayed CuSPLIB series. The integer bounds round the lower percentage up and the upper percentage down. After each duration draw, record the current elapsed value as that job's reserve start. After processing the entire slot, advance elapsed by the maximum duration drawn in that slot. This reserve schedule is assumed. Jobs in the same slot start together in it, and the longest duration determines the next occupied slot's reserve start.",
+          "rule": "Visit the five slots of each lane in their shuffled order. On reaching a slot containing job j with assigned width w, draw its integer duration uniformly from floor((w + 4)/5) through floor(3w/4), inclusive, and store it at position j \u2212 1. These bounds round 20% of the job's own window up and 75% down. An empty slot consumes no duration draw or processing time.",
           "basis": "source",
-          "evidence": "\"job durations are\nuniformly drawn between pmin% and pmax% of the width of their\nrespective execution windows\" http://moya.bus.miami.edu/~tallys/cusplib/"
+          "evidence": "CuSPLIB specifies the uniform draw and lists pmin = 20 and pmax = 75 in its benchmark configuration. The generator rounds inward to the integers in that interval. \"job durations are uniformly drawn between pmin% and pmax% of the width of their respective execution windows\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
         },
         {
           "field": "release_dates",
-          "rule": "Shuffle the list of all job indices and initialize every provisional arrival A\u1d62 to zero. If n > 30 \u00d7 scale, take the first floor((n + 1) / 2) shuffled jobs as the first wave. Sum size\u1d62 \u00d7 duration\u1d62 over that wave to obtain W, and set A\u1d62 = floor(3W / (4 \u00d7 Cap)) for every remaining job. Stably sort the shuffled list by increasing (A\u1d62, width\u1d62 \u2212 duration\u1d62), preserving shuffled order on ties. Initialize starts and the T period loads to zero. For each job in sorted order, scan periods from A\u1d62 through T \u2212 1 with a consecutive-period counter initially zero. Increment it when load[t] + size\u1d62 \u2264 Cap and reset it to zero otherwise. When it first reaches duration\u1d62, plant start u\u1d62 = t + 1 \u2212 duration\u1d62, add size\u1d62 to each load from u\u1d62 through t inclusive, and continue to the next job. If any scan ends without placement, discard the entire partial schedule, use the recorded lane reserve starts for every job, and stop dispatching. Finally, in job-index order, compute lo\u1d62 = max(0, u\u1d62 + duration\u1d62 \u2212 width\u1d62), hi\u1d62 = min(u\u1d62, T \u2212 width\u1d62), and release\u1d62 = min(hi\u1d62, max(lo\u1d62, A\u1d62)). This places the window inside the horizon and keeps the selected execution interval inside the window, including after fallback.",
+          "rule": "Start each lane in zero-based block b with a clock t = 200b. Visit its slots in the order set by the block's slot shuffle. For each occupied slot, use its width w and drawn duration p to compute slack a = w \u2212 p. Compute a candidate release d = 40 \u00d7 floor((2t \u2212 a)/80), a lower bound l = max(0, t \u2212 a), and an upper bound u = min(t, time_horizon \u2212 w). Set the job's release to min(u, max(l, d)) and record t as its planted start. This keeps the window inside the horizon and allows the job to run from t through completion at t + p. After drawing the job's weight, advance the lane clock by p. Skip empty slots without advancing the clock.",
           "basis": "assumed",
-          "evidence": "CuSPLIB defines release dates and capacity feasibility. The shuffled waves, workload-based arrival, dispatch order, capacity scan, whole-schedule fallback and release-date clamp are synthetic choices for planting a feasible schedule."
+          "evidence": "The problem statement requires feasible instances. The shuffled block membership determines each job's block start, and the shuffled slot placement determines which jobs precede it in its lane. This planting rule, the 40-unit release grid, and the adjustment to the window bounds are synthetic choices."
         },
         {
           "field": "due_dates",
-          "rule": "For each job i, set due\u1d62 = release\u1d62 + width\u1d62 using the final clamped release date. This makes due\u1d62 the latest completion and preserves the sampled window width exactly.",
+          "rule": "For job j in each occupied slot, add its release date to the width assigned to that same slot. Store the sum at position j \u2212 1 as its latest permitted completion.",
           "basis": "parameter",
-          "evidence": "release_dates and job_window_widths determine due_dates by elementwise addition."
+          "evidence": "For each job, release_dates and job_window_widths determine due_dates by addition."
         },
         {
-          "field": "job_weights",
-          "rule": "Assign integer weight 1 to every job by constructing a constant list of length n. The endpoints emin = emax = 1 are fitted to the displayed CuSPLIB series. A uniform distribution on this singleton assigns weight 1 with certainty, so the implementation consumes no random draw.",
-          "basis": "fitted",
-          "evidence": "The displayed CuSPLIB series gives both weight endpoints as 1. In the supplied csched007 objective statistics, every nonzero objective coefficient is +1, with one distinct value and minimum, median and maximum all equal to 1."
+          "field": "weights",
+          "rule": "For each occupied slot, after assigning the job's dates, width, and demand, draw its integer weight uniformly from 1 through 1. The draw always returns 1 and still occurs in the seeded random sequence.",
+          "basis": "source",
+          "evidence": "CuSPLIB specifies the uniform draw and lists emin = 1 and emax = 1 as the final two entries of its benchmark configuration. Each unit of start delay therefore has objective cost 1 for every job. \"job weights are uniformly drawn between emin and emax\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
         },
         {
           "field": "feasibility_witness",
-          "rule": "After constructing all job fields, use the final planted starts u\u1d62 from dispatch or its whole-schedule fallback. For each job i and every integer t from release\u1d62 through due\u1d62 \u2212 duration\u1d62 inclusive, emit the key x_{i+1}_{t} with integer value 1 when t = u\u1d62 and 0 otherwise. Each job therefore has exactly one selected start. The returned dictionary contains the binary start choices only.",
-          "basis": "assumed",
-          "evidence": "The supplied CuSPLIB model defines the legal time-indexed start choices. Selecting a particular feasible assignment through shuffled dispatch or lane fallback and returning it as a witness are generator choices. Encoding the selected starts consumes no further randomness."
+          "rule": "After all jobs receive their data, visit jobs in label order. Use the planted start recorded for job j at its shuffled slot. This start equals 200b for its zero-based block b plus the sum of the durations of earlier occupied slots in its lane. Enumerate every integer t from the job's release date through its due date minus its duration, inclusive. Return an entry named x_j_t for each such time, with j and t replaced by their decimal values. Set the entry to 1 at the planted start and to 0 at every other legal start.",
+          "basis": "parameter",
+          "evidence": "The witness is computed from num_jobs, release_dates, due_dates, job_durations, and the recorded planted starts. The first shuffle fixes each label's block. The padded block's slot shuffle fixes its lane and its predecessors."
         }
       ],
       "data_fidelity": {
@@ -4190,27 +4190,26 @@
         "matrix": {
           "zero": 0.0,
           "integral": 0.0,
-          "negative": 0.0025,
-          "decades": 0.0719
+          "negative": 0.0018,
+          "decades": 0.0934
         },
         "rhs": {
-          "zero": 0.0484,
+          "zero": 0.0456,
           "integral": 0.0,
-          "negative": 0.1032,
-          "decades": 0.1894
+          "negative": 0.0953,
+          "decades": 0.1988
         },
         "upper_bounds": {
           "zero": 0.0,
           "integral": 0.0,
           "negative": 0.0,
-          "decades": 0.0824
+          "decades": 0.0697
         }
       },
       "level": {
         "level": 2,
-        "reason": "The job count sets the capacity of the single machine. Jobs are grouped at random into singles and pairs; each group has a sampled window width, each pair a random split of demand, and each job a duration drawn from its window width. Release dates place each window around a feasible run, and the window's end is the due date."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Jobs are shuffled into paired lanes on a machine of capacity 25, and each pair randomly splits five units of demand between its two lanes. Each job gets a random window width and a duration drawn within that window, with release and due dates set so jobs in the same lane can run back to back."
+      }
     },
     {
       "id": "cutting-stock-description/f2a027b9e05b",

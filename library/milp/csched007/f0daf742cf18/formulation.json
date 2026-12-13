@@ -1,0 +1,199 @@
+{
+  "generator_sha256": "f0daf742cf18fd3fad3068f1f4c94c4ed4fe5cd1d26816e5cf51b7b05962c005",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T18:11:35+00:00",
+  "title": "Cumulative scheduling with minimum total waiting time",
+  "summary": "Choose an integer start time $s_j$ for each job $j \\in J$ to minimize total waiting time $\\sum_{j \\in J}(s_j-r_j)$. Each job runs without interruption for $p_j$ time units, starts no earlier than its release date $r_j$, and finishes by its due date $d_j$. Each running job uses $c_j$ units of the shared machine\u2019s capacity, and the combined load $z_t$ must stay within capacity $C$.",
+  "formulation_summary": "A binary variable for each legal start time selects when a job begins. The selected time determines the job\u2019s start and its delay from release. Machine load increases when jobs start and decreases when they finish, so capacity freed at a given time is available to jobs starting then. The objective minimizes total weighted delay, with unit weights for every job.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{j in J} w_j * delay[j]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "j",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For j in J and t in A_j, equals 1 if job j starts at time t and 0 otherwise."
+    },
+    {
+      "name": "z",
+      "indices": [
+        "t"
+      ],
+      "type": "continuous",
+      "description": "Machine load after all starts and completions at integer time t, for t from 0 through T, with 0 <= z[t] <= C."
+    },
+    {
+      "name": "s",
+      "indices": [
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Start time of job j in J, with r_j <= s[j] <= d_j - p_j."
+    },
+    {
+      "name": "delay",
+      "indices": [
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Time job j in J waits from release until it starts, with 0 <= delay[j] <= d_j - p_j - r_j."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assign",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{t in A_j} x[j,t] = 1 for each j in J",
+      "optional": false
+    },
+    {
+      "name": "start",
+      "indices": [
+        "j"
+      ],
+      "expression": "s[j] = sum_{t in A_j} t * x[j,t] for each j in J",
+      "optional": false
+    },
+    {
+      "name": "waiting",
+      "indices": [
+        "j"
+      ],
+      "expression": "delay[j] = s[j] - r_j for each j in J",
+      "optional": false
+    },
+    {
+      "name": "initial",
+      "indices": [],
+      "expression": "z[0] = sum_{j in J with 0 in A_j} c_j * x[j,0]",
+      "optional": false
+    },
+    {
+      "name": "balance",
+      "indices": [
+        "t"
+      ],
+      "expression": "z[t] = z[t-1] + sum_{j in J with t in A_j} c_j * x[j,t] - sum_{j in J with t-p_j in A_j} c_j * x[j,t-p_j] for each integer t from 1 through T",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n = num_jobs and label the jobs J = {1,...,n}. The integer parameter num_jobs ranges from 2 to 400 and defaults to 50. Set B = ceil(n/50), the horizon T = 200 * B and the machine capacity C = 25. Time points are the integers from 0 through T. All random draws use the supplied seed. 2. 2. Set the integer window-width endpoints to a = floor(T * floor(10/B) / 100) and b = floor(T * floor(40/B) / 100). Let L = b - a + 1. At the default size, T = 200 and widths range from 20 through 80. 3. 3. Uniformly shuffle the job labels and divide them into successive blocks of up to 50 jobs. In each block, add empty slots to reach 50, then uniformly shuffle the slots. Divide the slots in order into five pairs of sequences, with five slots per sequence. Number the blocks q = 0,...,B-1. 4. 4. For each pair, draw an integer U uniformly from 0 through 5. Set the capacity demand c_j to U for all jobs in the first sequence and to 5 - U for all jobs in the second. Each job\u2019s demand is marginally uniform from 0 through 5. 5. 5. For each sequence, draw an integer V uniformly from 0 through L - 1. For k = 0,...,4, use v_k = V for even k and v_k = L - 1 - V for odd k. Form the five widths a + floor((k * L + v_k) / 5), then uniformly shuffle them over the five slots. Each occupied slot gives its job a window width h_j that is marginally uniform from a through b. Widths within a sequence are correlated. 6. 6. Start each sequence\u2019s clock at 200 * q and visit its slots in order. Skip empty slots without advancing the clock. For each job j, let S_j be the current clock time and draw its duration p_j uniformly from the integers ceil(h_j / 5) through floor(3 * h_j / 4). Advance the clock by p_j for the next occupied slot. 7. 7. For each job, set g_j = h_j - p_j and calculate the dispatch time D_j = 40 * floor((2 * S_j - g_j) / 80). Obtain the release r_j by clipping D_j to the interval [max(0, S_j - g_j), min(S_j, T - h_j)]. Set the due date d_j = r_j + h_j. The legal starts A_j are all integers from r_j through d_j - p_j, inclusive. Draw the waiting-time weight w_j from the singleton integer interval [1,1].",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{j \\in J} w_{j} \\delta_{j}",
+    "variables": {
+      "x": {
+        "symbol": "x_{j,t}",
+        "domain": "x_{j,t} \\in \\{0,1\\}",
+        "forall": "j \\in J,\\ t \\in A_{j}"
+      },
+      "z": {
+        "symbol": "z_{t}",
+        "domain": "0 \\le z_{t} \\le C",
+        "forall": "t \\in \\{0,\\ldots,T\\}"
+      },
+      "s": {
+        "symbol": "s_{j}",
+        "domain": "r_{j} \\le s_{j} \\le d_{j} - p_{j}",
+        "forall": "j \\in J"
+      },
+      "delay": {
+        "symbol": "\\delta_{j}",
+        "domain": "0 \\le \\delta_{j} \\le d_{j} - p_{j} - r_{j}",
+        "forall": "j \\in J"
+      }
+    },
+    "constraints": {
+      "assign": {
+        "rows": [
+          "\\sum_{t \\in A_{j}} x_{j,t} = 1"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "start": {
+        "rows": [
+          "s_{j} = \\sum_{t \\in A_{j}} t x_{j,t}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "waiting": {
+        "rows": [
+          "\\delta_{j} = s_{j} - r_{j}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "initial": {
+        "rows": [
+          "z_{0} = \\sum_{j \\in J \\text{ with } 0 \\in A_{j}} c_{j} x_{j,0}"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "balance": {
+        "rows": [
+          "z_{t} = z_{t-1} + \\sum_{j \\in J \\text{ with } t \\in A_{j}} c_{j} x_{j,t} - \\sum_{j \\in J \\text{ with } t-p_{j} \\in A_{j}} c_{j} x_{j,t-p_{j}}"
+        ],
+        "forall": "t \\in \\{1,\\ldots,T\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "J",
+        "meaning": "Jobs numbered from one through the job count",
+        "field": "num_jobs"
+      },
+      {
+        "symbol": "w_{j}",
+        "meaning": "Waiting-time weight, equal to one for every job",
+        "field": "weights"
+      },
+      {
+        "symbol": "A_{j}",
+        "meaning": "Integer start times from the job\u2019s release date through its due date minus its duration, inclusive",
+        "field": ""
+      },
+      {
+        "symbol": "C",
+        "meaning": "Machine capacity",
+        "field": "machine_capacity"
+      },
+      {
+        "symbol": "T",
+        "meaning": "Final time point",
+        "field": "time_horizon"
+      },
+      {
+        "symbol": "r_{j}",
+        "meaning": "Job release date",
+        "field": "release_dates"
+      },
+      {
+        "symbol": "d_{j}",
+        "meaning": "Job due date",
+        "field": "due_dates"
+      },
+      {
+        "symbol": "p_{j}",
+        "meaning": "Job duration",
+        "field": "job_durations"
+      },
+      {
+        "symbol": "c_{j}",
+        "meaning": "Machine capacity used while the job runs",
+        "field": "job_sizes"
+      }
+    ]
+  }
+}

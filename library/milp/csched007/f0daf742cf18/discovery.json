@@ -1,0 +1,84 @@
+{
+  "research_plan": {
+    "queries": [
+      "CuSPLIB csched1 minimum delay cumulative scheduling start times resource capacity",
+      "CuSPLIB csched benchmark instance generation processing times resource demands capacities"
+    ],
+    "candidate_urls": [
+      "http://moya.bus.miami.edu/~tallys/cusplib/"
+    ],
+    "rationale": "The supplied CuSPLIB address anchors the search to the benchmark family. The first query uses the csched1-mindelay name as a clue to locate a specification that defines delay, the scheduling decisions, and the capacity constraints. The second targets the rules used to generate benchmark data so that documented rules can be distinguished from synthetic assumptions. The workflow will separately follow the references on the csched007 MIPLIB page."
+  },
+  "search_results": [
+    {
+      "query": "CuSPLIB csched1 minimum delay cumulative scheduling start times resource capacity",
+      "results": []
+    },
+    {
+      "query": "CuSPLIB csched benchmark instance generation processing times resource demands capacities",
+      "results": []
+    },
+    {
+      "query": "CuSPLIB 1.0: A Library of Single-Machine Cumulative Scheduling Problems Yunes",
+      "reference": "Yunes2009",
+      "results": []
+    }
+  ],
+  "references": [
+    {
+      "key": "Yunes2009",
+      "title": "CuSPLIB 1.0: A Library of Single-Machine Cumulative Scheduling Problems",
+      "author": "T. Yunes",
+      "year": "2009",
+      "candidates": []
+    }
+  ],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "CuSPLIB csched1 minimum delay cumulative scheduling start times resource capacity",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CuSPLIB+csched1+minimum+delay+cumulative+scheduling+start+times+resource+capacity&per_page=5&select=display_name%2Cdo"
+    },
+    {
+      "query": "CuSPLIB csched1 minimum delay cumulative scheduling start times resource capacity",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CuSPLIB+csched1+minimum+delay+cumulative+scheduling+start+times+resource+capacity&limit=5&fields=title%2Cyear%2C"
+    },
+    {
+      "query": "CuSPLIB csched1 minimum delay cumulative scheduling start times resource capacity",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CuSPLIB%20csched1%20minimum%20delay%20cumulative%20schedu"
+    },
+    {
+      "query": "CuSPLIB csched benchmark instance generation processing times resource demands capacities",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=CuSPLIB+csched+benchmark+instance+generation+processing+times+resource+demands+capacities&per_page=5&select=display_n"
+    },
+    {
+      "query": "CuSPLIB csched benchmark instance generation processing times resource demands capacities",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CuSPLIB%20csched%20benchmark%20instance%20generation%20pr"
+    },
+    {
+      "query": "CuSPLIB 1.0: A Library of Single-Machine Cumulative Scheduling Problems Yunes",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22CuSPLIB+1+0+A+Library+of+Single-Machine+Cumulative+Scheduling+Problems%22&per_page=5&select=display_name%2Cdoi%2Cp"
+    },
+    {
+      "query": "CuSPLIB 1.0: A Library of Single-Machine Cumulative Scheduling Problems Yunes",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/CuSPLIB%201%200%20A%20Library%20of%20Single-Machine%20Cum"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

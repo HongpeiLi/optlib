@@ -3,9 +3,9 @@
     "name": "num_jobs",
     "type": "integer",
     "role": "size",
-    "description": "Number of individual jobs to schedule.",
-    "default": 24,
-    "minimum": 4,
+    "description": "Number of jobs competing for the single machine.",
+    "default": 30,
+    "minimum": 2,
     "maximum": 400,
     "adjustable": true
   }

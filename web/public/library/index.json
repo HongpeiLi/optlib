@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 90
+   "count": 91
   },
   {
    "id": "convex-qp",
@@ -27918,6 +27918,1039 @@
     "generator": "library/milp/county-clustering-districting/generator.py",
     "bundle": "library/milp/county-clustering-districting/county-clustering-districting.zip",
     "patterns": "library/milp/county-clustering-districting/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "csched007",
+   "version": "f0daf742cf18",
+   "title": "Cumulative scheduling with minimum total waiting time",
+   "summary": "Choose an integer start time $s_j$ for each job $j \\in J$ to minimize total waiting time $\\sum_{j \\in J}(s_j-r_j)$. Each job runs without interruption for $p_j$ time units, starts no earlier than its release date $r_j$, and finishes by its due date $d_j$. Each running job uses $c_j$ units of the shared machine\u2019s capacity, and the combined load $z_t$ must stay within capacity $C$.",
+   "problem": "A binary variable for each legal start time selects when a job begins. The selected time determines the job\u2019s start and its delay from release. Machine load increases when jobs start and decreases when they finish, so capacity freed at a given time is available to jobs starting then. The objective minimizes total weighted delay, with unit weights for every job.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{j in J} w_j * delay[j]",
+     "latex": "\\sum_{j \\in J} w_{j} \\delta_{j}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "j",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For j in J and t in A_j, equals 1 if job j starts at time t and 0 otherwise.",
+      "symbol": "x_{j,t}",
+      "domain": "x_{j,t} \\in \\{0,1\\}",
+      "forall": "j \\in J,\\ t \\in A_{j}"
+     },
+     {
+      "name": "z",
+      "indices": [
+       "t"
+      ],
+      "type": "continuous",
+      "description": "Machine load after all starts and completions at integer time t, for t from 0 through T, with 0 <= z[t] <= C.",
+      "symbol": "z_{t}",
+      "domain": "0 \\le z_{t} \\le C",
+      "forall": "t \\in \\{0,\\ldots,T\\}"
+     },
+     {
+      "name": "s",
+      "indices": [
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Start time of job j in J, with r_j <= s[j] <= d_j - p_j.",
+      "symbol": "s_{j}",
+      "domain": "r_{j} \\le s_{j} \\le d_{j} - p_{j}",
+      "forall": "j \\in J"
+     },
+     {
+      "name": "delay",
+      "indices": [
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Time job j in J waits from release until it starts, with 0 <= delay[j] <= d_j - p_j - r_j.",
+      "symbol": "\\delta_{j}",
+      "domain": "0 \\le \\delta_{j} \\le d_{j} - p_{j} - r_{j}",
+      "forall": "j \\in J"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assign",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{t in A_j} x[j,t] = 1 for each j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{t \\in A_{j}} x_{j,t} = 1"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "start",
+      "indices": [
+       "j"
+      ],
+      "expression": "s[j] = sum_{t in A_j} t * x[j,t] for each j in J",
+      "optional": false,
+      "rows": [
+       "s_{j} = \\sum_{t \\in A_{j}} t x_{j,t}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "waiting",
+      "indices": [
+       "j"
+      ],
+      "expression": "delay[j] = s[j] - r_j for each j in J",
+      "optional": false,
+      "rows": [
+       "\\delta_{j} = s_{j} - r_{j}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "initial",
+      "indices": [],
+      "expression": "z[0] = sum_{j in J with 0 in A_j} c_j * x[j,0]",
+      "optional": false,
+      "rows": [
+       "z_{0} = \\sum_{j \\in J \\text{ with } 0 \\in A_{j}} c_{j} x_{j,0}"
+      ],
+      "forall": "",
+      "condition": ""
+     },
+     {
+      "name": "balance",
+      "indices": [
+       "t"
+      ],
+      "expression": "z[t] = z[t-1] + sum_{j in J with t in A_j} c_j * x[j,t] - sum_{j in J with t-p_j in A_j} c_j * x[j,t-p_j] for each integer t from 1 through T",
+      "optional": false,
+      "rows": [
+       "z_{t} = z_{t-1} + \\sum_{j \\in J \\text{ with } t \\in A_{j}} c_{j} x_{j,t} - \\sum_{j \\in J \\text{ with } t-p_{j} \\in A_{j}} c_{j} x_{j,t-p_{j}}"
+      ],
+      "forall": "t \\in \\{1,\\ldots,T\\}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "J",
+      "meaning": "Jobs numbered from one through the job count",
+      "field": "num_jobs"
+     },
+     {
+      "symbol": "w_{j}",
+      "meaning": "Waiting-time weight, equal to one for every job",
+      "field": "weights"
+     },
+     {
+      "symbol": "A_{j}",
+      "meaning": "Integer start times from the job\u2019s release date through its due date minus its duration, inclusive",
+      "field": ""
+     },
+     {
+      "symbol": "C",
+      "meaning": "Machine capacity",
+      "field": "machine_capacity"
+     },
+     {
+      "symbol": "T",
+      "meaning": "Final time point",
+      "field": "time_horizon"
+     },
+     {
+      "symbol": "r_{j}",
+      "meaning": "Job release date",
+      "field": "release_dates"
+     },
+     {
+      "symbol": "d_{j}",
+      "meaning": "Job due date",
+      "field": "due_dates"
+     },
+     {
+      "symbol": "p_{j}",
+      "meaning": "Job duration",
+      "field": "job_durations"
+     },
+     {
+      "symbol": "c_{j}",
+      "meaning": "Machine capacity used while the job runs",
+      "field": "job_sizes"
+     }
+    ],
+    "data": "1. 1. Set n = num_jobs and label the jobs J = {1,...,n}. The integer parameter num_jobs ranges from 2 to 400 and defaults to 50. Set B = ceil(n/50), the horizon T = 200 * B and the machine capacity C = 25. Time points are the integers from 0 through T. All random draws use the supplied seed. 2. 2. Set the integer window-width endpoints to a = floor(T * floor(10/B) / 100) and b = floor(T * floor(40/B) / 100). Let L = b - a + 1. At the default size, T = 200 and widths range from 20 through 80. 3. 3. Uniformly shuffle the job labels and divide them into successive blocks of up to 50 jobs. In each block, add empty slots to reach 50, then uniformly shuffle the slots. Divide the slots in order into five pairs of sequences, with five slots per sequence. Number the blocks q = 0,...,B-1. 4. 4. For each pair, draw an integer U uniformly from 0 through 5. Set the capacity demand c_j to U for all jobs in the first sequence and to 5 - U for all jobs in the second. Each job\u2019s demand is marginally uniform from 0 through 5. 5. 5. For each sequence, draw an integer V uniformly from 0 through L - 1. For k = 0,...,4, use v_k = V for even k and v_k = L - 1 - V for odd k. Form the five widths a + floor((k * L + v_k) / 5), then uniformly shuffle them over the five slots. Each occupied slot gives its job a window width h_j that is marginally uniform from a through b. Widths within a sequence are correlated. 6. 6. Start each sequence\u2019s clock at 200 * q and visit its slots in order. Skip empty slots without advancing the clock. For each job j, let S_j be the current clock time and draw its duration p_j uniformly from the integers ceil(h_j / 5) through floor(3 * h_j / 4). Advance the clock by p_j for the next occupied slot. 7. 7. For each job, set g_j = h_j - p_j and calculate the dispatch time D_j = 40 * floor((2 * S_j - g_j) / 80). Obtain the release r_j by clipping D_j to the interval [max(0, S_j - g_j), min(S_j, T - h_j)]. Set the due date d_j = r_j + h_j. The legal starts A_j are all integers from r_j through d_j - p_j, inclusive. Draw the waiting-time weight w_j from the singleton integer interval [1,1].",
+    "data_rules": [
+     {
+      "field": "num_jobs",
+      "rule": "Convert the profile parameter num_jobs to an integer n. Label the jobs 1 through n and store job j at position j \u2212 1 in each job array.",
+      "basis": "parameter",
+      "evidence": "The num_jobs parameter determines the job count and the length of each job array."
+     },
+     {
+      "field": "time_horizon",
+      "rule": "Set the number of blocks to B = floor((num_jobs + 49)/50). Set time_horizon to H = 200B. The integer time points run from 0 through H, inclusive.",
+      "basis": "parameter",
+      "evidence": "The generator computes time_horizon from num_jobs using blocks of up to 50 jobs and 200 time units per block."
+     },
+     {
+      "field": "machine_capacity",
+      "rule": "Set the capacity of the single machine to 25 for every instance.",
+      "basis": "source",
+      "evidence": "\"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
+     },
+     {
+      "field": "job_sizes",
+      "rule": "Use one random number generator initialized with seed for all shuffles and draws. Start with the num_jobs job labels in ascending order, shuffle the whole list uniformly once, and assign consecutive groups of up to 50 labels to successive blocks. On entering each block, append empty slots after its labels until the list has 50 slots, then uniformly shuffle all 50 slots together. This second shuffle assigns each label and each empty slot to a lane and a position. Read the slots as five consecutive pairs of lanes, with five slots in the first lane of each pair followed by five in the second. Process the entire block before shuffling the slots of the next block. For each pair, before drawing either lane's widths, draw one integer q uniformly from 0 through 5, inclusive, even if both lanes are empty. Assign demand q to every job in the first lane and 5 \u2212 q to every job in the second lane. Keep zero-demand jobs. Each job's demand is uniform over the integers from 0 through 20% of machine_capacity. Jobs in the same lane share their demand, and the demands of the two lanes sum to 5.",
+      "basis": "assumed",
+      "evidence": "CuSPLIB specifies the per-job distribution and lists cmin = 0 and cmax = 20. The shuffle that assigns labels to blocks, the padding and shuffle that place jobs and empty slots within each block, and the pairing of lanes are synthetic choices. Sharing demand within each lane and using complementary demands across a pair limits the pair's planted load to 5. \"Job sizes are uniformly drawn between cmin% and cmax% of Cap\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
+     },
+     {
+      "field": "job_window_widths",
+      "rule": "Before shuffling the job labels, use the block count B and time_horizon H to set L = floor(H \u00d7 floor(10/B)/100), U = floor(H \u00d7 floor(40/B)/100), and S = U \u2212 L + 1. Use the same block, lane, and slot placement as job_sizes. Process the first lane of each pair before the second. On entering every lane, including an empty one, draw one integer offset o uniformly from 0 through S \u2212 1. For k = 0 through 4, take v = o when k is even and v = S \u2212 1 \u2212 o when k is odd. Form the width L + floor((kS + v)/5). Uniformly shuffle the five widths and match them in order to the five slots already placed in that lane. Store each occupied slot's width under its job label. Discard each empty slot's width without replacement or redraw. Each occupied slot has a uniform integer width from L through U, but the five widths in a lane depend on the same offset.",
+      "basis": "assumed",
+      "evidence": "CuSPLIB states the per-job distribution and lists the base settings wmin = 10 and wmax = 40. Dividing those percentages by B and rounding down is a synthetic scaling choice. Using one offset, its reflection, and a shuffle is a synthetic way to spread widths across a lane while retaining the uniform distribution for each slot. \"the width of job execution windows are uniformly drawn between wmin% and wmax% of T\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
+     },
+     {
+      "field": "job_durations",
+      "rule": "Visit the five slots of each lane in their shuffled order. On reaching a slot containing job j with assigned width w, draw its integer duration uniformly from floor((w + 4)/5) through floor(3w/4), inclusive, and store it at position j \u2212 1. These bounds round 20% of the job's own window up and 75% down. An empty slot consumes no duration draw or processing time.",
+      "basis": "source",
+      "evidence": "CuSPLIB specifies the uniform draw and lists pmin = 20 and pmax = 75 in its benchmark configuration. The generator rounds inward to the integers in that interval. \"job durations are uniformly drawn between pmin% and pmax% of the width of their respective execution windows\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
+     },
+     {
+      "field": "release_dates",
+      "rule": "Start each lane in zero-based block b with a clock t = 200b. Visit its slots in the order set by the block's slot shuffle. For each occupied slot, use its width w and drawn duration p to compute slack a = w \u2212 p. Compute a candidate release d = 40 \u00d7 floor((2t \u2212 a)/80), a lower bound l = max(0, t \u2212 a), and an upper bound u = min(t, time_horizon \u2212 w). Set the job's release to min(u, max(l, d)) and record t as its planted start. This keeps the window inside the horizon and allows the job to run from t through completion at t + p. After drawing the job's weight, advance the lane clock by p. Skip empty slots without advancing the clock.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires feasible instances. The shuffled block membership determines each job's block start, and the shuffled slot placement determines which jobs precede it in its lane. This planting rule, the 40-unit release grid, and the adjustment to the window bounds are synthetic choices."
+     },
+     {
+      "field": "due_dates",
+      "rule": "For job j in each occupied slot, add its release date to the width assigned to that same slot. Store the sum at position j \u2212 1 as its latest permitted completion.",
+      "basis": "parameter",
+      "evidence": "For each job, release_dates and job_window_widths determine due_dates by addition."
+     },
+     {
+      "field": "weights",
+      "rule": "For each occupied slot, after assigning the job's dates, width, and demand, draw its integer weight uniformly from 1 through 1. The draw always returns 1 and still occurs in the seeded random sequence.",
+      "basis": "source",
+      "evidence": "CuSPLIB specifies the uniform draw and lists emin = 1 and emax = 1 as the final two entries of its benchmark configuration. Each unit of start delay therefore has objective cost 1 for every job. \"job weights are uniformly drawn between emin and emax\" http://moya.bus.miami.edu/~tallys/cusplib/ \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "After all jobs receive their data, visit jobs in label order. Use the planted start recorded for job j at its shuffled slot. This start equals 200b for its zero-based block b plus the sum of the durations of earlier occupied slots in its lane. Enumerate every integer t from the job's release date through its due date minus its duration, inclusive. Return an entry named x_j_t for each such time, with j and t replaced by their decimal values. Set the entry to 1 at the planted start and to 0 at every other legal start.",
+      "basis": "parameter",
+      "evidence": "The witness is computed from num_jobs, release_dates, due_dates, job_durations, and the recorded planted starts. The first shuffle fixes each label's block. The padded block's slot shuffle fixes its lane and its predecessors."
+     }
+    ],
+    "sources": [
+     "http://moya.bus.miami.edu/~tallys/cusplib/",
+     "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl",
+     "https://miplib.zib.de/instance_details_csched007.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_jobs",
+     "description": "Number of jobs, labeled 1 through num_jobs."
+    },
+    {
+     "name": "time_horizon",
+     "description": "Scheduling horizon length in time units, with integer time points from zero through this value."
+    },
+    {
+     "name": "machine_capacity",
+     "description": "Total capacity of the single machine in capacity units."
+    },
+    {
+     "name": "job_durations",
+     "description": "Processing time in time units for job j at position j-1."
+    },
+    {
+     "name": "release_dates",
+     "description": "Earliest start in time units from zero for job j at position j-1."
+    },
+    {
+     "name": "due_dates",
+     "description": "Latest permitted completion in time units from zero for job j at position j-1."
+    },
+    {
+     "name": "job_window_widths",
+     "description": "Due date minus release date in time units for job j at position j-1."
+    },
+    {
+     "name": "job_sizes",
+     "description": "Capacity units occupied throughout processing by job j at position j-1."
+    },
+    {
+     "name": "weights",
+     "description": "Objective cost per time unit of start delay for job j at position j-1."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "start_times",
+     "description": "Integer start in time units from zero for job j at position j-1."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": "csched007",
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Jobs are shuffled into paired lanes on a machine of capacity 25, and each pair randomly splits five units of demand between its two lanes. Each job gets a random window width and a duration drawn within that window, with release and due dates set so jobs in the same lane can run back to back."
+   },
+   "reference": null,
+   "definition": {
+    "title": "CuSPLIB 1.0: A Library of Single-Machine Cumulative Scheduling Problems",
+    "authors": [
+     "Tallys Yunes"
+    ],
+    "year": 2009,
+    "relation": "cited",
+    "url": "http://moya.bus.miami.edu/~tallys/cusplib/",
+    "citation": "Yunes (2009)",
+    "relation_label": "The publication MIPLIB cites for this instance."
+   },
+   "parameters": [
+    {
+     "name": "num_jobs",
+     "role": "size",
+     "type": "integer",
+     "default": 30,
+     "minimum": 2,
+     "maximum": 400,
+     "description": "Number of jobs competing for the single machine.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_jobs"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_jobs": 4
+      },
+      "variables": 316,
+      "constraints": 213,
+      "nonzeros": 801,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_jobs": 8
+      },
+      "variables": 392,
+      "constraints": 225,
+      "nonzeros": 1137,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_jobs": 15
+      },
+      "variables": 648,
+      "constraints": 246,
+      "nonzeros": 2123,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_jobs": 22
+      },
+      "variables": 896,
+      "constraints": 267,
+      "nonzeros": 2792,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_jobs": 30
+      },
+      "variables": 1084,
+      "constraints": 291,
+      "nonzeros": 3563,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_jobs": 45
+      },
+      "variables": 1511,
+      "constraints": 336,
+      "nonzeros": 4863,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_jobs": 60
+      },
+      "variables": 2189,
+      "constraints": 581,
+      "nonzeros": 7249,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_jobs": 90
+      },
+      "variables": 3052,
+      "constraints": 671,
+      "nonzeros": 10042,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_jobs": 120
+      },
+      "variables": 4042,
+      "constraints": 961,
+      "nonzeros": 13198,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_jobs": 180
+      },
+      "variables": 5895,
+      "constraints": 1341,
+      "nonzeros": 20255,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_jobs": 240
+      },
+      "variables": 8038,
+      "constraints": 1721,
+      "nonzeros": 26892,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_jobs": 360
+      },
+      "variables": 11791,
+      "constraints": 2681,
+      "nonzeros": 38277,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_jobs": 480
+      },
+      "variables": 16203,
+      "constraints": 3441,
+      "nonzeros": 54006,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "200 * ((num_jobs + 49) // 50) + 1 + num_jobs * (3 + 21 / 40 * ((num_jobs + 49) // 50) * (10 // ((num_jobs + 49) // 50) + 40 // ((num_jobs + 49) // 50)))",
+     "constraints": "200 * ((num_jobs + 49) // 50) + 1 + 3 * num_jobs",
+     "nonzeros": "400 * ((num_jobs + 49) // 50) + 1 + num_jobs * (20 / 3 + 77 / 40 * ((num_jobs + 49) // 50) * (10 // ((num_jobs + 49) // 50) + 40 // ((num_jobs + 49) // 50)) - (5 / (3 * (1 + 2 * ((num_jobs + 49) // 50) * (40 // ((num_jobs + 49) // 50)))) if num_jobs > 500 else 0)) - (50 if num_jobs > 2000 else 0)",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 200.0
+            },
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "num_jobs"
+                },
+                {
+                 "num": 49.0
+                }
+               ]
+              },
+              {
+               "num": 50.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_jobs"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "num": 3.0
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 21.0
+                  },
+                  {
+                   "num": 40.0
+                  }
+                 ]
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "num_jobs"
+                    },
+                    {
+                     "num": 49.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 50.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "num": 10.0
+                  },
+                  {
+                   "op": "//",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_jobs"
+                      },
+                      {
+                       "num": 49.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 50.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "num": 40.0
+                  },
+                  {
+                   "op": "//",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_jobs"
+                      },
+                      {
+                       "num": 49.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 50.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 200.0
+            },
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "num_jobs"
+                },
+                {
+                 "num": 49.0
+                }
+               ]
+              },
+              {
+               "num": 50.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 3.0
+          },
+          {
+           "var": "num_jobs"
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "-",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 400.0
+              },
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_jobs"
+                  },
+                  {
+                   "num": 49.0
+                  }
+                 ]
+                },
+                {
+                 "num": 50.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "var": "num_jobs"
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 20.0
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "num": 77.0
+                      },
+                      {
+                       "num": 40.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "//",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "var": "num_jobs"
+                        },
+                        {
+                         "num": 49.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 50.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "//",
+                     "args": [
+                      {
+                       "num": 10.0
+                      },
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 49.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 50.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "//",
+                     "args": [
+                      {
+                       "num": 40.0
+                      },
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 49.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 50.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": ">",
+                 "args": [
+                  {
+                   "var": "num_jobs"
+                  },
+                  {
+                   "num": 500.0
+                  }
+                 ]
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 5.0
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 3.0
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "num": 1.0
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 2.0
+                          },
+                          {
+                           "op": "//",
+                           "args": [
+                            {
+                             "op": "+",
+                             "args": [
+                              {
+                               "var": "num_jobs"
+                              },
+                              {
+                               "num": 49.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 50.0
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "//",
+                         "args": [
+                          {
+                           "num": 40.0
+                          },
+                          {
+                           "op": "//",
+                           "args": [
+                            {
+                             "op": "+",
+                             "args": [
+                              {
+                               "var": "num_jobs"
+                              },
+                              {
+                               "num": 49.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 50.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 0.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": ">",
+           "args": [
+            {
+             "var": "num_jobs"
+            },
+            {
+             "num": 2000.0
+            }
+           ]
+          },
+          {
+           "num": 50.0
+          },
+          {
+           "num": 0.0
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.1097,
+      "constraints": 0.0,
+      "nonzeros": 0.0838
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 1097,
+    "constraints": 291,
+    "median_seconds": 25.68,
+    "seconds": [
+     5.24,
+     25.68,
+     41.96
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0018,
+     "decades": 0.0934
+    },
+    "rhs": {
+     "zero": 0.0456,
+     "integral": 0.0,
+     "negative": 0.0953,
+     "decades": 0.1988
+    },
+    "upper_bounds": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0697
+    }
+   },
+   "validation": {
+    "tiers": {
+     "hard": 1,
+     "unsolved": 1
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.9185,
+    "dimensions": {
+     "variables": 1639,
+     "constraints": 351,
+     "nonzeros": 5680,
+     "integer_variables": 1338
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "f0daf742cf18fd3fad3068f1f4c94c4ed4fe5cd1d26816e5cf51b7b05962c005",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/csched007/generator.py",
+    "bundle": "library/milp/csched007/csched007.zip",
+    "patterns": "library/milp/csched007/patterns.json"
    }
   },
   {

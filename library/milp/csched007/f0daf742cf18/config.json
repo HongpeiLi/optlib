@@ -21,7 +21,7 @@
   "problem": {
     "title": "Cumulative scheduling problem",
     "description": "Generate new instances of the optimization problem behind MIPLIB instance csched007 (Cumulative scheduling problem). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "http://moya.bus.miami.edu/~tallys/cusplib/",
       "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl"
@@ -35,6 +35,7 @@
   "profile": {
     "num_jobs": 50
   },
+  "collection": "milp",
   "reference": {
     "name": "csched007",
     "dimensions": {
@@ -49,9 +50,9 @@
       "name": "num_jobs",
       "type": "integer",
       "role": "size",
-      "description": "Number of individual jobs to schedule. At the default, the horizon, machine capacity and percentage ranges match the displayed CuSPLIB instance series.",
+      "description": "Number of jobs competing for the single machine.",
       "default": 50,
-      "minimum": 4,
+      "minimum": 2,
       "maximum": 400,
       "adjustable": true
     }
@@ -86,11 +87,7 @@
     ],
     "constraints": [
       {
-        "name": "initial",
-        "optional": false
-      },
-      {
-        "name": "balance",
+        "name": "assign",
         "optional": false
       },
       {
@@ -98,11 +95,15 @@
         "optional": false
       },
       {
-        "name": "charge",
+        "name": "waiting",
         "optional": false
       },
       {
-        "name": "choose",
+        "name": "initial",
+        "optional": false
+      },
+      {
+        "name": "balance",
         "optional": false
       }
     ]

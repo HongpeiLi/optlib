@@ -1,0 +1,90 @@
+{
+  "semantic_checks": [
+    "Every job selects exactly one integer start in the inclusive range from release through due date minus duration. The selected start determines the continuous start and delay variables uniquely.",
+    "Machine load equals the sum of demands of jobs running at each time point. The balance includes both endpoints of the horizon and permits another job to use capacity at the instant a job finishes.",
+    "Every feasible schedule extends to a model solution by selecting its starts and setting load to occupied capacity. Conversely, the selected starts in every integer-feasible model solution give a feasible schedule with the same total weighted delay."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Assign every job exactly one legal start and complete it by its due date.",
+      "executable_code": "L0027: return range(data['release_dates'][i], data['due_dates'][i] - data['job_durations'][i] + 1)\nL0106: for t in times:\nL0107:     x = model.addVar(name=_x_name(i, t), vtype='B', lb=0, ub=1)\nL0108:     choices.append(x)\nL0112: model.addCons(pyscipopt.quicksum(choices) == 1, name=f'assign_{j}')",
+      "reason": "The range includes the latest legal start. L0096–L0101 construct it separately for every job. The binary domain and assignment equality select exactly one of its times, including for a job with zero demand."
+    },
+    {
+      "requirement": "Start with an empty machine immediately before zero and count jobs starting at zero.",
+      "executable_code": "L0110: events[t].append(demand * x)\nL0116: initial_load = pyscipopt.quicksum(events[0]) if events[0] else 0\nL0117: model.addCons(load[0] == initial_load, name='initial')",
+      "reason": "Generated durations are positive and releases are nonnegative, so no completion can occur at zero. The initial equality counts exactly the selected starts at zero, with no carry-in load."
+    },
+    {
+      "requirement": "Each job occupies its demand continuously on [start, start + duration), with total load between zero and machine capacity at every time point.",
+      "executable_code": "L0093: load = [model.addVar(name=f'z_{t}', vtype='C', lb=0, ub=capacity) for t in range(horizon + 1)]\nL0109: if demand:\nL0110:     events[t].append(demand * x)\nL0111:     events[t + duration].append((-demand) * x)\nL0118: for t in range(1, horizon + 1):\nL0119:     model.addCons(load[t] == pyscipopt.quicksum([load[t - 1]] + events[t]), name=f'balance_{t}')",
+      "reason": "The same binary adds demand at the start and subtracts it at completion. Between those events the balance carries the demand forward. Simultaneous starts and completions enter the same row. L0043 sets the generated machine capacity to 25, and L0092–L0093 apply the capacity bound through the horizon."
+    },
+    {
+      "requirement": "All jobs have finished and terminal load is zero at the horizon T.",
+      "executable_code": "L0075: latest = min(time, horizon - width)\nL0076: release = min(latest, max(earliest, dispatch))\nL0080: data['due_dates'][i] = release + width\nL0111: events[t + duration].append((-demand) * x)\nL0118: for t in range(1, horizon + 1):\nL0119:     model.addCons(load[t] == pyscipopt.quicksum([load[t - 1]] + events[t]), name=f'balance_{t}')",
+      "reason": "Each due date is at most T. L0027 therefore places every completion at or before T. Summing the initial equality and all balance rows through T cancels each start contribution with its completion contribution, forcing load[T] = 0 even for a job finishing exactly at T."
+    },
+    {
+      "requirement": "Minimize total weighted time from release to start.",
+      "executable_code": "L0113: model.addCons(start == pyscipopt.quicksum(t * x for t, x in zip(times, choices)), name=f'start_{j}')\nL0114: model.addCons(delay == start - r, name=f'waiting_{j}')\nL0115: costs.append(data['weights'][i] * delay)\nL0120: model.setObjective(pyscipopt.quicksum(costs), 'minimize')",
+      "reason": "Choices are appended in legal-time order, so each binary receives its own time coefficient. L0099–L0104 bound start and delay by their attainable extrema. Each selected start contributes exactly its delay times its job's weight."
+    },
+    {
+      "requirement": "Represent the schedule by start_times in job order.",
+      "executable_code": "L0031: return f'x_{i + 1}_{t}'\nL0125–L0127: starts = [next(t for t in _legal_starts(data, i) if values[_x_name(i, t)] > 0.5) for i in range(data['num_jobs'])]; return {'start_times': starts}\nL0132–L0133: return {_x_name(i, t): int(t == starts[i]) for i in range(data['num_jobs']) for t in _legal_starts(data, i)}",
+      "reason": "Both directions use the same legal times and variable names. List position i represents job i+1, so encoding and decoding preserve every feasible schedule."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification identifies paired demands, correlated window widths, horizon scaling and clustered releases as synthetic choices. The planting sequences impose no ordering or capacity partitions on the model.",
+    "The specification defines delay by equality. The retrieved ZIMPL uses a lower bound on delay, and its positive weights make the minimum delay for each fixed schedule equal to start minus release."
+  ],
+  "notes": "The stored window width is preserved through due date minus release date. Using those two endpoints in the legal-start range enforces the full window. Skipping zero-demand load events leaves those jobs' assignment, window and delay requirements intact.",
+  "source_alignment": "The formulation matches the supplied CuSPLIB description and minimum-delay ZIMPL excerpt on legal starts, nonpreemptive occupancy, machine capacity and objective direction. The MIPLIB excerpt supplies reference dimensions and an objective for csched007. Each synthetic instance has its own legal-start count and objective value.",
+  "harness_checked_notes": [
+    "L0085 constructs the feasibility witness with the same binary encoder used for schedules. No witness solve or runtime validation was performed in this review.",
+    "At the default n = 50 and T = 200, the code gives 351 constraints and 301 continuous variables. Incumbent discovery within the configured limit and a positive gap after root cuts remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The single-machine cumulative scheduling problem assigns each job one integer start within its execution window, respects machine capacity throughout uninterrupted processing, and minimizes total weighted delay from release to start.",
+    "checks": [
+      {
+        "requirement": "Generate one machine and consistent job execution windows.",
+        "executable_code": "L0036–L0046 set the horizon to 200 times the number of 50-job blocks and the single machine's capacity to 25, which exceeds the required minimum of 2. L0052–L0054 and L0066–L0070 visit each real job once. L0074–L0081 give it a nonnegative release no later than horizon minus width and set its due date to release plus width.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Draw each job's size and execution-window width uniformly over their respective ranges.",
+        "executable_code": "L0055–L0058 draw an integer uniformly from 0 through 5. Both that draw and its complement about 5 are uniform on 0 through 5, or 0% through 20% of capacity 25. For widths, L0037–L0041 set the percentage endpoints to 10 // blocks and 40 // blocks. At L0059–L0067, the shuffle gives each job an equally likely position k from 0 through 4. Conditional on k, v is uniform from 0 through span minus 1 because reflecting the offset preserves uniformity. Thus k * span + v is uniform from 0 through 5 * span minus 1. Integer division by 5 gives every width from low through high exactly five preimages. The draws are correlated across jobs, and the stated rules require uniformity for each job.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Draw each duration uniformly relative to that job's own window and each weight uniformly between its endpoints.",
+        "executable_code": "L0071 and L0078 draw and store an integer uniformly from ceil(width / 5) through floor(3 * width / 4), the integers between 20% and 75% of the assigned width. L0083 draws the weight from the singleton integer interval [1, 1].",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Choose exactly one legal integer start for every job.",
+        "executable_code": "L0026–L0027 and L0096–L0108 create a binary for every integer from release through due date minus duration, including both endpoints. L0112 requires their sum to equal one, excluding both an all-zero choice and multiple starts. In L0113 the selected binary contributes its time and every other binary contributes zero, so the continuous start variable equals the selected integer. Its bounds at L0103 are exactly the two legal endpoints.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Charge uninterrupted demand and enforce capacity at every time point, including completion boundaries.",
+        "executable_code": "For a start binary at time u, L0109–L0111 add demand times that binary at u and subtract the same quantity at u plus duration. If the binary is zero, both contributions vanish. If it is one, the recurrence at L0116–L0119 counts the demand at exactly those times t with u <= t < u + duration. Skipping zero demand has the same effect as adding zero at both endpoints. L0093 bounds the resulting sum between zero and capacity at every time from 0 through the horizon. Every legal completion is at most the due date, so its subtraction is within the event array.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize total weighted start delay without fixing the objective or imposing an additional scheduling restriction.",
+        "executable_code": "L0099–L0104 and L0114 force delay to equal the selected start minus release. Its bounds, zero through latest start minus release, cover every legal choice. L0115 and L0120 minimize the sum of weight times this delay over all jobs. The objective can vary even with unit weights. For example, with two jobs their combined demand is at most 10 against capacity 25, and each generated window has at least one unit of slack. Moving either job one unit later than release is feasible and increases the objective by one. The block and slot assignments used in generation add no scheduling rows in L0089–L0121.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

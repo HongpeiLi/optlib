@@ -1,0 +1,192 @@
+{
+  "problem": {
+    "title": "Cumulative scheduling problem",
+    "description": "Generate new instances of the optimization problem behind MIPLIB instance csched007 (Cumulative scheduling problem). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "http://moya.bus.miami.edu/~tallys/cusplib/",
+      "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {},
+    "miplib_instance": "csched007"
+  },
+  "specification": {
+    "ready": true,
+    "family": "single_machine_cumulative_scheduling",
+    "title": "Single-machine cumulative scheduling with minimum total weighted start delay",
+    "formulation_summary": "Use the CuSPLIB time-indexed formulation for minimum delay. For job j, write p_j, r_j, d_j, c_j and w_j for duration, release, due date, capacity demand and weight. Its legal starts are A_j = {r_j,...,d_j-p_j}. A machine-load balance records starts and completions at each integer time. At the default size the model has 351 rows, 301 continuous variables and one binary per legal start.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "j",
+          "t"
+        ],
+        "type": "binary",
+        "description": "Defined for t in A_j. Equals one exactly when job j starts at t."
+      },
+      {
+        "name": "z",
+        "indices": [
+          "t"
+        ],
+        "type": "continuous",
+        "description": "Occupied capacity after completions and starts at t, for t=0,...,T. Bounds are 0 and machine_capacity."
+      },
+      {
+        "name": "s",
+        "indices": [
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Start time in [r_j,d_j-p_j]. Selecting one integer start makes s_j integral."
+      },
+      {
+        "name": "delay",
+        "indices": [
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Time from release to start, bounded by 0 and d_j-p_j-r_j."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_j w_j * delay_j"
+    },
+    "constraints": [
+      {
+        "name": "assign",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum_{t in A_j} x[j,t] = 1",
+        "optional": false
+      },
+      {
+        "name": "start",
+        "indices": [
+          "j"
+        ],
+        "expression": "s[j] = sum_{t in A_j} t*x[j,t]",
+        "optional": false
+      },
+      {
+        "name": "waiting",
+        "indices": [
+          "j"
+        ],
+        "expression": "delay[j] = s[j] - r_j",
+        "optional": false
+      },
+      {
+        "name": "initial",
+        "indices": [],
+        "expression": "z[0] = sum_{j: 0 in A_j} c_j*x[j,0]",
+        "optional": false
+      },
+      {
+        "name": "balance",
+        "indices": [
+          "t"
+        ],
+        "expression": "For t=1,...,T, z[t] = z[t-1] + sum_{j: t in A_j} c_j*x[j,t] - sum_{j: t-p_j in A_j} c_j*x[j,t-p_j]. Empty sums are zero.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_jobs": "Number n of jobs. Job IDs are 1 through n. Every job list stores job j at position j-1.",
+      "time_horizon": "Integer horizon length T in time units. Time points are 0 through T inclusive.",
+      "machine_capacity": "Total capacity of the single machine in capacity units.",
+      "job_durations": "Integer processing times p_j in time units, in job order.",
+      "release_dates": "Earliest integer start times r_j measured from zero, in job order.",
+      "due_dates": "Latest permitted completion times d_j measured from zero, in job order.",
+      "job_window_widths": "Execution window widths d_j-r_j in time units, in job order.",
+      "job_sizes": "Capacity units c_j occupied continuously by each running job, in job order.",
+      "weights": "Objective cost w_j per time unit of start delay, in job order.",
+      "feasibility_witness": "Flat mapping from every x_j_t variable name to its planted binary value.",
+      "solution_fields": {
+        "start_times": "The sole solution field. Integer starts in job order. Decode the selected t for each j. To encode, set every legal x_j_t to the indicator of t=start_times[j-1]. The continuous variables are then uniquely determined."
+      }
+    },
+    "parameter_schema": [
+      {
+        "name": "num_jobs",
+        "type": "integer",
+        "default": 50,
+        "minimum": 2,
+        "maximum": 400,
+        "role": "size",
+        "description": "Number of jobs competing for the single machine."
+      }
+    ],
+    "data_recipe": [
+      "1. Create num_jobs labeled jobs and randomly permute their IDs for placement in the feasible schedule. [parameter: num_jobs]",
+      "2. Use the published instance-series settings as the default: 50 jobs, T=200, Cap=25, size percentages 0–20, window percentages 10–40, duration percentages 20–75 and weight endpoints 1 and 1. [source: \"10 50 200 25 0 20 10 40 20 75 1 1\" http://moya.bus.miami.edu/~tallys/cusplib/]",
+      "3. For scaling, let B=ceil(n/50), use T=200B and retain Cap=25. Give each successive group of at most 50 jobs a 200-unit planting interval. Use integer window percentages floor(10/B) and floor(40/B) of T. Denote the resulting integer width endpoints by a and b. Throughout the profile range, 1<=a<=20 and a<=b<=80. [assumed: lengthening the calendar accommodates more jobs while preserving comparable processing times and machine capacity]",
+      "4. Within each interval use five pairs of concurrent job sequences. Randomly assign the group's jobs without replacement to the 50 positions, five per sequence, and process occupied positions in order. These sequences place the witness only. [assumed: simultaneous sequences represent work sharing one machine and permit a constructive capacity guarantee]",
+      "5. For each pair draw U uniformly from the integers 0 through 5. Give the jobs of one sequence size U and the other size 5-U. Each job has the specified discrete uniform marginal, and the pair occupies at most five units. [source: \"Job sizes are uniformly drawn between cmin% and cmax% of Cap\" http://moya.bus.miami.edu/~tallys/cusplib/]",
+      "6. Draw each job's width uniformly on the integers a through b using balanced draws within each sequence. Let L=b-a+1 and draw V uniformly from 0,...,L-1. For k=0,...,4 form a+floor((kL+v_k)/5), where v_k=V for even k and L-1-V for odd k. Independently permute these five widths over the positions. Each position has a uniform width because the five equally likely strata together cover 0,...,5L-1 uniformly before division by five. [source: \"the width of job execution windows are uniformly drawn between wmin% and wmax% of T\" http://moya.bus.miami.edu/~tallys/cusplib/]",
+      "7. Given width h_j, draw p_j independently and uniformly from the integers ceil(0.20h_j) through floor(0.75h_j). [source: \"job durations are uniformly drawn between pmin% and pmax% of the width of their respective execution windows\" http://moya.bus.miami.edu/~tallys/cusplib/]",
+      "8. Draw w_j uniformly from the integer interval [1,1]. This gives the 50 unit objective coefficients at the default size. [source: \"job weights are uniformly drawn between emin and emax\" http://moya.bus.miami.edu/~tallys/cusplib/]",
+      "9. Plant each sequence back-to-back from its interval origin, giving starts S_j. The five widths of any sequence sum to at most 5a+2.6L, which is at most 258.6 since a<=20 and b<=80. Hence total processing time is below 194 and fits the 200-unit interval. The five pairs together consume at most 25 units at any instant. [assumed: correlated uniform draws preserve feasibility for every seed without rejecting or shortening any job]",
+      "10. Cluster releases at recurring 40-unit dispatch times. Take the greatest multiple of 40 at or before S_j-(h_j-p_j)/2, then project it onto the integer interval [max(0,S_j+p_j-h_j), min(S_j,T-h_j)] to obtain r_j. Set d_j=r_j+h_j. This interval contains a legal release because S_j+p_j<=T and p_j<=h_j<=T. Record every legal x_j_t in the witness, with value one exactly at S_j. [assumed: dispatch batches create competing early starts while every execution window retains its sampled width and admits the witness]"
+    ],
+    "boundary_conditions": [
+      "The machine is empty immediately before time zero. Jobs released at zero can start at zero and contribute immediately to z[0].",
+      "A job started at t occupies capacity on [t,t+p_j). At a shared endpoint its released capacity is available to new starts.",
+      "Every selected start satisfies t+p_j<=d_j<=T. The balance includes completions at T, so z[T]=0 follows from conservation and the execution windows."
+    ],
+    "assumptions": {
+      "source_supported": "CuSPLIB specifies a single capacitated machine, integer time points, uniform generation ranges and the minimum-delay model. The published parameter series and the csched007 statistics support the default scale and unit weights.",
+      "user_specified": "Generate feasible synthetic instances of the stated minimum-delay problem. Default instances should yield a SCIP incumbent within the configured limit and require branching after root cuts.",
+      "synthetic_data": "Job attributes and releases are newly generated. Percentage intervals use inclusive integer endpoints rounded inward. Zero demand is included at the published zero-percent endpoint. Pairing, balanced width draws, horizon scaling and dispatch times are synthetic choices. The size and width draws are marginally uniform and correlated across jobs.",
+      "inferred_model": "The retrieved ZIMPL uses delay[j] >= s[j]-r_j. Equality defines the actual delay for every represented schedule and preserves the optimum with the published positive weights. Planting intervals and sequences impose no restrictions on the MILP."
+    },
+    "evidence_links": [
+      "http://moya.bus.miami.edu/~tallys/cusplib/",
+      "http://moya.bus.miami.edu/~tallys/cusplib/csched1-mindelay.zpl",
+      "https://miplib.zib.de/instance_details_csched007.html"
+    ],
+    "limitations": [
+      "The retrieved excerpts identify the series parameters and uniform generation rules. They do not establish the original release-date sampling procedure or the random draw used for csched007.",
+      "The construction guarantees a feasible incumbent is available as a witness. SCIP discovery time and a positive gap after root cuts remain unmeasured for the generated instances. Those acceptance conditions require validation with the configured solver."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_jobs",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of jobs competing for the single machine.",
+      "default": 50,
+      "minimum": 2,
+      "maximum": 400,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "f0daf742cf18fd3fad3068f1f4c94c4ed4fe5cd1d26816e5cf51b7b05962c005",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "witness_only_for_some",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/csched007/f0daf742cf18/config.json --generator library/milp/csched007/f0daf742cf18/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

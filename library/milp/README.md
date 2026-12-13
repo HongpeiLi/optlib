@@ -48,7 +48,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [comp07-2idx](comp07-2idx/3d8f21f9a649/README.md) | Curriculum-based course timetabling | Scheduling and timetabling | Synthetic | 2 | – | – | 0.846 |
 | [conference-interview-assignment-scheduling](conference-interview-assignment-scheduling/3d87346469f4/README.md) | Student interview assignment and scheduling at a conference | Scheduling and timetabling | Synthetic | 1 | – | – | – |
 | [county-clustering-districting](county-clustering-districting/0e295d9cac19/README.md) | Maximum county clustering for political districting | Graph problems | Scenario | 4 | 812 | – | – |
-| [csched007](csched007/ad4abea3c3ea/README.md) | Cumulative scheduling with minimum total weighted waiting time | Scheduling and timetabling | withdrawn | 1 | 851 | – | 0.9511 |
+| [csched007](csched007/f0daf742cf18/README.md) | Cumulative scheduling with minimum total waiting time | Scheduling and timetabling | Synthetic | 1 | 1,084 | – | 0.9185 |
 | [cutting-stock-description](cutting-stock-description/f2a027b9e05b/README.md) | One-dimensional cutting stock | Packing, cutting and knapsack | Synthetic | 7 | 3,845 | yes | – |
 | [dc-optimal-transmission-switching](dc-optimal-transmission-switching/55724f431a9a/README.md) | Optimal transmission switching under direct current power flow | Energy and utilities | Scenario | 2 | 259 | – | – |
 | [dg012142](dg012142/0e373f81e3ac/README.md) | Capacitated multilevel lot sizing with overtime | Production, supply chain and natural resources | Scenario | 2 | 2,016 | – | 0.76 |

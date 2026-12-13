@@ -1,0 +1,248 @@
+{
+  "generator_sha256": "f0daf742cf18fd3fad3068f1f4c94c4ed4fe5cd1d26816e5cf51b7b05962c005",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T18:17:56+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_jobs": 50
+  },
+  "chosen": {
+    "set": {
+      "num_jobs": 30
+    },
+    "variables": 1097,
+    "constraints": 291,
+    "median_seconds": 25.68,
+    "seconds": [
+      5.24,
+      25.68,
+      41.96
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1678,
+          "constraints": 351,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.000411,
+          "objective": 489.0,
+          "dual_bound": 458.9836927420365,
+          "gap": 0.06539732834219365,
+          "nodes": 8
+        },
+        {
+          "seed": 2,
+          "variables": 1678,
+          "constraints": 351,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.000081,
+          "objective": 520.0,
+          "dual_bound": 383.62876426053276,
+          "gap": 0.3554770873407548,
+          "nodes": 4389
+        },
+        {
+          "seed": 3,
+          "variables": 1679,
+          "constraints": 351,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.257555,
+          "objective": 562.0000000000025,
+          "dual_bound": 562.0000000000025,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 1678,
+      "constraints": 351,
+      "seconds": [
+        120.0,
+        120.0,
+        0.26
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    },
+    {
+      "set": {
+        "num_jobs": 30
+      },
+      "rationale": "With only 30 jobs, several lanes can still have a second job released at zero while their first jobs compete for the same capacity.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1041,
+          "constraints": 291,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 5.236895,
+          "objective": 124.0,
+          "dual_bound": 124.0,
+          "gap": 0.0,
+          "nodes": 102
+        },
+        {
+          "seed": 2,
+          "variables": 1128,
+          "constraints": 291,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 25.68372,
+          "objective": 108.0,
+          "dual_bound": 108.0,
+          "gap": 0.0,
+          "nodes": 611
+        },
+        {
+          "seed": 3,
+          "variables": 1097,
+          "constraints": 291,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 41.961442,
+          "objective": 188.0,
+          "dual_bound": 188.0,
+          "gap": 0.0,
+          "nodes": 764
+        }
+      ],
+      "variables": 1097,
+      "constraints": 291,
+      "seconds": [
+        5.24,
+        25.68,
+        41.96
+      ],
+      "median_seconds": 25.68,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_jobs": 37
+      },
+      "rationale": "More lanes have several jobs, and the release rule can make their windows overlap, giving the solver competing choices about which starts to delay.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1201,
+          "constraints": 312,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 6.8056719999999995,
+          "objective": 401.0,
+          "dual_bound": 401.0,
+          "gap": 0.0,
+          "nodes": 18
+        },
+        {
+          "seed": 2,
+          "variables": 1394,
+          "constraints": 312,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.002965,
+          "objective": 382.0,
+          "dual_bound": 366.71529061777676,
+          "gap": 0.04168004381948263,
+          "nodes": 1323
+        },
+        {
+          "seed": 3,
+          "variables": 1419,
+          "constraints": 312,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 116.508747,
+          "objective": 295.0000000000001,
+          "dual_bound": 295.0000000000001,
+          "gap": 0.0,
+          "nodes": 1957
+        }
+      ],
+      "variables": 1394,
+      "constraints": 312,
+      "seconds": [
+        6.81,
+        120.0,
+        116.51
+      ],
+      "median_seconds": 116.51,
+      "solved": 2
+    },
+    {
+      "set": {
+        "num_jobs": 44
+      },
+      "rationale": "Only six lane slots are empty, so the paired lanes can sustain capacity conflicts while the linear relaxation can split jobs across legal starts.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1515,
+          "constraints": 333,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.006442,
+          "objective": 491.0,
+          "dual_bound": 476.55600000315826,
+          "gap": 0.03030913470136986,
+          "nodes": 2467
+        },
+        {
+          "seed": 2,
+          "variables": 1550,
+          "constraints": 333,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.000102,
+          "objective": 280.0,
+          "dual_bound": 247.16510495876776,
+          "gap": 0.13284599800894137,
+          "nodes": 2593
+        },
+        {
+          "seed": 3,
+          "variables": 1443,
+          "constraints": 333,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 42.731441,
+          "objective": 654.0,
+          "dual_bound": 654.0,
+          "gap": 0.0,
+          "nodes": 961
+        }
+      ],
+      "variables": 1515,
+      "constraints": 333,
+      "seconds": [
+        120.0,
+        120.0,
+        42.73
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    }
+  ]
+}
