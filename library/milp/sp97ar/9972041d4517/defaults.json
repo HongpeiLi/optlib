@@ -1,0 +1,308 @@
+{
+  "generator_sha256": "9972041d451724ed94342cbe418f33e6ab511f6c7e240852f590dc3eb1970f4e",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:24:51+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 16443,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "districts": 48,
+    "routes_per_link": 6
+  },
+  "chosen": {
+    "set": {
+      "districts": 9,
+      "routes_per_link": 4
+    },
+    "variables": 2058,
+    "constraints": 161,
+    "median_seconds": 15.12,
+    "seconds": [
+      15.12,
+      14.79,
+      18.34
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 16443,
+          "constraints": 1140,
+          "build_seconds": 0.34,
+          "status": "time_limit",
+          "seconds": 120.003072,
+          "objective": null,
+          "dual_bound": 303560265.1105922,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 16527,
+          "constraints": 1144,
+          "build_seconds": 0.34,
+          "status": "time_limit",
+          "seconds": 120.001107,
+          "objective": null,
+          "dual_bound": 345909542.16464734,
+          "gap": null,
+          "nodes": 2
+        },
+        {
+          "seed": 3,
+          "variables": 16338,
+          "constraints": 1135,
+          "build_seconds": 0.34,
+          "status": "time_limit",
+          "seconds": 120.000498,
+          "objective": null,
+          "dual_bound": 330195521.001659,
+          "gap": null,
+          "nodes": 2
+        }
+      ],
+      "variables": 16443,
+      "constraints": 1140,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "districts": 6,
+        "routes_per_link": 2
+      },
+      "rationale": "Even at the minimum size, a single through train uses a frequency slot on four to eight links, and its coach count must serve demand along the entire route.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 861,
+          "constraints": 83,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 1.677036,
+          "objective": 86397092.0074349,
+          "dual_bound": 86397092.0074349,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 840,
+          "constraints": 82,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 5.105771,
+          "objective": 81453489.88915664,
+          "dual_bound": 81453489.88915664,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 840,
+          "constraints": 82,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 13.902811,
+          "objective": 82151813.03892648,
+          "dual_bound": 82151813.03892648,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 840,
+      "constraints": 82,
+      "seconds": [
+        1.68,
+        5.11,
+        13.9
+      ],
+      "median_seconds": 5.11,
+      "solved": 3
+    },
+    {
+      "set": {
+        "districts": 7,
+        "routes_per_link": 3
+      },
+      "rationale": "Every longitudinal link is capped at two trains per hour, so selecting a through route at frequency two excludes every competing service on the longitudinal links it traverses.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1239,
+          "constraints": 107,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 16.316811,
+          "objective": 70717827.61320834,
+          "dual_bound": 70717827.61320834,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1260,
+          "constraints": 108,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 1.980516,
+          "objective": 71729918.4576486,
+          "dual_bound": 71729918.4576486,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1239,
+          "constraints": 107,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 6.220934,
+          "objective": 76069940.89965391,
+          "dual_bound": 76069940.89965391,
+          "gap": 0.0,
+          "nodes": 157
+        }
+      ],
+      "variables": 1239,
+      "constraints": 107,
+      "seconds": [
+        16.32,
+        1.98,
+        6.22
+      ],
+      "median_seconds": 6.22,
+      "solved": 3
+    },
+    {
+      "set": {
+        "districts": 9,
+        "routes_per_link": 4
+      },
+      "rationale": "More overlapping paths compete for two trains per hour on each longitudinal link, while the LP relaxation can split those slots fractionally among routes with different coach counts.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2079,
+          "constraints": 162,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 15.123165,
+          "objective": 71404421.70706007,
+          "dual_bound": 71404421.70706007,
+          "gap": 0.0,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 2037,
+          "constraints": 160,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 14.789386,
+          "objective": 69800996.9787136,
+          "dual_bound": 69800996.9787136,
+          "gap": 0.0,
+          "nodes": 344
+        },
+        {
+          "seed": 3,
+          "variables": 2058,
+          "constraints": 161,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 18.339358,
+          "objective": 76368748.5476664,
+          "dual_bound": 76368748.5476664,
+          "gap": 0.0,
+          "nodes": 740
+        }
+      ],
+      "variables": 2058,
+      "constraints": 161,
+      "seconds": [
+        15.12,
+        14.79,
+        18.34
+      ],
+      "median_seconds": 15.12,
+      "solved": 3
+    },
+    {
+      "set": {
+        "districts": 11,
+        "routes_per_link": 5
+      },
+      "rationale": "Denser route sampling offers more ways to cover the same links, but each integral choice must reconcile link-specific seat demand with fleet costs that jump when an additional trainset is needed.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2982,
+          "constraints": 220,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 17.441904,
+          "objective": 88987006.66711646,
+          "dual_bound": 88987006.66711646,
+          "gap": 0.0,
+          "nodes": 779
+        },
+        {
+          "seed": 2,
+          "variables": 3003,
+          "constraints": 221,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 22.670224,
+          "objective": 86030888.91246697,
+          "dual_bound": 86030888.91246697,
+          "gap": 0.0,
+          "nodes": 215
+        },
+        {
+          "seed": 3,
+          "variables": 3024,
+          "constraints": 222,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 20.12642,
+          "objective": 85009553.58338912,
+          "dual_bound": 85009553.58338912,
+          "gap": 0.0,
+          "nodes": 790
+        }
+      ],
+      "variables": 3003,
+      "constraints": 221,
+      "seconds": [
+        17.44,
+        22.67,
+        20.13
+      ],
+      "median_seconds": 20.13,
+      "solved": 3
+    }
+  ]
+}

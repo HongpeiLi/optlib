@@ -1,0 +1,22 @@
+[
+  {
+    "name": "districts",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of successive rail districts, each containing one station on each of two regional corridors.",
+    "default": 9,
+    "minimum": 6,
+    "maximum": 384,
+    "adjustable": true
+  },
+  {
+    "name": "routes_per_link",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Number of through itineraries sampled per anchor link before network-wide deduplication. Increasing it expands the service alternatives.",
+    "default": 4,
+    "minimum": 2,
+    "maximum": 10,
+    "adjustable": true
+  }
+]

@@ -1,0 +1,194 @@
+{
+  "problem": {
+    "title": "Railway line planning",
+    "description": "Generate new instances of the optimization problem behind MIPLIB instance sp97ar (Railway line planning). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download",
+      "https://cris.maastrichtuniversity.nl/ws/files/767378/guid-eecd5bb8-0208-451c-823f-636ac9b85150-ASSET1.0.pdf"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {},
+    "miplib_instance": "sp97ar"
+  },
+  "specification": {
+    "ready": true,
+    "family": "Cost-optimal railway line planning",
+    "title": "Hourly railway service with route, frequency and train-length choices",
+    "formulation_summary": "Choose at most one service configuration per candidate route. The same trains and coaches provide service on every link of that route. Let F+ be the positive allowed frequencies, C the inclusive integer coach range, and R(e) the routes containing physical link e. Enumerating (f,c) makes both seat capacity and the rounded fleet requirement constants for each binary decision. The resulting MILP is exact.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "r",
+          "f",
+          "c"
+        ],
+        "type": "binary",
+        "description": "One operates route r at f trains per hour with c coaches on each train. Indices f and c are their actual integer values. All zeros for r mean idle."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_{r,f in F+,c in C} x[r,f,c] * (ceil(route_duration_minutes[r]*f/60) * (fixed_train_cost + c*fixed_coach_cost) + route_length_km[r]*f * (variable_train_cost + c*variable_coach_cost))"
+    },
+    "constraints": [
+      {
+        "name": "selection",
+        "indices": [
+          "r"
+        ],
+        "expression": "sum_{f in F+,c in C} x[r,f,c] <= 1",
+        "optional": false
+      },
+      {
+        "name": "minimum",
+        "indices": [
+          "e"
+        ],
+        "expression": "sum_{r in R(e),f in F+,c in C} f*x[r,f,c] >= min_link_frequency[e]",
+        "optional": false
+      },
+      {
+        "name": "maximum",
+        "indices": [
+          "e"
+        ],
+        "expression": "sum_{r in R(e),f in F+,c in C} f*x[r,f,c] <= max_link_frequency[e]",
+        "optional": false
+      },
+      {
+        "name": "capacity",
+        "indices": [
+          "e"
+        ],
+        "expression": "sum_{r in R(e),f in F+,c in C} f*c*x[r,f,c] >= ceil(link_seat_demand[e]/seats_per_coach). Common coach capacity and integral coach throughput make this equivalent to the seat requirement.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_stations": "Number of stations, numbered from zero.",
+      "num_links": "Number of physical track links, numbered from zero.",
+      "num_routes": "Number of candidate routes, numbered from zero.",
+      "track_links": "List indexed by e of two endpoint station IDs for each undirected link.",
+      "candidate_routes": "List indexed by r of link IDs in traversal order. Reverse traversals represent the same candidate.",
+      "allowed_frequencies": "Ordered integer frequencies in trains per hour, including zero.",
+      "min_coaches": "Minimum coaches per operated train.",
+      "max_coaches": "Maximum coaches per operated train.",
+      "seats_per_coach": "Seats per coach for the common coach type.",
+      "min_link_frequency": "Minimum trains per hour, indexed by link.",
+      "max_link_frequency": "Maximum trains per hour, indexed by link.",
+      "link_seat_demand": "Required seats per hour, indexed by link.",
+      "route_length_km": "Itinerary distance in kilometers, indexed by route.",
+      "route_duration_minutes": "Total route time including minimum turnaround, in integer minutes, indexed by route.",
+      "fixed_train_cost": "Monetary units per train-hour of required fleet.",
+      "fixed_coach_cost": "Monetary units per coach-hour of required fleet.",
+      "variable_train_cost": "Monetary units per train-kilometer.",
+      "variable_coach_cost": "Monetary units per coach-kilometer.",
+      "station_positions": "Pairs of planar coordinates in kilometers, indexed by station.",
+      "link_length_km": "Physical track kilometers, indexed by link.",
+      "link_run_minutes": "Scheduled traversal minutes, indexed by link.",
+      "turnaround_minutes": "Minimum terminal turnaround minutes included in each route duration, indexed by route.",
+      "passenger_markets": "List of [origin station, destination station, requested passengers per hour]. The forecast uses a fixed shortest-distance itinerary per market.",
+      "feasibility_witness": "Flat dictionary giving zero or one for every x_r_f_c.",
+      "solution_fields": {
+        "operate_route_configuration": "Binary array in route, ascending positive-frequency, ascending coach-count order. Both solution mappings use these same orders and the actual f and c in model names. This is the sole solution field."
+      }
+    },
+    "parameter_schema": [
+      {
+        "name": "districts",
+        "type": "integer",
+        "default": 48,
+        "minimum": 6,
+        "maximum": 384,
+        "role": "size",
+        "description": "Number of successive rail districts, each containing one station on each of two regional corridors."
+      },
+      {
+        "name": "routes_per_link",
+        "type": "integer",
+        "default": 6,
+        "minimum": 2,
+        "maximum": 10,
+        "role": "difficulty",
+        "description": "Number of through itineraries sampled per anchor link before network-wide deduplication. Increasing it expands the service alternatives."
+      }
+    ],
+    "data_recipe": [
+      "1. Create two stations per district along parallel corridors. Use a shared longitudinal position per district, with successive spacings drawn uniformly from 4–10 km. Place the corridors at transverse coordinates 0 and 6 km with independent station offsets uniform in [−1,1] km. Join consecutive stations on each corridor. Connect the corridors in the first, last and every even-numbered district, counting from zero and inserting each link once. These interchange stations attract cross-corridor traffic. [assumed: a connected regional network with local stations, junctions and competing through itineraries]",
+      "2. Give each link its Euclidean length rounded to 0.1 km and a traversal time of ceil(length_km * 60/65) + 1 minutes. For each route sum its link lengths and traversal times. Add a terminal allowance of 6 minutes at an interchange or 9 minutes elsewhere, using the last station of its canonical orientation. [assumed: regional running speed, stop allowance and terminal servicing times]",
+      "3. Include a one-link shuttle on every link. At each anchor link form the finite set of simple paths of 4–8 links containing it by extending at either end without repeating a station. Identify reverse paths by the lexicographically smaller station sequence. Uniformly sample routes_per_link distinct paths without replacement, or all available if fewer exist. Take the union across anchors and shuttles in canonical order. Only this sampled pool is offered for operation. [source: \"Only a predeﬁned subset R of paths, and sometimes cycles, in G qualiﬁes as possible itineraries along which trains can be operated.\" https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download]",
+      "4. Set allowed frequencies to 0 through 3 and coaches to 1 through 7. These give positive integer frequency and coach-throughput coefficients, including the frequent values 1, 2 and 3 and the observed maximum 21. Use 80 seats for the common coach. [fitted: positive integral matrix coefficients, median 2 and maximum 21 in sp97ar; 80 seats is an assumed physical unit conversion]",
+      "5. Plant separate seven-coach shuttles. Assign each two trains per hour, or three on cross-corridor links. All through routes start idle in the witness. This plan pays a separate terminal allowance and fleet rounding on every shuttle. Set the link frequency ceiling to its shuttle frequency plus one if both endpoints are interchanges. [assumed: local services guarantee coverage while track throughput is limited at junctions]",
+      "6. From each station create a local market to each neighbor and one commuter market to a uniformly sampled interchange station in a different district within four districts. Draw local requests uniformly from 15–50 passengers per hour and commuter requests from 60–220. Assign each to its shortest track path with station-ID tie breaking. Sum requests on the links. Set the required seats on e to the smaller of this forecast and the planted seat supply. Set the minimum frequency to min(planted frequency, max(1, ceil(required seats/240))). This forecasts heavier loads on shared approaches and guarantees both lower bounds algebraically. [assumed: local and interchange travel markets with a service commitment limited by available baseline capacity]",
+      "7. Start with hourly train and coach rates of 100 and 45, and per-kilometer train and coach rates of 2 and 0.5, respectively. Apply one common currency multiplier to all four rates so the median hourly configuration cost equals 18,648,600. Retain fractional rates and compute every column cost from its actual itinerary, frequency and consist. [fitted: positive objective coefficients with median 18,648,600 and predominantly nonintegral values; relative tariffs are assumed]",
+      "8. Return the complete shuttle witness using the final route IDs. For each link its train count equals its planted frequency and its coach throughput equals seven times that frequency. Overlapping through paths can jointly replace shuttles, with different fleet rounding and competition for the same train slots. [assumed: a feasible fragmented starting service for every seed]"
+    ],
+    "boundary_conditions": [
+      "One representative operating hour repeats. Each selected route contributes its frequency and coach throughput once on every undirected link it traverses.",
+      "Route continuity is established by the ordered itinerary. Frequency and consist remain constant from end to end. Seat requirements are link aggregates and there are no passenger-flow decisions.",
+      "An idle route consumes zero fleet and incurs zero cost. Fleet is counted separately per operated route. There are no initial or final inventory variables."
+    ],
+    "assumptions": {
+      "source_supported": "The single-coach-type model uses link service bounds, coach-equivalent demand and a route fleet ceiling. The Maastricht paper explicitly describes binary route-frequency-carriage triples. Its computational examples with multiple stopping types concern other named networks.",
+      "user_specified": "Implement the stated hourly cost and all positive configurations. Use sp97ar for scale. Generated defaults require a feasible incumbent within the configured limit and a search that continues beyond the root.",
+      "synthetic_data": "Geography, market volumes, timetable allowances, route sampling, service commitments, coach size and relative tariffs are synthetic. Benchmark statistics calibrate coefficient magnitudes.",
+      "inferred_model": "Generated routes are simple paths. The synthetic distance and time convention counts one traversal plus the stated terminal time per service cycle. The binary formulation itself requires only the supplied route distance and total duration."
+    },
+    "evidence_links": [
+      "https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download",
+      "https://cris.maastrichtuniversity.nl/ws/files/767378/guid-eecd5bb8-0208-451c-823f-636ac9b85150-ASSET1.0.pdf",
+      "https://miplib.zib.de/instance_details_sp97ar.html"
+    ],
+    "limitations": [
+      "The retrieved computational sections report other named instances, including ar98. They do not establish the exact sp97ar station map, route pool or tariffs.",
+      "At default there are 119 links, 21 binaries per route and R+357 rows for R distinct routes. Deduplication determines the final column count. The witness establishes feasibility. Incumbent timing and a positive gap after SCIP's root cuts remain empirical acceptance checks for the generated defaults."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "districts",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of successive rail districts, each containing one station on each of two regional corridors.",
+      "default": 48,
+      "minimum": 6,
+      "maximum": 384,
+      "adjustable": true
+    },
+    {
+      "name": "routes_per_link",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Number of through itineraries sampled per anchor link before network-wide deduplication. Increasing it expands the service alternatives.",
+      "default": 6,
+      "minimum": 2,
+      "maximum": 10,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "9972041d451724ed94342cbe418f33e6ab511f6c7e240852f590dc3eb1970f4e",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "witness_only_for_some",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/sp97ar/9972041d4517/config.json --generator library/milp/sp97ar/9972041d4517/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

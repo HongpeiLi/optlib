@@ -1,0 +1,163 @@
+{
+  "research_plan": {
+    "queries": [
+      "sp97ar railway line planning problem formulation",
+      "railway line planning candidate line selection train frequencies track capacity",
+      "railway line planning benchmark instance generation candidate line pools passenger demand sp97ar"
+    ],
+    "candidate_urls": [
+      "https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download",
+      "https://cris.maastrichtuniversity.nl/ws/files/767378/guid-eecd5bb8-0208-451c-823f-636ac9b85150-ASSET1.0.pdf"
+    ],
+    "rationale": "Start with the two supplied documents and the publication cited by the MIPLIB page. Use the instance identifier to distinguish the relevant formulation from other railway line planning models. Treat line selection, frequencies, capacity and demand as search terms until a defining source establishes the decisions, objective and constraints. The final query targets how test networks, candidate lines and demand were obtained so documented generation rules can be distinguished from synthetic assumptions."
+  },
+  "search_results": [
+    {
+      "query": "sp97ar railway line planning problem formulation",
+      "results": []
+    },
+    {
+      "query": "railway line planning candidate line selection train frequencies track capacity",
+      "results": []
+    },
+    {
+      "query": "railway line planning benchmark instance generation candidate line pools passenger demand sp97ar",
+      "results": []
+    },
+    {
+      "query": "Local branching Fischetti",
+      "reference": "FischettiLodi2003",
+      "results": [
+        {
+          "title": "Local branching",
+          "year": 2003,
+          "doi": "https://doi.org/10.1007/s10107-003-0395-5",
+          "urls": [],
+          "index": "semantic_scholar"
+        }
+      ]
+    },
+    {
+      "query": "A Branch-and-Cut Approach for Solving Railway Line-Planning Problems Goossens",
+      "reference": "GoossensHoeselKroon2004",
+      "results": [
+        {
+          "title": "A Branch-and-Cut Approach for Solving Railway Line-Planning Problems",
+          "year": 2004,
+          "doi": "https://doi.org/10.1287/trsc.1030.0051",
+          "urls": [
+            "https://cris.maastrichtuniversity.nl/en/publications/37171906-6224-4930-a967-37fd33b40cf4"
+          ],
+          "index": "semantic_scholar"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "key": "FischettiLodi2003",
+      "title": "Local branching",
+      "author": "Fischetti, Matteo and Lodi, Andrea",
+      "year": "2003",
+      "candidates": []
+    },
+    {
+      "key": "GoossensHoeselKroon2004",
+      "title": "A Branch-and-Cut Approach for Solving Railway Line-Planning Problems",
+      "author": "J.-W. Goossens and S. van Hoesel and L. G. Kroon",
+      "year": "2004",
+      "candidates": [
+        "https://cris.maastrichtuniversity.nl/en/publications/37171906-6224-4930-a967-37fd33b40cf4"
+      ]
+    }
+  ],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "sp97ar railway line planning problem formulation",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=sp97ar+railway+line+planning+problem+formulation&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_acces"
+    },
+    {
+      "query": "sp97ar railway line planning problem formulation",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=sp97ar+railway+line+planning+problem+formulation&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "sp97ar railway line planning problem formulation",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/sp97ar%20railway%20line%20planning%20problem%20formulatio"
+    },
+    {
+      "query": "railway line planning candidate line selection train frequencies track capacity",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=railway+line+planning+candidate+line+selection+train+frequencies+track+capacity&per_page=5&select=display_name%2Cdoi%"
+    },
+    {
+      "query": "railway line planning candidate line selection train frequencies track capacity",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=railway+line+planning+candidate+line+selection+train+frequencies+track+capacity&limit=5&fields=title%2Cyear%2Cex"
+    },
+    {
+      "query": "railway line planning candidate line selection train frequencies track capacity",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/railway%20line%20planning%20candidate%20line%20selection%"
+    },
+    {
+      "query": "railway line planning benchmark instance generation candidate line pools passenger demand sp97ar",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=railway+line+planning+benchmark+instance+generation+candidate+line+pools+passenger+demand+sp97ar&per_page=5&select=di"
+    },
+    {
+      "query": "railway line planning benchmark instance generation candidate line pools passenger demand sp97ar",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=railway+line+planning+benchmark+instance+generation+candidate+line+pools+passenger+demand+sp97ar&limit=5&fields="
+    },
+    {
+      "query": "railway line planning benchmark instance generation candidate line pools passenger demand sp97ar",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/railway%20line%20planning%20benchmark%20instance%20genera"
+    },
+    {
+      "query": "Local branching Fischetti",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22Local+branching%22&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access%2Cbest_oa_location%2Cloca"
+    },
+    {
+      "query": "Local branching Fischetti",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Local%20branching/rows/5 (Caused by NewConnectionError(\"H"
+    },
+    {
+      "query": "A Branch-and-Cut Approach for Solving Railway Line-Planning Problems Goossens",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22A+Branch-and-Cut+Approach+for+Solving+Railway+Line-Planning+Problems%22&per_page=5&select=display_name%2Cdoi%2Cpub"
+    },
+    {
+      "query": "A Branch-and-Cut Approach for Solving Railway Line-Planning Problems Goossens",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20Branch-and-Cut%20Approach%20for%20Solving%20Railway%2"
+    },
+    {
+      "url": "https://cris.maastrichtuniversity.nl/en/publications/37171906-6224-4930-a967-37fd33b40cf4",
+      "error": "HTTPError",
+      "reason": "403 Client Error: Forbidden for url: https://cris.maastrichtuniversity.nl/en/publications/37171906-6224-4930-a967-37fd33b40cf4"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

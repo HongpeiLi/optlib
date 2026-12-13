@@ -1,0 +1,86 @@
+{
+  "semantic_checks": [
+    "Every feasible railway plan maps to model binaries by selecting its operated routes’ configurations and leaving idle routes all zero. Conversely, every feasible binary assignment gives one allowed configuration or idle status per route, satisfies the same link requirements, and has the same hourly cost.",
+    "L0095–L0098 and L0188–L0195 enumerate every candidate route, every positive allowed frequency, and both endpoints of the integer coach range. The generated instance has 21 bounded binary choices per route.",
+    "L0220–L0232 encode and decode the sole solution field in the same order. Both mappings use actual frequency and coach values in variable names and their positions in the solution array.",
+    "The model covers one repeating hour. There is no initial inventory, final inventory, or interperiod flow to constrain. The terminal requirement is turnaround time, included in each route’s duration before fleet size is calculated."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Choose at most one positive-frequency configuration per route and allow a route to remain idle.",
+      "executable_code": "L0194: x = model.addVar(name=_name(r, f, c), vtype='B', lb=0, ub=1)\nL0195: choices.append(x)\nL0200: model.addCons(pyscipopt.quicksum(choices) <= 1, name=f'selection_{r}')",
+      "reason": "L0189 starts a fresh choices list for each route. Selecting two configurations violates its row. Selecting none contributes zero trains, coaches, and cost."
+    },
+    {
+      "requirement": "Apply the same service frequency end to end and enforce both frequency bounds on every physical link.",
+      "executable_code": "L0196: train_terms.append(f * x)\nL0201: service.append(pyscipopt.quicksum(train_terms))\nL0203–L0204: for e in route:\n            serving[e].append(r)\nL0208: train_terms = [service[r] for r in routes]\nL0211: model.addCons(pyscipopt.quicksum(train_terms) >= data['min_link_frequency'][e], name=f'minimum_{e}')\nL0212: model.addCons(pyscipopt.quicksum(train_terms) <= data['max_link_frequency'][e], name=f'maximum_{e}')",
+      "reason": "Each traversed link receives the same route expression exactly once. Generated paths cannot repeat a station (L0055–L0057), and every link has a one-link candidate (L0061, L0129–L0130). The guard at L0210 therefore preserves both rows for every generated link."
+    },
+    {
+      "requirement": "Provide the required seats per hour on each link using the selected trains’ common coach capacity.",
+      "executable_code": "L0197: coach_terms.append((f * c) * x)\nL0202: throughput.append(pyscipopt.quicksum(coach_terms))\nL0209: coach_terms = [throughput[r] for r in routes]\nL0214: required = (data['link_seat_demand'][e] + seats - 1) // seats\nL0215: model.addCons(pyscipopt.quicksum(coach_terms) >= required, name=f'capacity_{e}')",
+      "reason": "Coach throughput is integral. With 80 seats per coach, requiring at least ceil(demand / 80) coaches per hour is exactly equivalent to the seat requirement, including when demand is not divisible by 80. The one-link candidates also ensure the guard at L0213 passes."
+    },
+    {
+      "requirement": "Include terminal turnaround, round fleet size per operated route, and minimize total hourly fixed and distance-dependent cost.",
+      "executable_code": "L0131: turnaround = [6 if interchange[path[-1]] else 9 for path in paths]\nL0133: durations = [turnaround[r] + sum(run[e] for e in route) for r, route in enumerate(routes)]\nL0086: trains = (minutes * f + 59) // 60\nL0088: return trains * (fixed_train + c * fixed_coach) + length * f * (variable_train + c * variable_coach)\nL0198: cost = _cost(data['route_length_km'][r], data['route_duration_minutes'][r], f, c, rates)\nL0199: objective.append(cost * x)\nL0216: model.setObjective(pyscipopt.quicksum(objective), 'minimize')",
+      "reason": "For integer minutes and frequency, L0086 computes the exact ceiling after multiplying duration by frequency. Fixed charges scale with required fleet and consist size. Distance charges scale with route length, frequency, and consist size. Each selected configuration contributes its cost once."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The corridor geography, route pool, passenger forecasts, service bounds, 80-seat coach capacity, terminal allowances, and tariff calibration are documented synthetic inputs.",
+    "One synthetic service cycle comprises one traversal of the canonical itinerary plus servicing time at its final station. The problem definition supplies the fleet and cost formulas applied to that duration."
+  ],
+  "notes": "A route configuration fixes frequency and consist on every traversed link. Passenger markets enter through the generated link demands. Neither passenger-flow variables nor big-M bounds are needed.",
+  "source_alignment": "The retrieved Bussieck, Lindner and Lübbecke excerpt, PDF pages 3–5, supports predefined itineraries, lower and upper link frequencies, common coach capacity, and the rounded fleet and cost formulas. The retrieved Maastricht excerpt, PDF page 18, supports binary route–frequency–carriage triples. The MIPLIB entry supplies benchmark size and structure. The synthetic network and tariffs are documented separately.",
+  "harness_checked_notes": [
+    "L0137–L0143 select one seven-coach shuttle per link in the witness. L0157–L0159 bound demand by its seat supply and place its frequency within the link bounds.",
+    "No solver run is reported in this review. Incumbent timing and a positive gap after root cuts at the default profile remain empirical checks."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Railway line planning minimizes hourly fleet and distance-dependent operating costs by choosing at most one frequency and coach count per candidate route while meeting the train-frequency bounds and seat demand on every physical link.",
+    "checks": [
+      {
+        "requirement": "Each physical link joins stations, and each candidate route is an ordered itinerary over those links.",
+        "executable_code": "L0109–L0127 create two stations per district, connect successive stations on each corridor, add cross-links, and record both directions of each link in the adjacency lists. L0050–L0064 include every single-link path and sample longer paths grown one adjacent, previously unvisited station at a time. L0043–L0044 and L0129–L0130 convert consecutive station pairs to link IDs in traversal order. The sampled paths constitute the predefined candidate pool.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Route length and duration must describe the itinerary, including its minimum turnaround time.",
+        "executable_code": "L0127–L0133 sum the constituent link lengths and compute duration as the sum of integer link running times plus 6 or 9 minutes at the terminal station. L0171–L0175 retain the route totals, link measurements, and turnaround allowances. The measurements and allowances are synthetic inputs.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Allow every positive-frequency and coach-count combination on every candidate route, with at most one selected.",
+        "executable_code": "L0095–L0098, L0135–L0136, and L0188–L0202 create 21 binary variables per route, one for each frequency 1 through 3 and coach count 1 through 7. Their sum is at most one. If all are zero, service, coach throughput, and cost are zero. If one is one, every other choice on that route is zero, and the selected column contributes exactly f trains and f × c coaches per hour. The products use fixed column indices and require no auxiliary binary logic. L0220–L0232 map the same indices to and from the solution array.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce both train-frequency bounds on every physical link.",
+        "executable_code": "L0184 and L0203–L0212 build a route list for each link and bound the sum of f × x over all configurations of its traversing routes, below by min_link_frequency[e] and above by max_link_frequency[e]. Each generated route uses a link at most once. Every link has a single-link candidate from L0061, so the guard at L0210 passes for every generated link.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Provide the required seats per hour on every link using the common coach capacity.",
+        "executable_code": "L0136 sets the common capacity to 80 seats. L0197, L0202–L0209, and L0213–L0215 sum f × c × x over every configuration traversing each link and require at least (demand + 79) // 80 coaches per hour. For integer demand and integer coach throughput, this is exactly the condition that supplied seats meet demand, including when demand is a multiple of 80.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the specified hourly cost of the selected configurations.",
+        "executable_code": "L0085–L0088 compute n = (minutes × f + 59) // 60, exactly ceil(minutes × f / 60) for the generated integer durations and frequencies. The coefficient is n × (fixed_train_cost + c × fixed_coach_cost) + length × f × (variable_train_cost + c × variable_coach_cost). L0183, L0198–L0199, and L0216 minimize the sum of these coefficients times their selection binaries. L0161–L0173 apply a common positive scale to the four synthetic rates and return those rates as instance data.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "The synthetic demand and bounds must leave the railway planning decisions available to the optimizer.",
+        "executable_code": "L0137–L0143 and L0153–L0159 construct a feasible plan using each single-link route at its planted frequency with seven coaches. Each lower bound is at most that frequency, each upper bound is at least that frequency, and demand is capped at its seat supply. L0180–L0217 impose only the route-selection and link rows. The witness never fixes a decision. For example, the generator permits same-corridor long-distance markets on nearly straight parallel corridors. A cross-link then carries only its two adjacent markets, at most 100 seats per hour. Reducing its witness train from seven coaches to one at frequency three still supplies 240 seats per hour and strictly lowers cost.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

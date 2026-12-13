@@ -14376,50 +14376,40 @@
       }
     },
     {
-      "id": "sp97ar/d236802f8e50",
+      "id": "sp97ar/9972041d4517",
       "family_id": "sp97ar",
-      "version": "d236802f8e50",
+      "version": "9972041d4517",
       "collection": "milp",
       "title": "Railway line planning",
       "miplib_instance": "sp97ar",
       "description": "Generate new instances of the optimization problem behind MIPLIB instance sp97ar (Railway line planning). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-      "formulation_summary": "Use one binary decision per predefined route, positive hourly frequency and admissible coach count. A selected option supplies the same frequency and capacity on every link of its itinerary. Enumerating options makes both the frequency\u2013coach product and the cost of an integer train fleet exact linear coefficients. Let E be the physical links, R the routes, F+ the positive allowed frequencies, C the inclusive coach interval, and R(e) the routes containing link e.",
-      "problem_class": "transportation",
+      "formulation_summary": "Choose at most one service configuration per candidate route. The same trains and coaches provide service on every link of that route. Let F+ be the positive allowed frequencies, C the inclusive integer coach range, and R(e) the routes containing physical link e. Enumerating (f,c) makes both seat capacity and the rounded fleet requirement constants for each binary decision. The resulting MILP is exact.",
+      "problem_class": "network_and_location",
       "tags": [],
-      "created_utc": "2026-11-24T02:02:00.954823+00:00",
+      "created_utc": "2026-12-12T21:18:09.814091+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "d236802f8e50814e4d6b0c07597039fdb6c681fea311a057fd031c8931dbd026",
+      "generator_sha256": "9972041d451724ed94342cbe418f33e6ab511f6c7e240852f590dc3eb1970f4e",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
         {
-          "name": "peak_frequency",
-          "type": "integer",
-          "role": "data",
-          "description": "Upper endpoint of the common route frequency interval, in trains per hour.",
-          "default": 2,
-          "minimum": 1,
-          "maximum": 3,
-          "adjustable": true
-        },
-        {
-          "name": "route_choices",
-          "type": "integer",
-          "role": "difficulty",
-          "description": "Distinct through itineraries sampled per central link. Larger pools give more overlapping service alternatives.",
-          "default": 5,
-          "minimum": 2,
-          "maximum": 5,
-          "adjustable": true
-        },
-        {
-          "name": "town_pairs",
+          "name": "districts",
           "type": "integer",
           "role": "size",
-          "description": "Number of successive pairs of station towns along two regional rail corridors. Each pair adds two stations.",
-          "default": 16,
-          "minimum": 16,
-          "maximum": 256,
+          "description": "Number of successive rail districts, each containing one station on each of two regional corridors.",
+          "default": 9,
+          "minimum": 6,
+          "maximum": 384,
+          "adjustable": true
+        },
+        {
+          "name": "routes_per_link",
+          "type": "integer",
+          "role": "difficulty",
+          "description": "Number of through itineraries sampled per anchor link before network-wide deduplication. Increasing it expands the service alternatives.",
+          "default": 4,
+          "minimum": 2,
+          "maximum": 10,
           "adjustable": true
         }
       ],
@@ -14429,26 +14419,25 @@
           20261202
         ],
         "profile": {
-          "peak_frequency": 3,
-          "route_choices": 5,
-          "town_pairs": 32
+          "districts": 48,
+          "routes_per_link": 6
         },
         "usefulness": "passed",
         "tiers": {
-          "medium": 2
+          "unsolved": 2
         },
         "diversity": "ok",
         "fidelity": {
-          "structure_score": 0.876,
+          "structure_score": 0.9267,
           "label": "close"
         },
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 9324,
-            "constraints": 666,
-            "nonzeros": 244944,
-            "integer_variables": 9324
+            "variables": 16380,
+            "constraints": 1137,
+            "nonzeros": 310716,
+            "integer_variables": 16380
           }
         ]
       },
@@ -14467,90 +14456,120 @@
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
-          "field": "stations",
-          "rule": "Initialize one pseudorandom generator with seed. Read town_pairs, route_choices and peak_frequency as integers. Visit town-pair indices i from 0 through town_pairs \u2212 1. Start the longitudinal position at 0 km. Before each pair after the first, add one discrete uniform draw from 4 through 9 km. Set the shared hub flag to 1 if i is divisible by 3 or i = town_pairs \u2212 1, and to 0 otherwise. Visit bank b = 0 and then b = 1. For each bank, first draw a discrete uniform integer from 2 through 4 and multiply it by 2b \u2212 1 to obtain the signed lateral position in km. Then draw residents uniformly from the integers 15000 through 55000 at a hub, or 2000 through 15000 elsewhere. All draw endpoints are inclusive. Store [longitudinal position, signed lateral position, residents, hub flag] at station index 2i + b.",
+          "field": "station_positions",
+          "rule": "Use one Python Random stream initialized with seed for all draws, in the order described below. Read districts and routes_per_link as integers. Visit districts d in increasing order from 0. Start the longitudinal coordinate x at 0 km. Before placing the stations of each later district, add a fresh continuous Uniform(4, 10) km draw to x. Visit corridors s = 0 and 1 in that order. Give station 2d + s the coordinates [x, 6s + \u03b5] in km, with a fresh continuous Uniform(\u22121, 1) draw for \u03b5 at each station. Mark both stations as interchanges if d is even or d = districts \u2212 1.",
           "basis": "assumed",
-          "evidence": "The two-bank geography, spacing and offset distributions, hub schedule and conditional population distributions are synthetic choices in generate_data."
+          "evidence": "The districts parameter specifies two corridors. The spacing distributions, 6 km corridor separation and interchange locations supply synthetic railway geography."
         },
         {
-          "field": "links",
-          "rule": "Build the ordered list of undirected endpoint pairs during station generation. Immediately after adding station s = 2i + b, append [s \u2212 2, s] if i > 0. After processing both banks of pair i, append [2i, 2i + 1] if its hub flag is 1. Assign zero-based link indices in append order.",
+          "field": "num_stations",
+          "rule": "Count the entries in station_positions. Each district contributes two stations, so num_stations = 2 \u00d7 districts.",
           "basis": "parameter",
-          "evidence": "town_pairs and the indexing and hub flags in stations determine every endpoint and link index. Joining consecutive stations on each bank and adding a crossing at every hub are assumed topology rules."
+          "evidence": "districts determines the number of station pairs in station_positions."
         },
         {
-          "field": "allowed_frequencies",
-          "rule": "List all integers from 0 through peak_frequency in ascending order. Zero represents an unused route. Only positive frequencies receive operating options.",
-          "basis": "source",
-          "evidence": "\"Unless otherwise stated, we assume that F is an interval\nof (small) integers, including zero.\" https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download"
+          "field": "track_links",
+          "rule": "Build the undirected links while placing stations. In each district after the first, append [v \u2212 2, v] as each station v is placed, first on corridor 0 and then on corridor 1. After placing both stations of an even or final district d, append the cross-corridor link [2d, 2d + 1] once. Assign link IDs from 0 in append order.",
+          "basis": "parameter",
+          "evidence": "districts and the station numbering determine every endpoint and link ID under the synthetic corridor and interchange layout."
         },
         {
-          "field": "min_coaches, max_coaches, seats_per_coach",
-          "rule": "Set min_coaches = 1, max_coaches = 7 and seats_per_coach = 80. Every operated route admits every integer coach count between the two limits, inclusive, with the same seats_per_coach.",
+          "field": "num_links",
+          "rule": "Count the entries in track_links, counting each undirected link once.",
+          "basis": "parameter",
+          "evidence": "num_links is the length of track_links."
+        },
+        {
+          "field": "link_length_km",
+          "rule": "Visit track_links in link ID order and append each endpoint to the other endpoint\u2019s neighbor list together with the link ID. For link e, multiply the Euclidean distance between its station_positions by 10 and round to the nearest integer, with ties to even. Keep this integer t\u2091 for subsequent calculations and return t\u2091 / 10 km.",
+          "basis": "parameter",
+          "evidence": "track_links identifies the two station_positions used for each distance. The rounded distance in tenths of a kilometer also determines route lengths and passenger itinerary distances."
+        },
+        {
+          "field": "link_run_minutes",
+          "rule": "For each link e, set the running time to \u23086t\u2091 / 65\u2309 + 1 minutes. This converts the rounded link length to travel time at 65 km/h, rounds upward to whole minutes and then adds one minute for the stop.",
           "basis": "assumed",
-          "evidence": "The generator fixes these three rolling-stock constants for the synthetic instances. The source material does not establish their numerical values for sp97ar."
+          "evidence": "link_length_km supplies the distance. The common speed, whole-minute rounding and one-minute stop allowance are synthetic timetable assumptions."
         },
         {
-          "field": "link_km",
-          "rule": "Visit links in index order. For link e = [u, v], append [v, e] to the adjacency list of u and [u, e] to that of v. Compute the Euclidean distance between the two stations using their longitudinal and signed lateral coordinates. Round upward to whole km, giving link_km[e] = \u2308hypot(x_u \u2212 x_v, y_u \u2212 y_v)\u2309.",
-          "basis": "parameter",
-          "evidence": "links supplies u and v. stations supplies both coordinate pairs. The straight-line distance and whole-km rounding are assumed distance conventions."
-        },
-        {
-          "field": "min_link_frequency, max_link_frequency",
-          "rule": "For each link e = [u, v], sum its endpoint populations to obtain P_e. Before computing either bound, store the planted shuttle frequency q_e = min(peak_frequency, 1 + \u230aP_e / 36000\u230b). Set min_link_frequency[e] to 2 if both P_e \u2265 70000 and q_e \u2265 2, and to 1 otherwise. Then set max_link_frequency[e] = q_e + max(hub_u, hub_v). This adds one train of headroom if either endpoint is a hub, including when both are hubs.",
-          "basis": "parameter",
-          "evidence": "peak_frequency, links and the populations and hub flags in stations determine q_e and both bounds. The population divisor, thresholds and hub increment are assumed service rules."
-        },
-        {
-          "field": "link_seat_demand",
-          "rule": "For the same link, compute seats required per direction per hour as min(6 \u00d7 q_e \u00d7 seats_per_coach, \u230a(3 \u00d7 P_e + 999) / 1000\u230b). The second term rounds 3 \u00d7 P_e / 1000 upward to a whole seat. The first term caps that requirement at the capacity of six coaches on each of the q_e planted shuttle departures.",
-          "basis": "parameter",
-          "evidence": "links and stations determine P_e. P_e and peak_frequency determine q_e as specified in the frequency-bound rule. seats_per_coach converts coaches to seats. The population multiplier and six-coach cap are synthetic assumptions."
-        },
-        {
-          "field": "routes",
-          "rule": "First append the one-link shuttle [e] for every link in index order, so its route index equals e. Next, for each middle link e in the same order, start a path [e] with its two stored endpoints marked visited. Enumerate extensions recursively, visiting neighbors in adjacency insertion order. From the left endpoint choose a neighbor a outside the visited set. From the right endpoint choose a neighbor b outside the visited set with b \u2260 a. Prepend the left edge and append the right edge. Add the lexicographically smaller of this extended edge sequence and its reversal to the candidate list. Recurse on the extended sequence in its traversal orientation with a and b added to the visited set for that branch. Stop extending a path once it contains 13 links. Thus the through candidates have 3, 5, 7, 9, 11 or 13 links. Sort the candidate list lexicographically. Using the same seeded generator after the station draws, sample route_choices entries uniformly without replacement for this middle link and append them in sampled order. There is no separate deduplication, retry or short-pool fallback. Sampling raises an error if a pool has fewer than route_choices entries.",
+          "field": "candidate_routes",
+          "rule": "Start a depth-first search at each station in increasing station ID order. Extend each path in neighbor-list order, skipping any station already on the path and stopping expansion at eight links. As soon as a path has four through eight links and its first station ID is smaller than its last, append its station sequence to the candidate list of every link it uses. Start the selected set with every one-link shuttle, oriented from smaller to larger station ID. Visit anchor links in link ID order. For each anchor, draw a uniform sample without replacement of min(routes_per_link, number of candidates for that anchor) paths. This selects all available paths if the list is short and selects none if it is empty. Add the sample to the common set, collapsing repeated selections across anchors without drawing replacements. Sort the distinct station sequences lexicographically, assign route IDs from 0 in that order and replace each consecutive station pair with its link ID in traversal order.",
           "basis": "assumed",
-          "evidence": "The publications describe potential lines as paths. The shuttle pool, symmetric extension, length limit, reversal convention and sampling distribution are generator choices."
+          "evidence": "The Goossens, van Hoesel and Kroon paper describes candidate lines as simple paths. The one-link shuttles, through-path length limits, orientation and per-link sampling scheme specify a synthetic route pool. routes_per_link controls the sample size before network-wide deduplication."
         },
         {
-          "field": "cost_scale, option_operating_cost",
-          "rule": "For each route r, sum link_km over its path to obtain distance D and set S to the number of links minus 1, the number of intermediate stops. For each positive allowed frequency f in ascending order and each coach count c from min_coaches through max_coaches in ascending order, compute cycle minutes T = 2 \u00d7 (D + S + 10) and trainsets N = \u230a(f \u00d7 T + 59) / 60\u230b. Compute the annual base cost B = 6000 \u00d7 N \u00d7 (90 + 15 \u00d7 c) + 600 \u00d7 D \u00d7 f \u00d7 (50 + 11 \u00d7 c). Flatten all base costs across all routes and options, retain repeated values and sort them. For n costs in zero-based sorted order, let M be the arithmetic mean of entries \u230a(n \u2212 1) / 2\u230b and \u230an / 2\u230b. Set cost_scale = 18648600 / M. Store B \u00d7 cost_scale at option_operating_cost[r][f \u2212 1][c \u2212 min_coaches] without further rounding.",
-          "basis": "fitted",
-          "evidence": "The supplied sp97ar statistics give a median objective coefficient of 18648600 across 14101 coefficients. The common multiplier fits that median. The cycle-time, fleet and annual base-cost formulas and their constants are assumed."
+          "field": "num_routes",
+          "rule": "Count the routes in candidate_routes after combining the shuttles and sampled through paths and removing duplicates.",
+          "basis": "parameter",
+          "evidence": "num_routes is the length of candidate_routes."
+        },
+        {
+          "field": "turnaround_minutes",
+          "rule": "Inspect the last station of each route in its canonical station order. Assign 6 minutes if the station belongs to an even or final district and 9 minutes otherwise.",
+          "basis": "assumed",
+          "evidence": "The terminal station and its interchange status determine which of two synthetic servicing times applies."
+        },
+        {
+          "field": "route_length_km",
+          "rule": "Sum the integer distances t\u2091 over the links in each candidate route, then divide the sum by 10 to obtain kilometers for one traversal.",
+          "basis": "parameter",
+          "evidence": "candidate_routes supplies the link IDs and link_length_km represents their distances as t\u2091 / 10."
+        },
+        {
+          "field": "route_duration_minutes",
+          "rule": "Add the route\u2019s turnaround_minutes to the sum of link_run_minutes over its links. Each traversal includes one terminal turnaround.",
+          "basis": "parameter",
+          "evidence": "candidate_routes, link_run_minutes and turnaround_minutes determine the duration."
+        },
+        {
+          "field": "allowed_frequencies, min_coaches, max_coaches, seats_per_coach",
+          "rule": "Set allowed_frequencies to [0, 1, 2, 3] trains per hour, with 0 denoting an idle route. Set min_coaches to 1, max_coaches to 7 and seats_per_coach to 80. Every operated route admits each integer coach count from min_coaches through max_coaches.",
+          "basis": "assumed",
+          "evidence": "The Goossens, van Hoesel and Kroon paper models hourly capacity as frequency times carriage count times capacity per carriage. The frequency menu, coach limits and common seat count are synthetic operating assumptions."
         },
         {
           "field": "feasibility_witness",
-          "rule": "In route, positive-frequency and coach-count order, create one integer entry named x_r_f_c using the decimal indices or values r, f and c. Set it to 1 exactly when r is a one-link shuttle, f equals the stored q_r for its link and c equals max_coaches. Set every other entry to 0. Each link then receives q_e trains and q_e \u00d7 max_coaches coaches per direction per hour from its own shuttle. The minimum-service test allows that frequency, the maximum-service formula is at least q_e, and the seat-demand cap uses six coaches per departure while the witness uses seven. No repair or solver search is used to construct the witness.",
-          "basis": "parameter",
-          "evidence": "routes and links identify the shuttle prefix. stations, links and peak_frequency determine q_e. allowed_frequencies, min_coaches and max_coaches determine the entries. The planting rule is an assumed construction."
+          "rule": "Plant a frequency p\u2091 of 3 trains per hour on each same-district link and 2 on each link between districts. Operate the one-link shuttle for e at p\u2091 with max_coaches and leave every through route idle. Return an entry named x_r_f_c for each route ID r, positive allowed frequency f and permitted integer coach count c, with the indices replaced by their decimal values. Set the entry to 1 exactly when r is the shuttle for e, f = p\u2091 and c = max_coaches. Set every other entry to 0. The same p\u2091 values determine the demand caps and both link frequency bounds below.",
+          "basis": "assumed",
+          "evidence": "The problem statement requires every instance to be feasible. The synthetic shuttle plan supplies one service configuration per link, and the generator constructs link requirements around its frequency and seat capacity."
         },
         {
-          "field": "num_stations, num_links, num_routes",
-          "rule": "At return time, take the lengths of the completed stations, links and routes lists, respectively. num_routes counts both the initial shuttles and the sampled through routes.",
-          "basis": "parameter",
-          "evidence": "The counts use stations, links and routes directly. town_pairs controls station and link construction, and route_choices controls how many through routes are appended per link."
+          "field": "passenger_markets",
+          "rule": "Visit each origin station u in increasing ID order. First append one market [u, v, requests] for each neighbor v in neighbor-list order, drawing requests uniformly from the integers 15 through 50 passengers per hour for each market. Then form a destination list for origin district d = \u230au / 2\u230b. Visit districts j from max(0, d \u2212 4) through min(districts \u2212 1, d + 4) in increasing order. Skip d and every district without an interchange. Append both stations of each remaining district in corridor order. Draw one destination uniformly from this list, then draw requests uniformly from the integers 60 through 220 and append this additional market. Keep all entries, including repeated origin\u2013destination pairs. The destination list is nonempty throughout the permitted districts range.",
+          "basis": "assumed",
+          "evidence": "The papers motivate passenger demand as an input. The two market classes, destination window, uniform station choice and passenger-count distributions are synthetic demand assumptions."
         },
         {
-          "field": "link_coach_demand",
-          "rule": "For each link in index order, convert its capped seat demand d = link_seat_demand[e] to whole coaches per direction per hour as \u230a(d + seats_per_coach \u2212 1) / seats_per_coach\u230b, equivalently \u2308d / seats_per_coach\u2309.",
-          "basis": "source",
-          "evidence": "\"That is, we de\ufb01ne \u039be := \u2308Le/cap\u2309, the number of coaches to be provided on link e.\" https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download"
+          "field": "link_seat_demand",
+          "rule": "Start the forecast for each undirected link at zero. For each passenger market, find a shortest-distance path from origin to destination using integer link distances t\u2091. Break equal-distance ties by the lexicographically smallest complete station sequence. Add the market\u2019s full request count to every link on that path, combining traffic in both directions. An unreachable destination raises an error. For each link e, return the smaller of its accumulated forecast and p\u2091 \u00d7 max_coaches \u00d7 seats_per_coach, in seats per hour.",
+          "basis": "assumed",
+          "evidence": "passenger_markets and link_length_km supply the requests and distance weights. Single-path assignment, tie-breaking, aggregation across directions and clipping at the planted shuttle capacity specify how synthetic requests become feasible link demands."
         },
         {
-          "field": "option_seat_capacity",
-          "rule": "For each positive allowed frequency f and each integer coach count c from min_coaches through max_coaches, store seats_per_coach \u00d7 f \u00d7 c at option_seat_capacity[f \u2212 1][c \u2212 min_coaches]. The table is shared by all routes and gives seats per direction per hour on each traversed link.",
-          "basis": "source",
-          "evidence": "\"The hourly capacity of a line l of type t is obtained by taking the\nproduct of the hourly frequency f \u2208 Ft, the number of carriages c \u2208 Ct and the capacity of one\ncarriage of type t\" https://cris.maastrichtuniversity.nl/ws/files/767378/guid-eecd5bb8-0208-451c-823f-636ac9b85150-ASSET1.0.pdf"
+          "field": "min_link_frequency",
+          "rule": "For each link e, divide its capped link_seat_demand by 240 and round upward. Raise the result to at least 1, then cap it at the planted frequency p\u2091. The result is min(p\u2091, max(1, \u2308link_seat_demand[e] / 240\u2309)) trains per hour.",
+          "basis": "assumed",
+          "evidence": "The synthetic service rule uses 240 seats per hourly train to convert demand to a frequency, requires service on every link and keeps the minimum within reach of the planted shuttle."
+        },
+        {
+          "field": "max_link_frequency",
+          "rule": "Start each link\u2019s upper bound at its planted frequency p\u2091. Add 1 train per hour if both endpoints are interchange stations. Otherwise keep the bound at p\u2091.",
+          "basis": "assumed",
+          "evidence": "The planted frequency and the interchange status of both track_links endpoints determine the bound. The extra train path on links joining two interchanges is a synthetic operating allowance."
+        },
+        {
+          "field": "fixed_train_cost, fixed_coach_cost, variable_train_cost, variable_coach_cost",
+          "rule": "Start with base rates of 100 per train-hour, 45 per coach-hour, 2 per train-kilometer and 0.5 per coach-kilometer, respectively. For every route r, every positive allowed frequency f and every permitted integer coach count c, compute the fleet requirement n = \u2308route_duration_minutes[r] \u00d7 f / 60\u2309. Compute the base configuration cost n \u00d7 (100 + 45c) + route_length_km[r] \u00d7 f \u00d7 (2 + 0.5c). Sort all configuration costs, retaining multiplicities. Take the middle value for an odd count or the mean of the two middle values for an even count. Divide 18,648,600 by this median and multiply each of the four base rates by the resulting common factor.",
+          "basis": "fitted",
+          "evidence": "The supplied sp97ar statistics give a median of 18,648,600 across 14,101 objective coefficients. The generator fits that median across its own route configurations. The four relative base rates are assumed."
         }
       ],
       "data_fidelity": {
         "objective": {
           "zero": 0.0,
-          "integral": 0.0743,
+          "integral": 0.075,
           "negative": 0.0,
-          "decades": 0.0816
+          "decades": 0.032
         },
         "matrix": {
           "zero": 0.0,
@@ -14562,15 +14581,14 @@
           "zero": 0.0,
           "integral": 0.0,
           "negative": 0.0,
-          "decades": 0.1046
+          "decades": 0.0158
         },
         "upper_bounds": null
       },
       "level": {
         "level": 1,
-        "reason": "Stations have random locations and populations along two banks, with track along each bank and crossings at designated hubs. Every link has a shuttle, longer routes are sampled from connected paths, local populations and hubs set demand and service limits, and operating costs reflect route length, stops, frequency and train size, scaled to a reference median."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Stations have random spacing along two corridors joined at interchanges, with a shuttle on every link and longer routes sampled from paths through the network. Random passenger flows follow shortest paths and determine link demand up to each shuttle\u2019s capacity, while route distance and travel time, including turnaround, determine the cost of each service configuration."
+      }
     },
     {
       "id": "square41/b686d0dbb78c",

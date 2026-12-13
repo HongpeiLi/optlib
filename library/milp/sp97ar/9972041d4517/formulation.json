@@ -1,0 +1,178 @@
+{
+  "generator_sha256": "9972041d451724ed94342cbe418f33e6ab511f6c7e240852f590dc3eb1970f4e",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T21:20:13+00:00",
+  "title": "Minimum-cost railway line planning",
+  "summary": "Each candidate route $r \\in R$ either stays idle or operates at one frequency, with $x_{r,f,c}=1$ selecting $f$ trains per hour and $c$ coaches per train. The plan minimizes hourly fleet and distance-based operating costs. On each track link $e \\in E$, services together must provide at least $D_e$ seats per hour and run between $\\underline{h}_{e}$ and $\\bar{h}_{e}$ trains per hour.",
+  "formulation_summary": "Each candidate route is either idle or operates at one frequency with a fixed number of coaches per train. Each selected train contributes the same number of seats on every link of its route. On each link, the combined services must meet seat demand and respect lower and upper frequency limits. Hourly cost includes the whole trains and coaches needed to sustain each service, including terminal turnaround, plus a charge for the distance they travel.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{r in R, f in F, c in C} (ceil(route_duration_minutes[r] * f / 60) * (fixed_train_cost + c * fixed_coach_cost) + route_length_km[r] * f * (variable_train_cost + c * variable_coach_cost)) * x[r,f,c]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "r",
+        "f",
+        "c"
+      ],
+      "type": "binary",
+      "description": "Equals one if route r operates at f trains per hour with c coaches per train. If all choices for a route are zero, the route is idle."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "selection",
+      "indices": [
+        "r"
+      ],
+      "expression": "sum_{f in F, c in C} x[r,f,c] <= 1 for each r in R",
+      "optional": false
+    },
+    {
+      "name": "minimum",
+      "indices": [
+        "e"
+      ],
+      "expression": "sum_{r in R(e), f in F, c in C} f * x[r,f,c] >= min_link_frequency[e] for each e in E",
+      "optional": false
+    },
+    {
+      "name": "maximum",
+      "indices": [
+        "e"
+      ],
+      "expression": "sum_{r in R(e), f in F, c in C} f * x[r,f,c] <= max_link_frequency[e] for each e in E",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "e"
+      ],
+      "expression": "sum_{r in R(e), f in F, c in C} f * c * x[r,f,c] >= ceil(link_seat_demand[e] / seats_per_coach) for each e in E",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Build a synthetic network with D = districts, an integer from 6 to 384 with default 48. Each district d, numbered from zero, has two stations, one on each corridor s in {0, 1}, with station ID 2*d+s. Start the first district at longitudinal coordinate zero. Draw each successive spacing independently and uniformly from 4 to 10 km. Both stations in a district share its longitudinal coordinate. Each station's transverse coordinate is 6*s km plus an independent uniform offset from \u22121 to 1 km. The seed controls all random draws. 2. 2. Join consecutive stations on each corridor. Add one cross-corridor link in every even-numbered district and in the last district, counting it once if the last district is even. Both stations in a district with a cross-corridor link are interchanges. The undirected link set E has 2*(D\u22121) + floor(D/2) + 1 members, or 119 at the default size. Round each Euclidean link length to the nearest tenth of a kilometer. For a rounded length of L km, set the traversal time to ceil(60*L/65) + 1 minutes. 3. 3. Include a one-link shuttle on every link. Enumerate all simple paths of four through eight links, orienting each from the lower-numbered endpoint to the higher-numbered endpoint. For each link, sample uniformly without replacement from the paths containing it. Take routes_per_link paths, or all available paths if fewer exist. The integer parameter routes_per_link ranges from 2 to 10 and defaults to 6. Combine the samples and shuttles, remove duplicates and assign route IDs in lexicographic order of station sequences. R is the resulting route set, whose size depends on the samples. R(e) contains the routes that traverse link e. 4. 4. Set route_length_km[r] to the sum of the rounded link lengths on route r. Set route_duration_minutes[r] to the sum of its link traversal times plus a terminal turnaround of six minutes if its final station is an interchange and nine minutes otherwise. This service-cycle convention counts one traversal and one turnaround. 5. 5. Allow frequencies of zero through three trains per hour. Zero denotes an idle route. The positive frequencies F = {1, 2, 3} and coach counts C = {1, 2, 3, 4, 5, 6, 7} give 21 operating choices per route. Set seats_per_coach to 80. 6. 6. Create a directed local passenger market from each station to each neighbor, with an independent integer demand drawn uniformly from 15 through 50 passengers per hour. Create one additional market per station. Choose its destination uniformly among interchange stations in a different district at most four districts away, and draw its integer demand uniformly from 60 through 220 passengers per hour. Assign each market to a shortest path using the rounded link lengths, breaking distance ties by the lexicographically smallest station sequence. Sum the assigned passengers from both directions to obtain each link's hourly forecast. 7. 7. Set the baseline frequency b to three trains per hour on each cross-corridor link and two on each corridor link. Set link_seat_demand[e] to the smaller of the link forecast and 7*seats_per_coach*b. Set min_link_frequency[e] to min(b, max(1, ceil(link_seat_demand[e]/240))). Set max_link_frequency[e] to b+1 when both endpoints are interchanges and to b otherwise. 8. 8. Start with synthetic hourly fleet rates of 100 per train and 45 per coach, and distance rates of 2 per train-kilometer and 0.5 per coach-kilometer. Evaluate every positive route configuration using the objective coefficient above with these base rates. Take the median across configurations, averaging the middle two costs when the count is even. Multiply all four rates by 18,648,600 divided by that median to obtain fixed_train_cost, fixed_coach_cost, variable_train_cost and variable_coach_cost, respectively.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{r \\in R}\\sum_{f \\in F}\\sum_{c \\in C} \\left[\\left\\lceil \\frac{d_{r} f}{60} \\right\\rceil \\left(a + c b\\right) + \\ell_{r} f \\left(p + c q\\right)\\right] x_{r,f,c}",
+    "variables": {
+      "x": {
+        "symbol": "x_{r,f,c}",
+        "domain": "x_{r,f,c} \\in \\{0,1\\}",
+        "forall": "r \\in R,\\ f \\in F,\\ c \\in C"
+      }
+    },
+    "constraints": {
+      "selection": {
+        "rows": [
+          "\\sum_{f \\in F}\\sum_{c \\in C} x_{r,f,c} \\le 1"
+        ],
+        "forall": "r \\in R",
+        "condition": ""
+      },
+      "minimum": {
+        "rows": [
+          "\\sum_{r \\in R_{e}}\\sum_{f \\in F}\\sum_{c \\in C} f x_{r,f,c} \\ge \\underline{h}_{e}"
+        ],
+        "forall": "e \\in E",
+        "condition": ""
+      },
+      "maximum": {
+        "rows": [
+          "\\sum_{r \\in R_{e}}\\sum_{f \\in F}\\sum_{c \\in C} f x_{r,f,c} \\le \\bar{h}_{e}"
+        ],
+        "forall": "e \\in E",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{r \\in R_{e}}\\sum_{f \\in F}\\sum_{c \\in C} f c x_{r,f,c} \\ge \\left\\lceil \\frac{D_{e}}{s} \\right\\rceil"
+        ],
+        "forall": "e \\in E",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "R",
+        "meaning": "Set of candidate routes",
+        "field": "candidate_routes"
+      },
+      {
+        "symbol": "F",
+        "meaning": "Positive allowed frequencies in trains per hour",
+        "field": "allowed_frequencies"
+      },
+      {
+        "symbol": "C",
+        "meaning": "Integer coach counts from min_coaches through max_coaches, inclusive",
+        "field": ""
+      },
+      {
+        "symbol": "d_{r}",
+        "meaning": "Route duration in minutes including terminal turnaround",
+        "field": "route_duration_minutes"
+      },
+      {
+        "symbol": "a",
+        "meaning": "Fixed hourly cost per train",
+        "field": "fixed_train_cost"
+      },
+      {
+        "symbol": "b",
+        "meaning": "Fixed hourly cost per coach",
+        "field": "fixed_coach_cost"
+      },
+      {
+        "symbol": "\\ell_{r}",
+        "meaning": "Route length in kilometers",
+        "field": "route_length_km"
+      },
+      {
+        "symbol": "p",
+        "meaning": "Cost per train-kilometer",
+        "field": "variable_train_cost"
+      },
+      {
+        "symbol": "q",
+        "meaning": "Cost per coach-kilometer",
+        "field": "variable_coach_cost"
+      },
+      {
+        "symbol": "R_{e}",
+        "meaning": "Routes traversing the link, derived from candidate routes and track links",
+        "field": ""
+      },
+      {
+        "symbol": "\\underline{h}_{e}",
+        "meaning": "Minimum trains per hour on the link",
+        "field": "min_link_frequency"
+      },
+      {
+        "symbol": "E",
+        "meaning": "Set of track links",
+        "field": "track_links"
+      },
+      {
+        "symbol": "\\bar{h}_{e}",
+        "meaning": "Maximum trains per hour on the link",
+        "field": "max_link_frequency"
+      },
+      {
+        "symbol": "D_{e}",
+        "meaning": "Seats required per hour on the link",
+        "field": "link_seat_demand"
+      },
+      {
+        "symbol": "s",
+        "meaning": "Seats per coach",
+        "field": "seats_per_coach"
+      }
+    ]
+  }
+}

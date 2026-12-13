@@ -110,7 +110,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [single-machine-tardiness-description](single-machine-tardiness-description/f215bb2978f6/README.md) | Single-machine scheduling with release dates and weighted tardiness | Scheduling and timetabling | Synthetic | 3 | 63 | – | – |
 | [snp-02-004-104](snp-02-004-104/5c18eab251e1/README.md) | Multi-period supply network planning with production and shipping lots | Production, supply chain and natural resources | Scenario | 3 | 144,140 | – | 0.8948 |
 | [sorrell3](sorrell3/262941f344c9/README.md) | Maximum independent set | Graph problems | Synthetic | 2 | 112 | – | 0.945 |
-| [sp97ar](sp97ar/d236802f8e50/README.md) | Minimum-cost railway line planning | Transportation and routing | withdrawn | 3 | – | – | 0.876 |
+| [sp97ar](sp97ar/9972041d4517/README.md) | Minimum-cost railway line planning | – | Scenario | 2 | 2,058 | – | 0.9267 |
 | [square41](square41/b686d0dbb78c/README.md) | Tiling a square with the fewest smaller integer-sided squares | Packing, cutting and knapsack | withdrawn | 1 | 4,624 | – | – |
 | [state-task-network-batch-scheduling](state-task-network-batch-scheduling/dec0ccb3d6b3/README.md) | State-task network scheduling for multipurpose batch plants | Scheduling and timetabling | Scenario | 2 | 341 | – | – |
 | [steel-mill-slab-design](steel-mill-slab-design/1cfa2fc328cc/README.md) | Steel mill slab design | Packing, cutting and knapsack | Synthetic | 1 | – | – | – |

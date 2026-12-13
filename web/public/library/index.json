@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 91
+   "count": 92
   },
   {
    "id": "convex-qp",
@@ -88814,6 +88814,1494 @@
     "generator": "library/milp/sorrell3/generator.py",
     "bundle": "library/milp/sorrell3/sorrell3.zip",
     "patterns": "library/milp/sorrell3/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "sp97ar",
+   "version": "9972041d4517",
+   "title": "Minimum-cost railway line planning",
+   "summary": "Each candidate route $r \\in R$ either stays idle or operates at one frequency, with $x_{r,f,c}=1$ selecting $f$ trains per hour and $c$ coaches per train. The plan minimizes hourly fleet and distance-based operating costs. On each track link $e \\in E$, services together must provide at least $D_e$ seats per hour and run between $\\underline{h}_{e}$ and $\\bar{h}_{e}$ trains per hour.",
+   "problem": "Each candidate route is either idle or operates at one frequency with a fixed number of coaches per train. Each selected train contributes the same number of seats on every link of its route. On each link, the combined services must meet seat demand and respect lower and upper frequency limits. Hourly cost includes the whole trains and coaches needed to sustain each service, including terminal turnaround, plus a charge for the distance they travel.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{r in R, f in F, c in C} (ceil(route_duration_minutes[r] * f / 60) * (fixed_train_cost + c * fixed_coach_cost) + route_length_km[r] * f * (variable_train_cost + c * variable_coach_cost)) * x[r,f,c]",
+     "latex": "\\sum_{r \\in R}\\sum_{f \\in F}\\sum_{c \\in C} \\left[\\left\\lceil \\frac{d_{r} f}{60} \\right\\rceil \\left(a + c b\\right) + \\ell_{r} f \\left(p + c q\\right)\\right] x_{r,f,c}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "r",
+       "f",
+       "c"
+      ],
+      "type": "binary",
+      "description": "Equals one if route r operates at f trains per hour with c coaches per train. If all choices for a route are zero, the route is idle.",
+      "symbol": "x_{r,f,c}",
+      "domain": "x_{r,f,c} \\in \\{0,1\\}",
+      "forall": "r \\in R,\\ f \\in F,\\ c \\in C"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "selection",
+      "indices": [
+       "r"
+      ],
+      "expression": "sum_{f in F, c in C} x[r,f,c] <= 1 for each r in R",
+      "optional": false,
+      "rows": [
+       "\\sum_{f \\in F}\\sum_{c \\in C} x_{r,f,c} \\le 1"
+      ],
+      "forall": "r \\in R",
+      "condition": ""
+     },
+     {
+      "name": "minimum",
+      "indices": [
+       "e"
+      ],
+      "expression": "sum_{r in R(e), f in F, c in C} f * x[r,f,c] >= min_link_frequency[e] for each e in E",
+      "optional": false,
+      "rows": [
+       "\\sum_{r \\in R_{e}}\\sum_{f \\in F}\\sum_{c \\in C} f x_{r,f,c} \\ge \\underline{h}_{e}"
+      ],
+      "forall": "e \\in E",
+      "condition": ""
+     },
+     {
+      "name": "maximum",
+      "indices": [
+       "e"
+      ],
+      "expression": "sum_{r in R(e), f in F, c in C} f * x[r,f,c] <= max_link_frequency[e] for each e in E",
+      "optional": false,
+      "rows": [
+       "\\sum_{r \\in R_{e}}\\sum_{f \\in F}\\sum_{c \\in C} f x_{r,f,c} \\le \\bar{h}_{e}"
+      ],
+      "forall": "e \\in E",
+      "condition": ""
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "e"
+      ],
+      "expression": "sum_{r in R(e), f in F, c in C} f * c * x[r,f,c] >= ceil(link_seat_demand[e] / seats_per_coach) for each e in E",
+      "optional": false,
+      "rows": [
+       "\\sum_{r \\in R_{e}}\\sum_{f \\in F}\\sum_{c \\in C} f c x_{r,f,c} \\ge \\left\\lceil \\frac{D_{e}}{s} \\right\\rceil"
+      ],
+      "forall": "e \\in E",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "R",
+      "meaning": "Set of candidate routes",
+      "field": "candidate_routes"
+     },
+     {
+      "symbol": "F",
+      "meaning": "Positive allowed frequencies in trains per hour",
+      "field": "allowed_frequencies"
+     },
+     {
+      "symbol": "C",
+      "meaning": "Integer coach counts from min_coaches through max_coaches, inclusive",
+      "field": ""
+     },
+     {
+      "symbol": "d_{r}",
+      "meaning": "Route duration in minutes including terminal turnaround",
+      "field": "route_duration_minutes"
+     },
+     {
+      "symbol": "a",
+      "meaning": "Fixed hourly cost per train",
+      "field": "fixed_train_cost"
+     },
+     {
+      "symbol": "b",
+      "meaning": "Fixed hourly cost per coach",
+      "field": "fixed_coach_cost"
+     },
+     {
+      "symbol": "\\ell_{r}",
+      "meaning": "Route length in kilometers",
+      "field": "route_length_km"
+     },
+     {
+      "symbol": "p",
+      "meaning": "Cost per train-kilometer",
+      "field": "variable_train_cost"
+     },
+     {
+      "symbol": "q",
+      "meaning": "Cost per coach-kilometer",
+      "field": "variable_coach_cost"
+     },
+     {
+      "symbol": "R_{e}",
+      "meaning": "Routes traversing the link, derived from candidate routes and track links",
+      "field": ""
+     },
+     {
+      "symbol": "\\underline{h}_{e}",
+      "meaning": "Minimum trains per hour on the link",
+      "field": "min_link_frequency"
+     },
+     {
+      "symbol": "E",
+      "meaning": "Set of track links",
+      "field": "track_links"
+     },
+     {
+      "symbol": "\\bar{h}_{e}",
+      "meaning": "Maximum trains per hour on the link",
+      "field": "max_link_frequency"
+     },
+     {
+      "symbol": "D_{e}",
+      "meaning": "Seats required per hour on the link",
+      "field": "link_seat_demand"
+     },
+     {
+      "symbol": "s",
+      "meaning": "Seats per coach",
+      "field": "seats_per_coach"
+     }
+    ],
+    "data": "1. 1. Build a synthetic network with D = districts, an integer from 6 to 384 with default 48. Each district d, numbered from zero, has two stations, one on each corridor s in {0, 1}, with station ID 2*d+s. Start the first district at longitudinal coordinate zero. Draw each successive spacing independently and uniformly from 4 to 10 km. Both stations in a district share its longitudinal coordinate. Each station's transverse coordinate is 6*s km plus an independent uniform offset from \u22121 to 1 km. The seed controls all random draws. 2. 2. Join consecutive stations on each corridor. Add one cross-corridor link in every even-numbered district and in the last district, counting it once if the last district is even. Both stations in a district with a cross-corridor link are interchanges. The undirected link set E has 2*(D\u22121) + floor(D/2) + 1 members, or 119 at the default size. Round each Euclidean link length to the nearest tenth of a kilometer. For a rounded length of L km, set the traversal time to ceil(60*L/65) + 1 minutes. 3. 3. Include a one-link shuttle on every link. Enumerate all simple paths of four through eight links, orienting each from the lower-numbered endpoint to the higher-numbered endpoint. For each link, sample uniformly without replacement from the paths containing it. Take routes_per_link paths, or all available paths if fewer exist. The integer parameter routes_per_link ranges from 2 to 10 and defaults to 6. Combine the samples and shuttles, remove duplicates and assign route IDs in lexicographic order of station sequences. R is the resulting route set, whose size depends on the samples. R(e) contains the routes that traverse link e. 4. 4. Set route_length_km[r] to the sum of the rounded link lengths on route r. Set route_duration_minutes[r] to the sum of its link traversal times plus a terminal turnaround of six minutes if its final station is an interchange and nine minutes otherwise. This service-cycle convention counts one traversal and one turnaround. 5. 5. Allow frequencies of zero through three trains per hour. Zero denotes an idle route. The positive frequencies F = {1, 2, 3} and coach counts C = {1, 2, 3, 4, 5, 6, 7} give 21 operating choices per route. Set seats_per_coach to 80. 6. 6. Create a directed local passenger market from each station to each neighbor, with an independent integer demand drawn uniformly from 15 through 50 passengers per hour. Create one additional market per station. Choose its destination uniformly among interchange stations in a different district at most four districts away, and draw its integer demand uniformly from 60 through 220 passengers per hour. Assign each market to a shortest path using the rounded link lengths, breaking distance ties by the lexicographically smallest station sequence. Sum the assigned passengers from both directions to obtain each link's hourly forecast. 7. 7. Set the baseline frequency b to three trains per hour on each cross-corridor link and two on each corridor link. Set link_seat_demand[e] to the smaller of the link forecast and 7*seats_per_coach*b. Set min_link_frequency[e] to min(b, max(1, ceil(link_seat_demand[e]/240))). Set max_link_frequency[e] to b+1 when both endpoints are interchanges and to b otherwise. 8. 8. Start with synthetic hourly fleet rates of 100 per train and 45 per coach, and distance rates of 2 per train-kilometer and 0.5 per coach-kilometer. Evaluate every positive route configuration using the objective coefficient above with these base rates. Take the median across configurations, averaging the middle two costs when the count is even. Multiply all four rates by 18,648,600 divided by that median to obtain fixed_train_cost, fixed_coach_cost, variable_train_cost and variable_coach_cost, respectively.",
+    "data_rules": [
+     {
+      "field": "station_positions",
+      "rule": "Use one Python Random stream initialized with seed for all draws, in the order described below. Read districts and routes_per_link as integers. Visit districts d in increasing order from 0. Start the longitudinal coordinate x at 0 km. Before placing the stations of each later district, add a fresh continuous Uniform(4, 10) km draw to x. Visit corridors s = 0 and 1 in that order. Give station 2d + s the coordinates [x, 6s + \u03b5] in km, with a fresh continuous Uniform(\u22121, 1) draw for \u03b5 at each station. Mark both stations as interchanges if d is even or d = districts \u2212 1.",
+      "basis": "assumed",
+      "evidence": "The districts parameter specifies two corridors. The spacing distributions, 6 km corridor separation and interchange locations supply synthetic railway geography."
+     },
+     {
+      "field": "num_stations",
+      "rule": "Count the entries in station_positions. Each district contributes two stations, so num_stations = 2 \u00d7 districts.",
+      "basis": "parameter",
+      "evidence": "districts determines the number of station pairs in station_positions."
+     },
+     {
+      "field": "track_links",
+      "rule": "Build the undirected links while placing stations. In each district after the first, append [v \u2212 2, v] as each station v is placed, first on corridor 0 and then on corridor 1. After placing both stations of an even or final district d, append the cross-corridor link [2d, 2d + 1] once. Assign link IDs from 0 in append order.",
+      "basis": "parameter",
+      "evidence": "districts and the station numbering determine every endpoint and link ID under the synthetic corridor and interchange layout."
+     },
+     {
+      "field": "num_links",
+      "rule": "Count the entries in track_links, counting each undirected link once.",
+      "basis": "parameter",
+      "evidence": "num_links is the length of track_links."
+     },
+     {
+      "field": "link_length_km",
+      "rule": "Visit track_links in link ID order and append each endpoint to the other endpoint\u2019s neighbor list together with the link ID. For link e, multiply the Euclidean distance between its station_positions by 10 and round to the nearest integer, with ties to even. Keep this integer t\u2091 for subsequent calculations and return t\u2091 / 10 km.",
+      "basis": "parameter",
+      "evidence": "track_links identifies the two station_positions used for each distance. The rounded distance in tenths of a kilometer also determines route lengths and passenger itinerary distances."
+     },
+     {
+      "field": "link_run_minutes",
+      "rule": "For each link e, set the running time to \u23086t\u2091 / 65\u2309 + 1 minutes. This converts the rounded link length to travel time at 65 km/h, rounds upward to whole minutes and then adds one minute for the stop.",
+      "basis": "assumed",
+      "evidence": "link_length_km supplies the distance. The common speed, whole-minute rounding and one-minute stop allowance are synthetic timetable assumptions."
+     },
+     {
+      "field": "candidate_routes",
+      "rule": "Start a depth-first search at each station in increasing station ID order. Extend each path in neighbor-list order, skipping any station already on the path and stopping expansion at eight links. As soon as a path has four through eight links and its first station ID is smaller than its last, append its station sequence to the candidate list of every link it uses. Start the selected set with every one-link shuttle, oriented from smaller to larger station ID. Visit anchor links in link ID order. For each anchor, draw a uniform sample without replacement of min(routes_per_link, number of candidates for that anchor) paths. This selects all available paths if the list is short and selects none if it is empty. Add the sample to the common set, collapsing repeated selections across anchors without drawing replacements. Sort the distinct station sequences lexicographically, assign route IDs from 0 in that order and replace each consecutive station pair with its link ID in traversal order.",
+      "basis": "assumed",
+      "evidence": "The Goossens, van Hoesel and Kroon paper describes candidate lines as simple paths. The one-link shuttles, through-path length limits, orientation and per-link sampling scheme specify a synthetic route pool. routes_per_link controls the sample size before network-wide deduplication."
+     },
+     {
+      "field": "num_routes",
+      "rule": "Count the routes in candidate_routes after combining the shuttles and sampled through paths and removing duplicates.",
+      "basis": "parameter",
+      "evidence": "num_routes is the length of candidate_routes."
+     },
+     {
+      "field": "turnaround_minutes",
+      "rule": "Inspect the last station of each route in its canonical station order. Assign 6 minutes if the station belongs to an even or final district and 9 minutes otherwise.",
+      "basis": "assumed",
+      "evidence": "The terminal station and its interchange status determine which of two synthetic servicing times applies."
+     },
+     {
+      "field": "route_length_km",
+      "rule": "Sum the integer distances t\u2091 over the links in each candidate route, then divide the sum by 10 to obtain kilometers for one traversal.",
+      "basis": "parameter",
+      "evidence": "candidate_routes supplies the link IDs and link_length_km represents their distances as t\u2091 / 10."
+     },
+     {
+      "field": "route_duration_minutes",
+      "rule": "Add the route\u2019s turnaround_minutes to the sum of link_run_minutes over its links. Each traversal includes one terminal turnaround.",
+      "basis": "parameter",
+      "evidence": "candidate_routes, link_run_minutes and turnaround_minutes determine the duration."
+     },
+     {
+      "field": "allowed_frequencies, min_coaches, max_coaches, seats_per_coach",
+      "rule": "Set allowed_frequencies to [0, 1, 2, 3] trains per hour, with 0 denoting an idle route. Set min_coaches to 1, max_coaches to 7 and seats_per_coach to 80. Every operated route admits each integer coach count from min_coaches through max_coaches.",
+      "basis": "assumed",
+      "evidence": "The Goossens, van Hoesel and Kroon paper models hourly capacity as frequency times carriage count times capacity per carriage. The frequency menu, coach limits and common seat count are synthetic operating assumptions."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Plant a frequency p\u2091 of 3 trains per hour on each same-district link and 2 on each link between districts. Operate the one-link shuttle for e at p\u2091 with max_coaches and leave every through route idle. Return an entry named x_r_f_c for each route ID r, positive allowed frequency f and permitted integer coach count c, with the indices replaced by their decimal values. Set the entry to 1 exactly when r is the shuttle for e, f = p\u2091 and c = max_coaches. Set every other entry to 0. The same p\u2091 values determine the demand caps and both link frequency bounds below.",
+      "basis": "assumed",
+      "evidence": "The problem statement requires every instance to be feasible. The synthetic shuttle plan supplies one service configuration per link, and the generator constructs link requirements around its frequency and seat capacity."
+     },
+     {
+      "field": "passenger_markets",
+      "rule": "Visit each origin station u in increasing ID order. First append one market [u, v, requests] for each neighbor v in neighbor-list order, drawing requests uniformly from the integers 15 through 50 passengers per hour for each market. Then form a destination list for origin district d = \u230au / 2\u230b. Visit districts j from max(0, d \u2212 4) through min(districts \u2212 1, d + 4) in increasing order. Skip d and every district without an interchange. Append both stations of each remaining district in corridor order. Draw one destination uniformly from this list, then draw requests uniformly from the integers 60 through 220 and append this additional market. Keep all entries, including repeated origin\u2013destination pairs. The destination list is nonempty throughout the permitted districts range.",
+      "basis": "assumed",
+      "evidence": "The papers motivate passenger demand as an input. The two market classes, destination window, uniform station choice and passenger-count distributions are synthetic demand assumptions."
+     },
+     {
+      "field": "link_seat_demand",
+      "rule": "Start the forecast for each undirected link at zero. For each passenger market, find a shortest-distance path from origin to destination using integer link distances t\u2091. Break equal-distance ties by the lexicographically smallest complete station sequence. Add the market\u2019s full request count to every link on that path, combining traffic in both directions. An unreachable destination raises an error. For each link e, return the smaller of its accumulated forecast and p\u2091 \u00d7 max_coaches \u00d7 seats_per_coach, in seats per hour.",
+      "basis": "assumed",
+      "evidence": "passenger_markets and link_length_km supply the requests and distance weights. Single-path assignment, tie-breaking, aggregation across directions and clipping at the planted shuttle capacity specify how synthetic requests become feasible link demands."
+     },
+     {
+      "field": "min_link_frequency",
+      "rule": "For each link e, divide its capped link_seat_demand by 240 and round upward. Raise the result to at least 1, then cap it at the planted frequency p\u2091. The result is min(p\u2091, max(1, \u2308link_seat_demand[e] / 240\u2309)) trains per hour.",
+      "basis": "assumed",
+      "evidence": "The synthetic service rule uses 240 seats per hourly train to convert demand to a frequency, requires service on every link and keeps the minimum within reach of the planted shuttle."
+     },
+     {
+      "field": "max_link_frequency",
+      "rule": "Start each link\u2019s upper bound at its planted frequency p\u2091. Add 1 train per hour if both endpoints are interchange stations. Otherwise keep the bound at p\u2091.",
+      "basis": "assumed",
+      "evidence": "The planted frequency and the interchange status of both track_links endpoints determine the bound. The extra train path on links joining two interchanges is a synthetic operating allowance."
+     },
+     {
+      "field": "fixed_train_cost, fixed_coach_cost, variable_train_cost, variable_coach_cost",
+      "rule": "Start with base rates of 100 per train-hour, 45 per coach-hour, 2 per train-kilometer and 0.5 per coach-kilometer, respectively. For every route r, every positive allowed frequency f and every permitted integer coach count c, compute the fleet requirement n = \u2308route_duration_minutes[r] \u00d7 f / 60\u2309. Compute the base configuration cost n \u00d7 (100 + 45c) + route_length_km[r] \u00d7 f \u00d7 (2 + 0.5c). Sort all configuration costs, retaining multiplicities. Take the middle value for an odd count or the mean of the two middle values for an even count. Divide 18,648,600 by this median and multiply each of the four base rates by the resulting common factor.",
+      "basis": "fitted",
+      "evidence": "The supplied sp97ar statistics give a median of 18,648,600 across 14,101 objective coefficients. The generator fits that median across its own route configurations. The four relative base rates are assumed."
+     }
+    ],
+    "sources": [
+     "https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download",
+     "https://cris.maastrichtuniversity.nl/ws/files/767378/guid-eecd5bb8-0208-451c-823f-636ac9b85150-ASSET1.0.pdf",
+     "https://miplib.zib.de/instance_details_sp97ar.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_stations",
+     "description": "Number of stations. Station 2*d+s belongs to district d and corridor s, both numbered from zero."
+    },
+    {
+     "name": "num_links",
+     "description": "Number of physical undirected track links, indexed from zero by e."
+    },
+    {
+     "name": "num_routes",
+     "description": "Number of candidate railway routes, indexed from zero by r."
+    },
+    {
+     "name": "track_links",
+     "description": "track_links[e] is the pair of endpoint station IDs of physical link e."
+    },
+    {
+     "name": "candidate_routes",
+     "description": "candidate_routes[r] lists link IDs in traversal order from the first to the last station of the canonical route."
+    },
+    {
+     "name": "allowed_frequencies",
+     "description": "Ascending service frequencies in trains per hour, including zero for an idle route."
+    },
+    {
+     "name": "min_coaches",
+     "description": "Minimum coaches per train on an operated route."
+    },
+    {
+     "name": "max_coaches",
+     "description": "Maximum coaches per train on an operated route."
+    },
+    {
+     "name": "seats_per_coach",
+     "description": "Number of seats in one coach of the common coach type."
+    },
+    {
+     "name": "min_link_frequency",
+     "description": "min_link_frequency[e] is the minimum train service on link e in trains per hour."
+    },
+    {
+     "name": "max_link_frequency",
+     "description": "max_link_frequency[e] is the maximum train service on link e in trains per hour."
+    },
+    {
+     "name": "link_seat_demand",
+     "description": "link_seat_demand[e] is the required capacity on link e in seats per hour."
+    },
+    {
+     "name": "route_length_km",
+     "description": "route_length_km[r] is the distance traveled in one traversal of route r in kilometers."
+    },
+    {
+     "name": "route_duration_minutes",
+     "description": "route_duration_minutes[r] is the duration of route r in minutes, including terminal turnaround."
+    },
+    {
+     "name": "fixed_train_cost",
+     "description": "Hourly capital and personnel cost in monetary units per train-hour of required fleet."
+    },
+    {
+     "name": "fixed_coach_cost",
+     "description": "Hourly capital and personnel cost in monetary units per coach-hour of required fleet."
+    },
+    {
+     "name": "variable_train_cost",
+     "description": "Distance-dependent operating cost in monetary units per train-kilometer."
+    },
+    {
+     "name": "variable_coach_cost",
+     "description": "Distance-dependent operating cost in monetary units per coach-kilometer."
+    },
+    {
+     "name": "station_positions",
+     "description": "station_positions[v] gives longitudinal and transverse coordinates of station v in kilometers."
+    },
+    {
+     "name": "link_length_km",
+     "description": "link_length_km[e] is the physical length of link e in kilometers rounded to one decimal place."
+    },
+    {
+     "name": "link_run_minutes",
+     "description": "link_run_minutes[e] is the scheduled traversal time of link e in minutes including its stop allowance."
+    },
+    {
+     "name": "turnaround_minutes",
+     "description": "turnaround_minutes[r] is the minimum servicing time at the final station of route r in minutes."
+    },
+    {
+     "name": "passenger_markets",
+     "description": "passenger_markets[m] gives origin station ID, destination station ID and requested passengers per hour, assigned to one shortest-distance itinerary."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "operate_route_configuration",
+     "description": "Binary array [r][i][j] in route, ascending positive frequency and ascending coach-count order. One selects that service for the whole route. All zeros leave the route idle."
+    }
+   ],
+   "checker": true,
+   "problem_class": "network_and_location",
+   "miplib_instance": "sp97ar",
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Stations have random spacing along two corridors joined at interchanges, with a shuttle on every link and longer routes sampled from paths through the network. Random passenger flows follow shortest paths and determine link demand up to each shuttle\u2019s capacity, while route distance and travel time, including turnaround, determine the cost of each service configuration."
+   },
+   "reference": null,
+   "definition": {
+    "title": "A Fast Algorithm for Near Cost Optimal Line Plans",
+    "authors": [
+     "Michael R. Bussieck",
+     "Thomas Lindner",
+     "Marco E. L\u00fcbbecke"
+    ],
+    "year": 2003,
+    "relation": "other",
+    "url": "https://depositonce.tu-berlin.de/bitstreams/64553167-c9ed-4d2c-95c4-218b849747b4/download",
+    "citation": "Bussieck et al. (2003)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "districts",
+     "role": "size",
+     "type": "integer",
+     "default": 9,
+     "minimum": 6,
+     "maximum": 384,
+     "description": "Number of successive rail districts, each containing one station on each of two regional corridors.",
+     "adjustable": true
+    },
+    {
+     "name": "routes_per_link",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 4,
+     "minimum": 2,
+     "maximum": 10,
+     "description": "Number of through itineraries sampled per anchor link before network-wide deduplication. Increasing it expands the service alternatives.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "districts"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "districts": 6
+      },
+      "variables": 1386,
+      "constraints": 108,
+      "nonzeros": 22239,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "districts": 7
+      },
+      "variables": 1512,
+      "constraints": 120,
+      "nonzeros": 24696,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "districts": 9
+      },
+      "variables": 2058,
+      "constraints": 161,
+      "nonzeros": 35343,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "districts": 14
+      },
+      "variables": 3433,
+      "constraints": 265,
+      "nonzeros": 62202,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "districts": 18
+      },
+      "variables": 4410,
+      "constraints": 342,
+      "nonzeros": 78015,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "districts": 27
+      },
+      "variables": 6604,
+      "constraints": 512,
+      "nonzeros": 119847,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "districts": 36
+      },
+      "variables": 9082,
+      "constraints": 699,
+      "nonzeros": 160881,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "districts": 54
+      },
+      "variables": 13545,
+      "constraints": 1047,
+      "nonzeros": 242235,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "districts": 72
+      },
+      "variables": 18007,
+      "constraints": 1394,
+      "nonzeros": 322077,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "districts": 108
+      },
+      "variables": 27426,
+      "constraints": 2113,
+      "nonzeros": 487389,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "districts": 144
+      },
+      "variables": 36382,
+      "constraints": 2809,
+      "nonzeros": 649047,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "districts": 216
+      },
+      "variables": 54432,
+      "constraints": 4209,
+      "nonzeros": 969990,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "districts": 288
+      },
+      "variables": 73006,
+      "constraints": 5633,
+      "nonzeros": 1306620,
+      "pattern": true
+     },
+     {
+      "factor": 48,
+      "set": {
+       "districts": 432
+      },
+      "variables": 109599,
+      "constraints": 8456,
+      "nonzeros": 1974966,
+      "pattern": true
+     },
+     {
+      "factor": 64,
+      "set": {
+       "districts": 576
+      },
+      "variables": 145803,
+      "constraints": 11260,
+      "nonzeros": 2619246,
+      "pattern": true
+     },
+     {
+      "factor": 96,
+      "set": {
+       "districts": 864
+      },
+      "variables": 219324,
+      "constraints": 16921,
+      "nonzeros": 3941175,
+      "pattern": true
+     },
+     {
+      "factor": 128,
+      "set": {
+       "districts": 1152
+      },
+      "variables": 292047,
+      "constraints": 22544,
+      "nonzeros": 5242524,
+      "pattern": true
+     },
+     {
+      "factor": 192,
+      "set": {
+       "districts": 1728
+      },
+      "variables": 437892,
+      "constraints": 33809,
+      "nonzeros": 7874979,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "21 * ((5 * districts // 2 - 1) + (102 * districts - 401 - 53 * (districts % 2) + 2 * (districts < 8)) * (1 - max(0, 1 - routes_per_link * (5 * districts // 2 - 1) / (6.6 * (102 * districts - 401 - 53 * (districts % 2) + 2 * (districts < 8)))) ** 6.6))",
+     "constraints": "4 * (5 * districts // 2 - 1) + (102 * districts - 401 - 53 * (districts % 2) + 2 * (districts < 8)) * (1 - max(0, 1 - routes_per_link * (5 * districts // 2 - 1) / (6.6 * (102 * districts - 401 - 53 * (districts % 2) + 2 * (districts < 8)))) ** 6.6)",
+     "nonzeros": "21 * (4 * (5 * districts // 2 - 1) + (21.55 - 7.8 / districts) * (102 * districts - 401 - 53 * (districts % 2) + 2 * (districts < 8)) * (1 - max(0, 1 - routes_per_link * (5 * districts // 2 - 1) / (6.6 * (102 * districts - 401 - 53 * (districts % 2) + 2 * (districts < 8)))) ** 6.6))",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "num": 21.0
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 5.0
+                },
+                {
+                 "var": "districts"
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 102.0
+                    },
+                    {
+                     "var": "districts"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 401.0
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 53.0
+                  },
+                  {
+                   "op": "%",
+                   "args": [
+                    {
+                     "var": "districts"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "op": "<",
+                 "args": [
+                  {
+                   "var": "districts"
+                  },
+                  {
+                   "num": 8.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "num": 1.0
+              },
+              {
+               "op": "**",
+               "args": [
+                {
+                 "call": "max",
+                 "args": [
+                  {
+                   "num": 0.0
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "var": "routes_per_link"
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "//",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 5.0
+                              },
+                              {
+                               "var": "districts"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 1.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 6.6
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "op": "-",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 102.0
+                                },
+                                {
+                                 "var": "districts"
+                                }
+                               ]
+                              },
+                              {
+                               "num": 401.0
+                              }
+                             ]
+                            },
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 53.0
+                              },
+                              {
+                               "op": "%",
+                               "args": [
+                                {
+                                 "var": "districts"
+                                },
+                                {
+                                 "num": 2.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "op": "<",
+                             "args": [
+                              {
+                               "var": "districts"
+                              },
+                              {
+                               "num": 8.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 6.6
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 4.0
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 5.0
+                },
+                {
+                 "var": "districts"
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 102.0
+                  },
+                  {
+                   "var": "districts"
+                  }
+                 ]
+                },
+                {
+                 "num": 401.0
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 53.0
+                },
+                {
+                 "op": "%",
+                 "args": [
+                  {
+                   "var": "districts"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 2.0
+              },
+              {
+               "op": "<",
+               "args": [
+                {
+                 "var": "districts"
+                },
+                {
+                 "num": 8.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "num": 1.0
+            },
+            {
+             "op": "**",
+             "args": [
+              {
+               "call": "max",
+               "args": [
+                {
+                 "num": 0.0
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "num": 1.0
+                  },
+                  {
+                   "op": "/",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "var": "routes_per_link"
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "op": "//",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 5.0
+                            },
+                            {
+                             "var": "districts"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 1.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 6.6
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 102.0
+                              },
+                              {
+                               "var": "districts"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 401.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 53.0
+                            },
+                            {
+                             "op": "%",
+                             "args": [
+                              {
+                               "var": "districts"
+                              },
+                              {
+                               "num": 2.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 2.0
+                          },
+                          {
+                           "op": "<",
+                           "args": [
+                            {
+                             "var": "districts"
+                            },
+                            {
+                             "num": 8.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 6.6
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "num": 21.0
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 4.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 5.0
+                  },
+                  {
+                   "var": "districts"
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "num": 21.55
+                },
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "num": 7.8
+                  },
+                  {
+                   "var": "districts"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 102.0
+                      },
+                      {
+                       "var": "districts"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 401.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 53.0
+                    },
+                    {
+                     "op": "%",
+                     "args": [
+                      {
+                       "var": "districts"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "op": "<",
+                   "args": [
+                    {
+                     "var": "districts"
+                    },
+                    {
+                     "num": 8.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "num": 1.0
+              },
+              {
+               "op": "**",
+               "args": [
+                {
+                 "call": "max",
+                 "args": [
+                  {
+                   "num": 0.0
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "num": 1.0
+                    },
+                    {
+                     "op": "/",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "var": "routes_per_link"
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "//",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 5.0
+                              },
+                              {
+                               "var": "districts"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 1.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 6.6
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "op": "-",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 102.0
+                                },
+                                {
+                                 "var": "districts"
+                                }
+                               ]
+                              },
+                              {
+                               "num": 401.0
+                              }
+                             ]
+                            },
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 53.0
+                              },
+                              {
+                               "op": "%",
+                               "args": [
+                                {
+                                 "var": "districts"
+                                },
+                                {
+                                 "num": 2.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 2.0
+                            },
+                            {
+                             "op": "<",
+                             "args": [
+                              {
+                               "var": "districts"
+                              },
+                              {
+                               "num": 8.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 6.6
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0281,
+      "constraints": 0.0185,
+      "nonzeros": 0.0577
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 2058,
+    "constraints": 161,
+    "median_seconds": 15.12,
+    "seconds": [
+     15.12,
+     14.79,
+     18.34
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.075,
+     "negative": 0.0,
+     "decades": 0.032
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0736
+    },
+    "rhs": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0158
+    },
+    "upper_bounds": null
+   },
+   "validation": {
+    "tiers": {
+     "unsolved": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.9267,
+    "dimensions": {
+     "variables": 16380,
+     "constraints": 1137,
+     "nonzeros": 310716,
+     "integer_variables": 16380
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "9972041d451724ed94342cbe418f33e6ab511f6c7e240852f590dc3eb1970f4e",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/sp97ar/generator.py",
+    "bundle": "library/milp/sp97ar/sp97ar.zip",
+    "patterns": "library/milp/sp97ar/patterns.json"
    }
   },
   {
