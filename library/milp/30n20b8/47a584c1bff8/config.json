@@ -21,7 +21,7 @@
   "problem": {
     "title": "Multi-mode resource leveling with availability constraints; precedence- and resource-constrained sch",
     "description": "Generate new instances of the optimization problem behind MIPLIB instance 30n20b8 (Multi-mode resource leveling with availability constraints; precedence- and resource-constrained sch). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
     "source_urls": [
       "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
       "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
@@ -33,9 +33,11 @@
   "instance": "custom",
   "family": "custom_milp",
   "profile": {
-    "calendar": 3,
+    "calendar": 5,
+    "dense_network": true,
     "num_jobs": 30
   },
+  "collection": "milp",
   "reference": {
     "name": "30n20b8",
     "dimensions": {
@@ -49,20 +51,28 @@
     {
       "name": "calendar",
       "type": "integer",
-      "role": "data",
-      "description": "Published calendar configuration C1 through C5. C3 gives complementary trade shifts.",
-      "default": 3,
+      "role": "difficulty",
+      "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
+      "default": 5,
       "minimum": 1,
       "maximum": 5,
+      "adjustable": true
+    },
+    {
+      "name": "dense_network",
+      "type": "boolean",
+      "role": "difficulty",
+      "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+      "default": true,
       "adjustable": true
     },
     {
       "name": "num_jobs",
       "type": "integer",
       "role": "size",
-      "description": "Number of individual jobs in the plant shutdown.",
+      "description": "Number of jobs performed during one plant shutdown.",
       "default": 30,
-      "minimum": 10,
+      "minimum": 8,
       "maximum": 240,
       "adjustable": true
     }
@@ -71,7 +81,8 @@
     {
       "name": "small",
       "profile": {
-        "calendar": 3,
+        "calendar": 5,
+        "dense_network": true,
         "num_jobs": 15
       }
     }
@@ -84,21 +95,21 @@
         "type": "binary"
       },
       {
-        "name": "s",
+        "name": "S",
         "type": "integer"
       },
       {
-        "name": "f",
+        "name": "C",
         "type": "integer"
       },
       {
-        "name": "cap",
+        "name": "R",
         "type": "integer"
       }
     ],
     "constraints": [
       {
-        "name": "assignment",
+        "name": "assign",
         "optional": false
       },
       {

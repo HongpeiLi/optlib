@@ -1,0 +1,100 @@
+{
+  "semantic_checks": [
+    "Every integer-feasible model solution selects one legal start and mode per job. The selected pair determines its uninterrupted execution interval, completion time and demand in every occupied slot.",
+    "Every feasible schedule with capacities within the specified bounds has a model representation. L0176–L0183 copy its capacities, set its start and completion times, and select exactly the corresponding binaries. L0167–L0172 recover the three required solution fields, including surplus capacity.",
+    "The model is a bounded linear MILP. Each capacity upper bound covers the greatest load its trade could experience, and the objective charges the specified unit cost for each worker hired."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Choose exactly one start and one locally available mode for every job.",
+      "executable_code": "L0109 `for m in range(data['num_modes'][j]):`; L0141 `x = model.addVar(name=_x_name(j, m, t), vtype='B', lb=0, ub=1)`; L0142 `choices.append(x)`; L0149 `model.addCons(total(choices) == 1, name=f'assign_{j}')`.",
+      "reason": "Each binary represents a complete mode and start choice. If a job has no legal choice, L0153 imposes `starts[j] <= -1`, which conflicts with its zero lower bound at L0127 and correctly makes the instance infeasible."
+    },
+    {
+      "requirement": "Respect project time zero, a single shift of the required trade, and the deadline for every job, including jobs with no successor.",
+      "executable_code": "L0108 `k = data['job_resource_types'][j]`; L0110–L0114 `duration = data['processing_times'][j][m]`, `for a, b in data['availability_periods'][k]:`, `last = min(b, data['time_horizon']) - duration`, `for t in range(max(0, a), last + 1):`, `yield m, t`. L0127–L0128 give both time variables `vtype='I', lb=0, ub=deadline`.",
+      "reason": "Each start is nonnegative and its entire duration fits within one shift and the horizon. The inclusive last start permits finishing exactly at the shift end or deadline. A predecessor-free job is ready at zero and may wait for any legal start. L0037 also uses `default=0` for its readiness in the list schedule."
+    },
+    {
+      "requirement": "Link start and completion to the selected mode and enforce finish-to-start precedence.",
+      "executable_code": "L0140 `finish = t + data['processing_times'][j][m]`; L0143–L0144 `start_terms.append(t * x)` and `finish_terms.append(finish * x)`; L0150–L0151 `model.addCons(total(start_terms) == starts[j], name=f'start_{j}')` and `model.addCons(total(finish_terms) == finishes[j], name=f'finish_{j}')`; L0154–L0155 `for i, j in data['precedence_edges']:` and `model.addCons(finishes[i] <= starts[j], name=f'precedence_{i}_{j}')`.",
+      "reason": "The equalities fix both times for every selected job, including terminal jobs. Each edge permits an immediate handoff at the predecessor's completion and excludes an earlier successor start."
+    },
+    {
+      "requirement": "Count uninterrupted demand against one capacity per trade in every occupied slot.",
+      "executable_code": "L0135 `k = data['job_resource_types'][j]`; L0145–L0147 `demand = data['resource_demands'][j][m] * x`, `for u in range(t, finish):`, `slot_terms[k][u].append(demand)`; L0157–L0159 `for u, terms in enumerate(slot_terms[k]):`, `if terms:`, `model.addCons(total(terms) <= capacities[k], name=f'capacity_{k}_{u}')`.",
+      "reason": "The selected demand is counted from start through completion minus one. A job finishing at T uses slot T−1 and releases its workers at T. Every occupied slot uses the same trade capacity across shifts. Shift containment forces zero activity during breaks, and empty slots satisfy the capacity bound automatically. The problem specifies no initial load or terminal staffing reset."
+    },
+    {
+      "requirement": "Purchase bounded nonnegative integer capacities and minimize total project-wide hiring cost.",
+      "executable_code": "L0129–L0132 `upper = [0 for _ in trades]`, `for j, k in enumerate(data['job_resource_types']):`, `upper[k] += max(data['resource_demands'][j])`, `capacities = [model.addVar(name=f'R_{k}', vtype='I', lb=0, ub=upper[k]) for k in trades]`; L0160 `model.setObjective(total(data['unit_capacity_costs'][k] * capacities[k] for k in trades), 'minimize')`.",
+      "reason": "Each job contributes at most its largest mode demand to any simultaneous load. The upper bound therefore covers every schedule's peak. Positive unit costs make the peak the least-cost purchase for a fixed schedule, while the model and solution encoding preserve feasible surplus within bounds."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification identifies the trade labels and assignments, individual duration draws, hiring-cost assignment, and network extrapolation outside the published scenarios as synthetic or fitted inputs.",
+    "Integer time, forward calendar repetition from the stated offsets, topological list order with unrestricted purchasable capacity, and flooring the mean makespan are documented conventions."
+  ],
+  "notes": "A stored shift can extend past T. L0112 clips its last legal start using both endpoints, so even a job with no outgoing precedence edge cannot run past T.",
+  "source_alignment": "The formulation matches the supplied Coughlan, Lübbecke and Schulz excerpts, particularly the 2010 paper's Section 2 definition of active jobs and the 2015 paper's Section 2 project-wide capacity objective. The benchmark sections support the three modes, two resources, calendar patterns and makespan-based deadline. MIPLIB supplies reference dimensions and an objective for its own instance. The synthetic instances need not reproduce that objective.",
+  "harness_checked_notes": [
+    "L0089–L0103 construct the all-fast witness. Shortening every job can only advance its earliest feasible completion on the same calendar, so the fast makespan is at most the floored mean deadline. Witness loads use the same half-open intervals as the model.",
+    "This was a static semantic review. Harness execution, SCIP incumbent timing, and a positive gap after root cuts at default sizes remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Multi-mode resource leveling chooses one mode and one uninterrupted start-to-finish interval per job, respects every precedence edge, resource shift and project deadline, and minimizes the cost of integer resource capacities covering peak simultaneous demand.",
+    "checks": [
+      {
+        "requirement": "Each job requires one resource type and has three modes with increasing demand and decreasing duration.",
+        "executable_code": "L0068–L0084 assign one type to each job. Each duration row contains three distinct integers sampled from 5 through 12 and sorted in descending order. The corresponding demand row is [1, 2, 3]. L0134–L0147 use the same job-level type for all three modes. The stage-dependent type assignments and the particular duration draws are synthetic.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Construct the precedence graph from W chains and randomly chosen additional edges.",
+        "executable_code": "L0052–L0066 give W = 5 for 30 jobs and W = 6 for 50 jobs. The edges (j−W, j) form W chains whose lengths differ by at most one. Every sampled edge goes from an earlier stage to a later stage, so the graph is acyclic. The chains bound its width by W, and the W jobs of the first stage are pairwise incomparable. Sampling adds distinct edges up to the selected total, including 60 at the 30-job default and 70 or 100 at 50 jobs.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Generate both resource calendars for each of the five specified configurations.",
+        "executable_code": "L0086–L0095 place shifts at first + q·(length + gap) for each resource, retaining every opening before the deadline. The first resource starts at zero. The (length, gap, second-resource offset) triples for C1 through C5 are (60,60,0), (60,20,40), (60,60,60), (20,5,0) and (20,5,10). Every shift has positive length and a positive gap before the next. Calendar selection occurs after the random job and graph draws, so the same scenario can be used with all five calendars.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Set the deadline from the earliest-start makespans with every job fastest and every job slowest.",
+        "executable_code": "L0034–L0044 visit jobs in topological order. A job becomes ready at its latest predecessor finish, or zero if it has no predecessor. The code uses the earliest start at or after readiness and the first opening, advancing to the next shift if the job cannot finish in the current one. All durations are at most 12 and all shifts are at least 20, so the job fits at that next opening. L0089–L0092 average the maximum finishes for modes 2 and 0, rounding down to an integer. Earliest finishes are monotone in the durations, so the resulting deadline accommodates the all-fast schedule.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Choose exactly one legal integer start and mode per job, with completion by the deadline in the same shift.",
+        "executable_code": "L0107–L0114 enumerate every mode and every integer start from max(0,a) through min(b,T)−duration, inclusive, for every shift [a,b] of the required type. This includes a job finishing exactly at b or T. L0139–L0153 create a binary for each pair and require their sum to equal one. All-zero and multiple-selection assignments violate this equality. A job with no legal pair makes the model infeasible through S_j ≤ −1 and the nonnegative lower bound at L0127.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Link the selected pair to its start, finish and uninterrupted demand, and recover the solution fields consistently.",
+        "executable_code": "At L0140–L0151, a binary equal to one contributes t to the start, t+p to the finish and the mode demand to each slot t through t+p−1. A binary equal to zero contributes zero everywhere. The linking equalities therefore fix both times exactly. All coefficients are data, with no product of decision variables. In the reverse mapping at L0175–L0184, the binary is one when both mode and start match, and zero when only the mode matches, only the start matches, or neither matches. L0167–L0172 recover the unique selected pair and the integer capacities.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Enforce every precedence edge and every resource-time capacity condition.",
+        "executable_code": "L0154–L0155 impose C_i ≤ S_j for every generated edge (i,j), allowing a successor to start exactly when its predecessor finishes. L0133–L0147 and L0156–L0159 accumulate every candidate's demand for its resource in each occupied slot, including its start and excluding its finish. Each nonempty sum is bounded by the same R_k across all shifts. An empty slot has identically zero load, so its omitted inequality follows from R_k ≥ 0.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Derived bounds must preserve every legal schedule and every optimal capacity choice.",
+        "executable_code": "L0127–L0132 bound start and finish by the deadline and bound each integer R_k by the sum of the largest mode demand of every job using k. Because each job executes once, this sum covers every possible simultaneous load. For any capacity above the bound, reducing it to the bound preserves the schedule and strictly lowers cost under the positive costs at L0084.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize total project-wide capacity cost with a nonconstant objective.",
+        "executable_code": "L0160 minimizes exactly 100·R_0 + 51·R_1 using the synthetic unit costs at L0084. For any fixed schedule, its cheapest capacities are its two actual peaks. At the 30-job default, at most five jobs can overlap because each of the five chains executes in order. Each peak is therefore at most 15. At least one type has 15 or more jobs and hence a capacity upper bound of at least 45. Increasing that type's capacity by one above its peak preserves feasibility and changes the objective by its unit cost.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

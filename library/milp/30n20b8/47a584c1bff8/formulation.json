@@ -1,0 +1,209 @@
+{
+  "generator_sha256": "47a584c1bff831e283df2e1d5c1473c8d6066114473ca19321a52733a8e3ffa9",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T17:29:22+00:00",
+  "title": "Multi-mode workforce leveling with shift availability",
+  "summary": "For each shutdown job $j \\in J$, choose a mode and start time $(m,t) \\in \\mathcal{A}_{j}$ that fit the job within one shift of its trade and meet the deadline $T$. The schedule respects job precedence $E$ and minimizes total hiring cost $\\sum_{k \\in K} c_{k} R_{k}$, with the workforce $R_{k}$ hired for each trade $k \\in K$ covering its peak demand from concurrent jobs.",
+  "formulation_summary": "A time-indexed mixed-integer model selects one mode and one integer start time for each job. Each choice fits the entire job within a single shift of its trade and finishes by the project deadline. Integer start and completion variables link the selected choices to the precedence constraints. The objective minimizes the cost of hiring a fixed workforce for each trade, whose size must cover the combined demand of all jobs running in each time slot.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{k in K} c[k] * R[k]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "j",
+        "m",
+        "t"
+      ],
+      "type": "binary",
+      "description": "For each job j in J and choice (m,t) in A[j], equals one if the job starts at time t in mode m and zero otherwise."
+    },
+    {
+      "name": "S",
+      "indices": [
+        "j"
+      ],
+      "type": "integer",
+      "description": "Start time of job j in J, from 0 through T inclusive."
+    },
+    {
+      "name": "C",
+      "indices": [
+        "j"
+      ],
+      "type": "integer",
+      "description": "Completion time of job j in J, from 0 through T inclusive."
+    },
+    {
+      "name": "R",
+      "indices": [
+        "k"
+      ],
+      "type": "integer",
+      "description": "Number of workers hired for trade k in K for the entire shutdown, from 0 through U[k] inclusive."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assign",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{(m,t) in A[j]} x[j,m,t] = 1 for each j in J",
+      "optional": false
+    },
+    {
+      "name": "start",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{(m,t) in A[j]} t * x[j,m,t] = S[j] for each j in J",
+      "optional": false
+    },
+    {
+      "name": "finish",
+      "indices": [
+        "j"
+      ],
+      "expression": "sum_{(m,t) in A[j]} (t + p[j,m]) * x[j,m,t] = C[j] for each j in J",
+      "optional": false
+    },
+    {
+      "name": "precedence",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "C[i] <= S[j] for each (i,j) in E",
+      "optional": false
+    },
+    {
+      "name": "capacity",
+      "indices": [
+        "k",
+        "u"
+      ],
+      "expression": "sum_{(j,m,t) in D[k,u]} r[j,m] * x[j,m,t] <= R[k] for each k in K and integer slot 0 <= u < T with nonempty D[k,u]",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set N = num_jobs, an integer from 8 through 240 with default 30, and number the jobs J from 0 through N-1. Use the supplied seed for the random edge samples, trade assignments and durations. Set the number of chains W to ceil(N/6) for N <= 30, to 6 for 31 <= N <= 50, and to ceil(6*N/50) for N > 50. Job j belongs to stage floor(j/W) and chain j modulo W. There are H = ceil(N/W) stages. 2. 2. Form the precedence edge set E by connecting j-W to j for every j from W through N-1. If dense_network is true, the default, set the target to 2*N edges. Otherwise set it to floor((7*N+2)/5), the nearest integer to 1.4*N. Sample the remaining edges uniformly without replacement from unused pairs directed from a strictly earlier stage to a later stage. The chain layout and the extension of the network sizes and densities are synthetic conventions. 3. 3. Use two trades K = {0,1}, with 0 for mechanical fitters and 1 for inspection technicians. Set q = floor((H+1)/3). Fitters are the designated predominant trade in the first and last q stages, and technicians in the remaining stages. In each stage, uniformly shuffle its h jobs. If h = 1, assign its job to the predominant trade. Otherwise assign the first min(ceil(2*h/3), h-1) jobs to that trade and the rest to the other. This synthetic assignment gives each job one trade k[j] for all modes. 4. 4. Give every job three modes M = {0,1,2}. Independently for each job, sample three distinct integer durations uniformly without replacement from 5 through 12. Sort them in decreasing order to obtain p[j,0], p[j,1] and p[j,2]. The crew demand is r[j,m] = m+1 workers of trade k[j]. The duration samples are synthetic. Set the project-wide hiring costs per worker to c[0] = 100 and c[1] = 51, using fitted cost values assigned to the two trades. 5. 5. Use calendar, an integer from 1 through 5 with default 5, to select the triple (shift length, break length, technician offset). In calendar order the triples are (60,60,0), (60,20,40), (60,60,60), (20,5,0) and (20,5,10). The first fitter shift opens at time zero and the first technician shift at the offset. For each trade, openings repeat every shift length plus break length. 6. 6. Compute two schedules with unrestricted workforce capacity, one with every job in mode 2 and one with every job in mode 0. In increasing job order, take readiness as the latest predecessor completion, or zero for a job without predecessors. Start the job at the earliest time at or after readiness when its full duration fits in one shift of its trade. Let F and L be the latest completions in the mode 2 and mode 0 schedules, respectively. Set the deadline T = floor((F+L)/2). For each trade, retain every shift opening a < T with its full end time b = a + shift length. 7. 7. For each job j, form A[j] from all pairs (m,t) with m in M and integer t such that a <= t and t + p[j,m] <= min(b,T) for some retained shift of trade k[j]. For each trade k and integer slot 0 <= u < T, let D[k,u] contain every triple (j,m,t) with k[j] = k, (m,t) in A[j] and t <= u < t + p[j,m]. Set U[k] = sum_{j in J with k[j] = k} max_{m in M} r[j,m], which is three times the number of jobs assigned to trade k.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{k \\in K} c_{k} R_{k}",
+    "variables": {
+      "x": {
+        "symbol": "x_{j,m,t}",
+        "domain": "x_{j,m,t} \\in \\{0,1\\}",
+        "forall": "j \\in J,\\ (m,t) \\in \\mathcal{A}_{j}"
+      },
+      "S": {
+        "symbol": "S_{j}",
+        "domain": "S_{j} \\in \\mathbb{Z},\\ 0 \\le S_{j} \\le T",
+        "forall": "j \\in J"
+      },
+      "C": {
+        "symbol": "C_{j}",
+        "domain": "C_{j} \\in \\mathbb{Z},\\ 0 \\le C_{j} \\le T",
+        "forall": "j \\in J"
+      },
+      "R": {
+        "symbol": "R_{k}",
+        "domain": "R_{k} \\in \\mathbb{Z},\\ 0 \\le R_{k} \\le U_{k}",
+        "forall": "k \\in K"
+      }
+    },
+    "constraints": {
+      "assign": {
+        "rows": [
+          "\\sum_{(m,t) \\in \\mathcal{A}_{j}} x_{j,m,t} = 1"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "start": {
+        "rows": [
+          "\\sum_{(m,t) \\in \\mathcal{A}_{j}} t x_{j,m,t} = S_{j}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "finish": {
+        "rows": [
+          "\\sum_{(m,t) \\in \\mathcal{A}_{j}} (t + p_{j,m}) x_{j,m,t} = C_{j}"
+        ],
+        "forall": "j \\in J",
+        "condition": ""
+      },
+      "precedence": {
+        "rows": [
+          "C_{i} \\le S_{j}"
+        ],
+        "forall": "(i,j) \\in E",
+        "condition": ""
+      },
+      "capacity": {
+        "rows": [
+          "\\sum_{(j,m,t) \\in \\mathcal{D}_{k,u}} r_{j,m} x_{j,m,t} \\le R_{k}"
+        ],
+        "forall": "k \\in K,\\ u \\in \\{0,\\ldots,T-1\\} \\text{ with } \\mathcal{D}_{k,u} \\ne \\varnothing",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "K",
+        "meaning": "Set of trades",
+        "field": "num_resources"
+      },
+      {
+        "symbol": "c_{k}",
+        "meaning": "Project-wide hiring cost per worker of trade k",
+        "field": "unit_capacity_costs"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Set of jobs",
+        "field": "num_jobs"
+      },
+      {
+        "symbol": "\\mathcal{A}_{j}",
+        "meaning": "Pairs of mode and integer start time for which job j fits within one shift of its assigned trade and finishes by the deadline",
+        "field": ""
+      },
+      {
+        "symbol": "T",
+        "meaning": "Project deadline",
+        "field": "time_horizon"
+      },
+      {
+        "symbol": "U_{k}",
+        "meaning": "Sum, over jobs assigned to trade k, of each job\u2019s maximum crew demand across modes",
+        "field": ""
+      },
+      {
+        "symbol": "p_{j,m}",
+        "meaning": "Duration of job j in mode m",
+        "field": "processing_times"
+      },
+      {
+        "symbol": "E",
+        "meaning": "Directed precedence edges from predecessor to successor",
+        "field": "precedence_edges"
+      },
+      {
+        "symbol": "\\mathcal{D}_{k,u}",
+        "meaning": "Triples of job, mode and feasible start time for trade k whose execution covers slot u, including the start slot and excluding the completion slot",
+        "field": ""
+      },
+      {
+        "symbol": "r_{j,m}",
+        "meaning": "Workers of the assigned trade required by job j in mode m",
+        "field": "resource_demands"
+      }
+    ]
+  }
+}

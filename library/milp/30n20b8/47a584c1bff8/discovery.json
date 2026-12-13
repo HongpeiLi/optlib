@@ -1,0 +1,115 @@
+{
+  "research_plan": {
+    "queries": [
+      "multi-mode resource leveling with availability constraints activity start times mode selection precedence",
+      "\"30n20b8\" multi-mode resource leveling test instance generation"
+    ],
+    "candidate_urls": [
+      "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
+      "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+    ],
+    "rationale": "The two task-supplied documents and the publication cited by MIPLIB are the starting points for identifying the exact leveling objective, mode choices, precedence rules, and resource availability constraints. The second query targets the origin of the test data. If a computational experiments section credits an earlier generator, follow that citation to recover the documented generation rules. Use 30n20b8 only as a size and structure reference, and label any additional synthetic generation rules as assumptions."
+  },
+  "search_results": [
+    {
+      "query": "multi-mode resource leveling with availability constraints activity start times mode selection precedence",
+      "results": [
+        {
+          "title": "Multi-mode resource availability cost problem with recruitment and release dates for resources",
+          "year": 2014,
+          "doi": "https://doi.org/10.1016/j.apm.2014.04.009",
+          "urls": [
+            "https://www.sciencedirect.com/science/article/pii/S0307904X14001796/pdf",
+            "https://doi.org/10.1016/j.apm.2014.04.009"
+          ],
+          "index": "openalex"
+        }
+      ]
+    },
+    {
+      "query": "\"30n20b8\" multi-mode resource leveling test instance generation",
+      "results": []
+    },
+    {
+      "query": "A Branch-and-Price Algorithm for Multi-mode Resource Leveling Coughlan",
+      "reference": "CoughlanLuebbeckeSchulz2010",
+      "results": [
+        {
+          "title": "A Branch-and-Price Algorithm for Multi-mode Resource Leveling",
+          "year": 2010,
+          "doi": "https://doi.org/10.1007/978-3-642-13193-6_20",
+          "urls": [],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "A branch-and-price algorithm for multi-mode resource leveling",
+          "year": 2010,
+          "doi": null,
+          "urls": [
+            "https://optimization-online.org/2010/03/2558/"
+          ],
+          "index": "optimization_online"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "key": "CoughlanLuebbeckeSchulz2010",
+      "title": "A Branch-and-Price Algorithm for Multi-mode Resource Leveling",
+      "author": "Coughlan, Eamonn and Lubbecke, Marco and Schulz, Jens",
+      "year": "2010",
+      "candidates": [
+        "https://optimization-online.org/2010/03/2558/"
+      ]
+    }
+  ],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "multi-mode resource leveling with availability constraints activity start times mode selection precedence",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=multi-mode+resource+leveling+with+availability+constraints+activity+start+times+mode+selection+precedence&limit="
+    },
+    {
+      "query": "multi-mode resource leveling with availability constraints activity start times mode selection precedence",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/multi-mode%20resource%20leveling%20with%20availability%20"
+    },
+    {
+      "query": "\"30n20b8\" multi-mode resource leveling test instance generation",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=30n20b8+multi-mode+resource+leveling+test+instance+generation&per_page=5&select=display_name%2Cdoi%2Cpublication_year"
+    },
+    {
+      "query": "\"30n20b8\" multi-mode resource leveling test instance generation",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=30n20b8+multi-mode+resource+leveling+test+instance+generation&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAc"
+    },
+    {
+      "query": "\"30n20b8\" multi-mode resource leveling test instance generation",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/30n20b8%20multi-mode%20resource%20leveling%20test%20insta"
+    },
+    {
+      "query": "A Branch-and-Price Algorithm for Multi-mode Resource Leveling Coughlan",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=%22A+Branch-and-Price+Algorithm+for+Multi-mode+Resource+Leveling%22&per_page=5&select=display_name%2Cdoi%2Cpublicatio"
+    },
+    {
+      "query": "A Branch-and-Price Algorithm for Multi-mode Resource Leveling Coughlan",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20Branch-and-Price%20Algorithm%20for%20Multi-mode%20Res"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 4,
+  "grounding_status": "documents_retrieved"
+}

@@ -1,39 +1,47 @@
 {
   "entries": [
     {
-      "id": "30n20b8/6aa2cffda132",
+      "id": "30n20b8/47a584c1bff8",
       "family_id": "30n20b8",
-      "version": "6aa2cffda132",
+      "version": "47a584c1bff8",
       "collection": "milp",
       "title": "Multi-mode resource leveling with availability constraints; precedence- and resource-constrained sch",
       "miplib_instance": "30n20b8",
       "description": "Generate new instances of the optimization problem behind MIPLIB instance 30n20b8 (Multi-mode resource leveling with availability constraints; precedence- and resource-constrained sch). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
-      "formulation_summary": "Choose one mode and one integer start for each job, and hire a fixed number of workers of each trade for the project. Use the standard time-indexed MILP studied in the computational comparison. Let k(j) be job j's trade, p[j,m] its duration, r[j,m] its crew size, and T the deadline. Build D[j] from all pairs (m,t) with integer t >= 0, t+p[j,m] <= T, and a shift [a,b] of k(j) satisfying a <= t and t+p[j,m] <= b. Enumerate every such pair. The integer start and finish variables link these choices to the precedence graph.",
+      "formulation_summary": "Choose one mode and one uninterrupted working interval for each job. Buy one workforce capacity per trade for the entire project. Use the papers' standard time-indexed MIP with explicit start and completion links. For job j, let k(j) be its trade and A_j contain every pair (m,t) for which t is a nonnegative integer and some shift [a,b] of k(j) satisfies a <= t and t+p[j,m] <= min(b,T). Derive A_j from the primitive data. Fractional start choices can spread a job's demand across shifts in the relaxation, while each integer solution must place the whole job in one shift.",
       "problem_class": "scheduling",
       "tags": [],
-      "created_utc": "2026-11-24T06:51:25.534765+00:00",
+      "created_utc": "2026-12-12T17:24:03.411172+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "6aa2cffda1325606d5c03d5b82004dca2ecced95167852d00c69bbd895b60f50",
+      "generator_sha256": "47a584c1bff831e283df2e1d5c1473c8d6066114473ca19321a52733a8e3ffa9",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
         {
           "name": "calendar",
           "type": "integer",
-          "role": "data",
-          "description": "Published calendar configuration C1 through C5. C3 gives complementary trade shifts.",
+          "role": "difficulty",
+          "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
           "default": 5,
           "minimum": 1,
           "maximum": 5,
           "adjustable": true
         },
         {
+          "name": "dense_network",
+          "type": "boolean",
+          "role": "difficulty",
+          "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+          "default": true,
+          "adjustable": true
+        },
+        {
           "name": "num_jobs",
           "type": "integer",
           "role": "size",
-          "description": "Number of individual jobs in the plant shutdown.",
-          "default": 13,
-          "minimum": 10,
+          "description": "Number of jobs performed during one plant shutdown.",
+          "default": 20,
+          "minimum": 8,
           "maximum": 240,
           "adjustable": true
         }
@@ -44,25 +52,26 @@
           20261202
         ],
         "profile": {
-          "calendar": 3,
+          "calendar": 5,
+          "dense_network": true,
           "num_jobs": 30
         },
         "usefulness": "passed",
         "tiers": {
-          "unsolved": 2
+          "hard": 2
         },
         "diversity": "ok",
         "fidelity": {
-          "structure_score": 0.9291,
+          "structure_score": 0.877,
           "label": "close"
         },
         "crosscheck": "agree",
         "dimensions": [
           {
-            "variables": 16946,
-            "constraints": 589,
-            "nonzeros": 195449,
-            "integer_variables": 16946
+            "variables": 4390,
+            "constraints": 307,
+            "nonzeros": 48698,
+            "integer_variables": 4390
           }
         ]
       },
@@ -82,63 +91,63 @@
       "data_rules": [
         {
           "field": "num_jobs",
-          "rule": "Convert the profile parameter num_jobs to an integer n and return n. Job identifiers run from 0 through n\u22121.",
+          "rule": "The generator converts num_jobs to an integer n and numbers the jobs 0 through n \u2212 1. Job numbers give a topological order.",
           "basis": "parameter",
-          "evidence": "The input is profile['num_jobs']. The returned num_jobs field is its integer conversion."
+          "evidence": "The num_jobs parameter supplies n directly. Every edge in precedence_edges goes from a smaller job number to a larger one."
         },
         {
-          "field": "precedence_arcs",
-          "rule": "Let n = num_jobs. The published construction starts with W chains and adds random edges. The generator infers the following size and sampling rules. Set W = 5 when n \u2264 5\u00d76, and W = max(5, \u230a(n+8)/9\u230b) otherwise. If n = 50, choose the target arc count A from the two published counts {70, 100}, each with probability 1/2. Otherwise set A = 2n. Insert [j\u2212W, j] for j from W through n\u22121. Form the list of identifiers j mod W in increasing job order and uniformly shuffle it. On each occurrence of identifier c, emit the next job of chain c, starting at c and advancing by W. Retain this order for both scheduling runs. Visit each job j in this order and each earlier job i in order of appearance. Keep [i, j] as a candidate exactly when j \u2260 i+W, excluding the chain arcs already inserted. Conditional on the shuffled order, uniformly sample A\u2212(n\u2212W) candidates without replacement. Pairs already connected by a longer path remain eligible. Append the sample to the chain arcs and return all pairs sorted lexicographically.",
-          "basis": "source",
-          "evidence": "The source supports the chain construction and random addition of edges. The size formulas, equal weighting of the two published arc counts, chain numbering, shuffled interleaving, candidate filter and conditional sampling distribution are generator assumptions. \"These width bounds are achieved by constructing W\nchains of length|J|/W , and randomly choosing the remaining edges.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
-        },
-        {
-          "field": "job_resources",
-          "rule": "Initialize every job's trade to 0. In increasing job-identifier order, take consecutive blocks of W jobs, shortening the last block to the remaining jobs. Uniformly shuffle the identifiers within each block. For a block of length b, set s = \u230ab/2\u230b. Only if b is odd, draw uniformly from {0, 1} and add the draw to s. The first s shuffled jobs retain trade 0. Assign trade 1 to every remaining job in the block. Return the assignments indexed by original job identifier. Each assignment applies to every mode of that job.",
+          "field": "precedence_edges",
+          "rule": "Let n = num_jobs. The chain count W is \u2308n/6\u2309 for n \u2264 30, 6 for 30 < n \u2264 50, and \u23086n/50\u2309 for n > 50. Job j belongs to stage \u230aj/W\u230b. The generator first adds [j \u2212 W, j] for every j from W through n \u2212 1, forming W chains. It then lists candidate edges [i, j] in increasing j, then increasing i. A candidate may start at any job in a strictly earlier stage, except i = j \u2212 W, whose edge is already present. The target edge count is 2n when dense_network is true and \u230a(7n + 2)/5\u230b otherwise. The generator uniformly samples exactly the number of candidates needed to reach the target, without replacement. It appends the sampled edges and sorts the full list by predecessor, then successor.",
           "basis": "assumed",
-          "evidence": "The publication assigns each job one resource type. The generator supplies the synthetic allocation rule, including the blocks, uniform shuffle, and fair draw that determines which trade gets the extra job in an odd block."
+          "evidence": "The problem statement specifies the edge targets through dense_network. The piecewise formula for W, the assignment of jobs to stages and chains, the restriction to earlier-stage candidates and the uniform draw without replacement are generator assumptions. The paper describes the underlying construction. \"These width bounds are achieved by constructing W\nchains of length|J|/W , and randomly choosing the remaining edges.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
+        },
+        {
+          "field": "job_resource_types",
+          "rule": "The generator initializes all n trade identifiers to 0. Let s = \u2308n/W\u2309 be the number of stages and q = \u230a(s + 1)/3\u230b. It visits stages b in increasing order, lists the jobs bW through min(n, (b + 1)W) \u2212 1, and uniformly shuffles that list. The predominant trade is 1 when q \u2264 b < s \u2212 q and 0 otherwise. In a stage with h \u2265 2 jobs, the first min(\u23082h/3\u2309, h \u2212 1) shuffled jobs receive the predominant trade and the rest receive the other trade. A singleton receives the predominant trade. Each job keeps its assigned trade in every mode. Trade 0 denotes fitters and trade 1 denotes inspection technicians.",
+          "basis": "assumed",
+          "evidence": "The paper assigns each job to one resource type. The trade labels, stage-dependent mix, shuffled assignments and singleton rule are synthetic choices. The cap at h \u2212 1 gives both trades at least one job in every stage with two or more jobs."
         },
         {
           "field": "num_resources",
-          "rule": "Return the constant 2. The trade identifiers are 0 and 1.",
+          "rule": "Every instance has two renewable resource types, indexed 0 and 1.",
           "basis": "source",
-          "evidence": "\"There are two di\ufb00erent resources which come in 5 calendar con\ufb01gurations,\ncalled C1 to C5.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
+          "evidence": "The paper states: \"There are two di\ufb00erent resources which come in 5 calendar con\ufb01gurations,\ncalled C1 to C5.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
         },
         {
-          "field": "mode_counts, resource_units",
-          "rule": "For each job, set mode_counts[j] = 3. In zero-based mode order, set resource_units[j] = [1, 2, 3]. Thus mode m requires m+1 workers of job_resources[j] throughout execution.",
+          "field": "num_modes, resource_demands",
+          "rule": "Each job has three modes, numbered 0, 1 and 2. Their demands are respectively 1, 2 and 3 workers of the trade in job_resource_types. The generator uses the same ordered demand list for every job.",
           "basis": "source",
-          "evidence": "\"Each job\ncan run in three different modes, using one to three units of its re-\nsource, with durations ranging from 5 to 12.\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+          "evidence": "The paper states: \"Each job\ncan run in three different modes, using one to three units of its re-\nsource, with durations ranging from 5 to 12.\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
         },
         {
-          "field": "durations",
-          "rule": "For each job in increasing identifier order, draw three integers uniformly without replacement from {5, 6, 7, 8, 9, 10, 11, 12}. Sort the draw in strictly decreasing order and return it as the job's duration vector. Mode 0 receives the longest duration, mode 1 the middle duration, and mode 2 the shortest. Each job draws from the full set again.",
+          "field": "processing_times",
+          "rule": "In increasing job order, the generator draws three distinct integers uniformly without replacement from 5 through 12 inclusive. It sorts each triple in decreasing order, assigning the longest duration to mode 0, the middle duration to mode 1 and the shortest duration to mode 2. Each job draws from the full range, so different jobs can have the same durations.",
           "basis": "assumed",
-          "evidence": "The publication gives the duration range and identifies the highest-resource mode as fastest. The uniform draw without replacement is a synthetic assumption. It gives every three-element subset of the published range equal probability."
+          "evidence": "Uniform sampling without replacement is a synthetic choice within the paper\u2019s duration range. The paper supports the ordering: \"The processing time of a job decreases with\nan increased resource usage.\" It gives the range: \"Each job\ncan run in three different modes, using one to three units of its re-\nsource, with durations ranging from 5 to 12.\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
         },
         {
-          "field": "unit_costs",
-          "rule": "Return the fixed vector [51, 100] in trade-identifier order. Each entry is the project-wide cost per unit of that trade's capacity.",
+          "field": "unit_capacity_costs",
+          "rule": "The generator assigns a fixed project-wide cost per worker of 100 to trade 0 and 51 to trade 1. These costs apply across all shifts.",
           "basis": "fitted",
-          "evidence": "The supplied 30n20b8 statistics report two nonzero objective coefficients. Both are positive integers, with 51 occurring once and 100 occurring once. The generator assigns 51 to trade 0 and 100 to trade 1."
+          "evidence": "The supplied objective statistics for MIPLIB instance 30n20b8 contain exactly two nonzero coefficients, one 100 and one 51. The generator uses those values and assumes their assignment to the two trade identifiers."
         },
         {
           "field": "time_horizon",
-          "rule": "Convert calendar to an integer and select its published pattern (shift length L, break length G, relative offset O). The tuples are C1 = (60, 60, 0), C2 = (60, 20, 40), C3 = (60, 60, 60), C4 = (20, 5, 0), and C5 = (20, 5, 10). Set P = L+G. The generator interprets [0, O] as the first openings of trades 0 and 1. Compute the two published earliest-start makespans, first with every job in mode 2, then with every job in mode 0. For each run, initialize all release times and the makespan to zero. Visit jobs in the retained shuffled chain order. For job j with duration d in the chosen mode and first opening o for its trade, take t = max(release[j], o) and compute a = t\u2212((t\u2212o) mod P). If t+d > a+L, move t to a+P. A finish exactly at a+L fits. Record start t, update the makespan to max(makespan, t+d), and raise each direct successor's release to the maximum of its current value and t+d. Jobs of the same trade may start together because the scheduler imposes no crew limit. Retain the mode-2 starts and makespan F. Take the mode-0 makespan S and return (F+S)/2 without rounding.",
-          "basis": "source",
-          "evidence": "The calendar passage quoted for availability_periods supplies the shift lengths, breaks and relative offsets. Treating each offset as a first opening, using the retained job order, applying the stated shift-fit and rollover test, and allowing unrestricted crew overlap are inferred scheduling conventions. The source specifies the extreme modes and the average. \"Time horizons were chosen by computing a\nminimal and maximal makespan heuristically using an earliest start\nlist scheduling policy, and averaging these. The two makespans are\ncomputedbyeitherschedulingalljobsattheirhighestresourceusage\n(fastest mode) or by assigning the fewest possible resource usage to\neach job\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+          "rule": "The calendar parameter selects a shift length L, break length G and second-trade offset d. The triples (L, G, d) for C1 through C5 are (60, 60, 0), (60, 20, 40), (60, 60, 60), (20, 5, 0) and (20, 5, 10), respectively. The cycle is P = L + G, and the first openings for trades 0 and 1 are 0 and d. The generator schedules all jobs once in mode 2, then again in mode 0. In each pass it visits jobs in increasing job order. A job is ready at its latest predecessor finish, or at 0 if it has no predecessors. For a job with trade offset o and mode duration p, the tentative start is t = max(ready, o), and the most recent shift opening is a = o + P\u230a(t \u2212 o)/P\u230b. If t + p > a + L, the job starts at a + P. Otherwise it starts at t, including when it finishes exactly at shift close. Its finish is its start plus p. These passes allow concurrent jobs of the same trade without a staffing limit. If F and S are the largest finishes in the fast and slow passes respectively, the deadline is \u230a(F + S)/2\u230b.",
+          "basis": "assumed",
+          "evidence": "The paper specifies earliest-start scheduling in the fastest and slowest modes and averages the two makespans. The generator assumes unlimited staffing in both passes, visits jobs in job-number order and rounds the average down to an integer. \"Time horizons were chosen by computing a\nminimal and maximal makespan heuristically using an earliest start\nlist scheduling policy, and averaging these. The two makespans are\ncomputedbyeitherschedulingalljobsattheirhighestresourceusage\n(fastest mode) or by assigning the fewest possible resource usage to\neach job\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
         },
         {
           "field": "availability_periods",
-          "rule": "After computing time_horizon H, use the shift length L, period P = L+G, and offsets [0, O] selected by calendar. For each trade in identifier order, begin at its offset o. For q = 0, 1, \u2026, compute opening a = o+qP and append [a, a+L] while a < \u2308H\u2309. Since a is integral, this includes exactly the openings strictly before H starting from o. The inferred project-boundary conventions exclude shifts carried in from an earlier cycle and retain the full closing boundary of every included shift, even when a+L exceeds H. For example, the first C2 shift for trade 1 begins at 40. Placement enumeration subsequently limits each finish to min(a+L, \u230aH\u230b), allowing equality.",
-          "basis": "source",
-          "evidence": "The source specifies the recurring calendar patterns. The first-opening convention, finite enumeration and storage of full closing times are generator assumptions. \"In each of these, the length of the\nshifts is 60. In C1 and C3 shift breaks are 60 units long, in C2 only 20. Both\nresources are available at the same time in C1, while in C3 availability periods\nare complementary. In C2 the second resource is o\ufb00set at 40 units. Calendars C4\nand C5 show shifts with length 20 and breaks having length 5. In C5 one of\nthe resources is o\ufb00set by 10.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
+          "rule": "For the shift length L, cycle P and second-trade offset d selected by calendar, the first opening o is 0 for trade 0 and d for trade 1. For each trade, the generator stores [a, a + L] in chronological order for a = o, o + P, o + 2P, \u2026 while a < time_horizon. Each shift covers integer slots a through a + L \u2212 1. A shift that opens before the deadline retains its full closing time even if it extends past the deadline. When enumerating job starts, the model requires the job to finish by min(a + L, time_horizon).",
+          "basis": "assumed",
+          "evidence": "The paper specifies the shift lengths, breaks and relative offsets. The generator assumes that trade 0 first opens at time zero, assigns the offset to trade 1 and stores every shift that opens before the deadline at its full length. \"In the\ntop row, calendars C1 to C3 are shown. In each of these, the length of the\nshifts is 60. In C1 and C3 shift breaks are 60 units long, in C2 only 20. Both\nresources are available at the same time in C1, while in C3 availability periods\nare complementary. In C2 the second resource is o\ufb00set at 40 units. Calendars C4\nand C5 show shifts with length 20 and breaks having length 5. In C5 one of\nthe resources is o\ufb00set by 10.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
         },
         {
           "field": "feasibility_witness",
-          "rule": "Plant the retained earliest-start schedule with every job in mode 2. For each trade initialize demand to zero in every integer slot u from 0 through F\u22121, where F is the fast makespan. For each job j with retained start t, add resource_units[j][2] to the demand of job_resources[j] in every slot t \u2264 u < t+durations[j][2]. Assign each job its retained start and mode 2, and set each trade's capacity to its maximum slot demand. Encode these capacities as cap_k. For each job set s_j to its retained start and f_j to s_j+durations[j][2]. Let D = \u230atime_horizon\u230b. For each job j, visit modes m from 0 through mode_counts[j]\u22121 and each shift [a, b] of job_resources[j] in chronological order. Enumerate integer starts v from max(0, a) through min(b, D)\u2212durations[j][m], inclusive. An empty range contributes no entries. Set each enumerated x_j_m_v to 1 exactly when m = 2 and v = s_j, and to 0 otherwise. Return the map of cap_k, s_j, f_j and enumerated x_j_m_v values.",
-          "basis": "assumed",
-          "evidence": "Planting the fastest-mode schedule is a generator choice. The witness values are derived deterministically from the generated instance and its retained fast schedule. With num_jobs and calendar held fixed, sampled durations can change f_j\u2212s_j, while sampled arcs and trade assignments can change starts and peak capacities."
+          "rule": "The planted schedule reuses the starts and finishes from the all-mode-2 pass. The generator initializes each trade\u2019s load to zero in every slot from 0 through time_horizon \u2212 1. For each job it adds its mode-2 demand to its trade\u2019s load from the start slot through the slot immediately before finish. It sets R_k to trade k\u2019s maximum slot load, S_j to job j\u2019s fast start and C_j to S_j plus its mode-2 duration. To encode the binary choices, it visits each job j, each local mode m and each shift [a, b] of the job\u2019s trade. For duration p = processing_times[j][m], it includes every integer start t from max(0, a) through min(b, time_horizon) \u2212 p inclusive. An empty range contributes no choices. For each included choice, x_j_m_t is 1 exactly when m = 2 and t = S_j, and 0 otherwise. The returned witness contains these model-variable values.",
+          "basis": "parameter",
+          "evidence": "The fast starts depend on calendar, precedence_edges, job_resource_types and processing_times. The planted capacities use num_resources, time_horizon and resource_demands. The binary entries use num_jobs, num_modes, processing_times, job_resource_types, availability_periods and time_horizon. The witness adds no random draw."
         }
       ],
       "data_fidelity": {
@@ -151,11 +160,11 @@
         "matrix": {
           "zero": 0.0,
           "integral": 0.0,
-          "negative": 0.9042,
-          "decades": 0.2991
+          "negative": 0.8994,
+          "decades": 0.3433
         },
         "rhs": {
-          "zero": 0.0008,
+          "zero": 0.0484,
           "integral": 0.0,
           "negative": 0.0,
           "decades": 0.0
@@ -164,14 +173,13 @@
           "zero": 0.0,
           "integral": 0.0,
           "negative": 0.0,
-          "decades": 0.4737
+          "decades": 0.1927
         }
       },
       "level": {
         "level": 1,
-        "reason": "Job chains are linked by random forward precedence arcs, each job belongs to one of two trades, and each job has three durations, shorter for larger crews. The deadline is the average length of the earliest-start schedules in the fastest and the slowest modes, and every integer start that lets a job finish within one shift of its trade by the deadline is a candidate."
-      },
-      "withdrawn": "SCIP solves the default instances at the root node, without branching. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "Jobs form chains with random precedence links across stages, and each job gets a trade and three randomly drawn durations, with larger crews finishing sooner. The deadline is the rounded-down average of the project lengths when every job starts as early as possible in its fastest or slowest mode, and each mode admits only starts that fit its full duration within a trade shift by that deadline."
+      }
     },
     {
       "id": "50v-10/a448f3032cc9",

@@ -1,0 +1,284 @@
+{
+  "problem": {
+    "title": "Multi-mode resource leveling with availability constraints; precedence- and resource-constrained sch",
+    "description": "Generate new instances of the optimization problem behind MIPLIB instance 30n20b8 (Multi-mode resource leveling with availability constraints; precedence- and resource-constrained sch). Define the problem from the publication or other source that states it (the source URLs given with this task, or the publication the MIPLIB page cites); the MIPLIB instance is a reference for size and structure only.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [
+      "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
+      "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {},
+    "miplib_instance": "30n20b8"
+  },
+  "specification": {
+    "ready": true,
+    "family": "Multi-mode project scheduling with renewable resource investment and working shifts",
+    "title": "Minimum-cost staffing for a chemical-plant turnaround with a fixed deadline",
+    "formulation_summary": "Choose one mode and one uninterrupted working interval for each job. Buy one workforce capacity per trade for the entire project. Use the papers' standard time-indexed MIP with explicit start and completion links. For job j, let k(j) be its trade and A_j contain every pair (m,t) for which t is a nonnegative integer and some shift [a,b] of k(j) satisfies a <= t and t+p[j,m] <= min(b,T). Derive A_j from the primitive data. Fractional start choices can spread a job's demand across shifts in the relaxation, while each integer solution must place the whole job in one shift.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "j",
+          "m",
+          "t"
+        ],
+        "type": "binary",
+        "description": "For (m,t) in A_j, equals 1 exactly when job j starts at t in mode m."
+      },
+      {
+        "name": "S",
+        "indices": [
+          "j"
+        ],
+        "type": "integer",
+        "description": "Start time of job j, between 0 and T inclusive."
+      },
+      {
+        "name": "C",
+        "indices": [
+          "j"
+        ],
+        "type": "integer",
+        "description": "Completion time of job j, between 0 and T inclusive."
+      },
+      {
+        "name": "R",
+        "indices": [
+          "k"
+        ],
+        "type": "integer",
+        "description": "Workers of trade k hired for the project, between 0 and U_k = sum over jobs j of trade k of max_m r[j,m]. This upper bound covers every possible simultaneous demand. Positive costs make any purchase above it dominated."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_k c[k] R[k]"
+    },
+    "constraints": [
+      {
+        "name": "assign",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum_{(m,t) in A_j} x[j,m,t] = 1",
+        "optional": false
+      },
+      {
+        "name": "start",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum_{(m,t) in A_j} t x[j,m,t] = S[j]",
+        "optional": false
+      },
+      {
+        "name": "finish",
+        "indices": [
+          "j"
+        ],
+        "expression": "sum_{(m,t) in A_j} (t+p[j,m]) x[j,m,t] = C[j]",
+        "optional": false
+      },
+      {
+        "name": "precedence",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "C[i] <= S[j] for every [i,j] in precedence_edges",
+        "optional": false
+      },
+      {
+        "name": "capacity",
+        "indices": [
+          "k",
+          "u"
+        ],
+        "expression": "sum_{j:k(j)=k} sum_{(m,t) in A_j: t<=u<t+p[j,m]} r[j,m] x[j,m,t] <= R[k], for each integer slot 0<=u<T with at least one contributing choice of trade k",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "num_jobs": "Number N of turnaround jobs. Job identifiers are 0 through N-1.",
+      "num_resources": "Number of workforce trades, indexed by k starting at 0.",
+      "num_modes": "num_modes[j] is the number of execution modes available to job j. Local mode identifiers start at 0.",
+      "precedence_edges": "List of distinct [i,j] pairs. Job i must finish before or at the start of job j.",
+      "job_resource_types": "job_resource_types[j] is the trade identifier required in every mode of job j.",
+      "processing_times": "processing_times[j][m] is p[j,m], the uninterrupted duration in integer project time units.",
+      "resource_demands": "resource_demands[j][m] is r[j,m], the number of workers of j's trade occupied throughout mode m.",
+      "availability_periods": "availability_periods[k] lists ordered [a,b] shift endpoints for trade k in project time units. The available slots are a through b-1.",
+      "unit_capacity_costs": "unit_capacity_costs[k] is c[k], the project-wide cost per worker hired for trade k.",
+      "time_horizon": "T is the integer project deadline measured from time zero.",
+      "feasibility_witness": "Flat mapping from every indexed model variable name to its integer value in the all-fast schedule."
+    },
+    "parameter_schema": [
+      {
+        "name": "calendar",
+        "type": "integer",
+        "role": "difficulty",
+        "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 5,
+        "adjustable": true
+      },
+      {
+        "name": "dense_network",
+        "type": "boolean",
+        "role": "difficulty",
+        "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+        "default": true,
+        "adjustable": true
+      },
+      {
+        "name": "num_jobs",
+        "type": "integer",
+        "role": "size",
+        "description": "Number of jobs performed during one plant shutdown.",
+        "default": 30,
+        "minimum": 8,
+        "maximum": 240,
+        "adjustable": true
+      }
+    ],
+    "data_recipe": [
+      "1. Create N turnaround jobs, taking N from num_jobs.",
+      "2. Construct W chains with lengths differing by at most one. Connect consecutive jobs on each chain. The 30-job reference scenario uses W=5 and 60 edges. The 50-job scenarios use W=6 and 70 or 100 edges.",
+      "3. Use W=ceil(N/6) through 30 jobs, W=6 from 31 through 50 jobs, and W=ceil(6N/50) above 50. Number jobs by chain position first, then by chain. For every N, set the total edge count to 2N if dense_network is true and round(1.4N) otherwise. Sample the additional edges uniformly without replacement from unused pairs going from a strictly earlier position to a later one. The width extrapolation, stage ordering and application of the density ratios outside their reference scenarios are synthetic conventions.",
+      "4. Provide the two resource types specified in the problem definition. Each job requires one type in all its modes.",
+      "5. Interpret the types as mechanical fitters and inspection technicians. Independently shuffle the jobs at each chain position. Of the h jobs there, assign the first ceil(2h/3) to the predominant trade, reserving at least one for the other trade when h>=2. Fitters predominate in the first and last thirds of positions, and technicians predominate in the middle. These assignments are synthetic.",
+      "6. Give each job three modes with demands of one, two and three workers respectively and strictly decreasing integer durations from 5 through 12 time units.",
+      "7. Independently for each job, sample three distinct integers uniformly without replacement from 5 through 12 and assign them in descending order. This sampling distribution is a synthetic assumption.",
+      "8. Assign unit hiring costs of 100 to trade 0 and 51 to trade 1. The magnitudes are fitted reference inputs and the assignment to trades is synthetic.",
+      "9. Use the calendar parameter to select the shift length, break length and second-trade offset. The triples for C1 through C5 are (60,60,0), (60,20,40), (60,60,60), (20,5,0) and (20,5,10), respectively.",
+      "10. Take project time zero as the opening of trade 0's first shift. Trade 1 first opens at its specified offset. Repeat each trade's openings forward by shift length plus break length.",
+      "11. Compute two earliest-start list schedules on the selected calendar. Let F be the makespan with all jobs in their fastest mode and L the makespan with all jobs in their slowest mode. Use their mean to determine the deadline.",
+      "12. Process jobs in topological identifier order with unrestricted purchasable capacity. Start each job at the first time at or after predecessor readiness when its entire duration fits in one shift. Set T=floor((F+L)/2). For every shift opening a<T, store the full shift [a,a+shift length]. A legal execution must finish by both the stored shift end and T. Earlier readiness and shorter duration imply F<=T. Encode the all-fast schedule as the witness using its two actual peak demands, every start and completion time, and all selected and unselected start binaries. The list order, staffing convention, integer rounding and witness encoding are modeling conventions."
+    ],
+    "boundary_conditions": [
+      "Jobs without predecessors are ready at zero. Every job finishes by T. Finishing at a shift end, at a successor's start, or at T is legal.",
+      "Workers become available immediately upon completion. During breaks the legal-start sets imply zero activity. Capacity is fixed across shifts, with no inventory, carryover work, initial load or terminal staffing condition.",
+      "The solution fields are exactly start_times[j], selected_modes[j], and resource_capacities[k]. Decode the unique selected x for each job and copy R. To encode, set the indicated x to one, all other choices to zero, S to the supplied starts, C to starts plus selected durations, and R to the supplied capacities, preserving any surplus within bounds."
+    ],
+    "assumptions": {
+      "source_supported": "The benchmark studies compare a standard time-indexed MIP with a shift-configuration branch-and-price formulation. Both couple jobs through precedence and project-wide trade capacities. The computational sections supply the mode, network, calendar and horizon rules.",
+      "user_specified": "Generate feasible synthetic instances, retain the exact application decisions, and target default instances with an incumbent and a positive gap after root processing.",
+      "synthetic_data": "Equipment-chain handoffs, trade assignments and individual durations are generated. The two hiring costs reproduce the reference objective magnitudes.",
+      "inferred_model": "Use all shift-feasible integer starts, integer start and completion links, and a finite useful capacity bound. C5 is the default because the 30-job study reports particularly difficult standard-MIP runs for this calendar."
+    },
+    "evidence_links": [
+      "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
+      "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf",
+      "https://miplib.zib.de/instance_details_30n20b8.html"
+    ],
+    "limitations": [
+      "The retrieved evidence identifies the benchmark family. It does not establish the exact calendar, job records or random seed of 30n20b8.",
+      "The witness establishes feasibility algebraically. Default model dimensions, SCIP incumbent timing and the gap after root cuts have not been measured for the proposed generator."
+    ],
+    "amendments": [
+      {
+        "attempt": 1,
+        "reason": "source_conflict",
+        "parameter_schema": [
+          {
+            "name": "calendar",
+            "type": "integer",
+            "role": "difficulty",
+            "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
+            "default": 5,
+            "minimum": 1,
+            "maximum": 5,
+            "adjustable": true
+          },
+          {
+            "name": "dense_network",
+            "type": "boolean",
+            "role": "difficulty",
+            "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+            "default": true,
+            "adjustable": true
+          },
+          {
+            "name": "num_jobs",
+            "type": "integer",
+            "role": "size",
+            "description": "Number of jobs performed during one plant shutdown.",
+            "default": 30,
+            "minimum": 8,
+            "maximum": 240,
+            "adjustable": true
+          }
+        ],
+        "data_recipe": [
+          "1. Create N turnaround jobs, taking N from num_jobs.",
+          "2. Construct W chains with lengths differing by at most one. Connect consecutive jobs on each chain. The 30-job reference scenario uses W=5 and 60 edges. The 50-job scenarios use W=6 and 70 or 100 edges.",
+          "3. Use W=ceil(N/6) through 30 jobs, W=6 from 31 through 50 jobs, and W=ceil(6N/50) above 50. Number jobs by chain position first, then by chain. For every N, set the total edge count to 2N if dense_network is true and round(1.4N) otherwise. Sample the additional edges uniformly without replacement from unused pairs going from a strictly earlier position to a later one. The width extrapolation, stage ordering and application of the density ratios outside their reference scenarios are synthetic conventions.",
+          "4. Provide the two resource types specified in the problem definition. Each job requires one type in all its modes.",
+          "5. Interpret the types as mechanical fitters and inspection technicians. Independently shuffle the jobs at each chain position. Of the h jobs there, assign the first ceil(2h/3) to the predominant trade, reserving at least one for the other trade when h>=2. Fitters predominate in the first and last thirds of positions, and technicians predominate in the middle. These assignments are synthetic.",
+          "6. Give each job three modes with demands of one, two and three workers respectively and strictly decreasing integer durations from 5 through 12 time units.",
+          "7. Independently for each job, sample three distinct integers uniformly without replacement from 5 through 12 and assign them in descending order. This sampling distribution is a synthetic assumption.",
+          "8. Assign unit hiring costs of 100 to trade 0 and 51 to trade 1. The magnitudes are fitted reference inputs and the assignment to trades is synthetic.",
+          "9. Use the calendar parameter to select the shift length, break length and second-trade offset. The triples for C1 through C5 are (60,60,0), (60,20,40), (60,60,60), (20,5,0) and (20,5,10), respectively.",
+          "10. Take project time zero as the opening of trade 0's first shift. Trade 1 first opens at its specified offset. Repeat each trade's openings forward by shift length plus break length.",
+          "11. Compute two earliest-start list schedules on the selected calendar. Let F be the makespan with all jobs in their fastest mode and L the makespan with all jobs in their slowest mode. Use their mean to determine the deadline.",
+          "12. Process jobs in topological identifier order with unrestricted purchasable capacity. Start each job at the first time at or after predecessor readiness when its entire duration fits in one shift. Set T=floor((F+L)/2). For every shift opening a<T, store the full shift [a,a+shift length]. A legal execution must finish by both the stored shift end and T. Earlier readiness and shorter duration imply F<=T. Encode the all-fast schedule as the witness using its two actual peak demands, every start and completion time, and all selected and unselected start binaries. The list order, staffing convention, integer rounding and witness encoding are modeling conventions."
+        ]
+      }
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "calendar",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 5,
+      "adjustable": true
+    },
+    {
+      "name": "dense_network",
+      "type": "boolean",
+      "role": "difficulty",
+      "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+      "default": true,
+      "adjustable": true
+    },
+    {
+      "name": "num_jobs",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of jobs performed during one plant shutdown.",
+      "default": 30,
+      "minimum": 8,
+      "maximum": 240,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "47a584c1bff831e283df2e1d5c1473c8d6066114473ca19321a52733a8e3ffa9",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/milp/30n20b8/47a584c1bff8/config.json --generator library/milp/30n20b8/47a584c1bff8/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

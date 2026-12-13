@@ -1,0 +1,310 @@
+{
+  "generator_sha256": "47a584c1bff831e283df2e1d5c1473c8d6066114473ca19321a52733a8e3ffa9",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T17:35:30+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_jobs": 30
+  },
+  "chosen": {
+    "set": {
+      "num_jobs": 20
+    },
+    "variables": 2172,
+    "constraints": 216,
+    "median_seconds": 16.86,
+    "seconds": [
+      13.25,
+      16.86,
+      24.39
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3595,
+          "constraints": 282,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 28.394138,
+          "objective": 553.0,
+          "dual_bound": 553.0,
+          "gap": 0.0,
+          "nodes": 459
+        },
+        {
+          "seed": 2,
+          "variables": 3741,
+          "constraints": 284,
+          "build_seconds": 0.06,
+          "status": "time_limit",
+          "seconds": 120.000188,
+          "objective": 604.0,
+          "dual_bound": 553.0,
+          "gap": 0.0922242314647378,
+          "nodes": 2684
+        },
+        {
+          "seed": 3,
+          "variables": 3782,
+          "constraints": 283,
+          "build_seconds": 0.05,
+          "status": "time_limit",
+          "seconds": 120.00057,
+          "objective": 604.0,
+          "dual_bound": 457.98386086128284,
+          "gap": 0.31882376567619597,
+          "nodes": 992
+        }
+      ],
+      "variables": 3741,
+      "constraints": 283,
+      "seconds": [
+        28.39,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 1
+    },
+    {
+      "set": {
+        "num_jobs": 13,
+        "calendar": 5,
+        "dense_network": false
+      },
+      "rationale": "Thirteen jobs is the first size with three parallel chains, so two jobs in a full stage share a trade and can compete for workers while the sparse network leaves room to move their starts.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1048,
+          "constraints": 145,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 2.939972,
+          "objective": 402.0,
+          "dual_bound": 402.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1592,
+          "constraints": 190,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 6.141404,
+          "objective": 302.0,
+          "dual_bound": 302.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1226,
+          "constraints": 163,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 3.499934,
+          "objective": 402.0,
+          "dual_bound": 402.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 1226,
+      "constraints": 163,
+      "seconds": [
+        2.94,
+        6.14,
+        3.5
+      ],
+      "median_seconds": 3.5,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_jobs": 16,
+        "calendar": 5,
+        "dense_network": false
+      },
+      "rationale": "Six stages create repeated handoffs across offset shifts, and the LP relaxation can split a job across starts to lower its peak contribution while satisfying precedence on weighted-average times.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1813,
+          "constraints": 197,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 6.151879,
+          "objective": 601.9999999999999,
+          "dual_bound": 601.9999999999999,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 1965,
+          "constraints": 210,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 5.139336,
+          "objective": 302.0,
+          "dual_bound": 302.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 1961,
+          "constraints": 210,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 6.041678,
+          "objective": 302.0,
+          "dual_bound": 302.0,
+          "gap": 0.0,
+          "nodes": 192
+        }
+      ],
+      "variables": 1961,
+      "constraints": 210,
+      "seconds": [
+        6.15,
+        5.14,
+        6.04
+      ],
+      "median_seconds": 6.04,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_jobs": 20,
+        "calendar": 5,
+        "dense_network": true
+      },
+      "rationale": "Each of the five full stages puts three of its four jobs on one trade, so avoiding a staffing peak competes with finishing predecessors in time for a successor\u2019s shift.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2076,
+          "constraints": 214,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 13.252145,
+          "objective": 553.0,
+          "dual_bound": 553.0,
+          "gap": 0.0,
+          "nodes": 37
+        },
+        {
+          "seed": 2,
+          "variables": 2172,
+          "constraints": 219,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 16.857029,
+          "objective": 502.0,
+          "dual_bound": 502.0,
+          "gap": 0.0,
+          "nodes": 156
+        },
+        {
+          "seed": 3,
+          "variables": 2187,
+          "constraints": 216,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 24.38622,
+          "objective": 553.0,
+          "dual_bound": 553.0,
+          "gap": 0.0,
+          "nodes": 1116
+        }
+      ],
+      "variables": 2172,
+      "constraints": 216,
+      "seconds": [
+        13.25,
+        16.86,
+        24.39
+      ],
+      "median_seconds": 16.86,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_jobs": 24,
+        "calendar": 5,
+        "dense_network": true
+      },
+      "rationale": "A sixth full stage extends all four chains and adds another three-job same-trade group whose mode and timing choices affect the project-wide hiring cost.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3424,
+          "constraints": 277,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 17.174274,
+          "objective": 453.0,
+          "dual_bound": 453.0,
+          "gap": 0.0,
+          "nodes": 199
+        },
+        {
+          "seed": 2,
+          "variables": 3111,
+          "constraints": 266,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 47.151261,
+          "objective": 453.0,
+          "dual_bound": 453.0,
+          "gap": 0.0,
+          "nodes": 3076
+        },
+        {
+          "seed": 3,
+          "variables": 2720,
+          "constraints": 239,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 15.694639,
+          "objective": 604.0,
+          "dual_bound": 604.0,
+          "gap": 0.0,
+          "nodes": 143
+        }
+      ],
+      "variables": 3111,
+      "constraints": 266,
+      "seconds": [
+        17.17,
+        47.15,
+        15.69
+      ],
+      "median_seconds": 17.17,
+      "solved": 3
+    }
+  ]
+}

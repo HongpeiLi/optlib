@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 89
+   "count": 90
   },
   {
    "id": "convex-qp",
@@ -236,6 +236,2902 @@
   }
  ],
  "entries": [
+  {
+   "collection": "milp",
+   "family": "30n20b8",
+   "version": "47a584c1bff8",
+   "title": "Multi-mode workforce leveling with shift availability",
+   "summary": "For each shutdown job $j \\in J$, choose a mode and start time $(m,t) \\in \\mathcal{A}_{j}$ that fit the job within one shift of its trade and meet the deadline $T$. The schedule respects job precedence $E$ and minimizes total hiring cost $\\sum_{k \\in K} c_{k} R_{k}$, with the workforce $R_{k}$ hired for each trade $k \\in K$ covering its peak demand from concurrent jobs.",
+   "problem": "A time-indexed mixed-integer model selects one mode and one integer start time for each job. Each choice fits the entire job within a single shift of its trade and finishes by the project deadline. Integer start and completion variables link the selected choices to the precedence constraints. The objective minimizes the cost of hiring a fixed workforce for each trade, whose size must cover the combined demand of all jobs running in each time slot.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{k in K} c[k] * R[k]",
+     "latex": "\\sum_{k \\in K} c_{k} R_{k}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "j",
+       "m",
+       "t"
+      ],
+      "type": "binary",
+      "description": "For each job j in J and choice (m,t) in A[j], equals one if the job starts at time t in mode m and zero otherwise.",
+      "symbol": "x_{j,m,t}",
+      "domain": "x_{j,m,t} \\in \\{0,1\\}",
+      "forall": "j \\in J,\\ (m,t) \\in \\mathcal{A}_{j}"
+     },
+     {
+      "name": "S",
+      "indices": [
+       "j"
+      ],
+      "type": "integer",
+      "description": "Start time of job j in J, from 0 through T inclusive.",
+      "symbol": "S_{j}",
+      "domain": "S_{j} \\in \\mathbb{Z},\\ 0 \\le S_{j} \\le T",
+      "forall": "j \\in J"
+     },
+     {
+      "name": "C",
+      "indices": [
+       "j"
+      ],
+      "type": "integer",
+      "description": "Completion time of job j in J, from 0 through T inclusive.",
+      "symbol": "C_{j}",
+      "domain": "C_{j} \\in \\mathbb{Z},\\ 0 \\le C_{j} \\le T",
+      "forall": "j \\in J"
+     },
+     {
+      "name": "R",
+      "indices": [
+       "k"
+      ],
+      "type": "integer",
+      "description": "Number of workers hired for trade k in K for the entire shutdown, from 0 through U[k] inclusive.",
+      "symbol": "R_{k}",
+      "domain": "R_{k} \\in \\mathbb{Z},\\ 0 \\le R_{k} \\le U_{k}",
+      "forall": "k \\in K"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assign",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{(m,t) in A[j]} x[j,m,t] = 1 for each j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{(m,t) \\in \\mathcal{A}_{j}} x_{j,m,t} = 1"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "start",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{(m,t) in A[j]} t * x[j,m,t] = S[j] for each j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{(m,t) \\in \\mathcal{A}_{j}} t x_{j,m,t} = S_{j}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "finish",
+      "indices": [
+       "j"
+      ],
+      "expression": "sum_{(m,t) in A[j]} (t + p[j,m]) * x[j,m,t] = C[j] for each j in J",
+      "optional": false,
+      "rows": [
+       "\\sum_{(m,t) \\in \\mathcal{A}_{j}} (t + p_{j,m}) x_{j,m,t} = C_{j}"
+      ],
+      "forall": "j \\in J",
+      "condition": ""
+     },
+     {
+      "name": "precedence",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "C[i] <= S[j] for each (i,j) in E",
+      "optional": false,
+      "rows": [
+       "C_{i} \\le S_{j}"
+      ],
+      "forall": "(i,j) \\in E",
+      "condition": ""
+     },
+     {
+      "name": "capacity",
+      "indices": [
+       "k",
+       "u"
+      ],
+      "expression": "sum_{(j,m,t) in D[k,u]} r[j,m] * x[j,m,t] <= R[k] for each k in K and integer slot 0 <= u < T with nonempty D[k,u]",
+      "optional": false,
+      "rows": [
+       "\\sum_{(j,m,t) \\in \\mathcal{D}_{k,u}} r_{j,m} x_{j,m,t} \\le R_{k}"
+      ],
+      "forall": "k \\in K,\\ u \\in \\{0,\\ldots,T-1\\} \\text{ with } \\mathcal{D}_{k,u} \\ne \\varnothing",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "K",
+      "meaning": "Set of trades",
+      "field": "num_resources"
+     },
+     {
+      "symbol": "c_{k}",
+      "meaning": "Project-wide hiring cost per worker of trade k",
+      "field": "unit_capacity_costs"
+     },
+     {
+      "symbol": "J",
+      "meaning": "Set of jobs",
+      "field": "num_jobs"
+     },
+     {
+      "symbol": "\\mathcal{A}_{j}",
+      "meaning": "Pairs of mode and integer start time for which job j fits within one shift of its assigned trade and finishes by the deadline",
+      "field": ""
+     },
+     {
+      "symbol": "T",
+      "meaning": "Project deadline",
+      "field": "time_horizon"
+     },
+     {
+      "symbol": "U_{k}",
+      "meaning": "Sum, over jobs assigned to trade k, of each job\u2019s maximum crew demand across modes",
+      "field": ""
+     },
+     {
+      "symbol": "p_{j,m}",
+      "meaning": "Duration of job j in mode m",
+      "field": "processing_times"
+     },
+     {
+      "symbol": "E",
+      "meaning": "Directed precedence edges from predecessor to successor",
+      "field": "precedence_edges"
+     },
+     {
+      "symbol": "\\mathcal{D}_{k,u}",
+      "meaning": "Triples of job, mode and feasible start time for trade k whose execution covers slot u, including the start slot and excluding the completion slot",
+      "field": ""
+     },
+     {
+      "symbol": "r_{j,m}",
+      "meaning": "Workers of the assigned trade required by job j in mode m",
+      "field": "resource_demands"
+     }
+    ],
+    "data": "1. 1. Set N = num_jobs, an integer from 8 through 240 with default 30, and number the jobs J from 0 through N-1. Use the supplied seed for the random edge samples, trade assignments and durations. Set the number of chains W to ceil(N/6) for N <= 30, to 6 for 31 <= N <= 50, and to ceil(6*N/50) for N > 50. Job j belongs to stage floor(j/W) and chain j modulo W. There are H = ceil(N/W) stages. 2. 2. Form the precedence edge set E by connecting j-W to j for every j from W through N-1. If dense_network is true, the default, set the target to 2*N edges. Otherwise set it to floor((7*N+2)/5), the nearest integer to 1.4*N. Sample the remaining edges uniformly without replacement from unused pairs directed from a strictly earlier stage to a later stage. The chain layout and the extension of the network sizes and densities are synthetic conventions. 3. 3. Use two trades K = {0,1}, with 0 for mechanical fitters and 1 for inspection technicians. Set q = floor((H+1)/3). Fitters are the designated predominant trade in the first and last q stages, and technicians in the remaining stages. In each stage, uniformly shuffle its h jobs. If h = 1, assign its job to the predominant trade. Otherwise assign the first min(ceil(2*h/3), h-1) jobs to that trade and the rest to the other. This synthetic assignment gives each job one trade k[j] for all modes. 4. 4. Give every job three modes M = {0,1,2}. Independently for each job, sample three distinct integer durations uniformly without replacement from 5 through 12. Sort them in decreasing order to obtain p[j,0], p[j,1] and p[j,2]. The crew demand is r[j,m] = m+1 workers of trade k[j]. The duration samples are synthetic. Set the project-wide hiring costs per worker to c[0] = 100 and c[1] = 51, using fitted cost values assigned to the two trades. 5. 5. Use calendar, an integer from 1 through 5 with default 5, to select the triple (shift length, break length, technician offset). In calendar order the triples are (60,60,0), (60,20,40), (60,60,60), (20,5,0) and (20,5,10). The first fitter shift opens at time zero and the first technician shift at the offset. For each trade, openings repeat every shift length plus break length. 6. 6. Compute two schedules with unrestricted workforce capacity, one with every job in mode 2 and one with every job in mode 0. In increasing job order, take readiness as the latest predecessor completion, or zero for a job without predecessors. Start the job at the earliest time at or after readiness when its full duration fits in one shift of its trade. Let F and L be the latest completions in the mode 2 and mode 0 schedules, respectively. Set the deadline T = floor((F+L)/2). For each trade, retain every shift opening a < T with its full end time b = a + shift length. 7. 7. For each job j, form A[j] from all pairs (m,t) with m in M and integer t such that a <= t and t + p[j,m] <= min(b,T) for some retained shift of trade k[j]. For each trade k and integer slot 0 <= u < T, let D[k,u] contain every triple (j,m,t) with k[j] = k, (m,t) in A[j] and t <= u < t + p[j,m]. Set U[k] = sum_{j in J with k[j] = k} max_{m in M} r[j,m], which is three times the number of jobs assigned to trade k.",
+    "data_rules": [
+     {
+      "field": "num_jobs",
+      "rule": "The generator converts num_jobs to an integer n and numbers the jobs 0 through n \u2212 1. Job numbers give a topological order.",
+      "basis": "parameter",
+      "evidence": "The num_jobs parameter supplies n directly. Every edge in precedence_edges goes from a smaller job number to a larger one."
+     },
+     {
+      "field": "precedence_edges",
+      "rule": "Let n = num_jobs. The chain count W is \u2308n/6\u2309 for n \u2264 30, 6 for 30 < n \u2264 50, and \u23086n/50\u2309 for n > 50. Job j belongs to stage \u230aj/W\u230b. The generator first adds [j \u2212 W, j] for every j from W through n \u2212 1, forming W chains. It then lists candidate edges [i, j] in increasing j, then increasing i. A candidate may start at any job in a strictly earlier stage, except i = j \u2212 W, whose edge is already present. The target edge count is 2n when dense_network is true and \u230a(7n + 2)/5\u230b otherwise. The generator uniformly samples exactly the number of candidates needed to reach the target, without replacement. It appends the sampled edges and sorts the full list by predecessor, then successor.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies the edge targets through dense_network. The piecewise formula for W, the assignment of jobs to stages and chains, the restriction to earlier-stage candidates and the uniform draw without replacement are generator assumptions. The paper describes the underlying construction. \"These width bounds are achieved by constructing W\nchains of length|J|/W , and randomly choosing the remaining edges.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
+     },
+     {
+      "field": "job_resource_types",
+      "rule": "The generator initializes all n trade identifiers to 0. Let s = \u2308n/W\u2309 be the number of stages and q = \u230a(s + 1)/3\u230b. It visits stages b in increasing order, lists the jobs bW through min(n, (b + 1)W) \u2212 1, and uniformly shuffles that list. The predominant trade is 1 when q \u2264 b < s \u2212 q and 0 otherwise. In a stage with h \u2265 2 jobs, the first min(\u23082h/3\u2309, h \u2212 1) shuffled jobs receive the predominant trade and the rest receive the other trade. A singleton receives the predominant trade. Each job keeps its assigned trade in every mode. Trade 0 denotes fitters and trade 1 denotes inspection technicians.",
+      "basis": "assumed",
+      "evidence": "The paper assigns each job to one resource type. The trade labels, stage-dependent mix, shuffled assignments and singleton rule are synthetic choices. The cap at h \u2212 1 gives both trades at least one job in every stage with two or more jobs."
+     },
+     {
+      "field": "num_resources",
+      "rule": "Every instance has two renewable resource types, indexed 0 and 1.",
+      "basis": "source",
+      "evidence": "The paper states: \"There are two di\ufb00erent resources which come in 5 calendar con\ufb01gurations,\ncalled C1 to C5.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
+     },
+     {
+      "field": "num_modes, resource_demands",
+      "rule": "Each job has three modes, numbered 0, 1 and 2. Their demands are respectively 1, 2 and 3 workers of the trade in job_resource_types. The generator uses the same ordered demand list for every job.",
+      "basis": "source",
+      "evidence": "The paper states: \"Each job\ncan run in three different modes, using one to three units of its re-\nsource, with durations ranging from 5 to 12.\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+     },
+     {
+      "field": "processing_times",
+      "rule": "In increasing job order, the generator draws three distinct integers uniformly without replacement from 5 through 12 inclusive. It sorts each triple in decreasing order, assigning the longest duration to mode 0, the middle duration to mode 1 and the shortest duration to mode 2. Each job draws from the full range, so different jobs can have the same durations.",
+      "basis": "assumed",
+      "evidence": "Uniform sampling without replacement is a synthetic choice within the paper\u2019s duration range. The paper supports the ordering: \"The processing time of a job decreases with\nan increased resource usage.\" It gives the range: \"Each job\ncan run in three different modes, using one to three units of its re-\nsource, with durations ranging from 5 to 12.\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+     },
+     {
+      "field": "unit_capacity_costs",
+      "rule": "The generator assigns a fixed project-wide cost per worker of 100 to trade 0 and 51 to trade 1. These costs apply across all shifts.",
+      "basis": "fitted",
+      "evidence": "The supplied objective statistics for MIPLIB instance 30n20b8 contain exactly two nonzero coefficients, one 100 and one 51. The generator uses those values and assumes their assignment to the two trade identifiers."
+     },
+     {
+      "field": "time_horizon",
+      "rule": "The calendar parameter selects a shift length L, break length G and second-trade offset d. The triples (L, G, d) for C1 through C5 are (60, 60, 0), (60, 20, 40), (60, 60, 60), (20, 5, 0) and (20, 5, 10), respectively. The cycle is P = L + G, and the first openings for trades 0 and 1 are 0 and d. The generator schedules all jobs once in mode 2, then again in mode 0. In each pass it visits jobs in increasing job order. A job is ready at its latest predecessor finish, or at 0 if it has no predecessors. For a job with trade offset o and mode duration p, the tentative start is t = max(ready, o), and the most recent shift opening is a = o + P\u230a(t \u2212 o)/P\u230b. If t + p > a + L, the job starts at a + P. Otherwise it starts at t, including when it finishes exactly at shift close. Its finish is its start plus p. These passes allow concurrent jobs of the same trade without a staffing limit. If F and S are the largest finishes in the fast and slow passes respectively, the deadline is \u230a(F + S)/2\u230b.",
+      "basis": "assumed",
+      "evidence": "The paper specifies earliest-start scheduling in the fastest and slowest modes and averages the two makespans. The generator assumes unlimited staffing in both passes, visits jobs in job-number order and rounds the average down to an integer. \"Time horizons were chosen by computing a\nminimal and maximal makespan heuristically using an earliest start\nlist scheduling policy, and averaging these. The two makespans are\ncomputedbyeitherschedulingalljobsattheirhighestresourceusage\n(fastest mode) or by assigning the fewest possible resource usage to\neach job\" https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+     },
+     {
+      "field": "availability_periods",
+      "rule": "For the shift length L, cycle P and second-trade offset d selected by calendar, the first opening o is 0 for trade 0 and d for trade 1. For each trade, the generator stores [a, a + L] in chronological order for a = o, o + P, o + 2P, \u2026 while a < time_horizon. Each shift covers integer slots a through a + L \u2212 1. A shift that opens before the deadline retains its full closing time even if it extends past the deadline. When enumerating job starts, the model requires the job to finish by min(a + L, time_horizon).",
+      "basis": "assumed",
+      "evidence": "The paper specifies the shift lengths, breaks and relative offsets. The generator assumes that trade 0 first opens at time zero, assigns the offset to trade 1 and stores every shift that opens before the deadline at its full length. \"In the\ntop row, calendars C1 to C3 are shown. In each of these, the length of the\nshifts is 60. In C1 and C3 shift breaks are 60 units long, in C2 only 20. Both\nresources are available at the same time in C1, while in C3 availability periods\nare complementary. In C2 the second resource is o\ufb00set at 40 units. Calendars C4\nand C5 show shifts with length 20 and breaks having length 5. In C5 one of\nthe resources is o\ufb00set by 10.\" https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "The planted schedule reuses the starts and finishes from the all-mode-2 pass. The generator initializes each trade\u2019s load to zero in every slot from 0 through time_horizon \u2212 1. For each job it adds its mode-2 demand to its trade\u2019s load from the start slot through the slot immediately before finish. It sets R_k to trade k\u2019s maximum slot load, S_j to job j\u2019s fast start and C_j to S_j plus its mode-2 duration. To encode the binary choices, it visits each job j, each local mode m and each shift [a, b] of the job\u2019s trade. For duration p = processing_times[j][m], it includes every integer start t from max(0, a) through min(b, time_horizon) \u2212 p inclusive. An empty range contributes no choices. For each included choice, x_j_m_t is 1 exactly when m = 2 and t = S_j, and 0 otherwise. The returned witness contains these model-variable values.",
+      "basis": "parameter",
+      "evidence": "The fast starts depend on calendar, precedence_edges, job_resource_types and processing_times. The planted capacities use num_resources, time_horizon and resource_demands. The binary entries use num_jobs, num_modes, processing_times, job_resource_types, availability_periods and time_horizon. The witness adds no random draw."
+     }
+    ],
+    "sources": [
+     "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
+     "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf",
+     "https://miplib.zib.de/instance_details_30n20b8.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_jobs",
+     "description": "Number of jobs, numbered from zero in topological order."
+    },
+    {
+     "name": "num_resources",
+     "description": "Number of workforce trades, numbered from zero."
+    },
+    {
+     "name": "num_modes",
+     "description": "num_modes[j] is the number of local execution modes for job j, numbered from zero."
+    },
+    {
+     "name": "precedence_edges",
+     "description": "Each [i,j] is a directed handoff from predecessor job i to successor job j."
+    },
+    {
+     "name": "job_resource_types",
+     "description": "job_resource_types[j] is the trade identifier required by job j in every mode, with 0 for fitters and 1 for inspection technicians."
+    },
+    {
+     "name": "processing_times",
+     "description": "processing_times[j][m] is the uninterrupted duration of job j in mode m, in project time units."
+    },
+    {
+     "name": "resource_demands",
+     "description": "resource_demands[j][m] is the number of workers of the required trade occupied by job j in mode m."
+    },
+    {
+     "name": "availability_periods",
+     "description": "availability_periods[k] lists the full [a,b] shifts of trade k opening before the deadline, in chronological order and project time units, with working slots a through b-1."
+    },
+    {
+     "name": "unit_capacity_costs",
+     "description": "unit_capacity_costs[k] is the project-wide hiring cost in cost units per worker of trade k."
+    },
+    {
+     "name": "time_horizon",
+     "description": "The integer project deadline in time units from project start at zero."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "start_times",
+     "description": "start_times[j] is the integer time at which job j begins, in project time units."
+    },
+    {
+     "name": "selected_modes",
+     "description": "selected_modes[j] is the zero-based local mode identifier chosen for job j."
+    },
+    {
+     "name": "resource_capacities",
+     "description": "resource_capacities[k] is the integer number of workers hired for trade k across all shifts."
+    }
+   ],
+   "checker": true,
+   "problem_class": "scheduling",
+   "miplib_instance": "30n20b8",
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Jobs form chains with random precedence links across stages, and each job gets a trade and three randomly drawn durations, with larger crews finishing sooner. The deadline is the rounded-down average of the project lengths when every job starts as early as possible in its fastest or slowest mode, and each mode admits only starts that fit its full duration within a trade shift by that deadline."
+   },
+   "reference": null,
+   "definition": {
+    "title": "A Branch-and-Price Algorithm for Multi-Mode Resource Leveling",
+    "authors": [
+     "Eamonn T. Coughlan",
+     "Marco E. L\u00fcbbecke",
+     "Jens Schulz"
+    ],
+    "year": 2010,
+    "relation": "cited",
+    "url": "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
+    "citation": "Coughlan et al. (2010)",
+    "relation_label": "The publication MIPLIB cites for this instance."
+   },
+   "parameters": [
+    {
+     "name": "calendar",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 5,
+     "minimum": 1,
+     "maximum": 5,
+     "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
+     "adjustable": true
+    },
+    {
+     "name": "dense_network",
+     "role": "difficulty",
+     "type": "boolean",
+     "default": true,
+     "minimum": null,
+     "maximum": null,
+     "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+     "adjustable": true
+    },
+    {
+     "name": "num_jobs",
+     "role": "size",
+     "type": "integer",
+     "default": 20,
+     "minimum": 8,
+     "maximum": 240,
+     "description": "Number of jobs performed during one plant shutdown.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_jobs"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_jobs": 8
+      },
+      "variables": 658,
+      "constraints": 130,
+      "nonzeros": 7259,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_jobs": 10
+      },
+      "variables": 885,
+      "constraints": 148,
+      "nonzeros": 8858,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_jobs": 15
+      },
+      "variables": 1713,
+      "constraints": 203,
+      "nonzeros": 21098,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_jobs": 20
+      },
+      "variables": 2124,
+      "constraints": 216,
+      "nonzeros": 23733,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_jobs": 30
+      },
+      "variables": 3668,
+      "constraints": 283,
+      "nonzeros": 40003,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_jobs": 40
+      },
+      "variables": 6472,
+      "constraints": 372,
+      "nonzeros": 68842,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_jobs": 60
+      },
+      "variables": 10685,
+      "constraints": 487,
+      "nonzeros": 121069,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_jobs": 80
+      },
+      "variables": 15265,
+      "constraints": 602,
+      "nonzeros": 168242,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_jobs": 120
+      },
+      "variables": 23948,
+      "constraints": 813,
+      "nonzeros": 264569,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_jobs": 160
+      },
+      "variables": 31167,
+      "constraints": 1010,
+      "nonzeros": 337149,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_jobs": 240
+      },
+      "variables": 52446,
+      "constraints": 1434,
+      "nonzeros": 589338,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_jobs": 320
+      },
+      "variables": 68301,
+      "constraints": 1831,
+      "nonzeros": 754851,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_jobs": 480
+      },
+      "variables": 105095,
+      "constraints": 2635,
+      "nonzeros": 1161856,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "num_jobs": 640
+      },
+      "variables": 145230,
+      "constraints": 3445,
+      "nonzeros": 1599258,
+      "pattern": true
+     },
+     {
+      "factor": 48,
+      "set": {
+       "num_jobs": 960
+      },
+      "variables": 213764,
+      "constraints": 5037,
+      "nonzeros": 2353509,
+      "pattern": true
+     },
+     {
+      "factor": 64,
+      "set": {
+       "num_jobs": 1280
+      },
+      "variables": 290367,
+      "constraints": 6645,
+      "nonzeros": 3201239,
+      "pattern": true
+     },
+     {
+      "factor": 96,
+      "set": {
+       "num_jobs": 1920
+      },
+      "variables": 448653,
+      "constraints": 9852,
+      "nonzeros": 4942300,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "2+num_jobs*(2+((min(252,162+12*log(num_jobs/8)) if num_jobs>8*ceil(max(min(6,num_jobs/6),3*num_jobs/25)) else min(160,34*ceil(num_jobs/ceil(max(min(6,num_jobs/6),3*num_jobs/25)))-53)) if calendar==1 else min(550 if calendar==2 else 721 if calendar==3 else 236 if calendar==4 else 87 if num_jobs==10 and dense_network else 250,(26 if calendar==2 else 35 if calendar==3 else 24 if calendar==4 else 20)*ceil(num_jobs/ceil(max(min(6,num_jobs/6),3*num_jobs/25)))+(31 if calendar==2 else 42 if calendar==3 else 5 if calendar==4 else 10)*log(max(num_jobs,27) if calendar==5 else num_jobs)+(15 if calendar==2 else 34 if calendar==3 else -19 if calendar==4 else -23)-(0 if dense_network else 15 if calendar==2 else 23 if calendar==3 else 2 if calendar==4 else 5))))",
+     "constraints": "3*num_jobs+(2*num_jobs if dense_network else (7*num_jobs+2)//5)+(0.77 if calendar<=3 else 1.08)*((min(252,162+12*log(num_jobs/8)) if num_jobs>8*ceil(max(min(6,num_jobs/6),3*num_jobs/25)) else min(160,34*ceil(num_jobs/ceil(max(min(6,num_jobs/6),3*num_jobs/25)))-53)) if calendar==1 else min(550 if calendar==2 else 721 if calendar==3 else 236 if calendar==4 else 87 if num_jobs==10 and dense_network else 250,(26 if calendar==2 else 35 if calendar==3 else 24 if calendar==4 else 20)*ceil(num_jobs/ceil(max(min(6,num_jobs/6),3*num_jobs/25)))+(31 if calendar==2 else 42 if calendar==3 else 5 if calendar==4 else 10)*log(max(num_jobs,27) if calendar==5 else num_jobs)+(15 if calendar==2 else 34 if calendar==3 else -19 if calendar==4 else -23)-(0 if dense_network else 15 if calendar==2 else 23 if calendar==3 else 2 if calendar==4 else 5)))",
+     "nonzeros": "2*(2*num_jobs if dense_network else (7*num_jobs+2)//5)+num_jobs*(-1 if calendar==1 or calendar==4 else 0.4)+((11.38 if calendar<=3 else 11.04)*num_jobs+(0.77 if calendar<=3 else 1.08))*((min(252,162+12*log(num_jobs/8)) if num_jobs>8*ceil(max(min(6,num_jobs/6),3*num_jobs/25)) else min(160,34*ceil(num_jobs/ceil(max(min(6,num_jobs/6),3*num_jobs/25)))-53)) if calendar==1 else min(550 if calendar==2 else 721 if calendar==3 else 236 if calendar==4 else 87 if num_jobs==10 and dense_network else 250,(26 if calendar==2 else 35 if calendar==3 else 24 if calendar==4 else 20)*ceil(num_jobs/ceil(max(min(6,num_jobs/6),3*num_jobs/25)))+(31 if calendar==2 else 42 if calendar==3 else 5 if calendar==4 else 10)*log(max(num_jobs,27) if calendar==5 else num_jobs)+(15 if calendar==2 else 34 if calendar==3 else -19 if calendar==4 else -23)-(0 if dense_network else 15 if calendar==2 else 23 if calendar==3 else 2 if calendar==4 else 5)))",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "num": 2.0
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_jobs"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "calendar"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": ">",
+                 "args": [
+                  {
+                   "var": "num_jobs"
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 8.0
+                    },
+                    {
+                     "call": "ceil",
+                     "args": [
+                      {
+                       "call": "max",
+                       "args": [
+                        {
+                         "call": "min",
+                         "args": [
+                          {
+                           "num": 6.0
+                          },
+                          {
+                           "op": "/",
+                           "args": [
+                            {
+                             "var": "num_jobs"
+                            },
+                            {
+                             "num": 6.0
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 3.0
+                            },
+                            {
+                             "var": "num_jobs"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 25.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "call": "min",
+                 "args": [
+                  {
+                   "num": 252.0
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "num": 162.0
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 12.0
+                      },
+                      {
+                       "call": "log",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 8.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "call": "min",
+                 "args": [
+                  {
+                   "num": 160.0
+                  },
+                  {
+                   "op": "-",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 34.0
+                      },
+                      {
+                       "call": "ceil",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "call": "ceil",
+                           "args": [
+                            {
+                             "call": "max",
+                             "args": [
+                              {
+                               "call": "min",
+                               "args": [
+                                {
+                                 "num": 6.0
+                                },
+                                {
+                                 "op": "/",
+                                 "args": [
+                                  {
+                                   "var": "num_jobs"
+                                  },
+                                  {
+                                   "num": 6.0
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "op": "/",
+                               "args": [
+                                {
+                                 "op": "*",
+                                 "args": [
+                                  {
+                                   "num": 3.0
+                                  },
+                                  {
+                                   "var": "num_jobs"
+                                  }
+                                 ]
+                                },
+                                {
+                                 "num": 25.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "num": 53.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "call": "min",
+               "args": [
+                {
+                 "if": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "calendar"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 550.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 721.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 4.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 236.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "and",
+                         "args": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "num_jobs"
+                            },
+                            {
+                             "num": 10.0
+                            }
+                           ]
+                          },
+                          {
+                           "var": "dense_network"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 87.0
+                        },
+                        {
+                         "num": 250.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 26.0
+                          },
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 35.0
+                            },
+                            {
+                             "if": [
+                              {
+                               "op": "==",
+                               "args": [
+                                {
+                                 "var": "calendar"
+                                },
+                                {
+                                 "num": 4.0
+                                }
+                               ]
+                              },
+                              {
+                               "num": 24.0
+                              },
+                              {
+                               "num": 20.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "call": "ceil",
+                         "args": [
+                          {
+                           "op": "/",
+                           "args": [
+                            {
+                             "var": "num_jobs"
+                            },
+                            {
+                             "call": "ceil",
+                             "args": [
+                              {
+                               "call": "max",
+                               "args": [
+                                {
+                                 "call": "min",
+                                 "args": [
+                                  {
+                                   "num": 6.0
+                                  },
+                                  {
+                                   "op": "/",
+                                   "args": [
+                                    {
+                                     "var": "num_jobs"
+                                    },
+                                    {
+                                     "num": 6.0
+                                    }
+                                   ]
+                                  }
+                                 ]
+                                },
+                                {
+                                 "op": "/",
+                                 "args": [
+                                  {
+                                   "op": "*",
+                                   "args": [
+                                    {
+                                     "num": 3.0
+                                    },
+                                    {
+                                     "var": "num_jobs"
+                                    }
+                                   ]
+                                  },
+                                  {
+                                   "num": 25.0
+                                  }
+                                 ]
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 2.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 31.0
+                          },
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 3.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 42.0
+                            },
+                            {
+                             "if": [
+                              {
+                               "op": "==",
+                               "args": [
+                                {
+                                 "var": "calendar"
+                                },
+                                {
+                                 "num": 4.0
+                                }
+                               ]
+                              },
+                              {
+                               "num": 5.0
+                              },
+                              {
+                               "num": 10.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "call": "log",
+                         "args": [
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 5.0
+                              }
+                             ]
+                            },
+                            {
+                             "call": "max",
+                             "args": [
+                              {
+                               "var": "num_jobs"
+                              },
+                              {
+                               "num": 27.0
+                              }
+                             ]
+                            },
+                            {
+                             "var": "num_jobs"
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 15.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 34.0
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 4.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "neg",
+                           "args": [
+                            {
+                             "num": 19.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "neg",
+                           "args": [
+                            {
+                             "num": 23.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "var": "dense_network"
+                    },
+                    {
+                     "num": 0.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 15.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 23.0
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 4.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 2.0
+                          },
+                          {
+                           "num": 5.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 3.0
+            },
+            {
+             "var": "num_jobs"
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "var": "dense_network"
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 2.0
+              },
+              {
+               "var": "num_jobs"
+              }
+             ]
+            },
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 7.0
+                  },
+                  {
+                   "var": "num_jobs"
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              },
+              {
+               "num": 5.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "if": [
+            {
+             "op": "<=",
+             "args": [
+              {
+               "var": "calendar"
+              },
+              {
+               "num": 3.0
+              }
+             ]
+            },
+            {
+             "num": 0.77
+            },
+            {
+             "num": 1.08
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "calendar"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": ">",
+               "args": [
+                {
+                 "var": "num_jobs"
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 8.0
+                  },
+                  {
+                   "call": "ceil",
+                   "args": [
+                    {
+                     "call": "max",
+                     "args": [
+                      {
+                       "call": "min",
+                       "args": [
+                        {
+                         "num": 6.0
+                        },
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 6.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 3.0
+                          },
+                          {
+                           "var": "num_jobs"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "call": "min",
+               "args": [
+                {
+                 "num": 252.0
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 162.0
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 12.0
+                    },
+                    {
+                     "call": "log",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "num_jobs"
+                        },
+                        {
+                         "num": 8.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "call": "min",
+               "args": [
+                {
+                 "num": 160.0
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 34.0
+                    },
+                    {
+                     "call": "ceil",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "num_jobs"
+                        },
+                        {
+                         "call": "ceil",
+                         "args": [
+                          {
+                           "call": "max",
+                           "args": [
+                            {
+                             "call": "min",
+                             "args": [
+                              {
+                               "num": 6.0
+                              },
+                              {
+                               "op": "/",
+                               "args": [
+                                {
+                                 "var": "num_jobs"
+                                },
+                                {
+                                 "num": 6.0
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            {
+                             "op": "/",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 3.0
+                                },
+                                {
+                                 "var": "num_jobs"
+                                }
+                               ]
+                              },
+                              {
+                               "num": 25.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 53.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "call": "min",
+             "args": [
+              {
+               "if": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "calendar"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "num": 550.0
+                },
+                {
+                 "if": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "calendar"
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 721.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 4.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 236.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "and",
+                       "args": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 10.0
+                          }
+                         ]
+                        },
+                        {
+                         "var": "dense_network"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 87.0
+                      },
+                      {
+                       "num": 250.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 26.0
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 35.0
+                          },
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 4.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 24.0
+                            },
+                            {
+                             "num": 20.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "call": "ceil",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "call": "ceil",
+                           "args": [
+                            {
+                             "call": "max",
+                             "args": [
+                              {
+                               "call": "min",
+                               "args": [
+                                {
+                                 "num": 6.0
+                                },
+                                {
+                                 "op": "/",
+                                 "args": [
+                                  {
+                                   "var": "num_jobs"
+                                  },
+                                  {
+                                   "num": 6.0
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "op": "/",
+                               "args": [
+                                {
+                                 "op": "*",
+                                 "args": [
+                                  {
+                                   "num": 3.0
+                                  },
+                                  {
+                                   "var": "num_jobs"
+                                  }
+                                 ]
+                                },
+                                {
+                                 "num": 25.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 31.0
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 42.0
+                          },
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 4.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 5.0
+                            },
+                            {
+                             "num": 10.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "call": "log",
+                       "args": [
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 5.0
+                            }
+                           ]
+                          },
+                          {
+                           "call": "max",
+                           "args": [
+                            {
+                             "var": "num_jobs"
+                            },
+                            {
+                             "num": 27.0
+                            }
+                           ]
+                          },
+                          {
+                           "var": "num_jobs"
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 15.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 34.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "neg",
+                         "args": [
+                          {
+                           "num": 19.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "neg",
+                         "args": [
+                          {
+                           "num": 23.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "var": "dense_network"
+                  },
+                  {
+                   "num": 0.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 15.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 23.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 2.0
+                        },
+                        {
+                         "num": 5.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "if": [
+              {
+               "var": "dense_network"
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "var": "num_jobs"
+                }
+               ]
+              },
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 7.0
+                    },
+                    {
+                     "var": "num_jobs"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "num": 5.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "var": "num_jobs"
+            },
+            {
+             "if": [
+              {
+               "op": "or",
+               "args": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "calendar"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "calendar"
+                  },
+                  {
+                   "num": 4.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "neg",
+               "args": [
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "num": 0.4
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "if": [
+                {
+                 "op": "<=",
+                 "args": [
+                  {
+                   "var": "calendar"
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                },
+                {
+                 "num": 11.38
+                },
+                {
+                 "num": 11.04
+                }
+               ]
+              },
+              {
+               "var": "num_jobs"
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "<=",
+               "args": [
+                {
+                 "var": "calendar"
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              },
+              {
+               "num": 0.77
+              },
+              {
+               "num": 1.08
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "calendar"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": ">",
+               "args": [
+                {
+                 "var": "num_jobs"
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 8.0
+                  },
+                  {
+                   "call": "ceil",
+                   "args": [
+                    {
+                     "call": "max",
+                     "args": [
+                      {
+                       "call": "min",
+                       "args": [
+                        {
+                         "num": 6.0
+                        },
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 6.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 3.0
+                          },
+                          {
+                           "var": "num_jobs"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 25.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "call": "min",
+               "args": [
+                {
+                 "num": 252.0
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "num": 162.0
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 12.0
+                    },
+                    {
+                     "call": "log",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "num_jobs"
+                        },
+                        {
+                         "num": 8.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "call": "min",
+               "args": [
+                {
+                 "num": 160.0
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 34.0
+                    },
+                    {
+                     "call": "ceil",
+                     "args": [
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "num_jobs"
+                        },
+                        {
+                         "call": "ceil",
+                         "args": [
+                          {
+                           "call": "max",
+                           "args": [
+                            {
+                             "call": "min",
+                             "args": [
+                              {
+                               "num": 6.0
+                              },
+                              {
+                               "op": "/",
+                               "args": [
+                                {
+                                 "var": "num_jobs"
+                                },
+                                {
+                                 "num": 6.0
+                                }
+                               ]
+                              }
+                             ]
+                            },
+                            {
+                             "op": "/",
+                             "args": [
+                              {
+                               "op": "*",
+                               "args": [
+                                {
+                                 "num": 3.0
+                                },
+                                {
+                                 "var": "num_jobs"
+                                }
+                               ]
+                              },
+                              {
+                               "num": 25.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 53.0
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "call": "min",
+             "args": [
+              {
+               "if": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "calendar"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "num": 550.0
+                },
+                {
+                 "if": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "calendar"
+                    },
+                    {
+                     "num": 3.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 721.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 4.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 236.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "and",
+                       "args": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "num": 10.0
+                          }
+                         ]
+                        },
+                        {
+                         "var": "dense_network"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 87.0
+                      },
+                      {
+                       "num": 250.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 26.0
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 35.0
+                          },
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 4.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 24.0
+                            },
+                            {
+                             "num": 20.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "call": "ceil",
+                       "args": [
+                        {
+                         "op": "/",
+                         "args": [
+                          {
+                           "var": "num_jobs"
+                          },
+                          {
+                           "call": "ceil",
+                           "args": [
+                            {
+                             "call": "max",
+                             "args": [
+                              {
+                               "call": "min",
+                               "args": [
+                                {
+                                 "num": 6.0
+                                },
+                                {
+                                 "op": "/",
+                                 "args": [
+                                  {
+                                   "var": "num_jobs"
+                                  },
+                                  {
+                                   "num": 6.0
+                                  }
+                                 ]
+                                }
+                               ]
+                              },
+                              {
+                               "op": "/",
+                               "args": [
+                                {
+                                 "op": "*",
+                                 "args": [
+                                  {
+                                   "num": 3.0
+                                  },
+                                  {
+                                   "var": "num_jobs"
+                                  }
+                                 ]
+                                },
+                                {
+                                 "num": 25.0
+                                }
+                               ]
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 31.0
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 3.0
+                            }
+                           ]
+                          },
+                          {
+                           "num": 42.0
+                          },
+                          {
+                           "if": [
+                            {
+                             "op": "==",
+                             "args": [
+                              {
+                               "var": "calendar"
+                              },
+                              {
+                               "num": 4.0
+                              }
+                             ]
+                            },
+                            {
+                             "num": 5.0
+                            },
+                            {
+                             "num": 10.0
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "call": "log",
+                       "args": [
+                        {
+                         "if": [
+                          {
+                           "op": "==",
+                           "args": [
+                            {
+                             "var": "calendar"
+                            },
+                            {
+                             "num": 5.0
+                            }
+                           ]
+                          },
+                          {
+                           "call": "max",
+                           "args": [
+                            {
+                             "var": "num_jobs"
+                            },
+                            {
+                             "num": 27.0
+                            }
+                           ]
+                          },
+                          {
+                           "var": "num_jobs"
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 15.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 34.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "neg",
+                         "args": [
+                          {
+                           "num": 19.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "neg",
+                         "args": [
+                          {
+                           "num": 23.0
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "var": "dense_network"
+                  },
+                  {
+                   "num": 0.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "calendar"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 15.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "calendar"
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 23.0
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "calendar"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 2.0
+                        },
+                        {
+                         "num": 5.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.1216,
+      "constraints": 0.0538,
+      "nonzeros": 0.1282
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 2172,
+    "constraints": 216,
+    "median_seconds": 16.86,
+    "seconds": [
+     13.25,
+     16.86,
+     24.39
+    ]
+   },
+   "data_fidelity": {
+    "objective": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0
+    },
+    "matrix": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.8994,
+     "decades": 0.3433
+    },
+    "rhs": {
+     "zero": 0.0484,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.0
+    },
+    "upper_bounds": {
+     "zero": 0.0,
+     "integral": 0.0,
+     "negative": 0.0,
+     "decades": 0.1927
+    }
+   },
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": 0.877,
+    "dimensions": {
+     "variables": 4390,
+     "constraints": 307,
+     "nonzeros": 48698,
+     "integer_variables": 4390
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "47a584c1bff831e283df2e1d5c1473c8d6066114473ca19321a52733a8e3ffa9",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/30n20b8/generator.py",
+    "bundle": "library/milp/30n20b8/30n20b8.zip",
+    "patterns": "library/milp/30n20b8/patterns.json"
+   }
+  },
   {
    "collection": "milp",
    "family": "50v-10",

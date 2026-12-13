@@ -1,0 +1,30 @@
+[
+  {
+    "name": "calendar",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Selects calendar C1 through C5. Reuse the same seed and network setting across calendars to retain identical jobs and precedences.",
+    "default": 5,
+    "minimum": 1,
+    "maximum": 5,
+    "adjustable": true
+  },
+  {
+    "name": "dense_network",
+    "type": "boolean",
+    "role": "difficulty",
+    "description": "Use 2N precedence edges when true and round(1.4N) edges when false, where N is the number of jobs.",
+    "default": true,
+    "adjustable": true
+  },
+  {
+    "name": "num_jobs",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of jobs performed during one plant shutdown.",
+    "default": 20,
+    "minimum": 8,
+    "maximum": 240,
+    "adjustable": true
+  }
+]

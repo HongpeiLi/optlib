@@ -1,0 +1,164 @@
+{
+  "ready": true,
+  "source": "https://optimization-online.org/wp-content/uploads/2010/03/2558.pdf",
+  "citation": {
+    "title": "A Branch-and-Price Algorithm for Multi-Mode Resource Leveling",
+    "authors": [
+      "Eamonn T. Coughlan",
+      "Marco E. Lübbecke",
+      "Jens Schulz"
+    ],
+    "year": 2010
+  },
+  "relation": "cited",
+  "problem": "Choose a start time and execution mode for every non-preemptable job and a capacity for every renewable resource type to minimize total capacity cost while respecting precedence, working shifts, and a fixed project deadline.",
+  "data": {
+    "num_jobs": "Number of jobs, indexed by j.",
+    "num_resources": "Number of renewable resource types, indexed by k.",
+    "num_modes": "Number of available execution modes for each job, indexed by job j, with modes indexed locally by m.",
+    "precedence_edges": "List of ordered job pairs (i, j), with predecessor i first and successor j second.",
+    "job_resource_types": "Identifier of the single resource type required by each job in all its modes, indexed by job j.",
+    "processing_times": "Uninterrupted execution duration in time units, indexed by job j and mode m.",
+    "resource_demands": "Units of the job's resource type required throughout execution, indexed by job j and mode m.",
+    "availability_periods": "Ordered list of working shifts for each resource type k, with each shift recorded as a pair of start and end times in project time units.",
+    "unit_capacity_costs": "Cost per unit of capacity provided for the project, indexed by resource type k.",
+    "time_horizon": "Fixed project deadline T, in time units measured from the project start."
+  },
+  "solution": {
+    "start_times": "One nonnegative integer start time per job on the time-indexed schedule.",
+    "selected_modes": "One discrete mode identifier from the job's available modes per job.",
+    "resource_capacities": "One nonnegative integer number of capacity units per resource type, fixed across all its shifts."
+  },
+  "requirements": [
+    {
+      "statement": "Each job starts at least once and at most once, and uses at least one and at most one of its available modes.",
+      "quote": "Each jobj may be run in exactly one out of a setMj of modes. ... Each job j must start exactly once (2).",
+      "source": ""
+    },
+    {
+      "statement": "Each job runs for its selected mode's processing time with at most zero interruptions and uses that mode's resource demand throughout execution.",
+      "quote": "We are given a set J of non-preemptable jobs and a set R of renewable resources. ... Processing job j in modem∈M j takespjm time units and requiresrjmk units of resourcek∈R .",
+      "source": ""
+    },
+    {
+      "statement": "For each precedence edge (i, j), the start time of job j is at least the start time of job i plus the processing time of i in its selected mode.",
+      "quote": "ij∈E iﬀ job i has to be ﬁnished before job j starts.",
+      "source": ""
+    },
+    {
+      "statement": "Each job's completion time is at most T.",
+      "quote": "All jobs have to ﬁnish before T , the time horizon.",
+      "source": ""
+    },
+    {
+      "statement": "For each job, there is a single shift of its required resource type in which its start time is at least the shift start and its completion time is at most the shift end.",
+      "quote": "A job requiring resourcek can only be executed during a time interval I∈I k",
+      "source": ""
+    },
+    {
+      "statement": "For each resource type and each time, the total demand of active jobs using that type is at most its chosen capacity. A job is active from its start up to, but excluding, its completion.",
+      "quote": "such that at any time the total resource requirement of all the jobs does not exceed Rk. ... the set of jobs active at timet.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum, over resource types, of unit capacity cost multiplied by chosen capacity. Each type's capacity covers its peak simultaneous demand across all its shifts.",
+    "quote": "with the objective to minimize the total resource availability cost, i.e., minimizing ∑ k∈Rck·Rk.",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "Job",
+      "field": "job_resource_types",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each job requires exactly one resource type, common to all of its modes.",
+          "quote": "in our setting each job needs exactly one resource for execution",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "Execution mode of a job",
+      "field": "processing_times",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "A mode specifies both a processing time and a demand for the job's resource type. Increasing the resource usage shortens the processing time.",
+          "quote": "The processing time of a job decreases with an increased resource usage.",
+          "source": "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+        }
+      ]
+    },
+    {
+      "kind": "Precedence graph",
+      "field": "precedence_edges",
+      "made_of": "Jobs as vertices and ordered predecessor-successor pairs as directed edges.",
+      "conditions": [
+        {
+          "statement": "The directed precedence graph is acyclic.",
+          "quote": "Precedence constraints between jobs are given as an acyclic digraph",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "Resource calendar",
+      "field": "availability_periods",
+      "made_of": "Working shifts of one resource type, each given by its two time endpoints.",
+      "conditions": [
+        {
+          "statement": "Each shift starts strictly before it ends, and each shift after the first starts strictly after the preceding shift ends.",
+          "quote": "availability periods, also called shifts, wherea1 <b 1 <...<a ki <b ki.",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The retrieved experimental descriptions leave open how jobs are assigned to resource types, how unit capacity costs are chosen, and how individual mode durations are selected within the stated range. They give no rounding convention for an averaged horizon and do not establish a SCIP incumbent or a post-cut root gap for newly generated instances.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "num_modes",
+        "resource_demands",
+        "processing_times"
+      ],
+      "rule": "Give each job three modes using one, two, and three units of its resource type, with processing times from 5 through 12 time units.",
+      "quote": "The processing time of a job decreases with\nan increased resource usage. ... Processing jobj in mode m ∈ Mj\ntakes pjm time units and requiresrjmk units of resourcek ∈ R. ... Each job\ncan run in three different modes, using one to three units of its re-\nsource, with durations ranging from 5 to 12.",
+      "source": "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+    },
+    {
+      "fields": [
+        "precedence_edges"
+      ],
+      "rule": "For a target width bound W, construct W chains of nominal length num_jobs / W, then select the remaining precedence edges randomly. The 30-job scenario uses a width bound of five and the two 50-job scenarios use six.",
+      "quote": "The maximal widthW of the precedence graph is 5 for scenario one, and 6 for the other two. These width bounds are achieved by constructing W chains of length|J|/W , and randomly choosing the remaining edges.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "num_resources",
+        "availability_periods"
+      ],
+      "rule": "Use two resource types and test each scenario with all five calendars. C1 has synchronized 60-unit shifts and 60-unit breaks. C2 has 60-unit shifts and 20-unit breaks, with the second resource offset by 40 units. C3 has 60-unit shifts and 60-unit breaks, with complementary availability periods. C4 and C5 have 20-unit shifts and 5-unit breaks. The two resources' shifts coincide in C4. In C5 one resource is offset by 10 units.",
+      "quote": "There are two diﬀerent resources which come in 5 calendar conﬁgurations,\ncalled C1 to C5. These calendars are described schematically in Fig. 3. In the\ntop row, calendars C1 to C3 are shown. In each of these, the length of the\nshifts is 60. In C1 and C3 shift breaks are 60 units long, in C2 only 20. Both\nresources are available at the same time in C1, while in C3 availability periods\nare complementary. In C2 the second resource is oﬀset at 40 units. Calendars C4\nand C5 show shifts with length 20 and breaks having length 5. In C5 one of\nthe resources is oﬀset by 10. All scenarios are tested with each of the 5 diﬀerent\ncalendars. ... calendars C1\nand C4, where the shifts are overlapping completely.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "time_horizon"
+      ],
+      "rule": "Set the horizon to the average of two earliest-start list-scheduling makespans. Compute one with every job in its highest-demand, fastest mode and the other with every job in its lowest-demand, slowest mode.",
+      "quote": "Time horizons were chosen by computing a minimal and maximal makespan heuristically using an earliest start list scheduling policy, and averaging these. The two makespans are computedbyeitherschedulingalljobsattheirhighestresourceusage (fastest mode) or by assigning the fewest possible resource usage to each job",
+      "source": "https://web.archive.org/web/20260417165549/https://www.or.rwth-aachen.de/files/research/publications/EJOR-branch-cut-and-price-leveling.pdf"
+    }
+  ],
+  "deterministic": false,
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

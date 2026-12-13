@@ -24,7 +24,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 
 | Entry | Problem | Class | Level | Parameters | Variables at the defaults | Agrees with an independent model | Fidelity |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [30n20b8](30n20b8/6aa2cffda132/README.md) | Multi-mode resource leveling with trade shift calendars | Scheduling and timetabling | withdrawn | 2 | 1,468 | – | 0.9291 |
+| [30n20b8](30n20b8/47a584c1bff8/README.md) | Multi-mode workforce leveling with shift availability | Scheduling and timetabling | Scenario | 3 | 2,124 | – | 0.877 |
 | [50v-10](50v-10/a448f3032cc9/README.md) | Single-sink network loading | Network design and telecommunications | Scenario | 4 | 327 | – | 0.8384 |
 | [academictimetablesmall](academictimetablesmall/747c4a4ab494/README.md) | Academic course timetabling with student subgroup enrollment | Scheduling and timetabling | withdrawn | 2 | 11,894 | – | 0.8891 |
 | [acc-tight5](acc-tight5/84a7b8f16101/README.md) | Atlantic Coast Conference basketball scheduling | Scheduling and timetabling | withdrawn | 1 | 1,104 | – | 0.8554 |
