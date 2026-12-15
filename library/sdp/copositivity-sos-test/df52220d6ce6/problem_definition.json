@@ -1,0 +1,68 @@
+{
+  "ready": true,
+  "source": "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+  "citation": {
+    "title": "Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization",
+    "authors": [
+      "Pablo A. Parrilo"
+    ],
+    "year": 2000
+  },
+  "relation": "problem_class",
+  "problem": "Given a real symmetric matrix M of order n, find a positive semidefinite Gram matrix Q such that z(x)^T Q z(x) = (Σ_k x_k²)(Σ_{i,j} M_ij x_i² x_j²), where z(x) contains every degree-3 monomial exactly once, thereby certifying that y^T M y ≥ 0 for every componentwise nonnegative y.",
+  "data": {
+    "n": "Positive integer giving the number of coordinates and the order of M.",
+    "matrix_entries": "Dimensionless real coefficients M_ij of the input matrix, indexed by row i then column j, with both indices running from 1 through n."
+  },
+  "solution": {
+    "gram_matrix": "A real symmetric positive semidefinite matrix Q of order binomial(n+2,3), with rows and columns indexed in the same order by nonnegative integer exponent vectors of total degree 3."
+  },
+  "requirements": [
+    {
+      "statement": "For each of the binomial(n+5,6) exponent vectors γ of total degree 6, the absolute coefficient residual must be at most 0. The Gram coefficient is the sum of Q_αβ over all ordered pairs of cubic exponents with α+β=γ. Its target is the sum of M_ij over all ordered triples (i,j,k) with 2e_i+2e_j+2e_k=γ, where e_i is the ith coordinate unit vector. An empty sum is zero, so monomials absent from the target also impose equalities.",
+      "quote": "As explained, we consider now the sixth order form: ... To express it as a quadratic form",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "none",
+    "statement": "Find any feasible Q. The objective is identically zero.",
+    "quote": "by casting it as a feasibility problem",
+    "source": "https://arxiv.org/pdf/1310.4716"
+  },
+  "objects": [
+    {
+      "kind": "input matrix",
+      "field": "matrix_entries",
+      "made_of": [],
+      "conditions": [
+        {
+          "statement": "The input matrix is symmetric, so M_ij = M_ji for each pair of coordinates.",
+          "quote": "we can take M to be symmetric",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "Parrilo defines the level-one test for a given matrix and leaves the distribution of synthetic matrix entries open. The named benchmarks cphil10 and cphil12 use fixed Hilbert matrices of orders 10 and 12.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 12,
+        "description": "Matrix order. The default gives a Gram matrix of order 364 and 12,376 coefficient equalities. It uses the larger named benchmark size. Solve time for the synthetic instances has not been measured."
+      }
+    },
+    "additionalProperties": false
+  },
+  "synthetic_data_assumptions": [
+    "Use seed 0 for the Hilbert matrix H_ij = 1/(i+j−1), with one-based indices. At n=10 and n=12 this recovers the input matrices of cphil10 and cphil12, respectively.",
+    "For each integer seed s from 1 through 2^31−1, set M_11 = 1+s/2^31 and keep the remaining diagonal entries equal to H_ii. For each strict upper-triangular entry, in row-major order, draw an integer u uniformly from −1024 through 1024 using a PCG64 generator initialized with s, set M_ij = H_ij(1+u/512), and copy it to M_ji. The chosen range allows either sign while keeping each entry within three times its Hilbert magnitude.",
+    "Preserve M_11 exactly or serialize it with enough digits for a binary64 round trip. It is exactly representable for every allowed seed and is the entire target coefficient of x_1^6. Consequently, two different seeds produce different SDP equality right-hand sides at every supported size."
+  ]
+}

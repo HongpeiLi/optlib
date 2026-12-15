@@ -1,0 +1,87 @@
+{
+  "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T21:00:18+00:00",
+  "title": "Parrilo's level-one sum of squares test for matrix copositivity",
+  "summary": "Find a positive semidefinite Gram matrix with entries $Q_{a,b}$ whose rows and columns are indexed by cubic monomials. For each degree-six monomial $g \\in G$, the Gram representation must match the target coefficient $\\sum_{(i,j,k) \\in H_g} M_{i,j}$. The objective is zero, and any feasible Gram matrix certifies that the input matrix $(M_{i,j})$ is copositive.",
+  "formulation_summary": "For input matrix M, the target polynomial is the product of sum_i x_i^2 and sum_{i,j} M_ij * x_i^2 * x_j^2. The decision matrix Q is positive semidefinite, and its rows and columns index all monomials of total degree three in x. With z denoting the vector of those monomials, one equality per degree-six monomial matches its coefficient in z(x)^T Q z(x) to its target. The objective is zero, and any feasible Q certifies that M is copositive.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "0"
+  },
+  "variables": [
+    {
+      "name": "Q",
+      "indices": [
+        "a",
+        "b"
+      ],
+      "type": "continuous",
+      "description": "Real symmetric positive semidefinite Gram matrix of order binom(n+2,3). Its row and column indices are zero-based positions in the lexicographically ordered list of cubic monomials."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "coef",
+      "indices": [
+        "g"
+      ],
+      "expression": "sum_{a in A: merge(T_a,T_a) = g} Q[a,a] + 2 * sum_{a,b in A: a < b and merge(T_a,T_b) = g} Q[a,b] = b_g for each g in G",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n = 8 + additional_coordinates, where additional_coordinates is an integer from 0 to 16 and defaults to 2. Let I = {1,...,n}. Coordinate i corresponds to the moment monomial t^(i-1) on [0,1]. 2. 2. For integer seed s from 0 to 2^31 - 1, set the added moment mass u = ((65537 * s) mod 2^31) / 2^34. Its possible values are the multiples of 2^(-34) from 0 through (2^31 - 1) / 2^34. Set the moment power p to 1 at seed zero. For each other seed, draw p uniformly from {1,2,3,4} using a pseudorandom generator initialized with s. 3. 3. Use the moment density 1 + u * (p+1) * t^p on [0,1]. For i,j in I with i <= j, set h = i+j-1, compute M_ij = 1/h + u * (p+1)/(h+p), and copy that value to M_ji. Seed zero gives the ordinary Hilbert matrix. Since M_11 = 1+u and the mass is distinct for every seed, the coefficient of x_1^6 distinguishes the instances. 4. 4. List all nondecreasing triples from I in lexicographic order. Let T_a be the triple at position a in A = {0,...,binom(n+2,3)-1}. Let G be the set of all binom(n+5,6) nondecreasing sextuples from I. For two triples, merge denotes the sorted concatenation, retaining repeated indices. At the default size there are 220 triples and 5,005 sextuples. 5. 5. For each g in G, set b_g = sum_{i,j,k in I: sort(i,i,j,j,k,k) = g} M_ij, where the sum runs over ordered triples and an empty sum is zero. Each upper-triangular Gram entry contributes to the row for g = merge(T_a,T_b), with coefficient one when a = b and two when a < b.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "0",
+    "variables": {
+      "Q": {
+        "symbol": "Q_{a,b}",
+        "domain": "Q \\succeq 0",
+        "forall": "a \\in A,\\ b \\in A"
+      }
+    },
+    "constraints": {
+      "coef": {
+        "rows": [
+          "\\sum_{a \\in D_{g}} Q_{a,a} + 2 \\sum_{(a,b) \\in P_{g}} Q_{a,b} = \\sum_{(i,j,k) \\in H_{g}} M_{i,j}"
+        ],
+        "forall": "g \\in G",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "A",
+        "meaning": "Zero-based positions of all nondecreasing triples from coordinates 1 through n, listed in lexicographic order",
+        "field": ""
+      },
+      {
+        "symbol": "D_{g}",
+        "meaning": "Positions in A whose triple, concatenated with itself and sorted, gives g",
+        "field": ""
+      },
+      {
+        "symbol": "P_{g}",
+        "meaning": "Pairs of positions in A with the first smaller than the second whose triples, concatenated and sorted, give g",
+        "field": ""
+      },
+      {
+        "symbol": "H_{g}",
+        "meaning": "All ordered triples of coordinates from 1 through n for which repeating each entry twice and sorting gives g",
+        "field": ""
+      },
+      {
+        "symbol": "M_{i,j}",
+        "meaning": "Input matrix entry in row i and column j",
+        "field": "matrix_entries"
+      },
+      {
+        "symbol": "G",
+        "meaning": "All nondecreasing sextuples from coordinates 1 through n",
+        "field": ""
+      }
+    ]
+  }
+}

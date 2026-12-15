@@ -1,0 +1,98 @@
+{
+  "id": "copositivity-sos-test/df52220d6ce6",
+  "family_id": "copositivity-sos-test",
+  "version": "df52220d6ce6",
+  "collection": "sdp",
+  "title": "SOS certificate of matrix copositivity (Parrilo's level-1 test)",
+  "miplib_instance": null,
+  "description": "A feasibility SDP with zero objective. Find a PSD Gram matrix Q of order C(n+2,3), indexed by the degree-3 monomials, such that (sum_i x_i^2)(sum_ij M_ij x_i^2 x_j^2) = z(x)^T Q z(x). There is one equality per degree-6 monomial. A feasible Q certifies that M is copositive; this is Parrilo's relaxation with r = 1. The benchmark instances cphil10 and cphil12 of Hans Mittelmann's collection of SDP test problems determine copositivity of the 10- and 12-dimensional Hilbert matrix.",
+  "formulation_summary": "Given a real symmetric matrix M of order n, let A_d be the nonnegative integer exponent vectors of length n and total degree d. Set z_\u03b1(x)=x^\u03b1 for \u03b1\u2208A_3. Find Q\u227d0 such that z(x)\u1d40Qz(x)=(\u03a3_k x_k\u00b2)(\u03a3_{i,j} M_ij x_i\u00b2x_j\u00b2) as a polynomial identity. For any nonzero y\u22650, substituting x_i=\u221ay_i gives (\u03a3_i y_i)y\u1d40My\u22650. The multiplier is positive, so Q certifies copositivity.",
+  "problem_class": "mathematical",
+  "tags": [],
+  "created_utc": "2026-12-15T20:49:10.040125+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "additional_coordinates",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of coordinates appended to an eight-coordinate Hilbert principal submatrix. The input order is n=8+additional_coordinates. Values 2 and 4 give the cphil10 and cphil12 dimensions. Each added coordinate extends both M and the polynomial basis.",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 16,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "additional_coordinates": 2
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 24310,
+        "constraints": 5005,
+        "nonzeros": 24310,
+        "integer_variables": 0,
+        "matrices": 1,
+        "largest_matrix": 220,
+        "scalars": 0
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+    "relation": "problem_class",
+    "title": "Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization",
+    "authors": [
+      "Pablo A. Parrilo"
+    ],
+    "year": 2000
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "n",
+      "rule": "Convert additional_coordinates to an integer and add 8. The result n is the number of coordinates and the order of the square input matrix.",
+      "basis": "parameter",
+      "evidence": "The size parameter additional_coordinates counts the coordinates appended to the first eight."
+    },
+    {
+      "field": "moment_mass",
+      "rule": "Multiply seed by 65537, take the least nonnegative remainder modulo 2\u00b3\u00b9, and divide by 2\u00b3\u2074. The result is the added mass u. At seed zero, u is zero.",
+      "basis": "assumed",
+      "evidence": "The formula uses seed alone. The multiplier, modulus, and divisor are synthetic choices. Since 65537 is odd, multiplication by 65537 permutes the residues modulo 2\u00b3\u00b9. Division by 2\u00b3\u2074 gives each admissible seed a distinct, exactly representable mass in [0, 1/8)."
+    },
+    {
+      "field": "moment_power",
+      "rule": "At seed zero, set the exponent p to 1 without a draw. At every other seed, initialize Python\u2019s random.Random with seed and use its first randint(1, 4) draw. This samples uniformly from the integers 1 through 4, inclusive.",
+      "basis": "assumed",
+      "evidence": "The exponent range and its discrete uniform distribution are synthetic choices for varying the shape of the added density. The value at seed zero is a convention because the added mass vanishes there."
+    },
+    {
+      "field": "matrix_entries",
+      "rule": "Initialize an n \u00d7 n array to 0.0. Visit rows i from 0 through n \u2212 1 and, within each row, columns j from i through n \u2212 1. Set h = i + j + 1. Compute 1.0/h, multiply moment_mass by (moment_power + 1), divide that product by (h + moment_power), and add the two quotients in floating-point arithmetic. Store the same value at positions (i, j) and (j, i).",
+      "basis": "assumed",
+      "evidence": "The inputs are n, moment_mass = u, and moment_power = p. The problem statement identifies the Hilbert matrix as the benchmark. Its entry 1/h is the integral of t^(i+j) over [0, 1]. The synthetic construction adds the moment of the density u(p+1)t^p on the same interval, which gives u(p+1)/(h+p)."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Seed zero gives the Hilbert matrix. Every other seed adds the successive moments of a density on [0, 1] to successive anti-diagonals, using a distinct total mass and an exponent drawn uniformly from 1 through 4."
+  }
+}

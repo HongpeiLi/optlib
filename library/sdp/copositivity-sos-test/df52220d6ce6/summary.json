@@ -2,7 +2,7 @@
   "success": true,
   "status": "passed",
   "repairable": false,
-  "started_at": "2026-12-03T03:23:20.939824+00:00",
+  "started_at": "2026-12-15T20:49:00.013923+00:00",
   "chunk": null,
   "software": {
     "python": "3.12.10",
@@ -11,7 +11,7 @@
   },
   "trusted_code_sha256": {
     "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-    "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+    "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
     "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
     "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
     "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
@@ -29,16 +29,15 @@
         "origin": "Problem-specific application data; see specification assumptions. The formulation is agent-reviewed and domain semantics are unverified",
         "synthetic_data_permitted": true,
         "exact_reproduction_of_miplib_instance": false,
-        "generator_sha256": "3e1cbd9e0ef93deb11b42f2b2708cab49465e39c5620cf09701c08e5cd146064",
-        "data_sha256": "4c254eb6a3d72df9b235308bf51f88db723f1f19c3a4dedfcb1d0f87d712eeef",
-        "mathematical_data_sha256": "53a1eb6b4cbb6e7cd42b1fb79f4d66e26bde4c08a6cba936a32a1f1da55f0362",
-        "model_matrix_sha256": "53a1eb6b4cbb6e7cd42b1fb79f4d66e26bde4c08a6cba936a32a1f1da55f0362",
+        "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+        "data_sha256": "96b02a65450296ec261c836c52a8fb60716df0e96937c94740687e7539fc1d6e",
+        "mathematical_data_sha256": "406f8049851d7cb72fc3d6da2f3f06ed95cfa136efccc3555dd6c01394d5ebc4",
+        "model_matrix_sha256": "406f8049851d7cb72fc3d6da2f3f06ed95cfa136efccc3555dd6c01394d5ebc4",
         "fingerprint_scope": "Exact numeric matrix in stable column order; not general mathematical equivalence",
-        "mps_sha256": "69c08a4adafd2fdc43a06bb849917612b02de92499c0ecf7d7c27a1c593d75f1",
+        "mps_sha256": "530446296c2602f305c7c47b16cc1186f23c2ba4a94c864f056d73ed0e1b072f",
         "seed": 20261201,
         "profile": {
-          "additional_indeterminates": 2,
-          "checkerboard": false
+          "additional_coordinates": 2
         },
         "dimensions": {
           "variables": 24310,
@@ -51,7 +50,7 @@
         },
         "data_validation": {
           "valid": true,
-          "bytes": 1526,
+          "bytes": 2085,
           "scope": "Plain finite JSON; domain schema is not independently verified"
         },
         "validation": {
@@ -98,10 +97,10 @@
           }
         },
         "difficulty": {
-          "tier": "medium",
+          "tier": "trivial",
           "time_limit": 60,
-          "solve_seconds": 12.365319967269897,
-          "nodes": 5,
+          "solve_seconds": 0.04,
+          "nodes": 6,
           "root_gap": null,
           "gap": null,
           "integrality_gap": null,
@@ -110,8 +109,8 @@
             "trivial_seconds": 1.0,
             "easy_seconds": 10.0
           },
-          "solver": "copt",
-          "scope": "Relative to copt with one thread and the configured time limit on this machine"
+          "solver": "brisk",
+          "scope": "Relative to brisk with one thread and the configured time limit on this machine"
         },
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
@@ -134,18 +133,18 @@
           "domain_validation": "not_available",
           "source_alignment": "agent_reviewed",
           "solver": {
-            "name": "copt",
-            "version": "8.0.6"
+            "name": "brisk",
+            "version": "1.7"
           },
           "solver_status": "optimal",
-          "raw_status": "1",
+          "raw_status": "OPTIMAL",
           "has_incumbent": true,
-          "solve_seconds": 12.365319967269897,
-          "nodes": 5,
+          "solve_seconds": 0.04,
+          "nodes": 6,
           "gap": null,
           "incumbent_validation": "passed",
           "objective": 0.0,
-          "dual_bound": 0.0,
+          "dual_bound": -9.8227049462e-11,
           "independent_objective": 0.0,
           "optimality_proven": true,
           "solution_check": {
@@ -153,14 +152,14 @@
             "errors": [],
             "objective": 0.0,
             "dimacs": {
-              "err1": 6.482077563052545e-14,
+              "err1": 2.0659223797288907e-11,
               "err2": 0.0,
               "tolerance": 1e-05
             },
-            "max_row_violation": 1.2474465904688259e-12,
+            "max_row_violation": 2.045603686440245e-10,
             "max_bound_violation": 0.0,
             "smallest_eigenvalues": {
-              "Q": 0.044196430542341285
+              "Q": 0.04847443347279192
             },
             "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
           },
@@ -173,12 +172,12 @@
         },
         "trusted_code_sha256": {
           "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-          "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+          "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
           "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
           "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
           "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
         },
-        "created_at": "2026-12-03T03:23:36.986089+00:00",
+        "created_at": "2026-12-15T20:49:02.467653+00:00",
         "source_evidence": "../../../evidence/index.json",
         "agent_specification": "../../specification.json",
         "source_registry": "../../source_registry.json"
@@ -194,16 +193,15 @@
         "origin": "Problem-specific application data; see specification assumptions. The formulation is agent-reviewed and domain semantics are unverified",
         "synthetic_data_permitted": true,
         "exact_reproduction_of_miplib_instance": false,
-        "generator_sha256": "3e1cbd9e0ef93deb11b42f2b2708cab49465e39c5620cf09701c08e5cd146064",
-        "data_sha256": "4c254eb6a3d72df9b235308bf51f88db723f1f19c3a4dedfcb1d0f87d712eeef",
-        "mathematical_data_sha256": "53a1eb6b4cbb6e7cd42b1fb79f4d66e26bde4c08a6cba936a32a1f1da55f0362",
-        "model_matrix_sha256": "53a1eb6b4cbb6e7cd42b1fb79f4d66e26bde4c08a6cba936a32a1f1da55f0362",
+        "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+        "data_sha256": "792a23c93bd513d7e904cda94b749ae537fcb87a32e4e0e56f3b9e4a20159ba7",
+        "mathematical_data_sha256": "12428491ee28461a843f739e6b59b2e0e1543b26979119369b1c9b8b2673b4f5",
+        "model_matrix_sha256": "12428491ee28461a843f739e6b59b2e0e1543b26979119369b1c9b8b2673b4f5",
         "fingerprint_scope": "Exact numeric matrix in stable column order; not general mathematical equivalence",
-        "mps_sha256": "69c08a4adafd2fdc43a06bb849917612b02de92499c0ecf7d7c27a1c593d75f1",
+        "mps_sha256": "f81916d4fa14272487f3a4dea3395a136c85b76bbaa9ba8355cf24613fecc3c5",
         "seed": 20261202,
         "profile": {
-          "additional_indeterminates": 2,
-          "checkerboard": false
+          "additional_coordinates": 2
         },
         "dimensions": {
           "variables": 24310,
@@ -216,7 +214,7 @@
         },
         "data_validation": {
           "valid": true,
-          "bytes": 1526,
+          "bytes": 2087,
           "scope": "Plain finite JSON; domain schema is not independently verified"
         },
         "validation": {
@@ -224,7 +222,7 @@
           "structural_validation": "passed",
           "reproducible_data": true,
           "reproducible_model": true,
-          "distinct_model": false,
+          "distinct_model": true,
           "feasibility_witness": "not_provided",
           "mps_roundtrip": "passed",
           "incumbent_validation": "passed",
@@ -263,10 +261,10 @@
           }
         },
         "difficulty": {
-          "tier": "medium",
+          "tier": "trivial",
           "time_limit": 60,
-          "solve_seconds": 12.508219003677368,
-          "nodes": 5,
+          "solve_seconds": 0.04,
+          "nodes": 6,
           "root_gap": null,
           "gap": null,
           "integrality_gap": null,
@@ -275,8 +273,8 @@
             "trivial_seconds": 1.0,
             "easy_seconds": 10.0
           },
-          "solver": "copt",
-          "scope": "Relative to copt with one thread and the configured time limit on this machine"
+          "solver": "brisk",
+          "scope": "Relative to brisk with one thread and the configured time limit on this machine"
         },
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
@@ -299,18 +297,18 @@
           "domain_validation": "not_available",
           "source_alignment": "agent_reviewed",
           "solver": {
-            "name": "copt",
-            "version": "8.0.6"
+            "name": "brisk",
+            "version": "1.7"
           },
           "solver_status": "optimal",
-          "raw_status": "1",
+          "raw_status": "OPTIMAL",
           "has_incumbent": true,
-          "solve_seconds": 12.508219003677368,
-          "nodes": 5,
+          "solve_seconds": 0.04,
+          "nodes": 6,
           "gap": null,
           "incumbent_validation": "passed",
           "objective": 0.0,
-          "dual_bound": 0.0,
+          "dual_bound": -9.8224159298e-11,
           "independent_objective": 0.0,
           "optimality_proven": true,
           "solution_check": {
@@ -318,14 +316,14 @@
             "errors": [],
             "objective": 0.0,
             "dimacs": {
-              "err1": 6.482077563052545e-14,
+              "err1": 2.06589047050041e-11,
               "err2": 0.0,
               "tolerance": 1e-05
             },
-            "max_row_violation": 1.2474465904688259e-12,
+            "max_row_violation": 2.0455903637639494e-10,
             "max_bound_violation": 0.0,
             "smallest_eigenvalues": {
-              "Q": 0.044196430542341285
+              "Q": 0.048474924919233095
             },
             "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
           },
@@ -338,12 +336,12 @@
         },
         "trusted_code_sha256": {
           "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-          "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+          "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
           "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
           "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
           "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
         },
-        "created_at": "2026-12-03T03:23:37.044959+00:00",
+        "created_at": "2026-12-15T20:49:02.499812+00:00",
         "source_evidence": "../../../evidence/index.json",
         "agent_specification": "../../specification.json",
         "source_registry": "../../source_registry.json"
@@ -376,18 +374,18 @@
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
         "solver": {
-          "name": "copt",
-          "version": "8.0.6"
+          "name": "brisk",
+          "version": "1.7"
         },
         "solver_status": "optimal",
-        "raw_status": "1",
+        "raw_status": "OPTIMAL",
         "has_incumbent": true,
-        "solve_seconds": 12.365319967269897,
-        "nodes": 5,
+        "solve_seconds": 0.04,
+        "nodes": 6,
         "gap": null,
         "incumbent_validation": "passed",
         "objective": 0.0,
-        "dual_bound": 0.0,
+        "dual_bound": -9.8227049462e-11,
         "independent_objective": 0.0,
         "optimality_proven": true,
         "solution_check": {
@@ -395,14 +393,14 @@
           "errors": [],
           "objective": 0.0,
           "dimacs": {
-            "err1": 6.482077563052545e-14,
+            "err1": 2.0659223797288907e-11,
             "err2": 0.0,
             "tolerance": 1e-05
           },
-          "max_row_violation": 1.2474465904688259e-12,
+          "max_row_violation": 2.045603686440245e-10,
           "max_bound_violation": 0.0,
           "smallest_eigenvalues": {
-            "Q": 0.044196430542341285
+            "Q": 0.04847443347279192
           },
           "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
         },
@@ -413,7 +411,7 @@
       "seed": 20261202,
       "reproducible_data": true,
       "reproducible_model": true,
-      "distinct_model": false,
+      "distinct_model": true,
       "structural_validation": "passed",
       "feasibility_witness": "not_provided",
       "audit": {
@@ -434,18 +432,18 @@
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
         "solver": {
-          "name": "copt",
-          "version": "8.0.6"
+          "name": "brisk",
+          "version": "1.7"
         },
         "solver_status": "optimal",
-        "raw_status": "1",
+        "raw_status": "OPTIMAL",
         "has_incumbent": true,
-        "solve_seconds": 12.508219003677368,
-        "nodes": 5,
+        "solve_seconds": 0.04,
+        "nodes": 6,
         "gap": null,
         "incumbent_validation": "passed",
         "objective": 0.0,
-        "dual_bound": 0.0,
+        "dual_bound": -9.8224159298e-11,
         "independent_objective": 0.0,
         "optimality_proven": true,
         "solution_check": {
@@ -453,14 +451,14 @@
           "errors": [],
           "objective": 0.0,
           "dimacs": {
-            "err1": 6.482077563052545e-14,
+            "err1": 2.06589047050041e-11,
             "err2": 0.0,
             "tolerance": 1e-05
           },
-          "max_row_violation": 1.2474465904688259e-12,
+          "max_row_violation": 2.0455903637639494e-10,
           "max_bound_violation": 0.0,
           "smallest_eigenvalues": {
-            "Q": 0.044196430542341285
+            "Q": 0.048474924919233095
           },
           "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
         },
@@ -470,11 +468,11 @@
   ],
   "collection": "sdp",
   "synthetic_data_permitted": true,
-  "generator_sha256": "3e1cbd9e0ef93deb11b42f2b2708cab49465e39c5620cf09701c08e5cd146064",
-  "config_sha256": "0260940ff0e172ef22d0f1cfd13b2686ba9170e3bfe9f455b8956d965a97f4f6",
+  "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+  "config_sha256": "8ed228cd8a163b6058e7efe7279a12c9fcf3c3f38138a765a292a88a846985ba",
   "data_fields": {
     "status": "complete",
-    "keys": 2,
+    "keys": 4,
     "undescribed": []
   },
   "feasibility": {
@@ -489,20 +487,20 @@
     "witness_policy": "prefer"
   },
   "usefulness": {
-    "status": "passed",
+    "status": "flagged",
     "policy": "report",
     "tiers": {
-      "medium": 2
+      "trivial": 2
     },
-    "trivial_fraction": 0.0,
+    "trivial_fraction": 1.0,
     "max_trivial_fraction": 0.5,
-    "reason": null
+    "reason": "100% of solved instances are trivial for the solver (optimal at the root or within the trivial threshold). Calibrate a larger or harder profile with `python -m instance_factory calibrate`."
   },
   "diversity": {
     "status": "ok",
     "instances": 2,
     "objective_cv": null,
-    "solve_seconds_cv": 0.0057
+    "solve_seconds_cv": 0.0
   },
   "profile_checks": [],
   "parameter_effects": {
@@ -531,7 +529,8 @@
         "scalars": 0
       }
     },
-    "independent_time_limit": 60,
+    "independent_time_limit": 20.0,
+    "waited_for_independents_seconds": 0.0,
     "independents": [
       {
         "module": "attempt_0/independent_build_model.py",
@@ -548,9 +547,9 @@
         "basis": "specification",
         "status": "optimal",
         "objective": 0.0,
-        "dual_bound": 0.0,
-        "seconds": 12.433526992797852,
-        "time_limit": 60,
+        "dual_bound": -9.8227049462e-11,
+        "seconds": 0.04,
+        "time_limit": 20.0,
         "matches": true
       },
       {
@@ -568,9 +567,9 @@
         "basis": "task",
         "status": "optimal",
         "objective": 0.0,
-        "dual_bound": 0.0,
-        "seconds": 12.390405178070068,
-        "time_limit": 60,
+        "dual_bound": -9.8227049462e-11,
+        "seconds": 0.03,
+        "time_limit": 20.0,
         "matches": true
       }
     ],
@@ -589,9 +588,9 @@
       "basis": "specification",
       "status": "optimal",
       "objective": 0.0,
-      "dual_bound": 0.0,
-      "seconds": 12.433526992797852,
-      "time_limit": 60,
+      "dual_bound": -9.8227049462e-11,
+      "seconds": 0.04,
+      "time_limit": 20.0,
       "matches": true
     },
     "comparison": "optimum",
@@ -611,7 +610,7 @@
     "structural_validation": "passed",
     "reproducible_data": true,
     "reproducible_model": true,
-    "distinct_models": "same by definition",
+    "distinct_models": true,
     "mps_roundtrip": "passed",
     "incumbent_validation": "passed",
     "feasibility": "all_certified",
@@ -620,11 +619,11 @@
     "feasibility_witness": "not_provided",
     "feasibility_witnesses_checked": 0,
     "feasibility_witnesses_not_provided": 2,
-    "usefulness": "passed",
+    "usefulness": "flagged",
     "crosscheck": "agree",
     "source_alignment": "agent_reviewed"
   },
-  "finished_at": "2026-12-03T03:23:51.204827+00:00",
+  "finished_at": "2026-12-15T20:49:03.489240+00:00",
   "compute_success": true,
   "slurm_success": true,
   "compute_backend": "slurm",

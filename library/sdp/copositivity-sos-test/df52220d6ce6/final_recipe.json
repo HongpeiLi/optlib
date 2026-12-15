@@ -1,0 +1,121 @@
+{
+  "problem": {
+    "title": "SOS certificate of matrix copositivity (Parrilo's level-1 test)",
+    "description": "A feasibility SDP with zero objective. Find a PSD Gram matrix Q of order C(n+2,3), indexed by the degree-3 monomials, such that (sum_i x_i^2)(sum_ij M_ij x_i^2 x_j^2) = z(x)^T Q z(x). There is one equality per degree-6 monomial. A feasible Q certifies that M is copositive; this is Parrilo's relaxation with r = 1. The benchmark instances cphil10 and cphil12 of Hans Mittelmann's collection of SDP test problems determine copositivity of the 10- and 12-dimensional Hilbert matrix.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://ar5iv.arxiv.org/html/1310.4716"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Sum-of-squares Gram feasibility SDP for matrix copositivity",
+    "title": "SOS certificate of matrix copositivity (Parrilo's level-1 test)",
+    "formulation_summary": "Given a real symmetric matrix M of order n, let A_d be the nonnegative integer exponent vectors of length n and total degree d. Set z_α(x)=x^α for α∈A_3. Find Q≽0 such that z(x)ᵀQz(x)=(Σ_k x_k²)(Σ_{i,j} M_ij x_i²x_j²) as a polynomial identity. For any nonzero y≥0, substituting x_i=√y_i gives (Σ_i y_i)yᵀMy≥0. The multiplier is positive, so Q certifies copositivity.",
+    "variables": {
+      "gram_matrix": "One real symmetric PSD matrix named Q, of order C(n+2,3). Index both axes by the lexicographically ordered nondecreasing coordinate triples (i,j,k), 1≤i≤j≤k≤n. The multiplicities in a triple give its cubic exponent vector. Use zero-based positions in this order for model references. Every entry of the symmetric Gram matrix is a decision variable.",
+      "scalars": []
+    },
+    "objective": {
+      "sense": "minimize",
+      "constant": 0.0,
+      "terms": []
+    },
+    "constraints": [
+      "For each γ∈A_6, form b_γ=Σ M_ij over all ordered triples (i,j,k)∈{1,…,n}³ satisfying 2e_i+2e_j+2e_k=γ, where e_i is coordinate unit vector i. Initialize every target to zero. The ordered sum counts M_ij and M_ji separately when i≠j.",
+      "For that same γ, impose Σ_{α∈A_3: 2α=γ} Q_αα + 2Σ_{α<β: α+β=γ} Q_αβ = b_γ. The order α<β is the cubic basis order. Use each upper-triangular entry once, with coefficient 1.0 on the diagonal and 2.0 off the diagonal. Set both row bounds to b_γ, including when b_γ=0.",
+      "Build exactly C(n+5,6) equality rows. A sparse assembly groups each upper-triangular pair of cubic triples by its sorted six coordinate indices. Every sextic occurs because any sorted sextuple can be split into two triples. Name each row coef_i_j_k_l_m_p using all six indices, including repeats."
+    ],
+    "data_schema": {
+      "n": "Positive integer giving the number of coordinates and the order of M.",
+      "matrix_entries": "Dense list of n rows of n dimensionless real coefficients. Entry [i−1][j−1] holds M_ij for mathematical indices 1≤i,j≤n. This is the input matrix for coefficient matching.",
+      "moment_mass": "Dimensionless nonnegative mass u added to the uniform Hilbert moment measure by the synthetic recipe.",
+      "moment_power": "Integer degree p of the added density on [0,1]. Together with moment_mass it records the sampled measure that produced M."
+    },
+    "parameter_schema": [
+      {
+        "name": "additional_coordinates",
+        "type": "integer",
+        "default": 2,
+        "minimum": 0,
+        "maximum": 16,
+        "role": "size",
+        "description": "Number of coordinates appended to an eight-coordinate Hilbert principal submatrix. The input order is n=8+additional_coordinates. Values 2 and 4 give the cphil10 and cphil12 dimensions. Each added coordinate extends both M and the polynomial basis."
+      }
+    ],
+    "data_recipe": [
+      "1. Set n=8+additional_coordinates and assign coordinate i the monomial t^(i−1) on [0,1], in increasing degree order. The first eight coordinates form the fixed principal submatrix. [parameter: additional_coordinates]",
+      "2. Choose the moment measure before constructing M. For harness seed s, set u=((65537·s) mod 2³¹)/2³⁴. For s=0 use p=1. Otherwise draw p uniformly from {1,2,3,4} with the local generator initialized by s. Store u and p. Use density w(t)=1+u(p+1)t^p on [0,1]. Its added mass is u<1/8, so the perturbation preserves positive moments on the scale of the Hilbert entries. [assumed: a bounded positive perturbation of the Hilbert measure supplies feasible, seed-distinct instances and recovers the ordinary Hilbert matrix at seed zero]",
+      "3. Construct M from the inner products of the coordinate monomials under w. For i≤j and h=i+j−1, store M_ij=1/h+u(p+1)/(h+p) and mirror it to M_ji. At u=0 this gives the ordinary Hilbert entries 1/(i+j−1). At every seed M_11=1+u exactly in binary64. The odd multiplier permutes the 31-bit seed residues, so different seeds give different targets for x_1^6, even if they draw the same p. [assumed: the standard moment representation of the ordinary Hilbert matrix supplies the structured input family named in the task]"
+    ],
+    "boundary_conditions": {
+      "domain": "The polynomial identity holds for every x∈ℝⁿ. At y=0 the copositivity inequality holds with equality.",
+      "initial_and_final_states": "There is no time index, initial state or terminal state.",
+      "conservation": "Coefficient matching is exact for every sextic monomial, including every monomial with an odd exponent. There are no flow or resource balances.",
+      "indicators": "There are no indicator variables. The exponent-sum conditions select terms by monomial identity."
+    },
+    "assumptions": {
+      "source_supported": [
+        "The retrieved SOSTOOLS guide illustrates a polynomial certificate with a Gram matrix and its matching monomial vector on page 65. The supplied Parrilo problem definition specifies the symmetric input and sixth-order form."
+      ],
+      "user_specified": [
+        "Use the r=1 multiplier, the complete cubic basis, one equality per sextic monomial, a PSD Gram matrix and zero objective. The task identifies cphil10 and cphil12 as ordinary Hilbert matrices of orders 10 and 12 and requires distinct mathematical instances across seeds."
+      ],
+      "synthetic_data": [
+        "Positive moment reweighting, the power distribution and the injective added-mass rule define the synthetic data. Seed zero at n=10 or n=12 recovers the corresponding benchmark input matrix."
+      ],
+      "inferred_model": [
+        "The basis order and the eight-coordinate base are representation and scaling choices. The SDP depends only on n and matrix_entries and applies to any real symmetric input of that order.",
+        "Feasibility of the generated family follows directly from its positive entries. A diagonal witness has Q_αα=b_(2α)>0 for every cubic α and zero off-diagonal entries. This witness proves feasibility while leaving the solver free to choose the full Gram matrix."
+      ]
+    },
+    "evidence_links": [
+      "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://arxiv.org/pdf/1310.4716"
+    ],
+    "limitations": [
+      "The supplied README excerpts show checkerboard Hilbert entries for cnhil and skip the cphil lines. Identification of the ordinary Hilbert benchmarks comes from the task. Their archived SDPA encodings and basis order were not verified.",
+      "The default n=10 gives a Gram matrix of order 220 and 5,005 equalities. It targets a multi-second solve based on the supplied sizing guidance. BRISK runtime is unmeasured. At the upper endpoint n=24, the full formulation has Gram order 2,600 and 475,020 equalities."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "additional_coordinates",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of coordinates appended to an eight-coordinate Hilbert principal submatrix. The input order is n=8+additional_coordinates. Values 2 and 4 give the cphil10 and cphil12 dimensions. Each added coordinate extends both M and the polynomial basis.",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 16,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "not_provided",
+    "feasibility_witnesses_checked": 0,
+    "feasibility_witnesses_not_provided": 2,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/sdp/sos-certificate-of-matrix-copositivity-parrilo-s-level-1-tes/df52220d6ce6/config.json --generator library/sdp/sos-certificate-of-matrix-copositivity-parrilo-s-level-1-tes/df52220d6ce6/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

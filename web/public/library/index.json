@@ -232,7 +232,7 @@
      "description": "The model in SDPA sparse format: the block-diagonal objective and constraint matrices, one nonzero entry per line"
     }
    ],
-   "count": 24
+   "count": 25
   }
  ],
  "entries": [
@@ -163006,6 +163006,652 @@
     "generator": "library/sdp/boxqp-shor-rlt/generator.py",
     "bundle": "library/sdp/boxqp-shor-rlt/boxqp-shor-rlt.zip",
     "patterns": "library/sdp/boxqp-shor-rlt/patterns.json"
+   }
+  },
+  {
+   "collection": "sdp",
+   "family": "copositivity-sos-test",
+   "version": "df52220d6ce6",
+   "title": "Parrilo's level-one sum of squares test for matrix copositivity",
+   "summary": "Find a positive semidefinite Gram matrix with entries $Q_{a,b}$ whose rows and columns are indexed by cubic monomials. For each degree-six monomial $g \\in G$, the Gram representation must match the target coefficient $\\sum_{(i,j,k) \\in H_g} M_{i,j}$. The objective is zero, and any feasible Gram matrix certifies that the input matrix $(M_{i,j})$ is copositive.",
+   "problem": "For input matrix M, the target polynomial is the product of sum_i x_i^2 and sum_{i,j} M_ij * x_i^2 * x_j^2. The decision matrix Q is positive semidefinite, and its rows and columns index all monomials of total degree three in x. With z denoting the vector of those monomials, one equality per degree-six monomial matches its coefficient in z(x)^T Q z(x) to its target. The objective is zero, and any feasible Q certifies that M is copositive.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "0",
+     "latex": "0"
+    },
+    "variables": [
+     {
+      "name": "Q",
+      "indices": [
+       "a",
+       "b"
+      ],
+      "type": "continuous",
+      "description": "Real symmetric positive semidefinite Gram matrix of order binom(n+2,3). Its row and column indices are zero-based positions in the lexicographically ordered list of cubic monomials.",
+      "symbol": "Q_{a,b}",
+      "domain": "Q \\succeq 0",
+      "forall": "a \\in A,\\ b \\in A"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "coef",
+      "indices": [
+       "g"
+      ],
+      "expression": "sum_{a in A: merge(T_a,T_a) = g} Q[a,a] + 2 * sum_{a,b in A: a < b and merge(T_a,T_b) = g} Q[a,b] = b_g for each g in G",
+      "optional": false,
+      "rows": [
+       "\\sum_{a \\in D_{g}} Q_{a,a} + 2 \\sum_{(a,b) \\in P_{g}} Q_{a,b} = \\sum_{(i,j,k) \\in H_{g}} M_{i,j}"
+      ],
+      "forall": "g \\in G",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "A",
+      "meaning": "Zero-based positions of all nondecreasing triples from coordinates 1 through n, listed in lexicographic order",
+      "field": ""
+     },
+     {
+      "symbol": "D_{g}",
+      "meaning": "Positions in A whose triple, concatenated with itself and sorted, gives g",
+      "field": ""
+     },
+     {
+      "symbol": "P_{g}",
+      "meaning": "Pairs of positions in A with the first smaller than the second whose triples, concatenated and sorted, give g",
+      "field": ""
+     },
+     {
+      "symbol": "H_{g}",
+      "meaning": "All ordered triples of coordinates from 1 through n for which repeating each entry twice and sorting gives g",
+      "field": ""
+     },
+     {
+      "symbol": "M_{i,j}",
+      "meaning": "Input matrix entry in row i and column j",
+      "field": "matrix_entries"
+     },
+     {
+      "symbol": "G",
+      "meaning": "All nondecreasing sextuples from coordinates 1 through n",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set n = 8 + additional_coordinates, where additional_coordinates is an integer from 0 to 16 and defaults to 2. Let I = {1,...,n}. Coordinate i corresponds to the moment monomial t^(i-1) on [0,1]. 2. 2. For integer seed s from 0 to 2^31 - 1, set the added moment mass u = ((65537 * s) mod 2^31) / 2^34. Its possible values are the multiples of 2^(-34) from 0 through (2^31 - 1) / 2^34. Set the moment power p to 1 at seed zero. For each other seed, draw p uniformly from {1,2,3,4} using a pseudorandom generator initialized with s. 3. 3. Use the moment density 1 + u * (p+1) * t^p on [0,1]. For i,j in I with i <= j, set h = i+j-1, compute M_ij = 1/h + u * (p+1)/(h+p), and copy that value to M_ji. Seed zero gives the ordinary Hilbert matrix. Since M_11 = 1+u and the mass is distinct for every seed, the coefficient of x_1^6 distinguishes the instances. 4. 4. List all nondecreasing triples from I in lexicographic order. Let T_a be the triple at position a in A = {0,...,binom(n+2,3)-1}. Let G be the set of all binom(n+5,6) nondecreasing sextuples from I. For two triples, merge denotes the sorted concatenation, retaining repeated indices. At the default size there are 220 triples and 5,005 sextuples. 5. 5. For each g in G, set b_g = sum_{i,j,k in I: sort(i,i,j,j,k,k) = g} M_ij, where the sum runs over ordered triples and an empty sum is zero. Each upper-triangular Gram entry contributes to the row for g = merge(T_a,T_b), with coefficient one when a = b and two when a < b.",
+    "data_rules": [
+     {
+      "field": "n",
+      "rule": "Convert additional_coordinates to an integer and add 8. The result n is the number of coordinates and the order of the square input matrix.",
+      "basis": "parameter",
+      "evidence": "The size parameter additional_coordinates counts the coordinates appended to the first eight."
+     },
+     {
+      "field": "moment_mass",
+      "rule": "Multiply seed by 65537, take the least nonnegative remainder modulo 2\u00b3\u00b9, and divide by 2\u00b3\u2074. The result is the added mass u. At seed zero, u is zero.",
+      "basis": "assumed",
+      "evidence": "The formula uses seed alone. The multiplier, modulus, and divisor are synthetic choices. Since 65537 is odd, multiplication by 65537 permutes the residues modulo 2\u00b3\u00b9. Division by 2\u00b3\u2074 gives each admissible seed a distinct, exactly representable mass in [0, 1/8)."
+     },
+     {
+      "field": "moment_power",
+      "rule": "At seed zero, set the exponent p to 1 without a draw. At every other seed, initialize Python\u2019s random.Random with seed and use its first randint(1, 4) draw. This samples uniformly from the integers 1 through 4, inclusive.",
+      "basis": "assumed",
+      "evidence": "The exponent range and its discrete uniform distribution are synthetic choices for varying the shape of the added density. The value at seed zero is a convention because the added mass vanishes there."
+     },
+     {
+      "field": "matrix_entries",
+      "rule": "Initialize an n \u00d7 n array to 0.0. Visit rows i from 0 through n \u2212 1 and, within each row, columns j from i through n \u2212 1. Set h = i + j + 1. Compute 1.0/h, multiply moment_mass by (moment_power + 1), divide that product by (h + moment_power), and add the two quotients in floating-point arithmetic. Store the same value at positions (i, j) and (j, i).",
+      "basis": "assumed",
+      "evidence": "The inputs are n, moment_mass = u, and moment_power = p. The problem statement identifies the Hilbert matrix as the benchmark. Its entry 1/h is the integral of t^(i+j) over [0, 1]. The synthetic construction adds the moment of the density u(p+1)t^p on the same interval, which gives u(p+1)/(h+p)."
+     }
+    ],
+    "sources": [
+     "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+     "https://plato.asu.edu/ftp/sdp/00README",
+     "https://arxiv.org/pdf/1310.4716"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "n",
+     "description": "Number of coordinates and order of the input matrix M, a dimensionless count."
+    },
+    {
+     "name": "matrix_entries",
+     "description": "matrix_entries[i-1][j-1] is the dimensionless coefficient M_ij at mathematical row i and column j, for i and j from 1 through n."
+    },
+    {
+     "name": "moment_mass",
+     "description": "Dimensionless total mass u added to the uniform measure on [0,1]."
+    },
+    {
+     "name": "moment_power",
+     "description": "Dimensionless integer exponent p in the added density u(p+1)t^p on [0,1]."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "gram_matrix",
+     "description": "Q is the dimensionless symmetric PSD Gram matrix. Both axes use zero-based positions in the lexicographic list of nondecreasing coordinate triples from 1 through n. Each triple represents the cubic monomial given by its coordinate multiplicities."
+    }
+   ],
+   "checker": true,
+   "problem_class": "mathematical",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Seed zero gives the Hilbert matrix. Every other seed adds the successive moments of a density on [0, 1] to successive anti-diagonals, using a distinct total mass and an exponent drawn uniformly from 1 through 4."
+   },
+   "reference": {
+    "citation": "Parrilo (2000)",
+    "authors": [
+     "Parrilo"
+    ],
+    "year": 2000,
+    "title": "Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization",
+    "venue": "",
+    "url": "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf"
+   },
+   "definition": {
+    "title": "Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization",
+    "authors": [
+     "Pablo A. Parrilo"
+    ],
+    "year": 2000,
+    "relation": "problem_class",
+    "url": "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+    "citation": "Parrilo (2000)",
+    "relation_label": "A definition of the problem class the instance belongs to."
+   },
+   "parameters": [
+    {
+     "name": "additional_coordinates",
+     "role": "size",
+     "type": "integer",
+     "default": 2,
+     "minimum": 0,
+     "maximum": 16,
+     "description": "Number of coordinates appended to an eight-coordinate Hilbert principal submatrix. The input order is n=8+additional_coordinates. Values 2 and 4 give the cphil10 and cphil12 dimensions. Each added coordinate extends both M and the polynomial basis.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "additional_coordinates"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "additional_coordinates": 0
+      },
+      "variables": 7260,
+      "constraints": 1716,
+      "nonzeros": 7260,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "additional_coordinates": 1
+      },
+      "variables": 13695,
+      "constraints": 3003,
+      "nonzeros": 13695,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "additional_coordinates": 2
+      },
+      "variables": 24310,
+      "constraints": 5005,
+      "nonzeros": 24310,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "additional_coordinates": 3
+      },
+      "variables": 41041,
+      "constraints": 8008,
+      "nonzeros": 41041,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 2,
+      "set": {
+       "additional_coordinates": 4
+      },
+      "variables": 66430,
+      "constraints": 12376,
+      "nonzeros": 66430,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 3,
+      "set": {
+       "additional_coordinates": 6
+      },
+      "variables": 157080,
+      "constraints": 27132,
+      "nonzeros": 157080,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 4,
+      "set": {
+       "additional_coordinates": 8
+      },
+      "variables": 333336,
+      "constraints": 54264,
+      "nonzeros": 333336,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 6,
+      "set": {
+       "additional_coordinates": 12
+      },
+      "variables": 1186570,
+      "constraints": 177100,
+      "nonzeros": 1186570,
+      "pattern": true,
+      "objective_nonzeros": 0
+     },
+     {
+      "factor": 8,
+      "set": {
+       "additional_coordinates": 16
+      },
+      "variables": 3381300,
+      "constraints": 475020,
+      "nonzeros": 3381300,
+      "pattern": true,
+      "objective_nonzeros": 0
+     }
+    ],
+    "formula": {
+     "variables": "((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10))*((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10)+6)//72",
+     "constraints": "(additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10)*(additional_coordinates+11)*(additional_coordinates+12)*(additional_coordinates+13)//720",
+     "nonzeros": "((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10))*((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10)+6)//72",
+     "trees": {
+      "variables": {
+       "op": "//",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 8.0
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 9.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "additional_coordinates"
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "additional_coordinates"
+                  },
+                  {
+                   "num": 8.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "additional_coordinates"
+                  },
+                  {
+                   "num": 9.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 10.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 6.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 72.0
+        }
+       ]
+      },
+      "constraints": {
+       "op": "//",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "additional_coordinates"
+                    },
+                    {
+                     "num": 8.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "additional_coordinates"
+                    },
+                    {
+                     "num": 9.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "additional_coordinates"
+                  },
+                  {
+                   "num": 10.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 11.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "additional_coordinates"
+              },
+              {
+               "num": 12.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "var": "additional_coordinates"
+            },
+            {
+             "num": 13.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 720.0
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "//",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 8.0
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 9.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "additional_coordinates"
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "additional_coordinates"
+                  },
+                  {
+                   "num": 8.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "additional_coordinates"
+                  },
+                  {
+                   "num": 9.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "additional_coordinates"
+                },
+                {
+                 "num": 10.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 6.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 72.0
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 24310,
+    "constraints": 5005,
+    "median_seconds": 0.05,
+    "seconds": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 24310,
+     "constraints": 5005,
+     "nonzeros": 24310,
+     "integer_variables": 0,
+     "matrices": 1,
+     "largest_matrix": 220,
+     "scalars": 0
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+    "created": "2026-12-15"
+   },
+   "files": {
+    "generator": "library/sdp/copositivity-sos-test/generator.py",
+    "bundle": "library/sdp/copositivity-sos-test/copositivity-sos-test.zip",
+    "patterns": "library/sdp/copositivity-sos-test/patterns.json"
    }
   },
   {

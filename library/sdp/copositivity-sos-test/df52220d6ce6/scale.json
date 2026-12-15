@@ -1,7 +1,7 @@
 {
-  "generator_sha256": "3e1cbd9e0ef93deb11b42f2b2708cab49465e39c5620cf09701c08e5cd146064",
+  "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
   "parameters": [
-    "additional_indeterminates"
+    "additional_coordinates"
   ],
   "seeds": [
     1,
@@ -13,11 +13,11 @@
     {
       "factor": 0.125,
       "set": {
-        "additional_indeterminates": 0
+        "additional_coordinates": 0
       },
       "variables": 7260,
       "constraints": 1716,
-      "seconds": 0.01,
+      "seconds": 0.02,
       "nonzeros": 7260,
       "pattern": {
         "rows": 120,
@@ -44,11 +44,11 @@
     {
       "factor": 0.5,
       "set": {
-        "additional_indeterminates": 1
+        "additional_coordinates": 1
       },
       "variables": 13695,
       "constraints": 3003,
-      "seconds": 0.02,
+      "seconds": 0.03,
       "nonzeros": 13695,
       "pattern": {
         "rows": 165,
@@ -75,11 +75,11 @@
     {
       "factor": 0.75,
       "set": {
-        "additional_indeterminates": 2
+        "additional_coordinates": 2
       },
       "variables": 24310,
       "constraints": 5005,
-      "seconds": 0.03,
+      "seconds": 0.06,
       "nonzeros": 24310,
       "pattern": {
         "rows": 220,
@@ -106,11 +106,11 @@
     {
       "factor": 1.5,
       "set": {
-        "additional_indeterminates": 3
+        "additional_coordinates": 3
       },
       "variables": 41041,
       "constraints": 8008,
-      "seconds": 0.07,
+      "seconds": 0.11,
       "nonzeros": 41041,
       "pattern": {
         "rows": 286,
@@ -137,11 +137,11 @@
     {
       "factor": 2,
       "set": {
-        "additional_indeterminates": 4
+        "additional_coordinates": 4
       },
       "variables": 66430,
       "constraints": 12376,
-      "seconds": 0.14,
+      "seconds": 0.18,
       "nonzeros": 66430,
       "pattern": {
         "rows": 364,
@@ -168,11 +168,11 @@
     {
       "factor": 3,
       "set": {
-        "additional_indeterminates": 6
+        "additional_coordinates": 6
       },
       "variables": 157080,
       "constraints": 27132,
-      "seconds": 0.37,
+      "seconds": 0.53,
       "nonzeros": 157080,
       "pattern": {
         "rows": 560,
@@ -199,11 +199,11 @@
     {
       "factor": 4,
       "set": {
-        "additional_indeterminates": 8
+        "additional_coordinates": 8
       },
       "variables": 333336,
       "constraints": 54264,
-      "seconds": 0.92,
+      "seconds": 1.23,
       "nonzeros": 333336,
       "pattern": {
         "rows": 816,
@@ -230,11 +230,11 @@
     {
       "factor": 6,
       "set": {
-        "additional_indeterminates": 12
+        "additional_coordinates": 12
       },
       "variables": 1186570,
       "constraints": 177100,
-      "seconds": 4.22,
+      "seconds": 4.69,
       "nonzeros": 1186570,
       "pattern": {
         "rows": 1540,
@@ -261,11 +261,11 @@
     {
       "factor": 8,
       "set": {
-        "additional_indeterminates": 16
+        "additional_coordinates": 16
       },
       "variables": 3381300,
       "constraints": 475020,
-      "seconds": 13.38,
+      "seconds": 14.17,
       "nonzeros": 3381300,
       "pattern": {
         "rows": 2600,
@@ -291,11 +291,11 @@
     }
   ],
   "stopped": "factor 8 passed 2,000,000 variables",
-  "created_utc": "2026-12-03T03:41:36+00:00",
+  "created_utc": "2026-12-15T21:04:37+00:00",
   "formula": {
-    "variables": "((additional_indeterminates + 8) * (additional_indeterminates + 9) * (additional_indeterminates + 10)) * ((additional_indeterminates + 8) * (additional_indeterminates + 9) * (additional_indeterminates + 10) + 6) // 72",
-    "constraints": "(additional_indeterminates + 8) * (additional_indeterminates + 9) * (additional_indeterminates + 10) * (additional_indeterminates + 11) * (additional_indeterminates + 12) * (additional_indeterminates + 13) // 720",
-    "nonzeros": "((additional_indeterminates + 8) * (additional_indeterminates + 9) * (additional_indeterminates + 10)) * ((additional_indeterminates + 8) * (additional_indeterminates + 9) * (additional_indeterminates + 10) + 6) // 72",
+    "variables": "((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10))*((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10)+6)//72",
+    "constraints": "(additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10)*(additional_coordinates+11)*(additional_coordinates+12)*(additional_coordinates+13)//720",
+    "nonzeros": "((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10))*((additional_coordinates+8)*(additional_coordinates+9)*(additional_coordinates+10)+6)//72",
     "trees": {
       "variables": {
         "op": "//",
@@ -313,7 +313,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 8.0
@@ -324,7 +324,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 9.0
@@ -337,7 +337,7 @@
                     "op": "+",
                     "args": [
                       {
-                        "var": "additional_indeterminates"
+                        "var": "additional_coordinates"
                       },
                       {
                         "num": 10.0
@@ -359,7 +359,7 @@
                             "op": "+",
                             "args": [
                               {
-                                "var": "additional_indeterminates"
+                                "var": "additional_coordinates"
                               },
                               {
                                 "num": 8.0
@@ -370,7 +370,7 @@
                             "op": "+",
                             "args": [
                               {
-                                "var": "additional_indeterminates"
+                                "var": "additional_coordinates"
                               },
                               {
                                 "num": 9.0
@@ -383,7 +383,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 10.0
@@ -426,7 +426,7 @@
                                 "op": "+",
                                 "args": [
                                   {
-                                    "var": "additional_indeterminates"
+                                    "var": "additional_coordinates"
                                   },
                                   {
                                     "num": 8.0
@@ -437,7 +437,7 @@
                                 "op": "+",
                                 "args": [
                                   {
-                                    "var": "additional_indeterminates"
+                                    "var": "additional_coordinates"
                                   },
                                   {
                                     "num": 9.0
@@ -450,7 +450,7 @@
                             "op": "+",
                             "args": [
                               {
-                                "var": "additional_indeterminates"
+                                "var": "additional_coordinates"
                               },
                               {
                                 "num": 10.0
@@ -463,7 +463,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 11.0
@@ -476,7 +476,7 @@
                     "op": "+",
                     "args": [
                       {
-                        "var": "additional_indeterminates"
+                        "var": "additional_coordinates"
                       },
                       {
                         "num": 12.0
@@ -489,7 +489,7 @@
                 "op": "+",
                 "args": [
                   {
-                    "var": "additional_indeterminates"
+                    "var": "additional_coordinates"
                   },
                   {
                     "num": 13.0
@@ -519,7 +519,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 8.0
@@ -530,7 +530,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 9.0
@@ -543,7 +543,7 @@
                     "op": "+",
                     "args": [
                       {
-                        "var": "additional_indeterminates"
+                        "var": "additional_coordinates"
                       },
                       {
                         "num": 10.0
@@ -565,7 +565,7 @@
                             "op": "+",
                             "args": [
                               {
-                                "var": "additional_indeterminates"
+                                "var": "additional_coordinates"
                               },
                               {
                                 "num": 8.0
@@ -576,7 +576,7 @@
                             "op": "+",
                             "args": [
                               {
-                                "var": "additional_indeterminates"
+                                "var": "additional_coordinates"
                               },
                               {
                                 "num": 9.0
@@ -589,7 +589,7 @@
                         "op": "+",
                         "args": [
                           {
-                            "var": "additional_indeterminates"
+                            "var": "additional_coordinates"
                           },
                           {
                             "num": 10.0
@@ -617,6 +617,6 @@
       "nonzeros": 0.0
     },
     "model": "gpt-6.2-astra",
-    "created_utc": "2026-12-03T03:41:49+00:00"
+    "created_utc": "2026-12-15T21:04:48+00:00"
   }
 }

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "additional_coordinates",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of coordinates appended to an eight-coordinate Hilbert principal submatrix. The input order is n=8+additional_coordinates. Values 2 and 4 give the cphil10 and cphil12 dimensions. Each added coordinate extends both M and the polynomial basis.",
+    "default": 2,
+    "minimum": 0,
+    "maximum": 16,
+    "adjustable": true
+  }
+]

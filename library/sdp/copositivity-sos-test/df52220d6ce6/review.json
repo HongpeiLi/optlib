@@ -1,0 +1,85 @@
+{
+  "semantic_checks": [
+    "The model is a feasibility SDP with one full symmetric PSD Gram matrix Q of order C(n+2,3), continuous entries, no scalar variables, and an identically zero objective.",
+    "Each of the C(n+5,6) sextic monomials has one equality. Its left side is the coefficient in z(x)ᵀQz(x), and its right side is the coefficient in (Σ_k x_k²)(Σ_ij M_ij x_i²x_j²). Thus every feasible Q gives the required identity, and every required Q satisfies the model.",
+    "For nonzero y ≥ 0, substituting x_i = √y_i gives (Σ_i y_i)yᵀMy ≥ 0, with a strictly positive multiplier. At y = 0 both sides vanish by homogeneity.",
+    "There is no initial condition and no terminal condition because the problem has no time index or state variables. It also has no flows, capacities, indicators, integrality restrictions, or big-M bounds."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "The input matrix must be symmetric.",
+      "executable_code": "L0033: entries[i][j] = entries[j][i] = moment",
+      "reason": "The loops at L0029–L0030 visit every upper-triangular position, including the diagonal. The assignment gives each pair of transposed entries the same value."
+    },
+    {
+      "requirement": "Use one PSD matrix indexed by every cubic monomial exactly once in the specified order.",
+      "executable_code": "L0045: coordinates = range(1, n + 1)\nL0046: basis = list(itertools.combinations_with_replacement(coordinates, 3))\nL0065: return {'sense': 'minimize', 'matrices': [{'name': 'Q', 'size': len(basis)}],",
+      "reason": "The increasing coordinate range yields lexicographically ordered nondecreasing triples. Each triple uniquely represents one cubic. The matrices declaration places Q in the symmetric PSD cone under the stated model format."
+    },
+    {
+      "requirement": "Count M_ij once for each ordered triple (i,j,k) contributing to a target.",
+      "executable_code": "L0049: for i, j, k in itertools.product(coordinates, repeat=3):\nL0050:     name = _row_name(sorted((i, i, j, j, k, k)))\nL0051:     contributions.setdefault(name, []).append(entries[i - 1][j - 1])",
+      "reason": "Sorting groups contributions by monomial while preserving multiplicity. For example, the target for x₁⁴x₂² is M₁₁ + M₁₂ + M₂₁. The subtractions by one correctly translate mathematical indices to list positions."
+    },
+    {
+      "requirement": "Enforce an equality for every sextic, including those absent from the target polynomial.",
+      "executable_code": "L0054: for sextic in itertools.combinations_with_replacement(coordinates, 6):\nL0055:     name = _row_name(sextic)\nL0056:     target = math.fsum(contributions.get(name, ()))\nL0057:     rows[name] = {'name': name, 'terms': [], 'lower': target, 'upper': target}",
+      "reason": "The loop enumerates every sextic once. The six indices are separated by underscores at L0039, so their names remain distinct even for two-digit coordinates. An empty contribution list sums to zero, and equal bounds enforce the target exactly in the model."
+    },
+    {
+      "requirement": "Count each diagonal Gram entry once and each off-diagonal entry twice in its sextic row.",
+      "executable_code": "L0059: for a, left in enumerate(basis):\nL0060:     for b in range(a, len(basis)):\nL0061:         name = _row_name(sorted(left + basis[b]))\nL0062:         coefficient = 1.0 if a == b else 2.0\nL0063:         rows[name]['terms'].append([['Q', a, b], coefficient])",
+      "reason": "The loop visits every upper-triangular pair once. Sorting the two triples gives the exponent multiset of their product. For example, the x₁⁵x₂ row imposes 2Q[(1,1,1),(1,1,2)] = 0, so even this absent target monomial constrains Q."
+    },
+    {
+      "requirement": "Find any feasible Q with zero objective.",
+      "executable_code": "L0066: 'scalars': [], 'objective': {'constant': 0.0, 'terms': []},\nL0067: 'constraints': list(rows.values())}",
+      "reason": "All assembled equalities are returned, and every feasible matrix has objective value zero under the minimization sense at L0065."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The bounded reweighting of the Hilbert moment measure is the specification's documented synthetic data choice. Seed zero gives the ordinary Hilbert entries at every supported order.",
+    "The first eight coordinates form a common principal block as the size increases at a fixed seed. The specification's moment formula applies to that block as well as to the added coordinates."
+  ],
+  "notes": "The stored moment mass and power determine M during generation. Once M is supplied, the certificate depends only on n and its entries. Seed distinctness reaches the mathematical model directly: the x₁⁶ equality fixes its sole Gram entry to M₁₁ = 1 + mass. At L0026 the odd multiplier permutes residues modulo 2³¹, and these dyadic values of 1 + mass are exactly representable.",
+  "source_alignment": "The supplied problem definition specifies the level-1 identity. Page 65 of the retrieved SOSTOOLS guide illustrates a Gram matrix paired with its monomial vector in a feasibility example. The task supplies the identification of cphil10 and cphil12 as ordinary Hilbert benchmarks. The retrieved README excerpts show checkerboard cnhil entries and omit the cphil lines.",
+  "harness_checked_notes": [
+    "At the default n = 10, the loop bounds give a Gram matrix of order 220 and 5,005 equality rows. BRISK timing, SDPA roundtrip, and solver residuals were not measured in this semantic review."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Parrilo’s level-1 copositivity test seeks a positive semidefinite Gram matrix Q on all degree-3 monomials such that z(x)ᵀQz(x) equals (Σₖ xₖ²)(Σᵢⱼ Mᵢⱼ xᵢ²xⱼ²) coefficient by coefficient, with objective zero.",
+    "checks": [
+      {
+        "requirement": "Generate a real symmetric input matrix and distinguish instances across seeds.",
+        "executable_code": "L0025–L0035 set n = 8 + additional_coordinates and assign the same computed moment to entries[i][j] and entries[j][i]. Seed zero gives the Hilbert matrix. Other seeds give synthetic moment matrices. At i = j = 0, h = 1, so M₁₁ = 1 + mass independently of power. Multiplication by the odd integer 65537 permutes residues modulo 2³¹, and the resulting multiples of 2⁻³⁴ remain exactly distinguishable after adding 1. Thus every seed changes the target of the x₁⁶ equality.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Use one PSD Gram matrix indexed by every cubic monomial exactly once.",
+        "executable_code": "L0045–L0046 enumerate all nondecreasing triples from 1 through n. Coordinate multiplicities identify each triple with a unique exponent vector of total degree 3. L0059–L0065 use that basis on both axes of the single SDP matrix block Q, whose order is binomial(n+2,3).",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Set one exact coefficient target for every degree-6 monomial, including zero targets.",
+        "executable_code": "L0049–L0051 visit all n³ ordered triples (i,j,k) and add Mᵢⱼ to the group keyed by the sorted indices (i,i,j,j,k,k). L0053–L0057 independently enumerate all binomial(n+5,6) nondecreasing sextuples and set both row bounds to the corresponding sum. An absent group has an empty sum of zero, so monomials with an odd exponent also receive equality rows.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Match each target to its full coefficient in z(x)ᵀQz(x).",
+        "executable_code": "L0059–L0063 visit every basis pair a ≤ b and assign its entry to the row for the sorted concatenation of its two triples. A diagonal pair contributes Qₐₐ once. A distinct pair contributes 2Qₐᵦ, accounting for both orders in the symmetric Gram matrix. For example, when i ≠ j, the xᵢ⁴xⱼ² row has Q[xᵢ²xⱼ,xᵢ²xⱼ] + 2Q[xᵢ³,xᵢxⱼ²] on the left and Mᵢᵢ + 2Mᵢⱼ on the right.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Give every feasible certificate objective value zero and impose only the defining SDP constraints.",
+        "executable_code": "L0065–L0067 return the single matrix block, an empty scalar list, the coefficient rows, and a minimization objective with constant 0.0 and an empty term list. Every feasible Q therefore has value zero. The formulation introduces no binary products, logical auxiliaries, or derived bounds on Q.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

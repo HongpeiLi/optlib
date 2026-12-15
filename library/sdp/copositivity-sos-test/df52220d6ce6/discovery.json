@@ -1,0 +1,78 @@
+{
+  "research_plan": {
+    "queries": [
+      "Structured semidefinite programs and semialgebraic geometry methods in robustness and optimization Parrilo",
+      "copositive matrix Parrilo hierarchy r=1 sum of squares Gram matrix coefficient matching",
+      "Mittelmann cphil10 cphil12 Hilbert matrix SDP test instance construction"
+    ],
+    "candidate_urls": [
+      "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+      "https://plato.asu.edu/ftp/sdp/00README"
+    ],
+    "rationale": "Use Parrilo’s thesis to establish the copositivity hierarchy and check how setting r = 1 gives the degree-six SOS identity. The second query targets the Gram formulation, including the degree-three monomial basis and coefficient equalities. Use Mittelmann’s collection notes and the benchmark query to verify which matrices cphil10 and cphil12 use and how their SDPs were constructed. Document any seed-dependent variation introduced for synthetic instances separately from the published construction."
+  },
+  "search_results": [
+    {
+      "query": "Structured semidefinite programs and semialgebraic geometry methods in robustness and optimization Parrilo",
+      "results": [
+        {
+          "title": "SOS-Convex Semialgebraic Programs and its Applications to Robust Optimization: A Tractable Class of Nonsmooth Convex Optimization",
+          "year": 2017,
+          "doi": "https://doi.org/10.1007/s11228-017-0456-1",
+          "urls": [
+            "https://arxiv.org/pdf/1702.02299",
+            "http://arxiv.org/abs/1702.02299"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Structured semidefinite programs and semialgebraic geometry methods in robustness and optimization",
+          "year": 2000,
+          "doi": "https://doi.org/10.7907/2K6Y-CH43.",
+          "urls": [],
+          "index": "semantic_scholar"
+        }
+      ]
+    },
+    {
+      "query": "copositive matrix Parrilo hierarchy r=1 sum of squares Gram matrix coefficient matching",
+      "results": [
+        {
+          "title": "Explicit Separators for Consecutive Levels of Parrilo's Sum-of-Squares Hierarchy over the Copositive Cone",
+          "year": 2026,
+          "doi": "https://doi.org/10.48550/arXiv.2608.27743",
+          "urls": [
+            "https://arxiv.org/pdf/2608.27743"
+          ],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "Explicit Separators for Consecutive Levels of Parrilo's Sum-of-Squares Hierarchy over the Copositive Cone",
+          "year": "2026",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/2608.27743v1"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "Mittelmann cphil10 cphil12 Hilbert matrix SDP test instance construction",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Mittelmann cphil10 cphil12 Hilbert matrix SDP test instance construction",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mittelmann+cphil10+cphil12+Hilbert+matrix+SDP+test+instance+construction&limit=5&fields=title%2Cyear%2CexternalI"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 7,
+  "grounding_status": "documents_retrieved"
+}

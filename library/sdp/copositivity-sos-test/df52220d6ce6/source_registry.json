@@ -1,6 +1,12 @@
 {
   "sources": [
     {
+      "url": "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "0959443f0080b49bdf0719a1854bfac891d0a3875c54e7688cc207ea6b519f55"
+    },
+    {
       "url": "https://plato.asu.edu/ftp/sdp/00README",
       "title": "These are additional SDP testproblems in SeDuMi and sparse SDPA format",
       "kind": "html",
@@ -10,7 +16,7 @@
       "url": "http://www.optimization-online.org/DB_HTML/2012/07/3544.html",
       "title": "In this paper, we consider a first-order block-decomposition method for minimizing the sum of a convex differentiable function with Lipschitz continuous gradient, and two other proper closed convex (p",
       "kind": "html",
-      "sha256": "8839f04758ee901b1af9694fd93401b65c66c1ed9c9ba33b3d17bc30fc21eb5f"
+      "sha256": "d47670d21646312b922df2fdf7627efa8a34428012e1bc9890faf7ab4a747920"
     },
     {
       "url": "https://optimization-online.org/wp-content/uploads/2012/07/3544.pdf",
@@ -22,7 +28,7 @@
       "url": "https://ar5iv.arxiv.org/html/1310.4716",
       "title": "SOSTOOLS",
       "kind": "html",
-      "sha256": "a0f6778b6b09c8d80d3d118105878478a6df6c3c00b6f51dfa15f4e63b284e48"
+      "sha256": "9ff98251fbcdb7272a4fed30d527108e1ee1e235069a52304235d89da3786331"
     },
     {
       "url": "https://arxiv.org/pdf/1310.4716",
@@ -35,18 +41,6 @@
       "title": "[PDF PAGE 1]",
       "kind": "pdf",
       "sha256": "e8a6258ecfa690a86dba376e1eea5de01704017c04c615fb70c5ce2e93bbbcbc"
-    },
-    {
-      "url": "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
-      "title": "[PDF PAGE 1]",
-      "kind": "pdf",
-      "sha256": "0959443f0080b49bdf0719a1854bfac891d0a3875c54e7688cc207ea6b519f55"
-    },
-    {
-      "url": "https://arxiv.org/pdf/1702.02299",
-      "title": "[PDF PAGE 1]",
-      "kind": "pdf",
-      "sha256": "c0173a47a83b25d50504788fe8746c40d5f425e5014fb118cad8229facb304b4"
     }
   ],
   "grounding_status": "documents_retrieved"

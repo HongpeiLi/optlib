@@ -28,7 +28,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [bell-inequality-npa-hierarchy](bell-inequality-npa-hierarchy/7d30450669b4/README.md) | Quantum bounds on bipartite Bell inequalities | Engineering and physical sciences | Synthetic | 3 | 7,381 | – | – |
 | [binary-image-restoration](binary-image-restoration/99ad568b133a/README.md) | Semidefinite relaxation of binary image restoration | Statistics, finance and machine learning | Synthetic | 3 | 524,800 | – | – |
 | [boxqp-shor-rlt](boxqp-shor-rlt/b7433e76a696/README.md) | Shor relaxation of box-constrained quadratic maximization | Mathematical problem classes | Synthetic | 2 | 4,516 | – | – |
-| [copositivity-sos-test](copositivity-sos-test/3e1cbd9e0ef9/README.md) | Level-one sum-of-squares test for matrix copositivity | Mathematical problem classes | withdrawn | 2 | – | – | – |
+| [copositivity-sos-test](copositivity-sos-test/df52220d6ce6/README.md) | Parrilo's level-one sum of squares test for matrix copositivity | Mathematical problem classes | Synthetic | 1 | – | – | – |
 | [frequency-assignment-min-k-partition](frequency-assignment-min-k-partition/4506d0f2573f/README.md) | Semidefinite relaxation of minimum-interference frequency assignment | Network design and telecommunications | Scenario | 2 | 5,582 | – | – |
 | [hard-sdp-no-strict-complementarity](hard-sdp-no-strict-complementarity/d41bf0a2c85e/README.md) | Semidefinite programming without strict complementarity | Mathematical problem classes | Synthetic | 2 | 19,306 | – | – |
 | [k-means-clustering-relaxation](k-means-clustering-relaxation/4e2372a44ffb/README.md) | Peng–Wei semidefinite relaxation of k-means clustering | Statistics, finance and machine learning | Synthetic | 4 | 3,570 | – | – |

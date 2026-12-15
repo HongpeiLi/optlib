@@ -1,0 +1,190 @@
+{
+  "generator_sha256": "df52220d6ce69be6e28589eb756e807121b05322cc83721f375b9582fddc0536",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T21:02:38+00:00",
+  "solver_name": "brisk",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 24310,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 24310,
+    "constraints": 5005,
+    "median_seconds": 0.05,
+    "seconds": [
+      0.05,
+      0.05,
+      0.05
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 24310,
+          "constraints": 5005,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 0.05,
+          "objective": 0.0,
+          "dual_bound": -1.1189354909e-10,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 24310,
+          "constraints": 5005,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 0.05,
+          "objective": 0.0,
+          "dual_bound": -1.1189600025e-10,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 24310,
+          "constraints": 5005,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 0.05,
+          "objective": 0.0,
+          "dual_bound": -1.1193480704e-10,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 24310,
+      "constraints": 5005,
+      "seconds": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "median_seconds": 0.05,
+      "solved": 3
+    },
+    {
+      "set": {
+        "additional_coordinates": 0
+      },
+      "rationale": "At 7,260 variables, this is the smallest model that retains the shared sextic coefficient equations and the positive semidefinite constraint on the full Gram matrix.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7260,
+          "constraints": 1716,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.02,
+          "objective": 0.0,
+          "dual_bound": -9.1699966676e-11,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 7260,
+          "constraints": 1716,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.02,
+          "objective": 0.0,
+          "dual_bound": -9.1700734104e-11,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 7260,
+          "constraints": 1716,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.02,
+          "objective": 0.0,
+          "dual_bound": -9.1706465771e-11,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 7260,
+      "constraints": 1716,
+      "seconds": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "additional_coordinates": 1
+      },
+      "rationale": "At 13,695 variables, this is the only unmeasured increase within the cap, testing whether a larger Gram block slows brisk despite the same diagonal certificate.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 13695,
+          "constraints": 3003,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.03,
+          "objective": 0.0,
+          "dual_bound": -7.1580101624e-11,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 13695,
+          "constraints": 3003,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.03,
+          "objective": 0.0,
+          "dual_bound": -7.1579287691e-11,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 13695,
+          "constraints": 3003,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.03,
+          "objective": 0.0,
+          "dual_bound": -7.1557900542e-11,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 13695,
+      "constraints": 3003,
+      "seconds": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "median_seconds": 0.03,
+      "solved": 3
+    }
+  ]
+}

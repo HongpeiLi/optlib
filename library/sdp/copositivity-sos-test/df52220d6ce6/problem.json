@@ -1,0 +1,12 @@
+{
+  "title": "SOS certificate of matrix copositivity (Parrilo's level-1 test)",
+  "description": "A feasibility SDP with zero objective. Find a PSD Gram matrix Q of order C(n+2,3), indexed by the degree-3 monomials, such that (sum_i x_i^2)(sum_ij M_ij x_i^2 x_j^2) = z(x)^T Q z(x). There is one equality per degree-6 monomial. A feasible Q certifies that M is copositive; this is Parrilo's relaxation with r = 1. The benchmark instances cphil10 and cphil12 of Hans Mittelmann's collection of SDP test problems determine copositivity of the 10- and 12-dimensional Hilbert matrix.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+  "source_urls": [
+    "https://www.mit.edu/~parrilo/pubs/files/thesis.pdf",
+    "https://plato.asu.edu/ftp/sdp/00README",
+    "https://ar5iv.arxiv.org/html/1310.4716"
+  ],
+  "allow_synthetic_data": true,
+  "parameters": {}
+}
