@@ -32,7 +32,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [frequency-assignment-min-k-partition](frequency-assignment-min-k-partition/4506d0f2573f/README.md) | Semidefinite relaxation of minimum-interference frequency assignment | Network design and telecommunications | Scenario | 2 | 5,582 | – | – |
 | [hard-sdp-no-strict-complementarity](hard-sdp-no-strict-complementarity/d41bf0a2c85e/README.md) | Semidefinite programming without strict complementarity | Mathematical problem classes | Synthetic | 2 | 19,306 | – | – |
 | [k-means-clustering-relaxation](k-means-clustering-relaxation/4e2372a44ffb/README.md) | Peng–Wei semidefinite relaxation of k-means clustering | Statistics, finance and machine learning | Synthetic | 4 | 3,570 | – | – |
-| [liquid-liquid-equilibria-experiment-design](liquid-liquid-equilibria-experiment-design/931b7a390a9a/README.md) | Optimal experimental design for ternary liquid-liquid equilibria | Statistics, finance and machine learning | withdrawn | 3 | 4,774 | – | – |
+| [liquid-liquid-equilibria-experiment-design](liquid-liquid-equilibria-experiment-design/72d0491dd3fd/README.md) | Optimal experimental design for ternary liquid-liquid equilibria | Engineering and physical sciences | Scenario | 3 | 9,957 | – | – |
 | [lovasz-theta](lovasz-theta/06783f267173/README.md) | Lovász theta number of a graph | Graph problems | Synthetic | 2 | 30,876 | – | – |
 | [max-cut](max-cut/bb1112e2aaf0/README.md) | Goemans–Williamson semidefinite relaxation of maximum cut | Graph problems | Synthetic | 1 | 195,625 | – | – |
 | [maximum-variance-unfolding](maximum-variance-unfolding/e628cfeb1151/README.md) | Maximum variance unfolding | Statistics, finance and machine learning | Synthetic | 2 | 27,028 | – | – |

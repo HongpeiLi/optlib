@@ -1,0 +1,156 @@
+{
+  "problem": {
+    "title": "Optimal design of experiments for liquid-liquid equilibria by semidefinite programming (Duarte-Atkinson-Granjo-Oliveira)",
+    "description": "Choose which initial ternary mixtures to study, and in what proportions, to estimate the binary interaction parameters of the NRTL activity coefficient model of a ternary liquid-liquid system most precisely. Duarte, Atkinson, Granjo and Oliveira (Optimal design of experiments for liquid-liquid equilibria characterization via semidefinite programming, Processes 7, 2019, Sections 2 and 3) take a grid Z of candidate initial mixtures z; each splits into two liquid phases whose compositions y_1, y_2 satisfy the iso-fugacity conditions y_1,i gamma_i(y_1) = y_2,i gamma_i(y_2), the summation conditions and the lever-rule mass balance (1), with NRTL activity coefficients (Appendix A) in the parameters theta (the six tau_ij, and optionally the three alpha_ij); differentiating these equations gives the sensitivities s of the measured compositions to theta (12)-(14) and the elemental Fisher information matrices M_p,j(z) = s s^T (15). An approximate design puts weights w_i >= 0, sum w_i = 1, on the candidates, with global information matrix M(w) = sum_p,j sum_i w_i M_p,j(z_i) (16c)-(16d). The A-optimal design minimizes tr(M(w)^-1) (17) and the E-optimal design maximizes lambda_min(M(w)) (18); both criteria are semidefinite representable, so the design problems are semidefinite programs (Sections 2.3 and 3.2). Data: Their examples (Section 4): candidate mixtures on an equidistributed grid with step 0.10 in z_1 and z_2, z_1 + z_2 <= 1 (66 mixtures); Example 1: water (1), toluene (2), aniline (3), a Type 1 Class I system, with the tau and alpha matrices given in Section 4.1 and theta the six tau_ij; Example 2: a Type 1 Class II system (Section 4.2); Example 3: theta also including the three alpha_ij (Section 4.3). Instances: these systems with grid steps from 0.10 down to 0.02 (66 to 1326 candidates) and the A- or E-criterion.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the experimental conditions, such as the candidate experiments, temperatures and feed compositions, from the seed within the ranges the sources state. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model. Every instance must be strictly feasible on both sides: some feasible design gives a positive definite information matrix, and the dual has an interior point, so that an interior-point solver reaches the optimum to a DIMACS error below 1e-6. Choose the candidate experiments and the parameter values so that the candidates together identify every model parameter; a parameter that no candidate experiment informs leaves the optimum unattained.",
+    "source_urls": [
+      "https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Locally optimal approximate experimental design for ternary liquid–liquid equilibrium",
+    "title": "A- and E-optimal allocation of experiments for estimating NRTL parameters",
+    "formulation_summary": "At one fixed pressure and temperature, construct a triangular grid of feeds, determine which feeds split into two equilibrium liquids, and calculate the four measured composition sensitivities at each split. The SDP allocates one unit of experimental effort across these feeds. Phase equilibria and sensitivities are calculated before optimization. Each instance uses one chemical system, one parameter ordering and one criterion.",
+    "variables": {
+      "design_weights": "Scalar w_i ≥ 0 is the fraction of total effort assigned to candidate_mixtures[i]. A positive weight selects that feed. These weights are the requested solution.",
+      "A": "One symmetric PSD matrix X of order 2d, where d is the number of estimated parameters. Partition X into d-by-d blocks and denote its lower-right block by U.",
+      "E": "One unrestricted scalar t and one symmetric PSD matrix S of order d."
+    },
+    "objective": {
+      "A": "Minimize tr(U). At optimum U = M(w)⁻¹, giving the requested unnormalized trace of the inverse in the original parameter coordinates.",
+      "E": "Minimize −t. At optimum t = λ_min(M(w))."
+    },
+    "constraints": [
+      "Require Σ_i w_i = 1. Nonnegativity then gives w_i ≤ 1.",
+      "For each measured phase p and component j, define M_pj(w) = Σ_i w_i H[i,p,j]. Define K_i = Σ_p,j H[i,p,j] and M(w) = Σ_i w_i K_i. Every response matrix and the global matrix are PSD by construction. Use these affine expressions directly so a structurally singular response matrix does not require an interior point in a redundant PSD block.",
+      "For A, impose X₁₁ = M(w) and X₁₂ = I_d, including all d² entries of the cross block. The PSD condition on X implies M(w) ≻ 0 and U ⪰ M(w)⁻¹.",
+      "For E, impose S = M(w) − tI_d. Emit one equality per independent symmetric entry. A coefficient K_i[a,b] in an entry equality multiplies w_i once, including when a ≠ b."
+    ],
+    "data_schema": {
+      "components": "Three species names in source order.",
+      "grid_subdivisions": "Integer m giving mole-fraction spacing 1/m in both independent feed coordinates.",
+      "candidate_mixtures": "Z[i][j], initial mole fraction of species j in eligible experiment i. Order feeds lexicographically by grid indices. The length of Z is the number of weight variables.",
+      "tau": "tau[i][j], dimensionless directed interaction from species i to species j. Diagonal entries are zero.",
+      "alpha": "alpha[i][j], dimensionless symmetric non-randomness parameter for species pair i,j at the instance's nominal conditions. Diagonal entries are zero.",
+      "estimated_parameters": "Ordered names tau_12, tau_13, tau_21, tau_23, tau_31, tau_32, followed in Example 3 by alpha_12, alpha_13, alpha_23.",
+      "measured_components": "One-based species identifiers [1,2], in measurement order in each phase. JSON array positions are zero-based.",
+      "criterion": "A or E, applying to the entire design.",
+      "phase_compositions": "Y[i][p][j], equilibrium mole fraction of species j in phase p of feed i. Put the water-richer phase first.",
+      "phase_fractions": "beta[i], molar share of feed i in the water-richer phase.",
+      "elemental_information": "H[i][p][j][a][b], normalized information from one measured composition. Here j indexes measured_components and a,b index estimated_parameters. Retain the four separate outer products."
+    },
+    "parameter_schema": [
+      {
+        "name": "feed_intervals_per_fifth",
+        "type": "integer",
+        "default": 6,
+        "minimum": 1,
+        "maximum": 48,
+        "role": "size",
+        "description": "Number of equal feed-composition intervals per 0.20 mole fraction on each grid axis. Thus m = 5 times this count. The minimum gives 21 raw feeds, the default gives 496, and settings 2 and 10 give the requested 66 and 1326. All resolutions retain the same identifying anchor feeds."
+      },
+      {
+        "name": "example",
+        "type": "integer",
+        "default": 3,
+        "minimum": 1,
+        "maximum": 3,
+        "role": "data",
+        "description": "Selects the source species, reference matrices and estimated coordinates for Example 1, 2 or 3."
+      },
+      {
+        "name": "criterion",
+        "type": "string",
+        "default": "A",
+        "minimum": null,
+        "maximum": null,
+        "role": "other",
+        "description": "Allowed values are A and E."
+      }
+    ],
+    "data_recipe": [
+      "1. Read the selected example and criterion. Examples 1 and 3 use water, toluene, aniline. In the declared tau order their reference values are (7.77063, 4.81462, 4.93035, 1.59806, 1.27932, 0.03509), with upper-triangle alpha values (0.2485, 0.3412, 0.3000). Example 2 uses water, trichloroethylene, acetone, with tau values (5.98775, 1.38800, 3.60977, −0.19920, 0.75701, −0.20102) and alpha values (0.2485, 0.3000, 0.3000). Estimate six coordinates in Examples 1 and 2 and nine in Example 3. [source: \"In the first two examples, the set of parameters to be estimated from the experiments is only the vector of dimensionless binary interaction parameters\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf]",
+      "2. Make the reference chemistry seed-specific by setting alpha_12 = alpha_21 = 0.2485 + k·2⁻⁴¹, where k = (65537·seed) modulo 2³¹. This permutation gives distinct nominal conditions throughout the seed domain, includes the published value, and stays within the source's [0.2,0.4] range. Keep all other nominal entries fixed. [assumed: a small synthetic variation in one physical parameter supplies seed diversity while preserving the reference chemistry]",
+      "3. Set m = 5·feed_intervals_per_fifth. [parameter: feed_intervals_per_fifth]",
+      "4. Enumerate integer pairs r,s ≥ 0 with r+s ≤ m. Set z₁=r/m, z₂=s/m and z₃=(m−r−s)/m. This gives (m+1)(m+2)/2 feeds before phase qualification. [source: \"An equal step ∆z is used for both and all the points satisfy the condition z1 + z2≤ 1.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf]",
+      "5. For each feed solve the coupled equilibrium and lever-rule equations below. Use Appendix A with G_ij=exp(−alpha_ij tau_ij), D_j=Σ_k y_k G_kj, L_j=Σ_k y_k tau_kj G_kj/D_j and ln γ_i=L_i+Σ_j y_j G_ij(tau_ij−L_j)/D_j. Trace the physical coexistence branch from binary endpoints, using continuation and damped Newton correction. Classify feeds by the stable Gibbs-energy envelope. Retain distinct coexisting phases with positive amounts of both liquids. On a binary face solve in the present species only. Pure vertices are single-phase. [source: \"The nonlinear algebraic equations in Equation (1) are solved for each candidate mixture z using a Newton–Krylov–Armijo algorithm.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf]",
+      "6. At fixed feed differentiate the same equilibrium residual g, including its material balances. Solve g_u D = −g_θ, where u contains independent phase compositions and β. Reconstruct composition derivatives by closure. A symmetric alpha perturbation changes both entries together. For each measured response form H = s sᵀ from its derivative vector. On a binary face the absent species and its sensitivities are exactly zero. [source: \"The model derivation with respect to the parameters leads to\" Equation (12), and \"Now, the elemental FIM’s can be generated using the relation\" Equation (15) https://eprints.lse.ac.uk/102500/1/Optimal.pdf]",
+      "7. Preserve the common grid anchors with (z₁,z₂) equal to (0.2,0.4), (0.2,0.6), (0.4,0.4) and (0.6,0.2). Check the stacked sensitivity columns for full rank using QR or SVD before forming their Gram matrix. Retain eligible water–component-2 binary feeds as well. For these feeds K_i[tau_12,tau_12] varies with the seeded alpha_12. Evaluate binary derivatives analytically or by implicit differentiation in the two minority mole fractions. For an all-seed injectivity check, bound the derivative of this coefficient over the single alpha interval and bound its evaluation error below half the minimum adjacent-seed separation. [assumed: nested grid anchors protect identifiability, and the binary response supplies a physical coefficient for checking distinct models]"
+    ],
+    "boundary_conditions": [
+      "Each feed and each phase lies in the closed mole-fraction simplex. For every species j, y₁ⱼγ_j(y₁)=y₂ⱼγ_j(y₂) and z_j=βy₁ⱼ+(1−β)y₂ⱼ. The same β applies to all species.",
+      "The feed is the initial condition. The two stable phase compositions are the final equilibrium state. Each experiment conserves every species independently. Experiments share nominal conditions and have no temporal coupling.",
+      "With full column rank of the stacked sensitivities, uniform positive weights give M ≻ 0. Strict primal witnesses are U=M⁻¹+I for A and t=0 for E. For dual interiority take the A block multiplier equal to I₂d or the E multiplier equal to I_d/d. A sufficiently large simplex multiplier makes all nonnegative-weight dual slacks positive."
+    ],
+    "assumptions": {
+      "source_supported": "The three example definitions, NRTL equations, implicit derivatives, four independent equal-variance responses, continuous weights and both optimality criteria come from Sections 2–4 and Appendix A.",
+      "user_specified": "Distinct mathematical instances for all seeds, full parameter identification, primal and dual strict feasibility, and a validation target below 10⁻⁶ DIMACS error.",
+      "synthetic_data": "Only the small seed-dependent nominal alpha_12 variation is synthetic. Pressure and temperature are common within a study. The specification assigns neither a numerical temperature nor a temperature law.",
+      "inferred_model": "The grid starts at zero and contains both endpoints. Stable phase qualification, nested resolutions, water-rich phase labeling and the exact conic lifts specify implementation choices."
+    },
+    "evidence_links": [
+      "https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    ],
+    "limitations": [
+      "Section 4 reports 66 initial feeds at step 0.10, while its support tables include coordinates such as 0.45 and 0.05. The zero-origin grid reproduces the reported raw count and spacing. Exact reproduction of the tabulated designs is unresolved.",
+      "The four-anchor sensitivity stacks had full numerical column rank at the reference alpha and at a perturbation of 2⁻¹⁰ for both chemistries. Binary coefficient spot checks showed variation with alpha. The uniform interval bounds for rank and floating-point seed separation remain unverified.",
+      "The default runtime and DIMACS accuracy have not been measured with BRISK. The paper reports timings for CVX/Mosek."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "criterion",
+      "type": "string",
+      "default": "A",
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "example",
+      "type": "integer",
+      "role": "data",
+      "description": "Selects the source species, reference matrices and estimated coordinates for Example 1, 2 or 3.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 3,
+      "adjustable": true
+    },
+    {
+      "name": "feed_intervals_per_fifth",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of equal feed-composition intervals per 0.20 mole fraction on each grid axis. Thus m = 5 times this count. The minimum gives 21 raw feeds, the default gives 496, and settings 2 and 10 give the requested 66 and 1326. All resolutions retain the same identifying anchor feeds.",
+      "default": 6,
+      "minimum": 1,
+      "maximum": 48,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "not_provided",
+    "feasibility_witnesses_checked": 0,
+    "feasibility_witnesses_not_provided": 2,
+    "usefulness": "flagged",
+    "crosscheck": "inconclusive",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/sdp/optimal-design-of-experiments-for-liquid-liquid-equilibria-b/72d0491dd3fd/config.json --generator library/sdp/optimal-design-of-experiments-for-liquid-liquid-equilibria-b/72d0491dd3fd/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

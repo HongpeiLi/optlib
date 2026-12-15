@@ -1,0 +1,100 @@
+{
+  "semantic_checks": [
+    "Each retained feed has one continuous nonnegative design weight. The effort equality makes every weight at most one and permits zero effort on any candidate.",
+    "Each feed contributes four sensitivity outer products with unit weight. The parameter columns cover six directed tau entries in Examples 1 and 2 and three additional symmetric alpha coordinates in Example 3.",
+    "Both objectives have the required direction and scale. The A formulation preserves the inverse trace in the original parameter coordinates. The E formulation maximizes the smallest eigenvalue by minimizing its negative.",
+    "The feed is the initial composition. The final conditions are phase normalization, iso-fugacity and conservation of each species with one common phase fraction. These are enforced during data generation. The SDP allocates effort across the resulting equilibria and has no time-indexed state."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "The initial feed and both final phases lie in the composition simplex, with positive amounts of two distinct phases.",
+      "executable_code": "L0295–L0303 use `for r in range(1,m):`, `for s in range(m-r+1):` and `z = np.array([water,s/m,(m-r-s)/m])`. L0328–L0332 check `b[0] < water < a[0]`, `0 < beta < 1`, phase nonnegativity and both phase sums.",
+      "reason": "The three feed numerators are nonnegative and sum to m. The strict water-fraction inequalities distinguish the phases and put the water-richer phase first. Normalization and nonnegativity imply the individual upper bounds."
+    },
+    {
+      "requirement": "At the nominal conditions, both phases satisfy NRTL iso-fugacity and their weighted compositions reproduce the feed for every species.",
+      "executable_code": "L0136–L0138 evaluate log activity coefficients using `den = y @ g`. L0291 sets `g, gc = np.exp(-alpha*t), np.exp(-ac*tc)`. L0330–L0331 compute `beta = (water-b[0])/(a[0]-b[0])` and check `np.max(np.abs(beta*a+(1-beta)*b-z)) < 2e-12`. L0333–L0336 check `np.max(np.abs(mu_a-mu_b)) < 3e-10` on the active species.",
+      "reason": "The vector balance checks all three species with the same beta. Equality of log activities enforces iso-fugacity for present species. On binary faces the phase constructions give the absent species zero mole fraction in both phases."
+    },
+    {
+      "requirement": "Information uses fixed-feed sensitivities of components 1 and 2 in each phase, with equal measurement weights.",
+      "executable_code": "L0285–L0290 perturb each directed tau separately and both entries of each estimated alpha. L0259–L0265 solve the differentiated equilibrium and balance system with zero balance right-hand side. L0338–L0340 insert the binary tau_12 derivative. L0346 forms `sensitivity[:,:,:,None]*sensitivity[:,:,None,:]`. L0383 uses `math.fsum(response[a][b] for phase in experiment for response in phase)`.",
+      "reason": "The balance derivative holds the feed fixed while allowing beta to vary. Each response contributes its own outer product. Nonnegative design weights therefore imply positive semidefiniteness for each response matrix and their sum."
+    },
+    {
+      "requirement": "Allocate exactly one unit of effort and link every independent information entry to those same weights.",
+      "executable_code": "L0371–L0372 create one scalar per candidate with `'lower':0.0`. L0378 sets `rows = [equality('effort',[[w,1.0] for w in weights],1.0)]`. L0387–L0395 iterate `for b in range(a,d):` and append `[w,-float(value)]` for each nonzero coefficient.",
+      "reason": "The equality and scalar bounds enforce the simplex. Each upper-triangle row links one matrix entry, so its off-diagonal coefficient appears once."
+    },
+    {
+      "requirement": "For A, minimize the unnormalized trace of the inverse of the global information matrix M.",
+      "executable_code": "L0363–L0367 compute `cross, singular, _ = np.linalg.svd(transform, full_matrices=False)`, `balanced = extended @ information.astype(np.longdouble) @ extended.T` and `return balanced.astype(float), cross, singular*singular`. L0397–L0400 fix all d² cross entries and price every lower-block diagonal by `cost[a]`.",
+      "reason": "Write the invertible transform as P = Q D Vᵀ. The upper block is PMPᵀ and the cross block is Q. Since Q has full rank, block positivity forces M positive definite. The Schur complement bounds the lower block below by D⁻¹VᵀM⁻¹VD⁻¹. This bound is attainable for each such design, and weighting its diagonal by D² gives exactly tr(M⁻¹)."
+    },
+    {
+      "requirement": "For E, impose S = M − tI with S positive semidefinite and maximize t.",
+      "executable_code": "L0374–L0375 declare the order-d matrix S. L0393–L0395 add `['t',1.0]` only when `not is_a and a == b`. L0402–L0404 declare t unrestricted, set `objective = [['t',-1.0]]` and return `'sense':'minimize'`.",
+      "reason": "The diagonal rows read S[a,a] − M[a,a] + t = 0. The off-diagonal rows read S[a,b] − M[a,b] = 0. Thus the largest feasible t at fixed weights is exactly the smallest eigenvalue of M."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The seed-dependent perturbation of symmetric alpha_12 is the specification's disclosed synthetic variation. The reference chemistries and estimated parameter sets come from the source.",
+    "The zero-origin grid, water-rich phase ordering and conic coordinates are implementation choices. Pressure and temperature are common within each instance."
+  ],
+  "notes": "L0341–L0347 check full column rank on the four anchor feeds for each returned instance. This makes uniform weights strictly feasible with t = 0 for E or with positive definite Schur-complement slack for A. A dual interior point uses I/d for E or a block-diagonal multiplier with upper block I and lower block diag(cost) for A, together with a sufficiently large effort multiplier. L0337 compares the split Gibbs energy with the homogeneous feed. That comparison alone does not establish global phase stability, and no retained unstable split was identified.",
+  "source_alignment": "The supplied excerpts support the equilibrium equations in (1) and Appendix A, the four equal-weight responses in (3)–(4), implicit sensitivities in (12)–(15), and the design constraints and criteria in (16)–(18). The A coordinate transformation preserves both the physical objective and the feasible design weights.",
+  "harness_checked_notes": [
+    "This review inspected the supplied executable code. BRISK runtime, SDPA roundtrip, DIMACS accuracy and execution across seeds and profiles were not independently measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Allocate nonnegative experimental weights summing to one among ternary feeds that separate into two NRTL equilibrium phases, minimizing the trace of the inverse information matrix for A-optimality or maximizing its smallest eigenvalue for E-optimality.",
+    "checks": [
+      {
+        "requirement": "Use the ordered species and estimate the six directed interactions, optionally including the three symmetric non-randomness parameters.",
+        "executable_code": "L0271–L0291 select the species and directed tau matrix, enumerate all six off-diagonal coordinates in row order, and add the three upper-triangle alpha coordinates for Example 3. Each alpha derivative perturbs both symmetric entries together. Seed zero reproduces the reported nominal matrices. Other seeds give synthetic nominal conditions by changing alpha_12 and alpha_21 together from 0.2485 to a value below 0.249477. The equilibrium and derivative calculations use that same nominal matrix.",
+        "verdict": "Pass. The parameter coordinates match the definition, and the seeded variation stays within the stated non-randomness range."
+      },
+      {
+        "requirement": "Construct an equally spaced triangular feed grid and use feeds that separate into two phases.",
+        "executable_code": "L0269–L0270 and L0295–L0304 construct feeds (r/m, s/m, (m-r-s)/m) with integer s from 0 through m-r. The omitted water-free edge contains the miscible component pair 2 and 3, and r=m is pure water. At the requested resolutions, the remaining water fractions lie in [0.02, 0.98], inside the binary endpoint bounds at L0109–L0113. L0299–L0329 intersect each water slice with coexistence tie lines, including the separating binary edges and skipping the miscible water–component-3 edge in Example 2.",
+        "verdict": "Pass. The feed coordinates have the common step 1/m, satisfy the composition simplex, and are screened for two-phase eligibility."
+      },
+      {
+        "requirement": "Each retained feed must have normalized phase compositions, equal component fugacities, and one phase fraction satisfying all three mass balances.",
+        "executable_code": "L0135–L0138 evaluate the column sums in the Appendix A log activity coefficient using G=exp(-alpha*tau) from L0291. L0087–L0133 compute the binary coexistence endpoint, and L0140–L0236 solve and refine ternary tie lines. For every retained feed, L0330–L0337 compute beta from the water balance, check 0<beta<1, verify the full vector balance and both phase sums, and compare log(y_j)+log(gamma_j) across phases for every present species. An absent species has zero mole fraction in both phases and hence equal zero activity.",
+        "verdict": "Pass. The stored endpoints and phase fraction satisfy the required equilibrium and lever-rule equations to the stated numerical tolerances."
+      },
+      {
+        "requirement": "Differentiate the equilibrium at fixed feed and form one sensitivity outer product for each of the four responses.",
+        "executable_code": "L0251–L0265 use a zero-sum composition basis for each phase. The top rows differentiate the difference of the two log activities. The bottom rows impose beta·da+(1-beta)·db+(a-b)·d_beta=0 in the independent composition coordinates. The right-hand side uses the parameter derivative of the second phase's log activity coefficient minus the first's. The solve returns components 1 and 2 in each phase. On the water–component-2 edge, L0122–L0133 and L0338–L0340 supply the tau_12 column by differentiating the binary equilibrium update. L0346 multiplies every pair of parameter entries within each response row.",
+        "verdict": "Pass. Each stored matrix is the required outer product for one fixed-feed measurement. These products are computed from data and require no decision-variable linearization."
+      },
+      {
+        "requirement": "Allocate continuous effort over every supplied candidate and give the four responses equal information weight.",
+        "executable_code": "L0370–L0378 create one continuous scalar with lower bound zero per feed and set their sum equal to one, which also implies each weight is at most one. L0379–L0384 sum each upper-triangle entry over both phases and both responses and mirror it. L0387–L0395 use every candidate's coefficient with its own weight. Thus the physical information is M(w)=Σ_i w_i Σ_p,j H[i,p,j]. For each response, the quadratic form in direction v is Σ_i w_i(s_i,p,j·v)^2, which is nonnegative.",
+        "verdict": "Pass. The simplex is exact, and both the response matrices and their global sum are positive semidefinite by construction. There are no binary selection variables or sampled constraint families."
+      },
+      {
+        "requirement": "For A-optimality, minimize the inverse trace in the original parameter coordinates and exclude singular information matrices from the finite objective domain.",
+        "executable_code": "L0353–L0367 construct an invertible transform P, compute its singular value decomposition P=U D Vᵀ, and return transformed information, U, and the squared singular values. L0385–L0400 fix the upper-left PSD block to P M(w) Pᵀ and the cross block to U. Since U has full rank, block feasibility requires M(w) to be positive definite. The Schur complement bounds the lower-right block Y below by D⁻¹ Vᵀ M(w)⁻¹ V D⁻¹. The objective is Σ_j D_jj² Y_jj, whose attainable minimum for each such design is tr(M(w)⁻¹).",
+        "verdict": "Pass. The transformation preserves both the finite objective domain and the physical inverse-trace value."
+      },
+      {
+        "requirement": "For E-optimality, maximize the smallest eigenvalue of the physical information matrix.",
+        "executable_code": "L0385–L0395 leave the information in its original coordinates for E and impose S_ab=M(w)_ab off diagonal and S_aa=M(w)_aa-t on the diagonal. The PSD block therefore imposes t≤λ_min(M(w)). L0401–L0404 give t no scalar bounds and minimize -t.",
+        "verdict": "Pass. For each design the best objective is exactly -λ_min(M(w)), including zero for singular designs."
+      },
+      {
+        "requirement": "The data must inform every estimated parameter, and the SDP must admit strict primal and dual feasibility.",
+        "executable_code": "L0341–L0347 check that four feeds' stacked sensitivity rows span all estimated coordinates. Thus the positive uniform design has positive definite M. For A, a lower-right block strictly above its Schur bound gives a strict primal point. For E, any t below the uniform design's smallest eigenvalue does so. In the dual, A permits a positive definite block with identity upper-left block, zero cross block, and the positive diagonal costs from L0367 and L0400 in the lower-right block. E permits the positive definite trace-one block I/d. In either branch the unrestricted effort-equality multiplier can make every weight's dual slack positive. A single feed supplies at most four independent response rows for six or nine parameters, so concentrating all effort on one feed loses rank while the uniform design has full rank.",
+        "verdict": "Pass. The rank check supports identifiability and strict feasibility, and the criteria distinguish designs. Solver runtime and achieved DIMACS error were not measured in this code review."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

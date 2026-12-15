@@ -11,20 +11,20 @@
     "name": "example",
     "type": "integer",
     "role": "data",
-    "description": "Paper example selecting the chemical system, nominal parameters and estimated coordinates.",
+    "description": "Selects the source species, reference matrices and estimated coordinates for Example 1, 2 or 3.",
     "default": 3,
     "minimum": 1,
     "maximum": 3,
     "adjustable": true
   },
   {
-    "name": "grid_subdivisions",
+    "name": "feed_intervals_per_fifth",
     "type": "integer",
     "role": "size",
-    "description": "Number m of equal intervals per composition axis. Values 10 and 50 give the requested 66- and 1,326-feed grids.",
-    "default": 100,
-    "minimum": 6,
-    "maximum": 200,
+    "description": "Number of equal feed-composition intervals per 0.20 mole fraction on each grid axis. Thus m = 5 times this count. All resolutions retain the same identifying anchor feeds.",
+    "default": 30,
+    "minimum": 1,
+    "maximum": 48,
     "adjustable": true
   }
 ]

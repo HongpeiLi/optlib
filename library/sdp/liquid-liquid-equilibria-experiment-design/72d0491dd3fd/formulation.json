@@ -1,0 +1,174 @@
+{
+  "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T21:02:44+00:00",
+  "title": "Optimal experimental design for ternary liquid-liquid equilibria",
+  "summary": "Choose experimental effort shares $w_{i} \\ge 0$ for ternary mixtures $i \\in I$ that separate into two liquid phases, with $\\sum_{i \\in I} w_{i} = 1$. The measured phase compositions inform estimates of binary interaction parameters in the nonrandom two-liquid model. The design minimizes the sum of the parameter estimate variances when $\\kappa = \\mathrm{A}$ or maximizes the smallest eigenvalue of the Fisher information matrix when $\\kappa = \\mathrm{E}$.",
+  "formulation_summary": "Each eligible feed contributes an information matrix from four composition measurements. Nonnegative effort shares sum to one and determine the design information matrix. The A-optimal formulation uses a positive semidefinite block matrix in scaled coordinates to minimize the trace of the inverse information matrix in the original parameter coordinates. The E-optimal formulation maximizes the smallest eigenvalue by placing a common lower bound on all eigenvalues.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "For criterion A, sum_{a in D} c_a * X[d+a,d+a]. For criterion E, -t."
+  },
+  "variables": [
+    {
+      "name": "w",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Nonnegative share of total experimental effort assigned to eligible feed i in I. A positive share selects the feed."
+    },
+    {
+      "name": "X",
+      "indices": [
+        "r",
+        "s"
+      ],
+      "type": "continuous",
+      "description": "For criterion A only, a symmetric positive semidefinite matrix of order 2d. Its leading block holds the scaled design information, and the diagonal of its trailing block enters the objective."
+    },
+    {
+      "name": "S",
+      "indices": [
+        "a",
+        "b"
+      ],
+      "type": "continuous",
+      "description": "For criterion E only, a symmetric positive semidefinite matrix of order d representing the information above the common eigenvalue lower bound."
+    },
+    {
+      "name": "t",
+      "indices": [],
+      "type": "continuous",
+      "description": "For criterion E only, an unrestricted scalar lower bound on the eigenvalues of the design information matrix."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "effort",
+      "indices": [],
+      "expression": "sum_{i in I} w_i = 1",
+      "optional": false
+    },
+    {
+      "name": "info",
+      "indices": [
+        "a",
+        "b"
+      ],
+      "expression": "For a,b in D with a <= b, criterion A uses X[a,b] = sum_{i in I} B_i[a,b] * w_i. Criterion E uses S[a,b] + delta[a,b] * t = sum_{i in I} K_i[a,b] * w_i.",
+      "optional": false
+    },
+    {
+      "name": "cross",
+      "indices": [
+        "a",
+        "b"
+      ],
+      "expression": "X[a,d+b] = Q[a,b] for every ordered pair a,b in D under criterion A. This family is empty under criterion E.",
+      "optional": true
+    }
+  ],
+  "data_recipe": "1. 1. The example parameter selects the species and nominal interaction parameters. Examples 1 and 3 use water, toluene and aniline, in that order. Their directed tau values in order 12, 13, 21, 23, 31, 32 are (7.77063, 4.81462, 4.93035, 1.59806, 1.27932, 0.03509). Example 2 uses water, trichloroethylene and acetone, with tau values (5.98775, 1.38800, 3.60977, -0.19920, 0.75701, -0.20102) in the same order. Examples 1 and 2 estimate these six coordinates. Example 3, the default, also estimates the symmetric alpha coordinates 12, 13 and 23, in that order. Let d be the number of coordinates, D = {1,...,d}, and delta[a,b] be one for equal indices and zero otherwise. 2. 2. All tau and alpha diagonal entries are zero. The synthetic seed variation sets alpha_12 = alpha_21 = 0.2485 + k * 2^-41, where k = (65537 * seed) modulo 2^31. Seeds from 0 through 2^31 - 1 traverse every point of this equally spaced set once. The remaining alpha entries are symmetric, with alpha_13 = 0.3000 in Example 2 and 0.3412 in Examples 1 and 3, and alpha_23 = 0.3000 throughout. All subsequent data are deterministic for the selected seed and parameters. 3. 3. Set m = 5 * feed_intervals_per_fifth, where feed_intervals_per_fifth ranges from 1 to 48 and defaults to 30. The triangular lattice has (m+1)(m+2)/2 points at spacing 1/m. The feed search visits water indices r = 1,...,m-1 and component-two indices s = 0,...,m-r in increasing order. The feed composition is z = (r/m, s/m, (m-r-s)/m). The final index set I contains only retained feeds, in this order. 4. 4. Compute the nonrandom two-liquid activity coefficients using G_ij = exp(-alpha_ij * tau_ij), h_j = sum_k y_k * G_kj, ell_j = sum_k y_k * tau_kj * G_kj / h_j, and ln gamma_i(y) = ell_i + sum_j y_j * G_ij * (tau_ij - ell_j) / h_j. An interval fixed-point calculation gives the water\u2013component-two binary phase compositions. Damped Newton continuation traces the coexistence branch in 41 nodes from that binary edge. The continuation coordinate is the component-two share of nonwater material in the water-poor phase. It runs from one to zero in Examples 1 and 3. In Example 2 it runs from one to 0.1, followed by 25 nodes taking half the difference in phase water fractions down to zero at the plait point. 5. 5. Search only water fractions strictly between the water fractions of the two binary phases. For an interior feed, intersect its constant-water slice with the traced tie lines and refine the crossing at its component-two fraction. On the water\u2013component-two edge use the binary solution directly. On the water\u2013component-three edge use the branch endpoint in Examples 1 and 3 and skip the edge in Example 2. Retain a split only when the water fraction lies strictly between those of the water-richer phase A and water-poorer phase B. Its water-richer molar share is beta = (z_1 - B_1)/(A_1 - B_1). The compositions satisfy closure, the lever rule z = beta * A + (1-beta) * B, equal chemical potentials for each present species, and a split Gibbs energy no greater than that of the homogeneous feed within numerical tolerance. 6. 6. At fixed feed, implicitly differentiate the equal-chemical-potential equations and material balances for the present species, including the derivative of beta. Compute the composition and parameter Jacobians with complex steps of size 10^-24, perturbing both entries of each symmetric alpha coordinate together. Recover the dependent mole fraction by closure. On the water\u2013component-two edge, use the interval fixed-point derivatives for the tau_12 column. For each phase p and measured component j in {1,2}, let v_ipj be its d-component sensitivity vector. With unit measurement variance, form H_ipj = v_ipj * v_ipj^T and K_i = sum_{p,j} H_ipj. The four feeds with first two fractions (0.2,0.4), (0.2,0.6), (0.4,0.4) and (0.6,0.2) must together have sensitivity rank d. 7. 7. The criterion parameter selects the conic formulation. Criterion E uses the K_i directly. For criterion A, the default, let F be the arithmetic mean of the K_i and let R be diagonal with R[a,a] = sqrt(F[a,a]). Compute the lower Cholesky factor L of R^-1 * F * R^-1 and initially set P = L^-1 * R^-1. Replace the first row of P by zeros except for P[1,1] = 2^round(-log2(R[1,1])). From the singular value decomposition P = Q * diag(sigma) * V^T, take Q as the cross-block coefficient matrix and c_a = sigma_a^2 as the objective coefficients. Set B_i to the symmetric part of P * K_i * P^T.",
+  "changes": [
+    "The A-optimal lift scales the information matrices, fixes the cross block to the left singular vectors of the scaling matrix, and weights the trailing diagonal by squared singular values. It preserves the specified inverse-trace objective in the original coordinates.",
+    "Feed qualification follows a traced coexistence branch and compares each retained split with the homogeneous feed. The specification describes classification against the full stable Gibbs-energy envelope."
+  ],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\begin{cases}\\displaystyle\\sum_{a \\in D} c_{a} X_{d+a,d+a} & \\kappa = \\mathrm{A} \\\\ -t & \\kappa = \\mathrm{E}\\end{cases}",
+    "variables": {
+      "w": {
+        "symbol": "w_{i}",
+        "domain": "w_{i} \\ge 0",
+        "forall": "i \\in I"
+      },
+      "X": {
+        "symbol": "X_{r,s}",
+        "domain": "X \\succeq 0",
+        "forall": "r,s \\in \\{1,\\ldots,2d\\} \\text{ when } \\kappa = \\mathrm{A}"
+      },
+      "S": {
+        "symbol": "S_{a,b}",
+        "domain": "S \\succeq 0",
+        "forall": "a,b \\in D \\text{ when } \\kappa = \\mathrm{E}"
+      },
+      "t": {
+        "symbol": "t",
+        "domain": "t \\in \\mathbb{R} \\text{ when } \\kappa = \\mathrm{E}",
+        "forall": ""
+      }
+    },
+    "constraints": {
+      "effort": {
+        "rows": [
+          "\\sum_{i \\in I} w_{i} = 1"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "info": {
+        "rows": [
+          "X_{a,b} = \\sum_{i \\in I} B_{i,a,b} w_{i} \\qquad \\text{when } \\kappa = \\mathrm{A}",
+          "S_{a,b} + \\delta_{a,b} t = \\sum_{i \\in I} K_{i,a,b} w_{i} \\qquad \\text{when } \\kappa = \\mathrm{E}"
+        ],
+        "forall": "a,b \\in D \\text{ with } a \\le b",
+        "condition": ""
+      },
+      "cross": {
+        "rows": [
+          "X_{a,d+b} = Q_{a,b}"
+        ],
+        "forall": "a,b \\in D",
+        "condition": "when $\\kappa = \\mathrm{A}$"
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "D",
+        "meaning": "Index set of the estimated parameter coordinates",
+        "field": "estimated_parameters"
+      },
+      {
+        "symbol": "c_{a}",
+        "meaning": "Squared singular value at index $a$ of the scaling transformation derived from the mean feed information matrix",
+        "field": ""
+      },
+      {
+        "symbol": "d",
+        "meaning": "Number of coordinates in the estimated parameter list",
+        "field": ""
+      },
+      {
+        "symbol": "\\kappa",
+        "meaning": "Design criterion, A or E",
+        "field": "criterion"
+      },
+      {
+        "symbol": "I",
+        "meaning": "Index set of eligible candidate feeds",
+        "field": "candidate_mixtures"
+      },
+      {
+        "symbol": "B_{i,a,b}",
+        "meaning": "Entry in row $a$ and column $b$ of the symmetrized information matrix obtained by applying the A-criterion scaling transformation to feed $i$",
+        "field": ""
+      },
+      {
+        "symbol": "\\delta_{a,b}",
+        "meaning": "Indicator of equality of coordinate indices $a$ and $b$",
+        "field": ""
+      },
+      {
+        "symbol": "K_{i,a,b}",
+        "meaning": "Information entry in row $a$ and column $b$ for feed $i$, summed over its four composition measurements",
+        "field": "elemental_information"
+      },
+      {
+        "symbol": "Q_{a,b}",
+        "meaning": "Component $a$ of left singular vector $b$ of the A-criterion scaling transformation",
+        "field": ""
+      }
+    ]
+  }
+}

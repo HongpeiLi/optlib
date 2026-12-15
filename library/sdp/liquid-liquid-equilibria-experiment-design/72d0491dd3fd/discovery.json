@@ -1,0 +1,69 @@
+{
+  "research_plan": {
+    "queries": [
+      "Optimal design of experiments for liquid-liquid equilibria characterization via semidefinite programming Duarte",
+      "Duarte Atkinson Granjo Oliveira NRTL test instances candidate mixture grid spacing nominal interaction parameters Section 4"
+    ],
+    "candidate_urls": [
+      "https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    ],
+    "rationale": "The title query targets the publication named in the task. Use Sections 2 and 3 to verify how phase-composition sensitivities determine the information matrix and how the A- and E-optimal criteria determine mixture weights. The second query targets Section 4 for the candidate grid and system-specific parameter values, including which parameters are estimated and which are held fixed. The PDF address was supplied with the task. Treat seed variation and strict feasibility as user requirements, and distinguish any synthetic generation rules from the paper’s examples."
+  },
+  "search_results": [
+    {
+      "query": "Optimal design of experiments for liquid-liquid equilibria characterization via semidefinite programming Duarte",
+      "results": [
+        {
+          "title": "Optimal Design of Experiments for Liquid–Liquid Equilibria Characterization via Semidefinite Programming",
+          "year": 2019,
+          "doi": "https://doi.org/10.3390/pr7110834",
+          "urls": [
+            "https://www.mdpi.com/2227-9717/7/11/834/pdf?version=1574150875"
+          ],
+          "index": "semantic_scholar"
+        }
+      ]
+    },
+    {
+      "query": "Duarte Atkinson Granjo Oliveira NRTL test instances candidate mixture grid spacing nominal interaction parameters Section 4",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Optimal design of experiments for liquid-liquid equilibria characterization via semidefinite programming Duarte",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Optimal+design+of+experiments+for+liquid-liquid+equilibria+characterization+via+semidefinite+programming+Duarte&per_p"
+    },
+    {
+      "query": "Optimal design of experiments for liquid-liquid equilibria characterization via semidefinite programming Duarte",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Optimal%20design%20of%20experiments%20for%20liquid-liquid"
+    },
+    {
+      "query": "Duarte Atkinson Granjo Oliveira NRTL test instances candidate mixture grid spacing nominal interaction parameters Section 4",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=Duarte+Atkinson+Granjo+Oliveira+NRTL+test+instances+candidate+mixture+grid+spacing+nominal+interaction+parameters+Sec"
+    },
+    {
+      "query": "Duarte Atkinson Granjo Oliveira NRTL test instances candidate mixture grid spacing nominal interaction parameters Section 4",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Duarte+Atkinson+Granjo+Oliveira+NRTL+test+instances+candidate+mixture+grid+spacing+nominal+interaction+parameter"
+    },
+    {
+      "query": "Duarte Atkinson Granjo Oliveira NRTL test instances candidate mixture grid spacing nominal interaction parameters Section 4",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Duarte%20Atkinson%20Granjo%20Oliveira%20NRTL%20test%20ins"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved"
+}

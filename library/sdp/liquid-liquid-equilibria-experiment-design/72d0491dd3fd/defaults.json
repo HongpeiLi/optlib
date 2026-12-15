@@ -1,0 +1,426 @@
+{
+  "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T21:09:19+00:00",
+  "solver_name": "brisk",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 9957,
+    "constraints": 127,
+    "median_seconds": 0.69,
+    "seconds": [
+      0.69,
+      0.69,
+      0.69
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9957,
+          "constraints": 127,
+          "build_seconds": 26.3,
+          "status": "optimal",
+          "seconds": 0.69,
+          "objective": 61199419.987,
+          "dual_bound": 61199419.987,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 9957,
+          "constraints": 127,
+          "build_seconds": 25.79,
+          "status": "optimal",
+          "seconds": 0.69,
+          "objective": 61199458.962,
+          "dual_bound": 61199458.962,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 9957,
+          "constraints": 127,
+          "build_seconds": 26.45,
+          "status": "optimal",
+          "seconds": 0.69,
+          "objective": 61199497.935,
+          "dual_bound": 61199497.934,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 9957,
+      "constraints": 127,
+      "seconds": [
+        0.69,
+        0.69,
+        0.69
+      ],
+      "median_seconds": 0.69,
+      "solved": 3
+    },
+    {
+      "set": {
+        "example": 3,
+        "feed_intervals_per_fifth": 1
+      },
+      "rationale": "The coarsest grid retains all four identifying feeds but offers at most 14 effort shares to distinguish nine jointly estimated interaction and non-randomness parameters in an 18-by-18 semidefinite block.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 184,
+          "constraints": 127,
+          "build_seconds": 0.13,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 401050968.66,
+          "dual_bound": 401050967.23,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 2,
+          "variables": 184,
+          "constraints": 127,
+          "build_seconds": 0.13,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 401050882.11,
+          "dual_bound": 401050880.68,
+          "gap": null,
+          "nodes": 6
+        },
+        {
+          "seed": 3,
+          "variables": 184,
+          "constraints": 127,
+          "build_seconds": 0.13,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 401050796.05,
+          "dual_bound": 401050793.95,
+          "gap": null,
+          "nodes": 6
+        }
+      ],
+      "variables": 184,
+      "constraints": 127,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "example": 2,
+        "feed_intervals_per_fifth": 4
+      },
+      "rationale": "At seed 0, feed (9, 1, 10)/20 puts only about 2.3% of the material in the water-rich phase, testing an extreme phase split on a grid with at most 190 effort shares.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        },
+        {
+          "seed": 2,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        },
+        {
+          "seed": 3,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        }
+      ],
+      "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+    },
+    {
+      "set": {
+        "example": 2,
+        "feed_intervals_per_fifth": 7
+      },
+      "rationale": "At seed 0, feed (19, 1, 15)/35 has a water-fraction difference of only 0.0387 between phases, which makes the phase-fraction column in the sensitivity equations small and can give this feed disproportionate influence on the design.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        },
+        {
+          "seed": 2,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        },
+        {
+          "seed": 3,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        }
+      ],
+      "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+    },
+    {
+      "set": {
+        "example": 2,
+        "feed_intervals_per_fifth": 24
+      },
+      "rationale": "At seed 0, feed (68, 3, 49)/120 narrows the water-fraction difference to 0.0281, while the finer grid adds nearby feeds whose similar information matrices can make their effort shares difficult to distinguish.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        },
+        {
+          "seed": 2,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        },
+        {
+          "seed": 3,
+          "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+        }
+      ],
+      "error": "ArithmeticError: Coexistence continuation did not reach residual tolerance"
+    },
+    {
+      "set": {
+        "example": 1,
+        "feed_intervals_per_fifth": 1
+      },
+      "rationale": "Only interior feeds inform the two directed toluene\u2013aniline interaction parameters, so the A-optimal design must allocate effort among a few feeds to control both variances.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 91,
+          "constraints": 58,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 101095778.32,
+          "dual_bound": 101095777.29,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 91,
+          "constraints": 58,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 101095688.85,
+          "dual_bound": 101095687.81,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 91,
+          "constraints": 58,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 101095599.35,
+          "dual_bound": 101095598.32,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 91,
+      "constraints": 58,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "example": 1,
+        "feed_intervals_per_fifth": 4
+      },
+      "rationale": "Feeds along the same binary edge share equilibrium endpoints and can exchange effort with essentially no change in information, giving the solver many equivalent weight allocations.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 264,
+          "constraints": 58,
+          "build_seconds": 0.68,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 15086327.794,
+          "dual_bound": 15086327.759,
+          "gap": null,
+          "nodes": 10
+        },
+        {
+          "seed": 2,
+          "variables": 264,
+          "constraints": 58,
+          "build_seconds": 0.78,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 15086324.721,
+          "dual_bound": 15086324.686,
+          "gap": null,
+          "nodes": 10
+        },
+        {
+          "seed": 3,
+          "variables": 264,
+          "constraints": 58,
+          "build_seconds": 1.0,
+          "status": "optimal",
+          "seconds": 0.01,
+          "objective": 15086321.649,
+          "dual_bound": 15086321.614,
+          "gap": null,
+          "nodes": 10
+        }
+      ],
+      "variables": 264,
+      "constraints": 58,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "example": 3,
+        "feed_intervals_per_fifth": 4
+      },
+      "rationale": "On the same grid, estimating three non-randomness parameters alongside the six interaction parameters forces the design to distinguish their effects using the same four responses per feed.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 357,
+          "constraints": 127,
+          "build_seconds": 0.99,
+          "status": "optimal",
+          "seconds": 0.03,
+          "objective": 124639799.2,
+          "dual_bound": 124639798.92,
+          "gap": null,
+          "nodes": 8
+        },
+        {
+          "seed": 2,
+          "variables": 357,
+          "constraints": 127,
+          "build_seconds": 0.78,
+          "status": "optimal",
+          "seconds": 0.03,
+          "objective": 124639844.7,
+          "dual_bound": 124639844.42,
+          "gap": null,
+          "nodes": 8
+        },
+        {
+          "seed": 3,
+          "variables": 357,
+          "constraints": 127,
+          "build_seconds": 0.79,
+          "status": "optimal",
+          "seconds": 0.03,
+          "objective": 124639890.2,
+          "dual_bound": 124639889.92,
+          "gap": null,
+          "nodes": 8
+        }
+      ],
+      "variables": 357,
+      "constraints": 127,
+      "seconds": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "median_seconds": 0.03,
+      "solved": 3
+    },
+    {
+      "set": {
+        "example": 1,
+        "feed_intervals_per_fifth": 30
+      },
+      "rationale": "Closely spaced interior feeds can have nearly interchangeable information matrices, making the choice of which feeds receive positive effort numerically delicate in the six-parameter design.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9864,
+          "constraints": 58,
+          "build_seconds": 47.13,
+          "status": "optimal",
+          "seconds": 0.41,
+          "objective": 590665.75083,
+          "dual_bound": 590665.75083,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 2,
+          "variables": 9864,
+          "constraints": 58,
+          "build_seconds": 37.96,
+          "status": "optimal",
+          "seconds": 0.41,
+          "objective": 590665.46484,
+          "dual_bound": 590665.46484,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 9864,
+          "constraints": 58,
+          "build_seconds": 47.67,
+          "status": "optimal",
+          "seconds": 0.35,
+          "objective": 590665.17926,
+          "dual_bound": 590665.17926,
+          "gap": null,
+          "nodes": 23
+        }
+      ],
+      "variables": 9864,
+      "constraints": 58,
+      "seconds": [
+        0.41,
+        0.41,
+        0.35
+      ],
+      "median_seconds": 0.41,
+      "solved": 3
+    }
+  ]
+}

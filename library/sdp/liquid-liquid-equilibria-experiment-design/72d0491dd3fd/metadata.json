@@ -1,0 +1,163 @@
+{
+  "id": "liquid-liquid-equilibria-experiment-design/72d0491dd3fd",
+  "family_id": "liquid-liquid-equilibria-experiment-design",
+  "version": "72d0491dd3fd",
+  "collection": "sdp",
+  "title": "Optimal design of experiments for liquid-liquid equilibria by semidefinite programming (Duarte-Atkinson-Granjo-Oliveira)",
+  "miplib_instance": null,
+  "description": "Choose which initial ternary mixtures to study, and in what proportions, to estimate the binary interaction parameters of the NRTL activity coefficient model of a ternary liquid-liquid system most precisely. Duarte, Atkinson, Granjo and Oliveira (Optimal design of experiments for liquid-liquid equilibria characterization via semidefinite programming, Processes 7, 2019, Sections 2 and 3) take a grid Z of candidate initial mixtures z; each splits into two liquid phases whose compositions y_1, y_2 satisfy the iso-fugacity conditions y_1,i gamma_i(y_1) = y_2,i gamma_i(y_2), the summation conditions and the lever-rule mass balance (1), with NRTL activity coefficients (Appendix A) in the parameters theta (the six tau_ij, and optionally the three alpha_ij); differentiating these equations gives the sensitivities s of the measured compositions to theta (12)-(14) and the elemental Fisher information matrices M_p,j(z) = s s^T (15). An approximate design puts weights w_i >= 0, sum w_i = 1, on the candidates, with global information matrix M(w) = sum_p,j sum_i w_i M_p,j(z_i) (16c)-(16d). The A-optimal design minimizes tr(M(w)^-1) (17) and the E-optimal design maximizes lambda_min(M(w)) (18); both criteria are semidefinite representable, so the design problems are semidefinite programs (Sections 2.3 and 3.2). Data: Their examples (Section 4): candidate mixtures on an equidistributed grid with step 0.10 in z_1 and z_2, z_1 + z_2 <= 1 (66 mixtures); Example 1: water (1), toluene (2), aniline (3), a Type 1 Class I system, with the tau and alpha matrices given in Section 4.1 and theta the six tau_ij; Example 2: a Type 1 Class II system (Section 4.2); Example 3: theta also including the three alpha_ij (Section 4.3). Instances: these systems with grid steps from 0.10 down to 0.02 (66 to 1326 candidates) and the A- or E-criterion.",
+  "formulation_summary": "At one fixed pressure and temperature, construct a triangular grid of feeds, determine which feeds split into two equilibrium liquids, and calculate the four measured composition sensitivities at each split. The SDP allocates one unit of experimental effort across these feeds. Phase equilibria and sensitivities are calculated before optimization. Each instance uses one chemical system, one parameter ordering and one criterion.",
+  "problem_class": "engineering",
+  "tags": [],
+  "created_utc": "2026-12-12T22:26:42.198519+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "criterion",
+      "type": "string",
+      "default": "A",
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    },
+    {
+      "name": "example",
+      "type": "integer",
+      "role": "data",
+      "description": "Selects the source species, reference matrices and estimated coordinates for Example 1, 2 or 3.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 3,
+      "adjustable": true
+    },
+    {
+      "name": "feed_intervals_per_fifth",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of equal feed-composition intervals per 0.20 mole fraction on each grid axis. Thus m = 5 times this count. All resolutions retain the same identifying anchor feeds.",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 48,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "criterion": "A",
+      "example": 3,
+      "feed_intervals_per_fifth": 6
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "inconclusive",
+    "dimensions": [
+      {
+        "variables": 580,
+        "constraints": 127,
+        "nonzeros": 18751,
+        "integer_variables": 0,
+        "matrices": 1,
+        "largest_matrix": 18,
+        "scalars": 409
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://eprints.lse.ac.uk/102500/1/Optimal.pdf",
+    "relation": "other",
+    "title": "Optimal Design of Experiments for Liquid\u2013Liquid Equilibria Characterization via Semidefinite Programming",
+    "authors": [
+      "Belmiro P. M. Duarte",
+      "Anthony C. Atkinson",
+      "Jos\u00e9 F. O. Granjo",
+      "Nuno M. C. Oliveira"
+    ],
+    "year": 2019
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "components",
+      "rule": "The example parameter selects the species in component order. Example 2 uses water, trichloroethylene and acetone. Examples 1 and 3 use water, toluene and aniline. Component 1 is therefore water throughout.",
+      "basis": "parameter",
+      "evidence": "The generator uses a fixed lookup indexed by example. The problem statement identifies the water, toluene and aniline ordering for Example 1."
+    },
+    {
+      "field": "grid_subdivisions",
+      "rule": "The generator converts feed_intervals_per_fifth to an integer and sets m = 5 \u00d7 feed_intervals_per_fifth. Both independent feed coordinates have spacing 1/m.",
+      "basis": "parameter",
+      "evidence": "feed_intervals_per_fifth determines grid_subdivisions directly."
+    },
+    {
+      "field": "tau",
+      "rule": "The example parameter selects a fixed dimensionless matrix. In component order, the rows for Example 2 are (0, 5.98775, 1.38800), (3.60977, 0, \u22120.19920) and (0.75701, \u22120.20102, 0). The rows for Examples 1 and 3 are (0, 7.77063, 4.81462), (4.93035, 0, 1.59806) and (1.27932, 0.03509, 0). Entry \u03c4\u1d62\u2c7c is directed, so both directions of each pair are retained.",
+      "basis": "parameter",
+      "evidence": "example selects the numerical matrix, and components supplies its row and column order. The problem statement identifies Section 4 of the paper as the reference for the example parameters."
+    },
+    {
+      "field": "alpha",
+      "rule": "The generator sets k = (65537 \u00d7 seed) mod 2\u00b3\u00b9 and \u03b1\u2081\u2082 = \u03b1\u2082\u2081 = 0.2485 + k \u00d7 2\u207b\u2074\u00b9. It then sets \u03b1\u2081\u2083 = \u03b1\u2083\u2081 to 0.3 for Example 2 and 0.3412 for Examples 1 and 3. It sets \u03b1\u2082\u2083 = \u03b1\u2083\u2082 = 0.3 and all three diagonal entries to zero. There is no random draw. Since 65537 is odd, the allowed seeds visit each of the 2\u00b3\u00b9 equally spaced \u03b1\u2081\u2082 values exactly once.",
+      "basis": "assumed",
+      "evidence": "The paper specifies a symmetric non-randomness matrix with zero diagonal. The modular permutation, its offset and spacing, and the choice to vary only the water\u2013component-2 pair are synthetic assumptions that give each seed a distinct nominal condition."
+    },
+    {
+      "field": "estimated_parameters",
+      "rule": "For every value of example, the generator lists tau_12, tau_13, tau_21, tau_23, tau_31 and tau_32 in that order, visiting each directed off-diagonal entry by row and then by column. Examples 1 and 2 use these six coordinates alone. Example 3 appends alpha_12, alpha_13 and alpha_23 in that order. Each \u03b1 coordinate varies both symmetric entries together. This list determines the row and column order of every elemental information matrix.",
+      "basis": "assumed",
+      "evidence": "The paper defines the two possible parameter sets. The problem statement assigns the six \u03c4 coordinates to Example 1 and the joint set to Example 3. For Example 2, the generator assumes that \u03b1 stays fixed and only the six directed \u03c4 coordinates are estimated. The names and their row-by-row order are implementation choices. The paper states: \"Summing up, if the experimental plan aims at \ufb01nding only the\npairs of interaction parameters, \u03b8 includes six \u03c4s, i.e., \u03b8\u2261{ \u03c4i,j : \u2200i, j\u2208 JcK, i\u2044= j}. Otherwise, if the\ngoal is estimation of the pair interaction parameters and the pairs of non-randomness parameters, \u03b8\nincludes six \u03c4s and three \u03b1s, i.e., \u03b8\u2261{ \u03c4i,j :\u2200i, j\u2208 JcK, i\u2044= j}\u222a{ \u03b1i,j :\u2200i, j\u2208 JcK, i < j}.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    },
+    {
+      "field": "measured_components",
+      "rule": "The generator returns the one-based identifiers [1, 2]. It uses that order in each phase, giving four responses per feed. On a binary edge, an absent measured component still occupies its response position and has zero sensitivity.",
+      "basis": "source",
+      "evidence": "The paper describes the measurements as \"the composition of two components\nin each phase, e.g. Components 1 and 2.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    },
+    {
+      "field": "criterion",
+      "rule": "The generator copies criterion directly from the profile. The choice applies to the whole design and does not enter the equilibrium or sensitivity calculations.",
+      "basis": "parameter",
+      "evidence": "criterion is the sole input to this field."
+    },
+    {
+      "field": "phase_compositions",
+      "rule": "At the nominal tau and alpha, the generator sets G\u1d62\u2c7c = exp(\u2212\u03b1\u1d62\u2c7c\u03c4\u1d62\u2c7c) and uses the NRTL activity coefficients. It first solves the water\u2013component-2 binary equilibrium. With u the component-2 fraction in the water-richer phase and v the water fraction in the other phase, the endpoints are a = (1\u2212u, u, 0) and b = (v, 1\u2212v, 0). Each fixed-point iteration updates u to (1\u2212v)\u03b3\u2082(b)/\u03b3\u2082(a) and v to (1\u2212u)\u03b3\u2081(a)/\u03b3\u2081(b), using the same old endpoints for both updates. After the interval checks described in the notes, it takes the midpoints of the composition enclosures from 64 iterations at the nominal \u03b1\u2081\u2082. It then traces the ternary tie lines. The first continuation coordinate is p = b\u2082/(b\u2082+b\u2083), the component-2 share of nonwater material in the water-poor phase. Starting from log coordinates (\u22128, \u22124, \u22125), it solves at 41 nodes in 40 equal steps from p = 1 to p = 0.1 for Example 2 or p = 0 for Examples 1 and 3. If (l,n,v\u2032) are the exponentials of the three log coordinates, a is (1, pl, (1\u2212p)n) divided by its sum and b is (v\u2032, p, 1\u2212p)/(1+v\u2032). Each solution starts the next node. Example 2 continues for 24 equal steps from the last half-difference in water fractions to zero. In this second coordinate h = (a\u2081\u2212b\u2081)/2, the endpoints are c \u00b1 h(1,q,\u22121\u2212q), initialized with the previous midpoint c and tie-line slope q. On the water\u2013component-2 edge every accepted feed uses the same binary endpoints at the nominal condition. On the water\u2013component-3 edge the generator uses the p = 0 endpoints for Examples 1 and 3 and skips the edge for Example 2. Interior feeds use the tie line selected in candidate_mixtures. Each accepted feed stores both complete compositions, water-richer phase first.",
+      "basis": "assumed",
+      "evidence": "The paper requires the phase compositions to satisfy the coupled equilibrium, phase-sum and feed-balance equations. To select a particular solution, the generator assumes the binary starting enclosures and update, the continuation branches and their starting coordinates, the numerical tolerances and the endpoint choices for each example. The paper gives the coupled-equation requirement in the passage \"the equilibrium can only be fully characterized after solving all equations in Equation (1) together\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    },
+    {
+      "field": "candidate_mixtures",
+      "rule": "The starting grid has equal spacing 1/m on both axes, where m = grid_subdivisions. Its integer coordinates satisfy r \u2265 0, s \u2265 0 and r+s \u2264 m, giving z = (r/m, s/m, (m\u2212r\u2212s)/m). To select eligible feeds, the generator visits only r = 1 through m\u22121 in increasing order and sets z\u2081 = r/m. It skips the row unless z\u2081 lies strictly between the water fractions of the water\u2013component-2 binary endpoints. For each surviving row it traverses the coexistence branches in order. Using a for the water-richer phase and b for the other phase, it keeps consecutive segments until the right node has a\u2081 \u2264 z\u2081 or b\u2081 \u2265 z\u2081. It truncates that segment at the corresponding equality by the crossing procedure in the notes, giving a\u2081 priority if both tests hold, and ends the slice there. If neither test holds anywhere, it keeps all segments. It visits s = 0 through m\u2212r in increasing order. At s = m\u2212r it takes the water\u2013component-2 binary tie line. At s = 0 it skips Example 2 and takes the final first-branch tie line otherwise. For an interior feed it computes the component-2 ordinate O = b\u2082 + (z\u2081\u2212b\u2081)q at each segment endpoint, where q is the tie-line slope. It takes the first segment satisfying O_right\u22122 \u00d7 10\u207b\u00b9\u2075 \u2264 z\u2082 \u2264 O_left+2 \u00d7 10\u207b\u00b9\u2075. It takes the left node if O_left \u2264 z\u2082, otherwise the right node if O_right \u2265 z\u2082, and otherwise solves O = z\u2082 within the segment. It skips the feed if no segment qualifies or if the selected endpoints fail b\u2081 < z\u2081 < a\u2081. After the phase_fractions checks and the sensitivity calculation succeed, it appends the original grid fractions in (r,s) order. Rejected points receive no replacement.",
+      "basis": "assumed",
+      "evidence": "The paper supplies the equal spacing, the simplex bound and the third-fraction formula for the starting grid. The generator assumes the strict water bounds, branch truncation, edge choices, segment order and crossing tolerances to decide which grid feeds yield eligible experiments. In particular, Example 2 skips (0.4, 0, 0.6) on the water\u2013component-3 edge at every supported resolution. The paper describes the initial grid as follows. \"The set of candidate experiments is constructed using an equidistributed grid in both coordinates z1 and z2. An equal step \u2206z is used for both and all the points satisfy the condition z1 + z2\u2264 1. Finally, z3 is computed as 1\u2212 z1\u2212 z2.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    },
+    {
+      "field": "phase_fractions",
+      "rule": "For each selected tie line, the generator computes the molar share of the water-richer phase as \u03b2 = (z\u2081\u2212b\u2081)/(a\u2081\u2212b\u2081). It requires 0 < \u03b2 < 1 and a maximum absolute component error below 2 \u00d7 10\u207b\u00b9\u00b2 in \u03b2a + (1\u2212\u03b2)b = z. It requires nonnegative phase compositions and a sum within strictly less than 2 \u00d7 10\u207b\u00b9\u2074 of one in each phase. On the species present, it calculates \u03bc\u1d62(x) = log x\u1d62 + log \u03b3\u1d62(x). It requires the maximum absolute difference between phase chemical potentials to be below 3 \u00d7 10\u207b\u00b9\u2070 and \u03b2a\u00b7\u03bc(a) + (1\u2212\u03b2)b\u00b7\u03bc(b) \u2264 z\u00b7\u03bc(z) + 3 \u00d7 10\u207b\u00b9\u00b3, with the dot products restricted to those species. A failed assertion stops generation. A successful feed retains \u03b2 as computed.",
+      "basis": "parameter",
+      "evidence": "candidate_mixtures and phase_compositions determine \u03b2 by the first-component lever rule in the problem statement. tau and alpha determine the activity coefficients used in the checks. The numerical tolerances are implementation choices."
+    },
+    {
+      "field": "elemental_information",
+      "rule": "Before solving the phases, the generator makes one complex copy of the nominal tau and alpha matrices per estimated coordinate. It adds 10\u207b\u00b2\u2074i to the selected directed \u03c4 entry or to both entries of the selected symmetric \u03b1 pair, then recomputes G for each copy. At each accepted feed it holds z fixed, orders the present species by component number and eliminates the last species using the phase sum. A free-fraction increment increases that component and decreases the eliminated component by the same amount. Complex steps of 10\u207b\u00b2\u2074 in these directions give the composition Jacobians J\u2090 and J\u1d66 of log x + log \u03b3(x) on the present species. For the unknown changes in the two free phase compositions and in \u03b2, the generator stacks the chemical-potential blocks [J\u2090, \u2212J\u1d66, 0] above the balance blocks [\u03b2I, (1\u2212\u03b2)I, (a\u2212b)_free]. For each parameter copy the upper right-hand side is Im[log \u03b3(b)\u2212log \u03b3(a)]/10\u207b\u00b2\u2074 on the present species. The balance right-hand side is zero. The generator solves this linear system, restores the eliminated component by the phase sum, assigns zero sensitivity to absent components and selects components 1 and 2 in each phase. On the water\u2013component-2 edge it replaces the tau_12 column with (\u2212u\u03c4, u\u03c4) in the water-richer phase and (v\u03c4, \u2212v\u03c4) in the other phase, where u\u03c4 and v\u03c4 are the interval-midpoint derivatives of the binary minority fractions with respect to \u03c4\u2081\u2082. For each of the four measured responses, with sensitivity column s, it stores H = ss\u1d40, so H\u2090\u1d66 = s\u2090s\u1d66 in estimated_parameters order. Each response has coefficient one. On that binary edge the four \u03c4\u2081\u2082 diagonal contributions therefore sum to 2(u\u03c4\u00b2+v\u03c4\u00b2). After all feeds, the generator requires the stacked sensitivities of the four designated anchor feeds to have full column rank.",
+      "basis": "source",
+      "evidence": "The problem statement gives the paper\u2019s Equation (15) as \"the elemental Fisher information matrices M_p,j(z) = s s^T (15).\" Complex-step differentiation, elimination of one composition per phase, the binary-edge column replacement and the anchor rank check are implementation choices. The paper specifies the measurement weighting. \"Additionally , by assumption, all the measurements have the same error variance,\nwhich yields an equally weighted sum in Equation (4), i.e.,\u03c3p,j = 1.0, j\u2208 J2K, p\u2208 JhK.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 1,
+    "reason": "The seed sets the NRTL non-randomness parameter for water and the second component, and the resulting phase equilibria determine which feeds on a uniform triangular grid split into two liquids. Each feed\u2019s information matrix comes from the sensitivities of the first two component mole fractions in both phases to the parameters being estimated."
+  }
+}

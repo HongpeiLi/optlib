@@ -232,7 +232,7 @@
      "description": "The model in SDPA sparse format: the block-diagonal objective and constraint matrices, one nonzero entry per line"
     }
    ],
-   "count": 26
+   "count": 27
   }
  ],
  "entries": [
@@ -166863,6 +166863,1076 @@
     "generator": "library/sdp/k-means-clustering-relaxation/generator.py",
     "bundle": "library/sdp/k-means-clustering-relaxation/k-means-clustering-relaxation.zip",
     "patterns": "library/sdp/k-means-clustering-relaxation/patterns.json"
+   }
+  },
+  {
+   "collection": "sdp",
+   "family": "liquid-liquid-equilibria-experiment-design",
+   "version": "72d0491dd3fd",
+   "title": "Optimal experimental design for ternary liquid-liquid equilibria",
+   "summary": "Choose experimental effort shares $w_{i} \\ge 0$ for ternary mixtures $i \\in I$ that separate into two liquid phases, with $\\sum_{i \\in I} w_{i} = 1$. The measured phase compositions inform estimates of binary interaction parameters in the nonrandom two-liquid model. The design minimizes the sum of the parameter estimate variances when $\\kappa = \\mathrm{A}$ or maximizes the smallest eigenvalue of the Fisher information matrix when $\\kappa = \\mathrm{E}$.",
+   "problem": "Each eligible feed contributes an information matrix from four composition measurements. Nonnegative effort shares sum to one and determine the design information matrix. The A-optimal formulation uses a positive semidefinite block matrix in scaled coordinates to minimize the trace of the inverse information matrix in the original parameter coordinates. The E-optimal formulation maximizes the smallest eigenvalue by placing a common lower bound on all eigenvalues.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "For criterion A, sum_{a in D} c_a * X[d+a,d+a]. For criterion E, -t.",
+     "latex": "\\begin{cases}\\displaystyle\\sum_{a \\in D} c_{a} X_{d+a,d+a} & \\kappa = \\mathrm{A} \\\\ -t & \\kappa = \\mathrm{E}\\end{cases}"
+    },
+    "variables": [
+     {
+      "name": "w",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Nonnegative share of total experimental effort assigned to eligible feed i in I. A positive share selects the feed.",
+      "symbol": "w_{i}",
+      "domain": "w_{i} \\ge 0",
+      "forall": "i \\in I"
+     },
+     {
+      "name": "X",
+      "indices": [
+       "r",
+       "s"
+      ],
+      "type": "continuous",
+      "description": "For criterion A only, a symmetric positive semidefinite matrix of order 2d. Its leading block holds the scaled design information, and the diagonal of its trailing block enters the objective.",
+      "symbol": "X_{r,s}",
+      "domain": "X \\succeq 0",
+      "forall": "r,s \\in \\{1,\\ldots,2d\\} \\text{ when } \\kappa = \\mathrm{A}"
+     },
+     {
+      "name": "S",
+      "indices": [
+       "a",
+       "b"
+      ],
+      "type": "continuous",
+      "description": "For criterion E only, a symmetric positive semidefinite matrix of order d representing the information above the common eigenvalue lower bound.",
+      "symbol": "S_{a,b}",
+      "domain": "S \\succeq 0",
+      "forall": "a,b \\in D \\text{ when } \\kappa = \\mathrm{E}"
+     },
+     {
+      "name": "t",
+      "indices": [],
+      "type": "continuous",
+      "description": "For criterion E only, an unrestricted scalar lower bound on the eigenvalues of the design information matrix.",
+      "symbol": "t",
+      "domain": "t \\in \\mathbb{R} \\text{ when } \\kappa = \\mathrm{E}",
+      "forall": ""
+     }
+    ],
+    "constraints": [
+     {
+      "name": "effort",
+      "indices": [],
+      "expression": "sum_{i in I} w_i = 1",
+      "optional": false,
+      "rows": [
+       "\\sum_{i \\in I} w_{i} = 1"
+      ],
+      "forall": "",
+      "condition": ""
+     },
+     {
+      "name": "info",
+      "indices": [
+       "a",
+       "b"
+      ],
+      "expression": "For a,b in D with a <= b, criterion A uses X[a,b] = sum_{i in I} B_i[a,b] * w_i. Criterion E uses S[a,b] + delta[a,b] * t = sum_{i in I} K_i[a,b] * w_i.",
+      "optional": false,
+      "rows": [
+       "X_{a,b} = \\sum_{i \\in I} B_{i,a,b} w_{i} \\qquad \\text{when } \\kappa = \\mathrm{A}",
+       "S_{a,b} + \\delta_{a,b} t = \\sum_{i \\in I} K_{i,a,b} w_{i} \\qquad \\text{when } \\kappa = \\mathrm{E}"
+      ],
+      "forall": "a,b \\in D \\text{ with } a \\le b",
+      "condition": ""
+     },
+     {
+      "name": "cross",
+      "indices": [
+       "a",
+       "b"
+      ],
+      "expression": "X[a,d+b] = Q[a,b] for every ordered pair a,b in D under criterion A. This family is empty under criterion E.",
+      "optional": true,
+      "rows": [
+       "X_{a,d+b} = Q_{a,b}"
+      ],
+      "forall": "a,b \\in D",
+      "condition": "when $\\kappa = \\mathrm{A}$"
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "D",
+      "meaning": "Index set of the estimated parameter coordinates",
+      "field": "estimated_parameters"
+     },
+     {
+      "symbol": "c_{a}",
+      "meaning": "Squared singular value at index $a$ of the scaling transformation derived from the mean feed information matrix",
+      "field": ""
+     },
+     {
+      "symbol": "d",
+      "meaning": "Number of coordinates in the estimated parameter list",
+      "field": ""
+     },
+     {
+      "symbol": "\\kappa",
+      "meaning": "Design criterion, A or E",
+      "field": "criterion"
+     },
+     {
+      "symbol": "I",
+      "meaning": "Index set of eligible candidate feeds",
+      "field": "candidate_mixtures"
+     },
+     {
+      "symbol": "B_{i,a,b}",
+      "meaning": "Entry in row $a$ and column $b$ of the symmetrized information matrix obtained by applying the A-criterion scaling transformation to feed $i$",
+      "field": ""
+     },
+     {
+      "symbol": "\\delta_{a,b}",
+      "meaning": "Indicator of equality of coordinate indices $a$ and $b$",
+      "field": ""
+     },
+     {
+      "symbol": "K_{i,a,b}",
+      "meaning": "Information entry in row $a$ and column $b$ for feed $i$, summed over its four composition measurements",
+      "field": "elemental_information"
+     },
+     {
+      "symbol": "Q_{a,b}",
+      "meaning": "Component $a$ of left singular vector $b$ of the A-criterion scaling transformation",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. The example parameter selects the species and nominal interaction parameters. Examples 1 and 3 use water, toluene and aniline, in that order. Their directed tau values in order 12, 13, 21, 23, 31, 32 are (7.77063, 4.81462, 4.93035, 1.59806, 1.27932, 0.03509). Example 2 uses water, trichloroethylene and acetone, with tau values (5.98775, 1.38800, 3.60977, -0.19920, 0.75701, -0.20102) in the same order. Examples 1 and 2 estimate these six coordinates. Example 3, the default, also estimates the symmetric alpha coordinates 12, 13 and 23, in that order. Let d be the number of coordinates, D = {1,...,d}, and delta[a,b] be one for equal indices and zero otherwise. 2. 2. All tau and alpha diagonal entries are zero. The synthetic seed variation sets alpha_12 = alpha_21 = 0.2485 + k * 2^-41, where k = (65537 * seed) modulo 2^31. Seeds from 0 through 2^31 - 1 traverse every point of this equally spaced set once. The remaining alpha entries are symmetric, with alpha_13 = 0.3000 in Example 2 and 0.3412 in Examples 1 and 3, and alpha_23 = 0.3000 throughout. All subsequent data are deterministic for the selected seed and parameters. 3. 3. Set m = 5 * feed_intervals_per_fifth, where feed_intervals_per_fifth ranges from 1 to 48 and defaults to 30. The triangular lattice has (m+1)(m+2)/2 points at spacing 1/m. The feed search visits water indices r = 1,...,m-1 and component-two indices s = 0,...,m-r in increasing order. The feed composition is z = (r/m, s/m, (m-r-s)/m). The final index set I contains only retained feeds, in this order. 4. 4. Compute the nonrandom two-liquid activity coefficients using G_ij = exp(-alpha_ij * tau_ij), h_j = sum_k y_k * G_kj, ell_j = sum_k y_k * tau_kj * G_kj / h_j, and ln gamma_i(y) = ell_i + sum_j y_j * G_ij * (tau_ij - ell_j) / h_j. An interval fixed-point calculation gives the water\u2013component-two binary phase compositions. Damped Newton continuation traces the coexistence branch in 41 nodes from that binary edge. The continuation coordinate is the component-two share of nonwater material in the water-poor phase. It runs from one to zero in Examples 1 and 3. In Example 2 it runs from one to 0.1, followed by 25 nodes taking half the difference in phase water fractions down to zero at the plait point. 5. 5. Search only water fractions strictly between the water fractions of the two binary phases. For an interior feed, intersect its constant-water slice with the traced tie lines and refine the crossing at its component-two fraction. On the water\u2013component-two edge use the binary solution directly. On the water\u2013component-three edge use the branch endpoint in Examples 1 and 3 and skip the edge in Example 2. Retain a split only when the water fraction lies strictly between those of the water-richer phase A and water-poorer phase B. Its water-richer molar share is beta = (z_1 - B_1)/(A_1 - B_1). The compositions satisfy closure, the lever rule z = beta * A + (1-beta) * B, equal chemical potentials for each present species, and a split Gibbs energy no greater than that of the homogeneous feed within numerical tolerance. 6. 6. At fixed feed, implicitly differentiate the equal-chemical-potential equations and material balances for the present species, including the derivative of beta. Compute the composition and parameter Jacobians with complex steps of size 10^-24, perturbing both entries of each symmetric alpha coordinate together. Recover the dependent mole fraction by closure. On the water\u2013component-two edge, use the interval fixed-point derivatives for the tau_12 column. For each phase p and measured component j in {1,2}, let v_ipj be its d-component sensitivity vector. With unit measurement variance, form H_ipj = v_ipj * v_ipj^T and K_i = sum_{p,j} H_ipj. The four feeds with first two fractions (0.2,0.4), (0.2,0.6), (0.4,0.4) and (0.6,0.2) must together have sensitivity rank d. 7. 7. The criterion parameter selects the conic formulation. Criterion E uses the K_i directly. For criterion A, the default, let F be the arithmetic mean of the K_i and let R be diagonal with R[a,a] = sqrt(F[a,a]). Compute the lower Cholesky factor L of R^-1 * F * R^-1 and initially set P = L^-1 * R^-1. Replace the first row of P by zeros except for P[1,1] = 2^round(-log2(R[1,1])). From the singular value decomposition P = Q * diag(sigma) * V^T, take Q as the cross-block coefficient matrix and c_a = sigma_a^2 as the objective coefficients. Set B_i to the symmetric part of P * K_i * P^T.",
+    "data_rules": [
+     {
+      "field": "components",
+      "rule": "The example parameter selects the species in component order. Example 2 uses water, trichloroethylene and acetone. Examples 1 and 3 use water, toluene and aniline. Component 1 is therefore water throughout.",
+      "basis": "parameter",
+      "evidence": "The generator uses a fixed lookup indexed by example. The problem statement identifies the water, toluene and aniline ordering for Example 1."
+     },
+     {
+      "field": "grid_subdivisions",
+      "rule": "The generator converts feed_intervals_per_fifth to an integer and sets m = 5 \u00d7 feed_intervals_per_fifth. Both independent feed coordinates have spacing 1/m.",
+      "basis": "parameter",
+      "evidence": "feed_intervals_per_fifth determines grid_subdivisions directly."
+     },
+     {
+      "field": "tau",
+      "rule": "The example parameter selects a fixed dimensionless matrix. In component order, the rows for Example 2 are (0, 5.98775, 1.38800), (3.60977, 0, \u22120.19920) and (0.75701, \u22120.20102, 0). The rows for Examples 1 and 3 are (0, 7.77063, 4.81462), (4.93035, 0, 1.59806) and (1.27932, 0.03509, 0). Entry \u03c4\u1d62\u2c7c is directed, so both directions of each pair are retained.",
+      "basis": "parameter",
+      "evidence": "example selects the numerical matrix, and components supplies its row and column order. The problem statement identifies Section 4 of the paper as the reference for the example parameters."
+     },
+     {
+      "field": "alpha",
+      "rule": "The generator sets k = (65537 \u00d7 seed) mod 2\u00b3\u00b9 and \u03b1\u2081\u2082 = \u03b1\u2082\u2081 = 0.2485 + k \u00d7 2\u207b\u2074\u00b9. It then sets \u03b1\u2081\u2083 = \u03b1\u2083\u2081 to 0.3 for Example 2 and 0.3412 for Examples 1 and 3. It sets \u03b1\u2082\u2083 = \u03b1\u2083\u2082 = 0.3 and all three diagonal entries to zero. There is no random draw. Since 65537 is odd, the allowed seeds visit each of the 2\u00b3\u00b9 equally spaced \u03b1\u2081\u2082 values exactly once.",
+      "basis": "assumed",
+      "evidence": "The paper specifies a symmetric non-randomness matrix with zero diagonal. The modular permutation, its offset and spacing, and the choice to vary only the water\u2013component-2 pair are synthetic assumptions that give each seed a distinct nominal condition."
+     },
+     {
+      "field": "estimated_parameters",
+      "rule": "For every value of example, the generator lists tau_12, tau_13, tau_21, tau_23, tau_31 and tau_32 in that order, visiting each directed off-diagonal entry by row and then by column. Examples 1 and 2 use these six coordinates alone. Example 3 appends alpha_12, alpha_13 and alpha_23 in that order. Each \u03b1 coordinate varies both symmetric entries together. This list determines the row and column order of every elemental information matrix.",
+      "basis": "assumed",
+      "evidence": "The paper defines the two possible parameter sets. The problem statement assigns the six \u03c4 coordinates to Example 1 and the joint set to Example 3. For Example 2, the generator assumes that \u03b1 stays fixed and only the six directed \u03c4 coordinates are estimated. The names and their row-by-row order are implementation choices. The paper states: \"Summing up, if the experimental plan aims at \ufb01nding only the\npairs of interaction parameters, \u03b8 includes six \u03c4s, i.e., \u03b8\u2261{ \u03c4i,j : \u2200i, j\u2208 JcK, i\u2044= j}. Otherwise, if the\ngoal is estimation of the pair interaction parameters and the pairs of non-randomness parameters, \u03b8\nincludes six \u03c4s and three \u03b1s, i.e., \u03b8\u2261{ \u03c4i,j :\u2200i, j\u2208 JcK, i\u2044= j}\u222a{ \u03b1i,j :\u2200i, j\u2208 JcK, i < j}.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+     },
+     {
+      "field": "measured_components",
+      "rule": "The generator returns the one-based identifiers [1, 2]. It uses that order in each phase, giving four responses per feed. On a binary edge, an absent measured component still occupies its response position and has zero sensitivity.",
+      "basis": "source",
+      "evidence": "The paper describes the measurements as \"the composition of two components\nin each phase, e.g. Components 1 and 2.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+     },
+     {
+      "field": "criterion",
+      "rule": "The generator copies criterion directly from the profile. The choice applies to the whole design and does not enter the equilibrium or sensitivity calculations.",
+      "basis": "parameter",
+      "evidence": "criterion is the sole input to this field."
+     },
+     {
+      "field": "phase_compositions",
+      "rule": "At the nominal tau and alpha, the generator sets G\u1d62\u2c7c = exp(\u2212\u03b1\u1d62\u2c7c\u03c4\u1d62\u2c7c) and uses the NRTL activity coefficients. It first solves the water\u2013component-2 binary equilibrium. With u the component-2 fraction in the water-richer phase and v the water fraction in the other phase, the endpoints are a = (1\u2212u, u, 0) and b = (v, 1\u2212v, 0). Each fixed-point iteration updates u to (1\u2212v)\u03b3\u2082(b)/\u03b3\u2082(a) and v to (1\u2212u)\u03b3\u2081(a)/\u03b3\u2081(b), using the same old endpoints for both updates. After the interval checks described in the notes, it takes the midpoints of the composition enclosures from 64 iterations at the nominal \u03b1\u2081\u2082. It then traces the ternary tie lines. The first continuation coordinate is p = b\u2082/(b\u2082+b\u2083), the component-2 share of nonwater material in the water-poor phase. Starting from log coordinates (\u22128, \u22124, \u22125), it solves at 41 nodes in 40 equal steps from p = 1 to p = 0.1 for Example 2 or p = 0 for Examples 1 and 3. If (l,n,v\u2032) are the exponentials of the three log coordinates, a is (1, pl, (1\u2212p)n) divided by its sum and b is (v\u2032, p, 1\u2212p)/(1+v\u2032). Each solution starts the next node. Example 2 continues for 24 equal steps from the last half-difference in water fractions to zero. In this second coordinate h = (a\u2081\u2212b\u2081)/2, the endpoints are c \u00b1 h(1,q,\u22121\u2212q), initialized with the previous midpoint c and tie-line slope q. On the water\u2013component-2 edge every accepted feed uses the same binary endpoints at the nominal condition. On the water\u2013component-3 edge the generator uses the p = 0 endpoints for Examples 1 and 3 and skips the edge for Example 2. Interior feeds use the tie line selected in candidate_mixtures. Each accepted feed stores both complete compositions, water-richer phase first.",
+      "basis": "assumed",
+      "evidence": "The paper requires the phase compositions to satisfy the coupled equilibrium, phase-sum and feed-balance equations. To select a particular solution, the generator assumes the binary starting enclosures and update, the continuation branches and their starting coordinates, the numerical tolerances and the endpoint choices for each example. The paper gives the coupled-equation requirement in the passage \"the equilibrium can only be fully characterized after solving all equations in Equation (1) together\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+     },
+     {
+      "field": "candidate_mixtures",
+      "rule": "The starting grid has equal spacing 1/m on both axes, where m = grid_subdivisions. Its integer coordinates satisfy r \u2265 0, s \u2265 0 and r+s \u2264 m, giving z = (r/m, s/m, (m\u2212r\u2212s)/m). To select eligible feeds, the generator visits only r = 1 through m\u22121 in increasing order and sets z\u2081 = r/m. It skips the row unless z\u2081 lies strictly between the water fractions of the water\u2013component-2 binary endpoints. For each surviving row it traverses the coexistence branches in order. Using a for the water-richer phase and b for the other phase, it keeps consecutive segments until the right node has a\u2081 \u2264 z\u2081 or b\u2081 \u2265 z\u2081. It truncates that segment at the corresponding equality by the crossing procedure in the notes, giving a\u2081 priority if both tests hold, and ends the slice there. If neither test holds anywhere, it keeps all segments. It visits s = 0 through m\u2212r in increasing order. At s = m\u2212r it takes the water\u2013component-2 binary tie line. At s = 0 it skips Example 2 and takes the final first-branch tie line otherwise. For an interior feed it computes the component-2 ordinate O = b\u2082 + (z\u2081\u2212b\u2081)q at each segment endpoint, where q is the tie-line slope. It takes the first segment satisfying O_right\u22122 \u00d7 10\u207b\u00b9\u2075 \u2264 z\u2082 \u2264 O_left+2 \u00d7 10\u207b\u00b9\u2075. It takes the left node if O_left \u2264 z\u2082, otherwise the right node if O_right \u2265 z\u2082, and otherwise solves O = z\u2082 within the segment. It skips the feed if no segment qualifies or if the selected endpoints fail b\u2081 < z\u2081 < a\u2081. After the phase_fractions checks and the sensitivity calculation succeed, it appends the original grid fractions in (r,s) order. Rejected points receive no replacement.",
+      "basis": "assumed",
+      "evidence": "The paper supplies the equal spacing, the simplex bound and the third-fraction formula for the starting grid. The generator assumes the strict water bounds, branch truncation, edge choices, segment order and crossing tolerances to decide which grid feeds yield eligible experiments. In particular, Example 2 skips (0.4, 0, 0.6) on the water\u2013component-3 edge at every supported resolution. The paper describes the initial grid as follows. \"The set of candidate experiments is constructed using an equidistributed grid in both coordinates z1 and z2. An equal step \u2206z is used for both and all the points satisfy the condition z1 + z2\u2264 1. Finally, z3 is computed as 1\u2212 z1\u2212 z2.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+     },
+     {
+      "field": "phase_fractions",
+      "rule": "For each selected tie line, the generator computes the molar share of the water-richer phase as \u03b2 = (z\u2081\u2212b\u2081)/(a\u2081\u2212b\u2081). It requires 0 < \u03b2 < 1 and a maximum absolute component error below 2 \u00d7 10\u207b\u00b9\u00b2 in \u03b2a + (1\u2212\u03b2)b = z. It requires nonnegative phase compositions and a sum within strictly less than 2 \u00d7 10\u207b\u00b9\u2074 of one in each phase. On the species present, it calculates \u03bc\u1d62(x) = log x\u1d62 + log \u03b3\u1d62(x). It requires the maximum absolute difference between phase chemical potentials to be below 3 \u00d7 10\u207b\u00b9\u2070 and \u03b2a\u00b7\u03bc(a) + (1\u2212\u03b2)b\u00b7\u03bc(b) \u2264 z\u00b7\u03bc(z) + 3 \u00d7 10\u207b\u00b9\u00b3, with the dot products restricted to those species. A failed assertion stops generation. A successful feed retains \u03b2 as computed.",
+      "basis": "parameter",
+      "evidence": "candidate_mixtures and phase_compositions determine \u03b2 by the first-component lever rule in the problem statement. tau and alpha determine the activity coefficients used in the checks. The numerical tolerances are implementation choices."
+     },
+     {
+      "field": "elemental_information",
+      "rule": "Before solving the phases, the generator makes one complex copy of the nominal tau and alpha matrices per estimated coordinate. It adds 10\u207b\u00b2\u2074i to the selected directed \u03c4 entry or to both entries of the selected symmetric \u03b1 pair, then recomputes G for each copy. At each accepted feed it holds z fixed, orders the present species by component number and eliminates the last species using the phase sum. A free-fraction increment increases that component and decreases the eliminated component by the same amount. Complex steps of 10\u207b\u00b2\u2074 in these directions give the composition Jacobians J\u2090 and J\u1d66 of log x + log \u03b3(x) on the present species. For the unknown changes in the two free phase compositions and in \u03b2, the generator stacks the chemical-potential blocks [J\u2090, \u2212J\u1d66, 0] above the balance blocks [\u03b2I, (1\u2212\u03b2)I, (a\u2212b)_free]. For each parameter copy the upper right-hand side is Im[log \u03b3(b)\u2212log \u03b3(a)]/10\u207b\u00b2\u2074 on the present species. The balance right-hand side is zero. The generator solves this linear system, restores the eliminated component by the phase sum, assigns zero sensitivity to absent components and selects components 1 and 2 in each phase. On the water\u2013component-2 edge it replaces the tau_12 column with (\u2212u\u03c4, u\u03c4) in the water-richer phase and (v\u03c4, \u2212v\u03c4) in the other phase, where u\u03c4 and v\u03c4 are the interval-midpoint derivatives of the binary minority fractions with respect to \u03c4\u2081\u2082. For each of the four measured responses, with sensitivity column s, it stores H = ss\u1d40, so H\u2090\u1d66 = s\u2090s\u1d66 in estimated_parameters order. Each response has coefficient one. On that binary edge the four \u03c4\u2081\u2082 diagonal contributions therefore sum to 2(u\u03c4\u00b2+v\u03c4\u00b2). After all feeds, the generator requires the stacked sensitivities of the four designated anchor feeds to have full column rank.",
+      "basis": "source",
+      "evidence": "The problem statement gives the paper\u2019s Equation (15) as \"the elemental Fisher information matrices M_p,j(z) = s s^T (15).\" Complex-step differentiation, elimination of one composition per phase, the binary-edge column replacement and the anchor rank check are implementation choices. The paper specifies the measurement weighting. \"Additionally , by assumption, all the measurements have the same error variance,\nwhich yields an equally weighted sum in Equation (4), i.e.,\u03c3p,j = 1.0, j\u2208 J2K, p\u2208 JhK.\" https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+     }
+    ],
+    "sources": [
+     "https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "components",
+     "description": "Species names in component order, with water first."
+    },
+    {
+     "name": "grid_subdivisions",
+     "description": "Dimensionless number of equal mole-fraction intervals on each independent feed axis."
+    },
+    {
+     "name": "candidate_mixtures",
+     "description": "Z[i][j] is the initial mole fraction of component j in eligible experiment i, in lexicographic grid order."
+    },
+    {
+     "name": "tau",
+     "description": "tau[i][j] is the dimensionless directed NRTL interaction from component i to component j."
+    },
+    {
+     "name": "alpha",
+     "description": "alpha[i][j] is the dimensionless symmetric NRTL non-randomness parameter for components i and j."
+    },
+    {
+     "name": "estimated_parameters",
+     "description": "Dimensionless NRTL coordinates in sensitivity-column order, with one-based species numbers in their names."
+    },
+    {
+     "name": "measured_components",
+     "description": "One-based species identifiers in measurement order within each phase."
+    },
+    {
+     "name": "criterion",
+     "description": "A or E, the precision criterion for the entire experimental design."
+    },
+    {
+     "name": "phase_compositions",
+     "description": "Y[i][p][j] is the equilibrium mole fraction of component j in phase p of feed i, water-richer phase first."
+    },
+    {
+     "name": "phase_fractions",
+     "description": "beta[i] is the molar share of feed i in the water-richer phase."
+    },
+    {
+     "name": "elemental_information",
+     "description": "H[i][p][j][a][b] is unit-variance information from measured component position j in phase p of feed i about parameter positions a and b, in the original dimensionless coordinates."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "design_weights",
+     "description": "w_i is the dimensionless share of total experimental effort assigned to candidate_mixtures[i]."
+    }
+   ],
+   "checker": true,
+   "problem_class": "engineering",
+   "miplib_instance": null,
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "The seed sets the NRTL non-randomness parameter for water and the second component, and the resulting phase equilibria determine which feeds on a uniform triangular grid split into two liquids. Each feed\u2019s information matrix comes from the sensitivities of the first two component mole fractions in both phases to the parameters being estimated."
+   },
+   "reference": {
+    "citation": "Duarte et al. (2019)",
+    "authors": [
+     "Duarte",
+     "Atkinson",
+     "Granjo",
+     "Oliveira"
+    ],
+    "year": 2019,
+    "title": "Optimal Design of Experiments for Liquid\u2013Liquid Equilibria Characterization via Semidefinite Programming",
+    "venue": "",
+    "url": "https://eprints.lse.ac.uk/102500/1/Optimal.pdf"
+   },
+   "definition": {
+    "title": "Optimal Design of Experiments for Liquid\u2013Liquid Equilibria Characterization via Semidefinite Programming",
+    "authors": [
+     "Belmiro P. M. Duarte",
+     "Anthony C. Atkinson",
+     "Jos\u00e9 F. O. Granjo",
+     "Nuno M. C. Oliveira"
+    ],
+    "year": 2019,
+    "relation": "other",
+    "url": "https://eprints.lse.ac.uk/102500/1/Optimal.pdf",
+    "citation": "Duarte et al. (2019)",
+    "relation_label": "A document that states the same problem."
+   },
+   "parameters": [
+    {
+     "name": "criterion",
+     "role": "other",
+     "type": "string",
+     "default": "A",
+     "minimum": null,
+     "maximum": null,
+     "description": "Task parameter fixed at its supplied value (no validated range was declared)",
+     "adjustable": false
+    },
+    {
+     "name": "example",
+     "role": "data",
+     "type": "integer",
+     "default": 3,
+     "minimum": 1,
+     "maximum": 3,
+     "description": "Selects the source species, reference matrices and estimated coordinates for Example 1, 2 or 3.",
+     "adjustable": true
+    },
+    {
+     "name": "feed_intervals_per_fifth",
+     "role": "size",
+     "type": "integer",
+     "default": 30,
+     "minimum": 1,
+     "maximum": 48,
+     "description": "Number of equal feed-composition intervals per 0.20 mole fraction on each grid axis. Thus m = 5 times this count. All resolutions retain the same identifying anchor feeds.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "feed_intervals_per_fifth"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "feed_intervals_per_fifth": 4
+      },
+      "variables": 357,
+      "constraints": 127,
+      "nonzeros": 8556,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "feed_intervals_per_fifth": 8
+      },
+      "variables": 890,
+      "constraints": 127,
+      "nonzeros": 32939,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "feed_intervals_per_fifth": 15
+      },
+      "variables": 2648,
+      "constraints": 127,
+      "nonzeros": 113564,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "feed_intervals_per_fifth": 22
+      },
+      "variables": 5456,
+      "constraints": 127,
+      "nonzeros": 242498,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 1,
+      "set": {
+       "feed_intervals_per_fifth": 30
+      },
+      "variables": 9957,
+      "constraints": 127,
+      "nonzeros": 449274,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "feed_intervals_per_fifth": 45
+      },
+      "variables": 22090,
+      "constraints": 127,
+      "nonzeros": 1006888,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 2,
+      "set": {
+       "feed_intervals_per_fifth": 60
+      },
+      "variables": 39049,
+      "constraints": 127,
+      "nonzeros": 1786507,
+      "pattern": true,
+      "objective_nonzeros": 9
+     },
+     {
+      "factor": 3,
+      "set": {
+       "feed_intervals_per_fifth": 90
+      },
+      "variables": 87454,
+      "constraints": 127,
+      "nonzeros": 4012129,
+      "pattern": true,
+      "objective_nonzeros": 9
+     }
+    ],
+    "formula": {
+     "variables": "round(((9.10954 if example == 2 else 10.72086) * feed_intervals_per_fifth + (2.478 if example == 2 else 4.352)) * feed_intervals_per_fifth - 2) + ((171 if example == 3 else 78) if criterion == 'A' else (46 if example == 3 else 22))",
+     "constraints": "(127 if example == 3 else 58) if criterion == 'A' else (46 if example == 3 else 22)",
+     "nonzeros": "(46 if example == 3 else 22) * round(((9.10954 if example == 2 else 10.72086) * feed_intervals_per_fifth + (2.478 if example == 2 else 4.352)) * feed_intervals_per_fifth - 2) + ((126 if example == 3 else 57) if criterion == 'A' else (54 if example == 3 else 27)) - ((0 if example == 2 else (9 if example == 3 else 6) * (floor(4.98225 * feed_intervals_per_fifth) - floor(1.26492 * feed_intervals_per_fifth))) if criterion == 'A' else (39 if example == 3 else 18) * (floor((4.9564 if example == 2 else 4.9867) * feed_intervals_per_fifth) + (0 if example == 2 else floor(4.98225 * feed_intervals_per_fifth) - floor(1.26492 * feed_intervals_per_fifth))))",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "call": "round",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "example"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 9.10954
+                    },
+                    {
+                     "num": 10.72086
+                    }
+                   ]
+                  },
+                  {
+                   "var": "feed_intervals_per_fifth"
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "==",
+                   "args": [
+                    {
+                     "var": "example"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.478
+                  },
+                  {
+                   "num": 4.352
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "var": "feed_intervals_per_fifth"
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "==",
+           "args": [
+            {
+             "var": "criterion"
+            },
+            {
+             "str": "A"
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "example"
+              },
+              {
+               "num": 3.0
+              }
+             ]
+            },
+            {
+             "num": 171.0
+            },
+            {
+             "num": 78.0
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "example"
+              },
+              {
+               "num": 3.0
+              }
+             ]
+            },
+            {
+             "num": 46.0
+            },
+            {
+             "num": 22.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "if": [
+        {
+         "op": "==",
+         "args": [
+          {
+           "var": "criterion"
+          },
+          {
+           "str": "A"
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "==",
+           "args": [
+            {
+             "var": "example"
+            },
+            {
+             "num": 3.0
+            }
+           ]
+          },
+          {
+           "num": 127.0
+          },
+          {
+           "num": 58.0
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "==",
+           "args": [
+            {
+             "var": "example"
+            },
+            {
+             "num": 3.0
+            }
+           ]
+          },
+          {
+           "num": 46.0
+          },
+          {
+           "num": 22.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "-",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "example"
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              },
+              {
+               "num": 46.0
+              },
+              {
+               "num": 22.0
+              }
+             ]
+            },
+            {
+             "call": "round",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "if": [
+                        {
+                         "op": "==",
+                         "args": [
+                          {
+                           "var": "example"
+                          },
+                          {
+                           "num": 2.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 9.10954
+                        },
+                        {
+                         "num": 10.72086
+                        }
+                       ]
+                      },
+                      {
+                       "var": "feed_intervals_per_fifth"
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "==",
+                       "args": [
+                        {
+                         "var": "example"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 2.478
+                      },
+                      {
+                       "num": 4.352
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "var": "feed_intervals_per_fifth"
+                  }
+                 ]
+                },
+                {
+                 "num": 2.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "criterion"
+              },
+              {
+               "str": "A"
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "example"
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              },
+              {
+               "num": 126.0
+              },
+              {
+               "num": 57.0
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "example"
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              },
+              {
+               "num": 54.0
+              },
+              {
+               "num": 27.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "==",
+           "args": [
+            {
+             "var": "criterion"
+            },
+            {
+             "str": "A"
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "==",
+             "args": [
+              {
+               "var": "example"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 0.0
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "if": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "example"
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                },
+                {
+                 "num": 9.0
+                },
+                {
+                 "num": 6.0
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "call": "floor",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.98225
+                    },
+                    {
+                     "var": "feed_intervals_per_fifth"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "call": "floor",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 1.26492
+                    },
+                    {
+                     "var": "feed_intervals_per_fifth"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "if": [
+              {
+               "op": "==",
+               "args": [
+                {
+                 "var": "example"
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              },
+              {
+               "num": 39.0
+              },
+              {
+               "num": 18.0
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "call": "floor",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "if": [
+                    {
+                     "op": "==",
+                     "args": [
+                      {
+                       "var": "example"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 4.9564
+                    },
+                    {
+                     "num": 4.9867
+                    }
+                   ]
+                  },
+                  {
+                   "var": "feed_intervals_per_fifth"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": "==",
+                 "args": [
+                  {
+                   "var": "example"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "num": 0.0
+                },
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "call": "floor",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 4.98225
+                      },
+                      {
+                       "var": "feed_intervals_per_fifth"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "call": "floor",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 1.26492
+                      },
+                      {
+                       "var": "feed_intervals_per_fifth"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0028,
+      "constraints": 0.0,
+      "nonzeros": 0.0054
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 9957,
+    "constraints": 127,
+    "median_seconds": 0.69,
+    "seconds": [
+     0.69,
+     0.69,
+     0.69
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "inconclusive",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 580,
+     "constraints": 127,
+     "nonzeros": 18751,
+     "integer_variables": 0,
+     "matrices": 1,
+     "largest_matrix": 18,
+     "scalars": 409
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/sdp/liquid-liquid-equilibria-experiment-design/generator.py",
+    "bundle": "library/sdp/liquid-liquid-equilibria-experiment-design/liquid-liquid-equilibria-experiment-design.zip",
+    "patterns": "library/sdp/liquid-liquid-equilibria-experiment-design/patterns.json"
    }
   },
   {

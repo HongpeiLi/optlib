@@ -1,0 +1,182 @@
+{
+  "ready": true,
+  "source": "https://eprints.lse.ac.uk/102500/1/Optimal.pdf",
+  "citation": {
+    "title": "Optimal Design of Experiments for Liquid–Liquid Equilibria Characterization via Semidefinite Programming",
+    "authors": [
+      "Belmiro P. M. Duarte",
+      "Anthony C. Atkinson",
+      "José F. O. Granjo",
+      "Nuno M. C. Oliveira"
+    ],
+    "year": 2019
+  },
+  "relation": "other",
+  "problem": "Allocate experimental effort among candidate initial compositions of a ternary mixture at constant pressure and temperature to estimate six NRTL interaction parameters, optionally together with three non-randomness parameters, using the A- or E-optimality criterion for the information obtained from the two equilibrium phases.",
+  "data": {
+    "components": "Ordered list of three chemical species. Examples 1 and 3 use [water, toluene, aniline], and Example 2 uses [water, trichloroethylene, acetone]. All composition vectors and parameter matrices use this order.",
+    "grid_subdivisions": "Dimensionless integer resolution m for the initial feed grid, with a common mole-fraction step of 1/m in the first two component coordinates.",
+    "candidate_mixtures": "Finite array Z[i,j] of dimensionless initial mole fractions, indexed by candidate experiment i and component j in {1,2,3}. Its row count is the number of candidates supplied to the design problem.",
+    "tau": "Dimensionless nominal NRTL interaction matrix indexed by ordered component pair [i,j]. In row order, Examples 1 and 3 use [[0,7.77063,4.81462],[4.93035,0,1.59806],[1.27932,0.03509,0]], and Example 2 uses [[0,5.98775,1.38800],[3.60977,0,-0.19920],[0.75701,-0.20102,0]].",
+    "alpha": "Dimensionless nominal NRTL non-randomness matrix indexed by component pair [i,j]. Its upper-triangle entries [12,13,23] are [0.2485,0.3412,0.3000] in Examples 1 and 3 and [0.2485,0.3000,0.3000] in Example 2.",
+    "estimated_parameters": "Ordered list of parameter coordinates used for the information matrix. One indexing convention is [tau_12,tau_13,tau_21,tau_23,tau_31,tau_32], followed in Example 3 by [alpha_12,alpha_13,alpha_23]. Each alpha coordinate varies both symmetric entries together.",
+    "measured_components": "Ordered component indices [1,2] in each of phases 1 and 2, giving four dimensionless composition responses per candidate. The paper assumes independent, mean-zero errors with common variance and gives the four responses equal information weight.",
+    "criterion": "Categorical input A or E selecting the precision criterion for the whole design.",
+    "phase_compositions": "Derived thermodynamic data Y[i,p,j], the dimensionless equilibrium mole fraction of component j in phase p for feed i at the nominal parameters.",
+    "elemental_information": "Derived SDP input H[i,p,j,a,b], the normalized information about estimated parameter coordinates a and b from measuring component j in phase p at candidate i. Each entry is the product of the corresponding two composition sensitivities."
+  },
+  "solution": {
+    "design_weights": "Continuous nonnegative weight w_i for each candidate initial mixture. A positive weight selects the mixture and gives its share of total experimental effort."
+  },
+  "requirements": [
+    {
+      "statement": "The sum of the candidate weights is at least 1 and at most 1. Consequently each individual weight is at most 1.",
+      "quote": "Equation (16f) guarantees that the weights sum to 1.",
+      "source": ""
+    },
+    {
+      "statement": "For each of the four measured phase-component pairs (p,j), its design information matrix is M_pj(w) = Σ_i w_i H[i,p,j]. The global information matrix is M(w) = Σ_p Σ_j M_pj(w), with unit weight for each response.",
+      "quote": "Additionally , by assumption, all the measurements have the same error variance,\nwhich yields an equally weighted sum in Equation (4), i.e.,σp,j = 1.0, j∈ J2K, p∈ JhK....Equation (16c) is for the global FIM equality, Equation (16d) generates the FIMs\nfor each measurement",
+      "source": ""
+    },
+    {
+      "statement": "The smallest eigenvalue of each response information matrix is at least 0, and the smallest eigenvalue of the global information matrix is at least 0. These inequalities follow from the nonnegative weights and the sensitivity outer products. The A-criterion has finite value only for a positive definite global information matrix.",
+      "quote": "Equation (16b) assures the semideﬁnite positiveness of the global FIM...Equation (16e) represents the semideﬁnite positiveness ofMh,j(ξ|Z, θ)",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "For A, minimize tr(M(w)⁻¹). For E, maximize λ_min(M(w)), expressed in the common minimization sense as minimizing −λ_min(M(w)). Each instance uses one criterion.",
+    "quote": "For example, if the formulation is used\nto ﬁnd A-optimal designs, the optimization problem is\nξ A = arg min ξ∈Ξ\n{\ntr[M−1(ξ|Z, θ)] } , (6)\nand, if the objective is ﬁnding E-optimal designs, the optimization problem is\nξE = arg max ξ∈Ξ λmin[M(ξ|Z, θ)], (7)",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "candidate initial mixture",
+      "field": "candidate_mixtures",
+      "made_of": "components",
+      "conditions": [
+        {
+          "statement": "Each feed has three mole fractions. Each fraction is at least 0 and at most 1, and their sum is at least 1 and at most 1.",
+          "quote": "Consequently, z∈ R3, such that ∑3 j=1 zj = 1 and 0≤ zj≤ 1",
+          "source": ""
+        },
+        {
+          "statement": "A candidate used as a two-phase experiment must separate into two liquid phases at the common study pressure and temperature.",
+          "quote": "The LLE characterization studies are performed at constant pressure and temperature...an experiment to characterize LLE requires choosing an initial mixture,z, providing a separation in two phases is obtained",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "equilibrium phase compositions for a candidate",
+      "field": "phase_compositions",
+      "made_of": "components",
+      "conditions": [
+        {
+          "statement": "In each phase, each component fraction is at least 0 and at most 1, and the sum of the three fractions is at least 1 and at most 1.",
+          "quote": "in each phase and ignoring any measurement errors, the component fractions sum to 1...and 0≤ yp,j≤ 1",
+          "source": ""
+        },
+        {
+          "statement": "For each component j, the two equilibrium phases satisfy y_1j γ_j(y_1,θ) = y_2j γ_j(y_2,θ), using the NRTL activity coefficients of Appendix A.",
+          "quote": "Equation (1a) represents the iso-fugacity constraints for all the components...are modeled by the NRTL model presented in Appendix A.",
+          "source": ""
+        },
+        {
+          "statement": "The feed is on the tie line between its two phase compositions. A single phase fraction β, at least 0 and at most 1, satisfies z_j = β y_1j + (1−β)y_2j for every component j.",
+          "quote": "is the mass balance for the second component obtained by applying the lever rule...the link between the equilibrium composition and that of the initial mixture is Equation (1c)",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "nominal interaction matrix",
+      "field": "tau",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "The three diagonal entries are zero. The six off-diagonal entries represent ordered interactions.",
+          "quote": "Since the interaction energy of each species with itself is null, corresponding to τj,j = 0",
+          "source": ""
+        }
+      ]
+    },
+    {
+      "kind": "nominal non-randomness matrix",
+      "field": "alpha",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "The matrix is symmetric with three zero diagonal entries and three independent off-diagonal entries.",
+          "quote": "α is a symmetric 3× 3 matrix, where the elements on the diagonal are 0",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The paper gives nominal systems and a common grid step but leaves the seeded sampling law and the treatment of grid points outside the two-phase region unspecified. Distinct models for all 31-bit seeds, full parameter identifiability, strict primal and dual feasibility, a nontrivial default runtime and DIMACS error below 1e-6 are task-specified instance and solver targets.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "candidate_mixtures"
+      ],
+      "rule": "Construct the initial grid with equal spacing in z₁ and z₂ over the composition domain [0,1]. Keep z₁ + z₂ ≤ 1 and compute z₃ = 1 − z₁ − z₂.",
+      "quote": "The set of candidate experiments is constructed using an equidistributed grid in both coordinates z1 and z2. An equal step ∆z is used for both and all the points satisfy the condition z1 + z2≤ 1. Finally, z3 is computed as 1− z1− z2.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "phase_compositions"
+      ],
+      "rule": "Solve the coupled NRTL equilibrium and mass-balance equations for each candidate feed at the nominal parameters. The paper uses a Newton–Krylov–Armijo algorithm.",
+      "quote": "the equilibrium can only be fully characterized after solving all equations in Equation (1) together...The nonlinear algebraic equations in Equation (1) are solved for each candidate mixture z using\na Newton–Krylov–Armijo algorithm....Then, the composition of the\nseparating phases is determined for each candidate point",
+      "source": ""
+    },
+    {
+      "fields": [
+        "elemental_information"
+      ],
+      "rule": "With the feed fixed, differentiate the equilibrium system g(y,z,θ) = 0 and solve g_y S = −g_θ. For each measured phase-component pair, take its row s of S and form the elemental matrix sᵀs. The derivatives and the resulting information use the nominal parameter values.",
+      "quote": "the model parameters are taken from previous studies or experiments and they are then treated as known in the FIM construction...The model derivation with respect to the parameters leads to...Now, the elemental FIM’s can be generated using the relation",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "grid_subdivisions": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 50,
+      "default": 50,
+      "description": "Number of equal intervals per independent feed coordinate. The task requests steps from 0.10 to 0.02. Under the endpoint-inclusive grid convention, the initial triangular grid has (m+1)(m+2)/2 points, from 66 to 1326, before checking two-phase feasibility. The finest requested grid is the proposed default. Its solver runtime has not been measured."
+    },
+    "example": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "default": 1,
+      "description": "Selects the paper's Class I six-parameter, Class II six-parameter or Class I nine-parameter system, respectively."
+    },
+    "criterion": {
+      "type": "string",
+      "enum": [
+        "A",
+        "E"
+      ],
+      "default": "A",
+      "description": "Selects the trace-of-inverse or minimum-eigenvalue criterion. A is the proposed default."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "Task-specified input for synthetic variation of experimental conditions. Distinct seeds must produce distinct optimization models. The paper specifies no seed mapping."
+    }
+  }
+}

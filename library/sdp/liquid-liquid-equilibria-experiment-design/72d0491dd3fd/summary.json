@@ -2,7 +2,7 @@
   "success": true,
   "status": "passed",
   "repairable": false,
-  "started_at": "2026-12-04T10:45:53.368643+00:00",
+  "started_at": "2026-12-12T22:26:13.819233+00:00",
   "chunk": null,
   "software": {
     "python": "3.12.10",
@@ -11,7 +11,7 @@
   },
   "trusted_code_sha256": {
     "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-    "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+    "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
     "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
     "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
     "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
@@ -29,30 +29,30 @@
         "origin": "Problem-specific application data; see specification assumptions. The formulation is agent-reviewed and domain semantics are unverified",
         "synthetic_data_permitted": true,
         "exact_reproduction_of_miplib_instance": false,
-        "generator_sha256": "931b7a390a9aa92900797af7818b682cd6a533255ec870bded409af74784e381",
-        "data_sha256": "104552a1e8bfba4245287453b80f9fee229cf290156576d8b1e894a0c601195b",
-        "mathematical_data_sha256": "5889f21903f8ea99e4c74e66d3b29d0a62a58790a973b9855f9c294be4530fcd",
-        "model_matrix_sha256": "5889f21903f8ea99e4c74e66d3b29d0a62a58790a973b9855f9c294be4530fcd",
+        "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+        "data_sha256": "3da06692c5c65e14bc0424ebd069e7534e7c7aa2b7383954f05b455c7c56bf99",
+        "mathematical_data_sha256": "e359ae5f9fd1d61ad75926142b7d2df360a7f4198482c4063046722138dd7ffb",
+        "model_matrix_sha256": "e359ae5f9fd1d61ad75926142b7d2df360a7f4198482c4063046722138dd7ffb",
         "fingerprint_scope": "Exact numeric matrix in stable column order; not general mathematical equivalence",
-        "mps_sha256": "cec1d1b0d391d07a122021d7986ed0a2f8f39de1c74a1b07507d8c572d38cf1b",
+        "mps_sha256": "2e8f0665f5be3c9053bc485a11ab996a99ade5fa68c6e0f1926db06e1b2b0463",
         "seed": 20261201,
         "profile": {
           "criterion": "A",
           "example": 3,
-          "grid_subdivisions": 25
+          "feed_intervals_per_fifth": 6
         },
         "dimensions": {
-          "variables": 684,
-          "constraints": 352,
-          "nonzeros": 51093,
+          "variables": 580,
+          "constraints": 127,
+          "nonzeros": 18751,
           "integer_variables": 0,
-          "matrices": 6,
+          "matrices": 1,
           "largest_matrix": 18,
-          "scalars": 288
+          "scalars": 409
         },
         "data_validation": {
           "valid": true,
-          "bytes": 2167237,
+          "bytes": 2839798,
           "scope": "Plain finite JSON; domain schema is not independently verified"
         },
         "validation": {
@@ -81,23 +81,18 @@
         "features": {
           "sense": "minimize",
           "sizes": {
-            "variables": 684,
-            "constraints": 352,
-            "nonzeros": 51093
+            "variables": 580,
+            "constraints": 127,
+            "nonzeros": 18751
           },
           "matrices": [
-            9,
-            9,
-            9,
-            9,
-            9,
             18
           ],
-          "scalars": 288,
-          "equality_rows": 352,
+          "scalars": 409,
+          "equality_rows": 127,
           "row_length": {
-            "mean": 145.1505681818182,
-            "max": 289
+            "mean": 147.64566929133858,
+            "max": 410
           },
           "objective": {
             "nonzeros": 9
@@ -106,8 +101,8 @@
         "difficulty": {
           "tier": "trivial",
           "time_limit": 60,
-          "solve_seconds": 0.41034412384033203,
-          "nodes": 34,
+          "solve_seconds": 0.05,
+          "nodes": 11,
           "root_gap": null,
           "gap": null,
           "integrality_gap": null,
@@ -116,8 +111,8 @@
             "trivial_seconds": 1.0,
             "easy_seconds": 10.0
           },
-          "solver": "copt",
-          "scope": "Relative to copt with one thread and the configured time limit on this machine"
+          "solver": "brisk",
+          "scope": "Relative to brisk with one thread and the configured time limit on this machine"
         },
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
@@ -130,48 +125,43 @@
             "valid": true,
             "errors": []
           },
-          "variables": 684,
-          "constraints": 352,
-          "nonzeros": 51093,
+          "variables": 580,
+          "constraints": 127,
+          "nonzeros": 18751,
           "integer_variables": 0,
-          "matrices": 6,
+          "matrices": 1,
           "largest_matrix": 18,
-          "scalars": 288,
+          "scalars": 409,
           "domain_validation": "not_available",
           "source_alignment": "agent_reviewed",
           "solver": {
-            "name": "copt",
-            "version": "8.0.6"
+            "name": "brisk",
+            "version": "1.7"
           },
           "solver_status": "optimal",
-          "raw_status": "1",
+          "raw_status": "OPTIMAL",
           "has_incumbent": true,
-          "solve_seconds": 0.41034412384033203,
-          "nodes": 34,
+          "solve_seconds": 0.05,
+          "nodes": 11,
           "gap": null,
           "incumbent_validation": "passed",
-          "objective": 108493304.13177285,
-          "dual_bound": 108493304.13177285,
-          "independent_objective": 108493304.13177285,
+          "objective": 98252301.656,
+          "dual_bound": 98252301.649,
+          "independent_objective": 98252301.6556103,
           "optimality_proven": true,
           "solution_check": {
             "valid": true,
             "errors": [],
-            "objective": 108493304.13177285,
+            "objective": 98252301.6556103,
             "dimacs": {
-              "err1": 2.089583445418368e-09,
+              "err1": 1.6180617171083039e-09,
               "err2": 0.0,
               "tolerance": 1e-05
             },
-            "max_row_violation": 9.196068617711717e-07,
-            "max_bound_violation": 7.234954130213855e-09,
+            "max_row_violation": 1.6415517603830794e-08,
+            "max_bound_violation": 0.0,
             "smallest_eigenvalues": {
-              "B_0_0": 0.9999999999992402,
-              "B_0_1": 0.9999999999964685,
-              "B_1_0": 0.9999999995021988,
-              "B_1_1": 0.9999999760948227,
-              "M": 0.6064770323225155,
-              "Q": 6.8492847808493835e-06
+              "X": 1.307513796463929e-12
             },
             "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
           },
@@ -184,12 +174,12 @@
         },
         "trusted_code_sha256": {
           "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-          "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+          "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
           "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
           "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
           "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
         },
-        "created_at": "2026-12-04T10:46:46.940331+00:00",
+        "created_at": "2026-12-12T22:26:27.826834+00:00",
         "source_evidence": "../../../evidence/index.json",
         "agent_specification": "../../specification.json",
         "source_registry": "../../source_registry.json"
@@ -205,30 +195,30 @@
         "origin": "Problem-specific application data; see specification assumptions. The formulation is agent-reviewed and domain semantics are unverified",
         "synthetic_data_permitted": true,
         "exact_reproduction_of_miplib_instance": false,
-        "generator_sha256": "931b7a390a9aa92900797af7818b682cd6a533255ec870bded409af74784e381",
-        "data_sha256": "104552a1e8bfba4245287453b80f9fee229cf290156576d8b1e894a0c601195b",
-        "mathematical_data_sha256": "5889f21903f8ea99e4c74e66d3b29d0a62a58790a973b9855f9c294be4530fcd",
-        "model_matrix_sha256": "5889f21903f8ea99e4c74e66d3b29d0a62a58790a973b9855f9c294be4530fcd",
+        "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+        "data_sha256": "310b029c1dd6ac243f95f25b49b4618c4a1765f5c0d3172deccf917b343e59e8",
+        "mathematical_data_sha256": "aadf7fba20807069f83cff8994c5325ddc9a63b20b2cc12942791697bcaf9f5e",
+        "model_matrix_sha256": "aadf7fba20807069f83cff8994c5325ddc9a63b20b2cc12942791697bcaf9f5e",
         "fingerprint_scope": "Exact numeric matrix in stable column order; not general mathematical equivalence",
-        "mps_sha256": "cec1d1b0d391d07a122021d7986ed0a2f8f39de1c74a1b07507d8c572d38cf1b",
+        "mps_sha256": "bb24d8b8005cf4de25aa719ecf89fa45e27384d5390b23079f70da72b3b774bf",
         "seed": 20261202,
         "profile": {
           "criterion": "A",
           "example": 3,
-          "grid_subdivisions": 25
+          "feed_intervals_per_fifth": 6
         },
         "dimensions": {
-          "variables": 684,
-          "constraints": 352,
-          "nonzeros": 51093,
+          "variables": 580,
+          "constraints": 127,
+          "nonzeros": 18751,
           "integer_variables": 0,
-          "matrices": 6,
+          "matrices": 1,
           "largest_matrix": 18,
-          "scalars": 288
+          "scalars": 409
         },
         "data_validation": {
           "valid": true,
-          "bytes": 2167237,
+          "bytes": 2840247,
           "scope": "Plain finite JSON; domain schema is not independently verified"
         },
         "validation": {
@@ -236,7 +226,7 @@
           "structural_validation": "passed",
           "reproducible_data": true,
           "reproducible_model": true,
-          "distinct_model": false,
+          "distinct_model": true,
           "feasibility_witness": "not_provided",
           "mps_roundtrip": "passed",
           "incumbent_validation": "passed",
@@ -257,23 +247,18 @@
         "features": {
           "sense": "minimize",
           "sizes": {
-            "variables": 684,
-            "constraints": 352,
-            "nonzeros": 51093
+            "variables": 580,
+            "constraints": 127,
+            "nonzeros": 18751
           },
           "matrices": [
-            9,
-            9,
-            9,
-            9,
-            9,
             18
           ],
-          "scalars": 288,
-          "equality_rows": 352,
+          "scalars": 409,
+          "equality_rows": 127,
           "row_length": {
-            "mean": 145.1505681818182,
-            "max": 289
+            "mean": 147.64566929133858,
+            "max": 410
           },
           "objective": {
             "nonzeros": 9
@@ -282,8 +267,8 @@
         "difficulty": {
           "tier": "trivial",
           "time_limit": 60,
-          "solve_seconds": 0.4175269603729248,
-          "nodes": 34,
+          "solve_seconds": 0.05,
+          "nodes": 11,
           "root_gap": null,
           "gap": null,
           "integrality_gap": null,
@@ -292,8 +277,8 @@
             "trivial_seconds": 1.0,
             "easy_seconds": 10.0
           },
-          "solver": "copt",
-          "scope": "Relative to copt with one thread and the configured time limit on this machine"
+          "solver": "brisk",
+          "scope": "Relative to brisk with one thread and the configured time limit on this machine"
         },
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
@@ -306,48 +291,43 @@
             "valid": true,
             "errors": []
           },
-          "variables": 684,
-          "constraints": 352,
-          "nonzeros": 51093,
+          "variables": 580,
+          "constraints": 127,
+          "nonzeros": 18751,
           "integer_variables": 0,
-          "matrices": 6,
+          "matrices": 1,
           "largest_matrix": 18,
-          "scalars": 288,
+          "scalars": 409,
           "domain_validation": "not_available",
           "source_alignment": "agent_reviewed",
           "solver": {
-            "name": "copt",
-            "version": "8.0.6"
+            "name": "brisk",
+            "version": "1.7"
           },
           "solver_status": "optimal",
-          "raw_status": "1",
+          "raw_status": "OPTIMAL",
           "has_incumbent": true,
-          "solve_seconds": 0.4175269603729248,
-          "nodes": 34,
+          "solve_seconds": 0.05,
+          "nodes": 11,
           "gap": null,
           "incumbent_validation": "passed",
-          "objective": 108493304.13177285,
-          "dual_bound": 108493304.13177285,
-          "independent_objective": 108493304.13177285,
+          "objective": 98252346.2,
+          "dual_bound": 98252346.194,
+          "independent_objective": 98252346.2004372,
           "optimality_proven": true,
           "solution_check": {
             "valid": true,
             "errors": [],
-            "objective": 108493304.13177285,
+            "objective": 98252346.2004372,
             "dimacs": {
-              "err1": 2.089583445418368e-09,
+              "err1": 1.598866930987972e-09,
               "err2": 0.0,
               "tolerance": 1e-05
             },
-            "max_row_violation": 9.196068617711717e-07,
-            "max_bound_violation": 7.234954130213855e-09,
+            "max_row_violation": 1.6239282635403603e-08,
+            "max_bound_violation": 0.0,
             "smallest_eigenvalues": {
-              "B_0_0": 0.9999999999992402,
-              "B_0_1": 0.9999999999964685,
-              "B_1_0": 0.9999999995021988,
-              "B_1_1": 0.9999999760948227,
-              "M": 0.6064770323225155,
-              "Q": 6.8492847808493835e-06
+              "X": 1.3086579509024016e-12
             },
             "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
           },
@@ -360,12 +340,12 @@
         },
         "trusted_code_sha256": {
           "generic_worker.py": "10a2881f3214f0656ea63d031d327230d752fd5c45f9e787f54f1d46533d1c9d",
-          "generic_validation.py": "e6d024d1a00237ed78773d3c27b2ce2d955dd907bdcfa188d362a9ad0bfe0f2d",
+          "generic_validation.py": "8bea38ee421719321c1e5aaef05ed6de3767b71f5483ab8428ab83525c90074d",
           "features.py": "0764bf3b844e8e028c82febad1450456c5deb77bd4ea92dc73bea76e6eed00a5",
           "parameters.py": "8f6b71b7395283c86b3a10bf32f3aafea19f617f8ebded800dd04cdafccb0845",
           "families.py": "b3bce632ee065798947dff437d3ae68ff4446e1b21ab120fc2eb6d7da0bc4c4d"
         },
-        "created_at": "2026-12-04T10:46:47.125741+00:00",
+        "created_at": "2026-12-12T22:26:28.044465+00:00",
         "source_evidence": "../../../evidence/index.json",
         "agent_specification": "../../specification.json",
         "source_registry": "../../source_registry.json"
@@ -388,48 +368,43 @@
           "valid": true,
           "errors": []
         },
-        "variables": 684,
-        "constraints": 352,
-        "nonzeros": 51093,
+        "variables": 580,
+        "constraints": 127,
+        "nonzeros": 18751,
         "integer_variables": 0,
-        "matrices": 6,
+        "matrices": 1,
         "largest_matrix": 18,
-        "scalars": 288,
+        "scalars": 409,
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
         "solver": {
-          "name": "copt",
-          "version": "8.0.6"
+          "name": "brisk",
+          "version": "1.7"
         },
         "solver_status": "optimal",
-        "raw_status": "1",
+        "raw_status": "OPTIMAL",
         "has_incumbent": true,
-        "solve_seconds": 0.41034412384033203,
-        "nodes": 34,
+        "solve_seconds": 0.05,
+        "nodes": 11,
         "gap": null,
         "incumbent_validation": "passed",
-        "objective": 108493304.13177285,
-        "dual_bound": 108493304.13177285,
-        "independent_objective": 108493304.13177285,
+        "objective": 98252301.656,
+        "dual_bound": 98252301.649,
+        "independent_objective": 98252301.6556103,
         "optimality_proven": true,
         "solution_check": {
           "valid": true,
           "errors": [],
-          "objective": 108493304.13177285,
+          "objective": 98252301.6556103,
           "dimacs": {
-            "err1": 2.089583445418368e-09,
+            "err1": 1.6180617171083039e-09,
             "err2": 0.0,
             "tolerance": 1e-05
           },
-          "max_row_violation": 9.196068617711717e-07,
-          "max_bound_violation": 7.234954130213855e-09,
+          "max_row_violation": 1.6415517603830794e-08,
+          "max_bound_violation": 0.0,
           "smallest_eigenvalues": {
-            "B_0_0": 0.9999999999992402,
-            "B_0_1": 0.9999999999964685,
-            "B_1_0": 0.9999999995021988,
-            "B_1_1": 0.9999999760948227,
-            "M": 0.6064770323225155,
-            "Q": 6.8492847808493835e-06
+            "X": 1.307513796463929e-12
           },
           "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
         },
@@ -440,7 +415,7 @@
       "seed": 20261202,
       "reproducible_data": true,
       "reproducible_model": true,
-      "distinct_model": false,
+      "distinct_model": true,
       "structural_validation": "passed",
       "feasibility_witness": "not_provided",
       "audit": {
@@ -451,48 +426,43 @@
           "valid": true,
           "errors": []
         },
-        "variables": 684,
-        "constraints": 352,
-        "nonzeros": 51093,
+        "variables": 580,
+        "constraints": 127,
+        "nonzeros": 18751,
         "integer_variables": 0,
-        "matrices": 6,
+        "matrices": 1,
         "largest_matrix": 18,
-        "scalars": 288,
+        "scalars": 409,
         "domain_validation": "not_available",
         "source_alignment": "agent_reviewed",
         "solver": {
-          "name": "copt",
-          "version": "8.0.6"
+          "name": "brisk",
+          "version": "1.7"
         },
         "solver_status": "optimal",
-        "raw_status": "1",
+        "raw_status": "OPTIMAL",
         "has_incumbent": true,
-        "solve_seconds": 0.4175269603729248,
-        "nodes": 34,
+        "solve_seconds": 0.05,
+        "nodes": 11,
         "gap": null,
         "incumbent_validation": "passed",
-        "objective": 108493304.13177285,
-        "dual_bound": 108493304.13177285,
-        "independent_objective": 108493304.13177285,
+        "objective": 98252346.2,
+        "dual_bound": 98252346.194,
+        "independent_objective": 98252346.2004372,
         "optimality_proven": true,
         "solution_check": {
           "valid": true,
           "errors": [],
-          "objective": 108493304.13177285,
+          "objective": 98252346.2004372,
           "dimacs": {
-            "err1": 2.089583445418368e-09,
+            "err1": 1.598866930987972e-09,
             "err2": 0.0,
             "tolerance": 1e-05
           },
-          "max_row_violation": 9.196068617711717e-07,
-          "max_bound_violation": 7.234954130213855e-09,
+          "max_row_violation": 1.6239282635403603e-08,
+          "max_bound_violation": 0.0,
           "smallest_eigenvalues": {
-            "B_0_0": 0.9999999999992402,
-            "B_0_1": 0.9999999999964685,
-            "B_1_0": 0.9999999995021988,
-            "B_1_1": 0.9999999760948227,
-            "M": 0.6064770323225155,
-            "Q": 6.8492847808493835e-06
+            "X": 1.3086579509024016e-12
           },
           "scope": "Feasibility in the recorded SDP model; domain semantics are not independently verified"
         },
@@ -502,8 +472,8 @@
   ],
   "collection": "sdp",
   "synthetic_data_permitted": true,
-  "generator_sha256": "931b7a390a9aa92900797af7818b682cd6a533255ec870bded409af74784e381",
-  "config_sha256": "bc021af2141dda198a08950e04cdab5c60f3ab64987ef65627fd9bf98060ef3b",
+  "generator_sha256": "72d0491dd3fddab977345694bdc1d2c9a35a6d2f16a66c706075f2eb83c0fd43",
+  "config_sha256": "422946d90e6f971a5b521219ae2af13ac2dae39db04322504698b2843243f1fd",
   "data_fields": {
     "status": "complete",
     "keys": 11,
@@ -534,7 +504,7 @@
     "status": "ok",
     "instances": 2,
     "objective_cv": 0.0,
-    "solve_seconds_cv": 0.0087
+    "solve_seconds_cv": 0.0
   },
   "profile_checks": [
     {
@@ -542,28 +512,28 @@
       "profile": {
         "criterion": "A",
         "example": 3,
-        "grid_subdivisions": 13
+        "feed_intervals_per_fifth": 3
       },
       "seed": 20261201,
       "dimensions": {
-        "variables": 477,
-        "constraints": 352,
-        "nonzeros": 14436,
+        "variables": 278,
+        "constraints": 127,
+        "nonzeros": 4958,
         "integer_variables": 0,
-        "matrices": 6,
+        "matrices": 1,
         "largest_matrix": 18,
-        "scalars": 81
+        "scalars": 107
       },
       "status": "passed",
       "solver_status": "optimal",
-      "objective": 154405618.38089544,
+      "objective": 146047494.23,
       "errors": []
     }
   ],
   "parameter_effects": {
     "idle": [],
     "unprobed": [],
-    "seconds": 10.9
+    "seconds": 0.5
   },
   "crosscheck": {
     "mode": "gate",
@@ -575,55 +545,56 @@
     "candidate": {
       "sense": "minimize",
       "status": "optimal",
-      "objective": 154405618.38089544,
+      "objective": 146047494.23,
       "dimensions": {
-        "variables": 477,
-        "constraints": 352,
-        "nonzeros": 14436,
+        "variables": 278,
+        "constraints": 127,
+        "nonzeros": 4958,
         "integer_variables": 0,
-        "matrices": 6,
+        "matrices": 1,
         "largest_matrix": 18,
-        "scalars": 81
+        "scalars": 107
       }
     },
     "independent_time_limit": 20.0,
+    "waited_for_independents_seconds": 0.0,
     "independents": [
       {
         "module": "attempt_1/independent_build_model.py",
         "sense": "minimize",
         "dimensions": {
-          "variables": 477,
-          "constraints": 352,
-          "nonzeros": 11862,
+          "variables": 278,
+          "constraints": 127,
+          "nonzeros": 4082,
           "integer_variables": 0,
-          "matrices": 6,
+          "matrices": 1,
           "largest_matrix": 18,
-          "scalars": 81
+          "scalars": 107
         },
         "basis": "specification",
-        "status": "other",
-        "objective": null,
+        "status": "imprecise",
+        "objective": 66189889.358,
         "dual_bound": null,
-        "seconds": 0.15053296089172363,
+        "seconds": 0.64,
         "time_limit": 20.0
       },
       {
         "module": "attempt_1/independent_build_model_2.py",
         "sense": "minimize",
         "dimensions": {
-          "variables": 252,
+          "variables": 278,
           "constraints": 127,
-          "nonzeros": 3042,
+          "nonzeros": 4082,
           "integer_variables": 0,
           "matrices": 1,
           "largest_matrix": 18,
-          "scalars": 81
+          "scalars": 107
         },
         "basis": "task",
-        "status": "other",
-        "objective": null,
+        "status": "imprecise",
+        "objective": 57059085.143,
         "dual_bound": null,
-        "seconds": 0.06051993370056152,
+        "seconds": 0.55,
         "time_limit": 20.0
       }
     ],
@@ -631,19 +602,19 @@
       "module": "attempt_1/independent_build_model.py",
       "sense": "minimize",
       "dimensions": {
-        "variables": 477,
-        "constraints": 352,
-        "nonzeros": 11862,
+        "variables": 278,
+        "constraints": 127,
+        "nonzeros": 4082,
         "integer_variables": 0,
-        "matrices": 6,
+        "matrices": 1,
         "largest_matrix": 18,
-        "scalars": 81
+        "scalars": 107
       },
       "basis": "specification",
-      "status": "other",
-      "objective": null,
+      "status": "imprecise",
+      "objective": 66189889.358,
       "dual_bound": null,
-      "seconds": 0.15053296089172363,
+      "seconds": 0.64,
       "time_limit": 20.0
     },
     "comparison": "optimum",
@@ -655,7 +626,7 @@
     "structural_validation": "passed",
     "reproducible_data": true,
     "reproducible_model": true,
-    "distinct_models": "same by definition",
+    "distinct_models": true,
     "mps_roundtrip": "passed",
     "incumbent_validation": "passed",
     "feasibility": "all_certified",
@@ -668,7 +639,7 @@
     "crosscheck": "inconclusive",
     "source_alignment": "agent_reviewed"
   },
-  "finished_at": "2026-12-04T10:47:15.992957+00:00",
+  "finished_at": "2026-12-12T22:26:31.190420+00:00",
   "compute_success": true,
   "slurm_success": true,
   "compute_backend": "slurm",
