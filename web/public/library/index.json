@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 15
+   "count": 16
   },
   {
    "id": "nonconvex-qp",
@@ -112104,6 +112104,398 @@
     "generator": "library/convex-qp/discrete-time-lq-control/generator.py",
     "bundle": "library/convex-qp/discrete-time-lq-control/discrete-time-lq-control.zip",
     "patterns": "library/convex-qp/discrete-time-lq-control/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "elastic-plastic-torsion",
+   "version": "fb2353a7f385",
+   "title": "Elastic-plastic torsion of a square bar",
+   "summary": "Choose interior grid heights $v_{i,j}$ to minimize the energy from squared differences between neighboring heights minus the work of the uniform load $c$. Boundary heights are zero. The distance $d_{i,j}$ to the nearest edge bounds each height by $|v_{i,j}|\\le d_{i,j}$, with one variant relaxing this bound on the left half of the square.",
+   "problem": "Each interior grid node has one continuous height, and the boundary heights are fixed at zero. The objective weights each squared height difference by one half on edges joining two interior nodes and by one quarter on edges reaching the boundary, then subtracts the load contribution. TORSION1 applies distance-based bounds at every interior node, while NOBNDTOR replaces them with wide symmetric bounds on the left half. The model has no constraint rows.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "(1/4) * sum_{u in I} sum_{w in N(u)} (v[u] - v[w])^2 - c * h^2 * sum_{u in I} v[u], with v[w] = 0 at boundary nodes",
+     "latex": "\\frac{1}{4}\\sum_{(i,j)\\in I}\\left(\\sum_{(k,l)\\in N_{i,j}\\cap I}(v_{i,j}-v_{k,l})^{2}+\\sum_{(k,l)\\in N_{i,j}\\setminus I}v_{i,j}^{2}\\right)-c h^{2}\\sum_{(i,j)\\in I}v_{i,j}"
+    },
+    "variables": [
+     {
+      "name": "v",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Height at interior node (i,j), in unit-square length units. Its bounds are [-d[i,j], d[i,j]], except in NOBNDTOR for i <= Q, where they are [-10^21, 10^21].",
+      "symbol": "v_{i,j}",
+      "domain": "v_{i,j}\\in\\mathbb{R},\\qquad \\lvert v_{i,j}\\rvert\\le\\begin{cases}10^{21} & \\alpha=\\text{NOBNDTOR}\\text{ and }i\\le q,\\\\ d_{i,j} & \\text{otherwise}.\\end{cases}",
+      "forall": "(i,j)\\in I"
+     }
+    ],
+    "constraints": [],
+    "symbols": [
+     {
+      "symbol": "I",
+      "meaning": "Interior grid nodes with both indices from 2 through twice half_grid_size minus 1",
+      "field": ""
+     },
+     {
+      "symbol": "N_{i,j}",
+      "meaning": "Four grid neighbors obtained by changing one index of the node by one step, including boundary neighbors",
+      "field": ""
+     },
+     {
+      "symbol": "c",
+      "meaning": "Spatially uniform load",
+      "field": "force_constant"
+     },
+     {
+      "symbol": "h",
+      "meaning": "Grid spacing, the reciprocal of twice half_grid_size minus 1",
+      "field": ""
+     },
+     {
+      "symbol": "\\alpha",
+      "meaning": "Model variant, TORSION1 or NOBNDTOR",
+      "field": "variant"
+     },
+     {
+      "symbol": "q",
+      "meaning": "Half the number of grid nodes per axis",
+      "field": "half_grid_size"
+     },
+     {
+      "symbol": "d_{i,j}",
+      "meaning": "Distance from the node to the nearest boundary",
+      "field": "boundary_distances"
+     }
+    ],
+    "data": "1. 1. Set Q to the integer parameter half_grid_size, which ranges from 2 to 296 and defaults to 37. Set P = 2Q and h = 1/(P-1). The grid has P nodes per axis and (P-2)^2 interior heights, giving 5,184 heights at the default size. 2. 2. Index the nodes from 1 through P on each axis. Store node (i,j) at coordinates ((i-1)/(P-1), (j-1)/(P-1)). Let I be the nodes with 2 <= i,j <= P-1. For each u in I, N(u) consists of the four nodes one grid step away horizontally or vertically, including any boundary neighbors. 3. 3. At every node compute the nearest-edge distance d[i,j] = h * min(i-1, P-i, j-1, P-j). The parameter variant selects where this distance bounds the height magnitude. TORSION1, the default, uses it throughout I. NOBNDTOR uses it for i > Q and sets the bound magnitude to 10^21 for i <= Q. 4. 4. For integer seed s from 0 through 2^31-1, reverse its 31 binary digits, including leading zeros, and interpret the result as the integer r. Use a pseudorandom generator initialized with s to choose a sign uniformly from {-1, +1}. Set the spatially uniform force_constant to c = 5 + sign * r / 2^31. Seed zero gives the benchmark load of 5. The nonzero-seed loads are synthetic, lie strictly between 4 and 6, and have distinct absolute deviations from 5. Each interior height has linear objective coefficient -c * h^2.",
+    "data_rules": [
+     {
+      "field": "half_grid_size",
+      "rule": "Convert the profile parameter half_grid_size to an integer Q and return Q. It counts half the grid nodes along either axis, including the endpoints.",
+      "basis": "parameter",
+      "evidence": "The field depends only on the profile parameter half_grid_size."
+     },
+     {
+      "field": "variant",
+      "rule": "Copy the profile parameter variant unchanged. It selects where the model applies the distance bounds.",
+      "basis": "parameter",
+      "evidence": "The field takes its value directly from variant."
+     },
+     {
+      "field": "discretized_points",
+      "rule": "Set P = 2Q and h = 1/(P\u22121). Form one axis by dividing each integer k from 0 through P\u22121 by P\u22121. Pair each axis value x, in order, with every axis value y, also in order. Entry [i][j] is [i/(P\u22121), j/(P\u22121)] for zero-based indices i and j, including the boundary.",
+      "basis": "source",
+      "evidence": "The TORSION1 SIF defines the grid count and spacing. \"I+ P         Q                        Q\n IA P-1       P         -1\n RI 1/H       P-1\n RD H         1/H       1.0\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF"
+     },
+     {
+      "field": "boundary_distances",
+      "rule": "At each zero-based node [i][j], count the grid intervals to the four edges as i, P\u22121\u2212i, j and P\u22121\u2212j. Take the minimum and multiply it by h. Store the result at [i][j] for every node in both variants, including zero on each boundary edge.",
+      "basis": "source",
+      "evidence": "The TORSION1 SIF identifies the geometric quantity used for the obstacle. \"Define the upper and lower bounds from the distance to the\n*   boundary\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF"
+     },
+     {
+      "field": "force_constant",
+      "rule": "Write seed in binary with 31 digits, padding on the left with zeros. Reverse the digits and read them as a binary integer m. Initialize Python's random.Random with seed and draw one sign s uniformly from [\u22121, +1]. Set the spatially uniform force to c = 5 + s\u00b7m/2\u00b3\u00b9. Seed zero gives c = 5 for either sign.",
+      "basis": "assumed",
+      "evidence": "The TORSION1 and NOBNDTOR SIFs specify the reference force of 5. The problem statement requires distinct models across seeds. The bit reversal, sign draw and scale are synthetic choices that keep the deviation below one and give each permitted seed a distinct deviation magnitude."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Visit each one-based interior index i from 2 through P\u22121 and, for each i, each j over the same range. Assign boundary_distances[i\u22121][j\u22121] to the variable named v_i_j, substituting the decimal indices in the name. This plants a feasible height at the upper obstacle wherever it applies and uses the same geometric height at released nodes. Only interior heights appear in the witness.",
+      "basis": "parameter",
+      "evidence": "half_grid_size determines the interior index range, and boundary_distances supplies every assigned height. Both SIFs use this distance profile as their starting surface."
+     }
+    ],
+    "sources": [
+     "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+     "https://raw.githubusercontent.com/ralna/SIF/master/NOBNDTOR.SIF",
+     "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "half_grid_size",
+     "description": "Integer count Q equal to half the number of grid nodes along either axis, including endpoints."
+    },
+    {
+     "name": "variant",
+     "description": "Benchmark identifier TORSION1 or NOBNDTOR selecting the region subject to the distance obstacle."
+    },
+    {
+     "name": "force_constant",
+     "description": "Spatially uniform applied load c in benchmark-normalized units."
+    },
+    {
+     "name": "discretized_points",
+     "description": "Entry [i-1][j-1] is the coordinate pair [x, y] in unit-square lengths at one-based node (i,j), including boundary nodes."
+    },
+    {
+     "name": "boundary_distances",
+     "description": "Entry [i-1][j-1] is the nearest-edge distance in unit-square lengths at one-based node (i,j), including boundary nodes."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "heights",
+     "description": "Entry [i-2][j-2] is the surface height in unit-square lengths at one-based interior node (i,j), for i and j from 2 through 2Q-1."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The unit square has an evenly spaced grid. A node\u2019s distance to the nearest edge bounds its height in both directions, with NOBNDTOR releasing those bounds on the left half of the interior. The load is uniform across the grid: seed zero gives 5, and each other seed gives a distinct load less than one unit from 5."
+   },
+   "reference": {
+    "citation": "Toint (1989)",
+    "authors": [
+     "Toint"
+    ],
+    "year": 1989,
+    "title": "TORSION1",
+    "venue": "",
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF"
+   },
+   "definition": {
+    "title": "TORSION1",
+    "authors": [
+     "Ph. Toint"
+    ],
+    "year": 1989,
+    "relation": "submitter",
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+    "citation": "Toint (1989)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "half_grid_size",
+     "role": "size",
+     "type": "integer",
+     "default": 51,
+     "minimum": 2,
+     "maximum": 296,
+     "description": "Half the node count along each axis. The minimum gives four interior decisions.",
+     "adjustable": true
+    },
+    {
+     "name": "variant",
+     "role": "other",
+     "type": "string",
+     "default": "TORSION1",
+     "minimum": null,
+     "maximum": null,
+     "description": "Task parameter fixed at its supplied value (no validated range was declared)",
+     "adjustable": false
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "half_grid_size"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "half_grid_size": 6
+      },
+      "variables": 100,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 280
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "half_grid_size": 13
+      },
+      "variables": 576,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 1680
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "half_grid_size": 26
+      },
+      "variables": 2500,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 7400
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "half_grid_size": 38
+      },
+      "variables": 5476,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 16280
+     },
+     {
+      "factor": 1,
+      "set": {
+       "half_grid_size": 51
+      },
+      "variables": 10000,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 29800
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "half_grid_size": 76
+      },
+      "variables": 22500,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 67200
+     },
+     {
+      "factor": 2,
+      "set": {
+       "half_grid_size": 102
+      },
+      "variables": 40804,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 122008
+     },
+     {
+      "factor": 3,
+      "set": {
+       "half_grid_size": 153
+      },
+      "variables": 92416,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 276640
+     },
+     {
+      "factor": 4,
+      "set": {
+       "half_grid_size": 204
+      },
+      "variables": 164836,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 493696
+     },
+     {
+      "factor": 6,
+      "set": {
+       "half_grid_size": 306
+      },
+      "variables": 372100,
+      "constraints": 0,
+      "nonzeros": 0,
+      "pattern": true,
+      "quadratic_nonzeros": 1115080
+     }
+    ],
+    "formula": {
+     "variables": "(2 * half_grid_size - 2) ** 2",
+     "constraints": "0",
+     "nonzeros": "0",
+     "trees": {
+      "variables": {
+       "op": "**",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "var": "half_grid_size"
+            }
+           ]
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        },
+        {
+         "num": 2.0
+        }
+       ]
+      },
+      "constraints": {
+       "num": 0.0
+      },
+      "nonzeros": {
+       "num": 0.0
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 10000,
+    "constraints": 0,
+    "median_seconds": 0.8,
+    "seconds": [
+     0.8,
+     0.83,
+     0.79
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 5184,
+     "constraints": 0,
+     "nonzeros": 0,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 15408
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "fb2353a7f385be8431c914b221c953c32f6488adcaba58625f9d7a979d74ea1d",
+    "created": "2026-12-15"
+   },
+   "files": {
+    "generator": "library/convex-qp/elastic-plastic-torsion/generator.py",
+    "bundle": "library/convex-qp/elastic-plastic-torsion/elastic-plastic-torsion.zip",
+    "patterns": "library/convex-qp/elastic-plastic-torsion/patterns.json"
    }
   },
   {

@@ -1,0 +1,518 @@
+{
+  "generator_sha256": "fb2353a7f385be8431c914b221c953c32f6488adcaba58625f9d7a979d74ea1d",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T20:58:19+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "half_grid_size": 37
+  },
+  "chosen": {
+    "set": {
+      "half_grid_size": 51
+    },
+    "variables": 10000,
+    "constraints": 0,
+    "median_seconds": 0.8,
+    "seconds": [
+      0.8,
+      0.83,
+      0.79
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 5184,
+          "constraints": 0,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.30405211448669434,
+          "objective": -0.35842091484523825,
+          "dual_bound": -0.35842091484523825,
+          "gap": null,
+          "nodes": 13
+        },
+        {
+          "seed": 2,
+          "variables": 5184,
+          "constraints": 0,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.3216431140899658,
+          "objective": -0.3940034106309939,
+          "dual_bound": -0.3940034106309939,
+          "gap": null,
+          "nodes": 15
+        },
+        {
+          "seed": 3,
+          "variables": 5184,
+          "constraints": 0,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.30605220794677734,
+          "objective": -0.32365590470292743,
+          "dual_bound": -0.32365590470292743,
+          "gap": null,
+          "nodes": 14
+        }
+      ],
+      "variables": 5184,
+      "constraints": 0,
+      "seconds": [
+        0.3,
+        0.32,
+        0.31
+      ],
+      "median_seconds": 0.31,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 41
+      },
+      "rationale": "This 6,400-variable mesh is a modest step above the measured default and tests whether finer resolution of the transition between free heights and heights at the obstacle affects solve time.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 6400,
+          "constraints": 0,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 0.4629940986633301,
+          "objective": -0.3573080991654699,
+          "dual_bound": -0.3573080991654699,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 2,
+          "variables": 6400,
+          "constraints": 0,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 0.44270801544189453,
+          "objective": -0.3928825052537137,
+          "dual_bound": -0.3928825052537137,
+          "gap": null,
+          "nodes": 13
+        },
+        {
+          "seed": 3,
+          "variables": 6400,
+          "constraints": 0,
+          "build_seconds": 0.18,
+          "status": "optimal",
+          "seconds": 0.47023892402648926,
+          "objective": -0.3225526606215122,
+          "dual_bound": -0.3225526606215122,
+          "gap": null,
+          "nodes": 15
+        }
+      ],
+      "variables": 6400,
+      "constraints": 0,
+      "seconds": [
+        0.46,
+        0.44,
+        0.47
+      ],
+      "median_seconds": 0.46,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 45
+      },
+      "rationale": "At 7,744 variables, the finer mesh increases the condition number of the quadratic energy Hessian while preserving the same distance bounds.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 7744,
+          "constraints": 0,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.5572600364685059,
+          "objective": -0.35638976139394923,
+          "dual_bound": -0.35638976139394923,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 2,
+          "variables": 7744,
+          "constraints": 0,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.5629141330718994,
+          "objective": -0.39195760560631043,
+          "dual_bound": -0.39195760560631043,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 3,
+          "variables": 7744,
+          "constraints": 0,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.5891587734222412,
+          "objective": -0.32164221454941366,
+          "dual_bound": -0.32164221454941366,
+          "gap": null,
+          "nodes": 15
+        }
+      ],
+      "variables": 7744,
+      "constraints": 0,
+      "seconds": [
+        0.56,
+        0.56,
+        0.59
+      ],
+      "median_seconds": 0.56,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 48
+      },
+      "rationale": "The 94-by-94 interior grid tests the cost of factoring a larger coupled grid system while staying more than 1,000 variables below the cap.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8836,
+          "constraints": 0,
+          "build_seconds": 0.24,
+          "status": "optimal",
+          "seconds": 0.6760358810424805,
+          "objective": -0.3557998607179972,
+          "dual_bound": -0.3557998607179972,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 2,
+          "variables": 8836,
+          "constraints": 0,
+          "build_seconds": 0.25,
+          "status": "optimal",
+          "seconds": 0.6781210899353027,
+          "objective": -0.39136335430606867,
+          "dual_bound": -0.39136335430606867,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 3,
+          "variables": 8836,
+          "constraints": 0,
+          "build_seconds": 0.24,
+          "status": "optimal",
+          "seconds": 0.6725778579711914,
+          "objective": -0.3210575877606132,
+          "dual_bound": -0.3210575877606132,
+          "gap": null,
+          "nodes": 14
+        }
+      ],
+      "variables": 8836,
+      "constraints": 0,
+      "seconds": [
+        0.68,
+        0.68,
+        0.67
+      ],
+      "median_seconds": 0.68,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 51
+      },
+      "rationale": "The 100-by-100 interior grid reaches exactly 10,000 variables and gives the largest permitted test of mesh conditioning and sparse factorization cost.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10000,
+          "constraints": 0,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.8043761253356934,
+          "objective": -0.35527840599936805,
+          "dual_bound": -0.35527840599936805,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 2,
+          "variables": 10000,
+          "constraints": 0,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.8345508575439453,
+          "objective": -0.39083809506281914,
+          "dual_bound": -0.39083809506281914,
+          "gap": null,
+          "nodes": 15
+        },
+        {
+          "seed": 3,
+          "variables": 10000,
+          "constraints": 0,
+          "build_seconds": 0.28,
+          "status": "optimal",
+          "seconds": 0.7941009998321533,
+          "objective": -0.3205406201962081,
+          "dual_bound": -0.3205406201962081,
+          "gap": null,
+          "nodes": 14
+        }
+      ],
+      "variables": 10000,
+      "constraints": 0,
+      "seconds": [
+        0.8,
+        0.83,
+        0.79
+      ],
+      "median_seconds": 0.8,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 46
+      },
+      "rationale": "This 8,100-height mesh is the smallest untested refinement above Q = 45 and resolves the transition between free heights and heights at the distance bound more finely.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8100,
+          "constraints": 0,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.5335960388183594,
+          "objective": -0.3561846806159164,
+          "dual_bound": -0.3561846806159164,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 2,
+          "variables": 8100,
+          "constraints": 0,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.5177810192108154,
+          "objective": -0.3917511422104814,
+          "dual_bound": -0.3917511422104814,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 3,
+          "variables": 8100,
+          "constraints": 0,
+          "build_seconds": 0.19,
+          "status": "optimal",
+          "seconds": 0.5454339981079102,
+          "objective": -0.3214389683997651,
+          "dual_bound": -0.3214389683997651,
+          "gap": null,
+          "nodes": 15
+        }
+      ],
+      "variables": 8100,
+      "constraints": 0,
+      "seconds": [
+        0.53,
+        0.52,
+        0.55
+      ],
+      "median_seconds": 0.53,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 47
+      },
+      "rationale": "At 8,464 heights, neighboring heights remain coupled in both directions, and the finer spacing worsens the conditioning of the quadratic energy.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8464,
+          "constraints": 0,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.5611319541931152,
+          "objective": -0.35598818474200117,
+          "dual_bound": -0.35598818474200117,
+          "gap": null,
+          "nodes": 15
+        },
+        {
+          "seed": 2,
+          "variables": 8464,
+          "constraints": 0,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.5068821907043457,
+          "objective": -0.3915532330428325,
+          "dual_bound": -0.3915532330428325,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 3,
+          "variables": 8464,
+          "constraints": 0,
+          "build_seconds": 0.2,
+          "status": "optimal",
+          "seconds": 0.5050671100616455,
+          "objective": -0.3212442701710869,
+          "dual_bound": -0.3212442701710869,
+          "gap": null,
+          "nodes": 14
+        }
+      ],
+      "variables": 8464,
+      "constraints": 0,
+      "seconds": [
+        0.56,
+        0.51,
+        0.51
+      ],
+      "median_seconds": 0.51,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 49
+      },
+      "rationale": "The 96-by-96 interior grid is the smaller of the two untested meshes above Q = 48 and increases the size of the coupled linear systems solved at each interior-point iteration.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9216,
+          "constraints": 0,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.6451659202575684,
+          "objective": -0.3556190841214919,
+          "dual_bound": -0.3556190841214919,
+          "gap": null,
+          "nodes": 17
+        },
+        {
+          "seed": 2,
+          "variables": 9216,
+          "constraints": 0,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.5941581726074219,
+          "objective": -0.3911812726899135,
+          "dual_bound": -0.3911812726899135,
+          "gap": null,
+          "nodes": 15
+        },
+        {
+          "seed": 3,
+          "variables": 9216,
+          "constraints": 0,
+          "build_seconds": 0.22,
+          "status": "optimal",
+          "seconds": 0.6001341342926025,
+          "objective": -0.3208783151855792,
+          "dual_bound": -0.3208783151855792,
+          "gap": null,
+          "nodes": 14
+        }
+      ],
+      "variables": 9216,
+      "constraints": 0,
+      "seconds": [
+        0.65,
+        0.59,
+        0.6
+      ],
+      "median_seconds": 0.6,
+      "solved": 3
+    },
+    {
+      "set": {
+        "half_grid_size": 50
+      },
+      "rationale": "At 9,604 heights, this is the largest untested mesh under the cap and gives the strongest remaining test of whether grid conditioning and obstacle activity slow the solve.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9604,
+          "constraints": 0,
+          "build_seconds": 0.23,
+          "status": "optimal",
+          "seconds": 0.6935849189758301,
+          "objective": -0.35544536644165126,
+          "dual_bound": -0.35544536644165126,
+          "gap": null,
+          "nodes": 15
+        },
+        {
+          "seed": 2,
+          "variables": 9604,
+          "constraints": 0,
+          "build_seconds": 0.23,
+          "status": "optimal",
+          "seconds": 0.6633610725402832,
+          "objective": -0.39100632524981876,
+          "dual_bound": -0.39100632524981876,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 3,
+          "variables": 9604,
+          "constraints": 0,
+          "build_seconds": 0.23,
+          "status": "optimal",
+          "seconds": 0.661362886428833,
+          "objective": -0.32070607922808725,
+          "dual_bound": -0.32070607922808725,
+          "gap": null,
+          "nodes": 14
+        }
+      ],
+      "variables": 9604,
+      "constraints": 0,
+      "seconds": [
+        0.69,
+        0.66,
+        0.66
+      ],
+      "median_seconds": 0.66,
+      "solved": 3
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "research_plan": {
+    "queries": [
+      "The MINPACK-2 Test Problem Collection Averick",
+      "CUTEst TORSION1 NOBNDTOR square bar torsion distance bounds unbounded nodes",
+      "CUTEst TORSION1 test instance generation grid dimensions force constant discretization"
+    ],
+    "candidate_urls": [],
+    "rationale": "The MINPACK-2 report is a candidate source for the square-bar energy and its grid discretization. The CUTEst searches target details needed to reproduce the named instances: how grid spacing scales the energy terms, which nodal bounds NOBNDTOR removes, and which parameters define each test case. Any seed-based variation introduced beyond the documented construction should be identified as synthetic."
+  },
+  "search_results": [
+    {
+      "query": "The MINPACK-2 Test Problem Collection Averick",
+      "results": []
+    },
+    {
+      "query": "CUTEst TORSION1 NOBNDTOR square bar torsion distance bounds unbounded nodes",
+      "results": []
+    },
+    {
+      "query": "CUTEst TORSION1 test instance generation grid dimensions force constant discretization",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "The MINPACK-2 Test Problem Collection Averick",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=The+MINPACK-2+Test+Problem+Collection+Averick&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "CUTEst TORSION1 NOBNDTOR square bar torsion distance bounds unbounded nodes",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CUTEst+TORSION1+NOBNDTOR+square+bar+torsion+distance+bounds+unbounded+nodes&limit=5&fields=title%2Cyear%2Cextern"
+    },
+    {
+      "query": "CUTEst TORSION1 test instance generation grid dimensions force constant discretization",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=CUTEst+TORSION1+test+instance+generation+grid+dimensions+force+constant+discretization&limit=5&fields=title%2Cye"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 3,
+  "grounding_status": "documents_retrieved"
+}

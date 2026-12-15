@@ -1,0 +1,117 @@
+{
+  "id": "elastic-plastic-torsion/fb2353a7f385",
+  "family_id": "elastic-plastic-torsion",
+  "version": "fb2353a7f385",
+  "collection": "convex-qp",
+  "title": "Elastic-plastic torsion of a square bar (bound-constrained QP)",
+  "miplib_instance": null,
+  "description": "Discretize the unit square into a grid and choose heights v at the interior nodes to minimize the discrete energy of the elastic torsion problem, 0.5|grad v|^2 - c * sum v with force constant c, subject to |v| <= distance to the boundary (CUTEst problem TORSION1). In the CUTEst variant NOBNDTOR some of the variables are unconstrained. There are no linear constraints.",
+  "formulation_summary": "Choose one surface height per interior grid node. TORSION1 applies the distance-to-boundary obstacle throughout the interior. NOBNDTOR releases the obstacle on the half with i \u2264 Q. Both variants use the same elastic energy, uniform load and fixed zero boundary. Seed 0 reproduces the benchmark load c = 5. Other seeds vary only the uniform load.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-15T20:53:12.111331+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "fb2353a7f385be8431c914b221c953c32f6488adcaba58625f9d7a979d74ea1d",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "half_grid_size",
+      "type": "integer",
+      "role": "size",
+      "description": "Half the node count along each axis. The minimum gives four interior decisions.",
+      "default": 51,
+      "minimum": 2,
+      "maximum": 296,
+      "adjustable": true
+    },
+    {
+      "name": "variant",
+      "type": "string",
+      "default": "TORSION1",
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "half_grid_size": 37,
+      "variant": "TORSION1"
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 5184,
+        "constraints": 0,
+        "nonzeros": 0,
+        "integer_variables": 0,
+        "quadratic_nonzeros": 15408
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+    "relation": "submitter",
+    "title": "TORSION1",
+    "authors": [
+      "Ph. Toint"
+    ],
+    "year": 1989
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "half_grid_size",
+      "rule": "Convert the profile parameter half_grid_size to an integer Q and return Q. It counts half the grid nodes along either axis, including the endpoints.",
+      "basis": "parameter",
+      "evidence": "The field depends only on the profile parameter half_grid_size."
+    },
+    {
+      "field": "variant",
+      "rule": "Copy the profile parameter variant unchanged. It selects where the model applies the distance bounds.",
+      "basis": "parameter",
+      "evidence": "The field takes its value directly from variant."
+    },
+    {
+      "field": "discretized_points",
+      "rule": "Set P = 2Q and h = 1/(P\u22121). Form one axis by dividing each integer k from 0 through P\u22121 by P\u22121. Pair each axis value x, in order, with every axis value y, also in order. Entry [i][j] is [i/(P\u22121), j/(P\u22121)] for zero-based indices i and j, including the boundary.",
+      "basis": "source",
+      "evidence": "The TORSION1 SIF defines the grid count and spacing. \"I+ P         Q                        Q\n IA P-1       P         -1\n RI 1/H       P-1\n RD H         1/H       1.0\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF"
+    },
+    {
+      "field": "boundary_distances",
+      "rule": "At each zero-based node [i][j], count the grid intervals to the four edges as i, P\u22121\u2212i, j and P\u22121\u2212j. Take the minimum and multiply it by h. Store the result at [i][j] for every node in both variants, including zero on each boundary edge.",
+      "basis": "source",
+      "evidence": "The TORSION1 SIF identifies the geometric quantity used for the obstacle. \"Define the upper and lower bounds from the distance to the\n*   boundary\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF"
+    },
+    {
+      "field": "force_constant",
+      "rule": "Write seed in binary with 31 digits, padding on the left with zeros. Reverse the digits and read them as a binary integer m. Initialize Python's random.Random with seed and draw one sign s uniformly from [\u22121, +1]. Set the spatially uniform force to c = 5 + s\u00b7m/2\u00b3\u00b9. Seed zero gives c = 5 for either sign.",
+      "basis": "assumed",
+      "evidence": "The TORSION1 and NOBNDTOR SIFs specify the reference force of 5. The problem statement requires distinct models across seeds. The bit reversal, sign draw and scale are synthetic choices that keep the deviation below one and give each permitted seed a distinct deviation magnitude."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Visit each one-based interior index i from 2 through P\u22121 and, for each i, each j over the same range. Assign boundary_distances[i\u22121][j\u22121] to the variable named v_i_j, substituting the decimal indices in the name. This plants a feasible height at the upper obstacle wherever it applies and uses the same geometric height at released nodes. Only interior heights appear in the witness.",
+      "basis": "parameter",
+      "evidence": "half_grid_size determines the interior index range, and boundary_distances supplies every assigned height. Both SIFs use this distance profile as their starting surface."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "The unit square has an evenly spaced grid. A node\u2019s distance to the nearest edge bounds its height in both directions, with NOBNDTOR releasing those bounds on the left half of the interior. The load is uniform across the grid: seed zero gives 5, and each other seed gives a distinct load less than one unit from 5."
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "ready": true,
+  "source": "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+  "citation": {
+    "title": "TORSION1",
+    "authors": [
+      "Ph. Toint"
+    ],
+    "year": 1989
+  },
+  "relation": "submitter",
+  "problem": "Choose interior surface heights on a uniform grid over the unit-square cross section of a bar to minimize its discrete torsion energy, with zero boundary heights and a two-sided distance-to-boundary obstacle on all interior nodes in TORSION1 or on half of them in NOBNDTOR.",
+  "data": {
+    "half_grid_size": "Integer count Q, half the number of grid nodes along either axis, including boundary nodes.",
+    "variant": "Scalar benchmark identifier, TORSION1 or NOBNDTOR, selecting which interior nodes carry the obstacle bounds.",
+    "force_constant": "Scalar spatially uniform load c in the benchmark's normalized units. Both supplied SIF files use c = 5.",
+    "discretized_points": "Implicit array indexed by (i,j) from 1 through P = 2Q along each axis, with coordinates ((i-1)h,(j-1)h) in unit-square lengths and spacing h = 1/(P-1). Of the P² nodes, (P-2)² are interior.",
+    "boundary_distances": "Derived array indexed by (i,j) in grid order, giving the nearest-edge distance d[i,j] = h min(i-1,P-i,j-1,P-j) in unit-square lengths."
+  },
+  "solution": {
+    "heights": "Real-valued surface height v[i,j] at each interior grid node in the same length units as the obstacle distance. Boundary values used in the energy are fixed at zero."
+  },
+  "requirements": [
+    {
+      "statement": "On each of the four boundary edges, the absolute height at every node is at most 0.",
+      "quote": "Fix the variables on the lower and upper edges of the unit square...Fix the variables on the left and right edges of the unit square",
+      "source": ""
+    },
+    {
+      "statement": "In TORSION1, each interior height v[i,j] is at least -d[i,j] and at most d[i,j].",
+      "quote": "Define the upper and lower bounds from the distance to the\n*   boundary",
+      "source": ""
+    },
+    {
+      "statement": "In NOBNDTOR, each interior height with i at least Q+1 is at least -d[i,j] and at most d[i,j]. For i from 2 through Q, each interior height is at least -10²¹ and at most 10²¹ in the SIF representation of an unconstrained variable.",
+      "quote": "A variant of TORSION1 in which some of the variables are\n*   unconstrained.",
+      "source": "https://raw.githubusercontent.com/ralna/SIF/master/NOBNDTOR.SIF"
+    },
+    {
+      "statement": "Each variant has at most 0 linear constraint rows. The height limits are variable bounds.",
+      "quote": "NOBNDTOR                  BQP          5476          0  CUTEst...TORSION1                  BQP          5476          0  CUTEst",
+      "source": "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize the sum over interior nodes u of (1/4) times the sum of (v[u]-v[w])² over the four axial neighbors w, minus c h² v[u] for each interior node u. Each interior-to-interior edge therefore has total weight 1/2, and each interior-to-boundary edge has weight 1/4.",
+    "quote": "Define a group per interior node...ZN G(I,J)    X(I,J)                   LC...Each node has four elements...XE G(I,J)    A(I,J)    0.25           B(I,J)    0.25\n XE G(I,J)    C(I,J)    0.25           D(I,J)    0.25...R  U         V1        1.0            V2        -1.0\n F                      U * U",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "grid node",
+      "field": "discretized_points",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each node is a corner of a grid square in the unit square, and each interior node has four axial neighbors.",
+          "quote": "The square is discretized into (px-1)(py-1) little squares. The\n*   heights of the considered surface above the corners of these little\n*   squares are the problem variables...Define one variable per discretized point in the unit square...Each node has four elements",
+          "source": ""
+        }
+      ]
+    }
+  ],
+  "missing": "The SIF files specify the grid, energy, bounds and reference load of 5. They give no sampling range for synthetic loads or solver timings for choosing a default size.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "discretized_points"
+      ],
+      "rule": "Use P = 2Q nodes on each axis and spacing h = 1/(P-1) in the unit square.",
+      "quote": "Q is half the number of discretized points along the X axis...I+ P         Q                        Q\n IA P-1       P         -1\n RI 1/H       P-1\n RD H         1/H       1.0...Define one variable per discretized point in the unit square",
+      "source": ""
+    },
+    {
+      "fields": [
+        "boundary_distances"
+      ],
+      "rule": "Derive each obstacle distance from the nearest boundary edge of the unit square.",
+      "quote": "Define the upper and lower bounds from the distance to the\n*   boundary",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "half_grid_size": {
+      "type": "integer",
+      "minimum": 2,
+      "default": 512,
+      "description": "Synthetic default giving 1,044,484 interior heights. It targets a solve longer than a few seconds. Runtime at this size is unmeasured."
+    },
+    "variant": {
+      "type": "string",
+      "enum": [
+        "TORSION1",
+        "NOBNDTOR"
+      ],
+      "default": "TORSION1"
+    }
+  },
+  "synthetic_assumptions": {
+    "force_constant": "For integer seed s from 0 through 2³¹-1, set k = (1103515245 s + 2³⁰) mod 2³¹ and c = 4 + k/2³⁰. The synthetic interval [4,6) keeps the load positive and within 20 percent of the reference load. Seed 0 reproduces c = 5.",
+    "distinct_models": "The odd multiplier permutes all 2³¹ residues, so every seed gives a distinct load. At a fixed grid size the linear coefficient -c h² therefore differs for every seed. Preserve that distinction in model output by serializing the coefficient with round-trip binary64 precision."
+  },
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}

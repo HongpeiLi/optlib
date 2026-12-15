@@ -1,0 +1,75 @@
+{
+  "generator_sha256": "fb2353a7f385be8431c914b221c953c32f6488adcaba58625f9d7a979d74ea1d",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T20:54:48+00:00",
+  "title": "Elastic-plastic torsion of a square bar",
+  "summary": "Choose interior grid heights $v_{i,j}$ to minimize the energy from squared differences between neighboring heights minus the work of the uniform load $c$. Boundary heights are zero. The distance $d_{i,j}$ to the nearest edge bounds each height by $|v_{i,j}|\\le d_{i,j}$, with one variant relaxing this bound on the left half of the square.",
+  "formulation_summary": "Each interior grid node has one continuous height, and the boundary heights are fixed at zero. The objective weights each squared height difference by one half on edges joining two interior nodes and by one quarter on edges reaching the boundary, then subtracts the load contribution. TORSION1 applies distance-based bounds at every interior node, while NOBNDTOR replaces them with wide symmetric bounds on the left half. The model has no constraint rows.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "(1/4) * sum_{u in I} sum_{w in N(u)} (v[u] - v[w])^2 - c * h^2 * sum_{u in I} v[u], with v[w] = 0 at boundary nodes"
+  },
+  "variables": [
+    {
+      "name": "v",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Height at interior node (i,j), in unit-square length units. Its bounds are [-d[i,j], d[i,j]], except in NOBNDTOR for i <= Q, where they are [-10^21, 10^21]."
+    }
+  ],
+  "constraints": [],
+  "data_recipe": "1. 1. Set Q to the integer parameter half_grid_size, which ranges from 2 to 296 and defaults to 37. Set P = 2Q and h = 1/(P-1). The grid has P nodes per axis and (P-2)^2 interior heights, giving 5,184 heights at the default size. 2. 2. Index the nodes from 1 through P on each axis. Store node (i,j) at coordinates ((i-1)/(P-1), (j-1)/(P-1)). Let I be the nodes with 2 <= i,j <= P-1. For each u in I, N(u) consists of the four nodes one grid step away horizontally or vertically, including any boundary neighbors. 3. 3. At every node compute the nearest-edge distance d[i,j] = h * min(i-1, P-i, j-1, P-j). The parameter variant selects where this distance bounds the height magnitude. TORSION1, the default, uses it throughout I. NOBNDTOR uses it for i > Q and sets the bound magnitude to 10^21 for i <= Q. 4. 4. For integer seed s from 0 through 2^31-1, reverse its 31 binary digits, including leading zeros, and interpret the result as the integer r. Use a pseudorandom generator initialized with s to choose a sign uniformly from {-1, +1}. Set the spatially uniform force_constant to c = 5 + sign * r / 2^31. Seed zero gives the benchmark load of 5. The nonzero-seed loads are synthetic, lie strictly between 4 and 6, and have distinct absolute deviations from 5. Each interior height has linear objective coefficient -c * h^2.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{1}{4}\\sum_{(i,j)\\in I}\\left(\\sum_{(k,l)\\in N_{i,j}\\cap I}(v_{i,j}-v_{k,l})^{2}+\\sum_{(k,l)\\in N_{i,j}\\setminus I}v_{i,j}^{2}\\right)-c h^{2}\\sum_{(i,j)\\in I}v_{i,j}",
+    "variables": {
+      "v": {
+        "symbol": "v_{i,j}",
+        "domain": "v_{i,j}\\in\\mathbb{R},\\qquad \\lvert v_{i,j}\\rvert\\le\\begin{cases}10^{21} & \\alpha=\\text{NOBNDTOR}\\text{ and }i\\le q,\\\\ d_{i,j} & \\text{otherwise}.\\end{cases}",
+        "forall": "(i,j)\\in I"
+      }
+    },
+    "constraints": {},
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Interior grid nodes with both indices from 2 through twice half_grid_size minus 1",
+        "field": ""
+      },
+      {
+        "symbol": "N_{i,j}",
+        "meaning": "Four grid neighbors obtained by changing one index of the node by one step, including boundary neighbors",
+        "field": ""
+      },
+      {
+        "symbol": "c",
+        "meaning": "Spatially uniform load",
+        "field": "force_constant"
+      },
+      {
+        "symbol": "h",
+        "meaning": "Grid spacing, the reciprocal of twice half_grid_size minus 1",
+        "field": ""
+      },
+      {
+        "symbol": "\\alpha",
+        "meaning": "Model variant, TORSION1 or NOBNDTOR",
+        "field": "variant"
+      },
+      {
+        "symbol": "q",
+        "meaning": "Half the number of grid nodes per axis",
+        "field": "half_grid_size"
+      },
+      {
+        "symbol": "d_{i,j}",
+        "meaning": "Distance from the node to the nearest boundary",
+        "field": "boundary_distances"
+      }
+    ]
+  }
+}

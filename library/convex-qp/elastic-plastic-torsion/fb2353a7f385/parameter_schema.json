@@ -1,0 +1,20 @@
+[
+  {
+    "name": "half_grid_size",
+    "type": "integer",
+    "role": "size",
+    "description": "Half the node count along each axis. The minimum gives four interior decisions.",
+    "default": 51,
+    "minimum": 2,
+    "maximum": 296,
+    "adjustable": true
+  },
+  {
+    "name": "variant",
+    "type": "string",
+    "default": "TORSION1",
+    "role": "other",
+    "adjustable": false,
+    "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+  }
+]

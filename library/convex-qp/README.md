@@ -28,7 +28,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [cvxqp-structured-synthetic](cvxqp-structured-synthetic/54a8ea8bc0a2/README.md) | Sparse convex quadratic programming with modular indexing | Mathematical problem classes | withdrawn | 1 | 18,134 | – | – |
 | [dc-optimal-power-flow](dc-optimal-power-flow/4e1673c7a9f4/README.md) | Direct current optimal power flow with quadratic generation costs | Energy and utilities | Scenario | 2 | 6,614 | – | – |
 | [discrete-time-lq-control](discrete-time-lq-control/817a92ee8e14/README.md) | Discrete-time linear-quadratic optimal control | Optimal control and PDE-constrained optimization | Synthetic | 1 | 14,999 | – | – |
-| [elastic-plastic-torsion](elastic-plastic-torsion/d3717de64752/README.md) | Elastic-plastic torsion of a square bar | Optimal control and PDE-constrained optimization | withdrawn | 1 | 39,204 | – | – |
+| [elastic-plastic-torsion](elastic-plastic-torsion/fb2353a7f385/README.md) | Elastic-plastic torsion of a square bar | Optimal control and PDE-constrained optimization | Synthetic | 2 | 10,000 | – | – |
 | [elliptic-boundary-control](elliptic-boundary-control/8b88871d7960/README.md) | Boundary control of the Laplace equation with state and control bounds | Optimal control and PDE-constrained optimization | withdrawn | 1 | 61,997 | – | – |
 | [fem-distributed-control](fem-distributed-control/a38b07b8f48a/README.md) | Distributed control of the Poisson equation with bounded forcing | Optimal control and PDE-constrained optimization | withdrawn | 1 | 33,282 | – | – |
 | [huber-robust-regression](huber-robust-regression/96e0fde42118/README.md) | Huber robust regression | Statistics, finance and machine learning | Synthetic | 1 | 14,448 | – | – |

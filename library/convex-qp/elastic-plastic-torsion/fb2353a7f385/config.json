@@ -1,0 +1,83 @@
+{
+  "model": "gpt-6.2-astra",
+  "seeds": [
+    20261201,
+    20261202
+  ],
+  "solve_time_limit": 60,
+  "max_repairs": 8,
+  "crosscheck": "gate",
+  "usefulness": {
+    "policy": "report"
+  },
+  "objective_check": "off",
+  "reference_fit": "auto",
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "time": "00:25:00"
+  },
+  "thinking": "code",
+  "collection": "qp",
+  "problem": {
+    "title": "Elastic-plastic torsion of a square bar (bound-constrained QP)",
+    "description": "Discretize the unit square into a grid and choose heights v at the interior nodes to minimize the discrete energy of the elastic torsion problem, 0.5|grad v|^2 - c * sum v with force constant c, subject to |v| <= distance to the boundary (CUTEst problem TORSION1). In the CUTEst variant NOBNDTOR some of the variables are unconstrained. There are no linear constraints.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://raw.githubusercontent.com/ralna/SIF/master/NOBNDTOR.SIF",
+      "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "instance": "custom",
+  "family": "custom_milp",
+  "profile": {
+    "half_grid_size": 37,
+    "variant": "TORSION1"
+  },
+  "solver": {
+    "name": "copt"
+  },
+  "parameter_schema": [
+    {
+      "name": "half_grid_size",
+      "type": "integer",
+      "role": "size",
+      "description": "Half the node count along each axis. The default gives the active SIF mesh of 74 by 74 nodes and 5,184 interior decisions. The minimum gives four interior decisions.",
+      "default": 37,
+      "minimum": 2,
+      "maximum": 296,
+      "adjustable": true
+    },
+    {
+      "name": "variant",
+      "type": "string",
+      "default": "TORSION1",
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    }
+  ],
+  "validation_profiles": [
+    {
+      "name": "small",
+      "profile": {
+        "half_grid_size": 19,
+        "variant": "TORSION1"
+      }
+    }
+  ],
+  "families": {
+    "sense": "minimize",
+    "variables": [
+      {
+        "name": "v",
+        "type": "continuous"
+      }
+    ],
+    "constraints": []
+  },
+  "problem_check": "gate"
+}

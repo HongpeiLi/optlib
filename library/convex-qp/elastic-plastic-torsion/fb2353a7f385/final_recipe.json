@@ -1,0 +1,141 @@
+{
+  "problem": {
+    "title": "Elastic-plastic torsion of a square bar (bound-constrained QP)",
+    "description": "Discretize the unit square into a grid and choose heights v at the interior nodes to minimize the discrete energy of the elastic torsion problem, 0.5|grad v|^2 - c * sum v with force constant c, subject to |v| <= distance to the boundary (CUTEst problem TORSION1). In the CUTEst variant NOBNDTOR some of the variables are unconstrained. There are no linear constraints.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://raw.githubusercontent.com/ralna/SIF/master/NOBNDTOR.SIF",
+      "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Bound-constrained strictly convex quadratic program",
+    "title": "Elastic-plastic torsion of a square bar on a uniform grid",
+    "formulation_summary": "Choose one surface height per interior grid node. TORSION1 applies the distance-to-boundary obstacle throughout the interior. NOBNDTOR releases the obstacle on the half with i ≤ Q. Both variants use the same elastic energy, uniform load and fixed zero boundary. Seed 0 reproduces the benchmark load c = 5. Other seeds vary only the uniform load.",
+    "variables": [
+      {
+        "name": "v",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Surface height in unit-square length units at node (i,j), for 2 ≤ i,j ≤ P−1. Bounds are [−d[i,j], d[i,j]] throughout TORSION1 and for i ≥ Q+1 in NOBNDTOR. For 2 ≤ i ≤ Q in NOBNDTOR, use the SIF bounds [−10^21, 10^21]. The model variable name is v_i_j with the one-based grid indices."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "Σ_{u∈I} [(1/4) Σ_{w∈N(u)} (v[u]−v[w])² − c h² v[u]], where I = {2,…,P−1}², N(u) contains the four axial neighbors, and v[w] = 0 on the boundary. Equivalently, each undirected interior-to-interior edge contributes (1/2)(v[u]−v[w])² and each interior-to-boundary edge contributes (1/4)v[u]²."
+    },
+    "constraints": [],
+    "data_schema": {
+      "inputs": {
+        "half_grid_size": "Integer Q, half the number of grid nodes per axis including the endpoints.",
+        "variant": "Scalar string TORSION1 or NOBNDTOR selecting the obstacle region.",
+        "force_constant": "Scalar c, the spatially uniform applied load in benchmark-normalized units.",
+        "discretized_points": "P by P grid of coordinate pairs in unit-square lengths. Entry [i−1][j−1] holds [(i−1)h, (j−1)h] for one-based grid node (i,j).",
+        "boundary_distances": "P by P grid in the same order. Entry [i−1][j−1] holds d[i,j], the distance in unit-square lengths to the nearest of the four edges."
+      },
+      "feasibility_witness": "Flat mapping from each interior model variable name v_i_j to d[i,j], the feasible benchmark starting surface.",
+      "solution": {
+        "heights": "A (P−2) by (P−2) array of interior surface heights in unit-square lengths. Entry [i−2][j−2] corresponds directly to v_i_j in both solution mappings."
+      }
+    },
+    "parameter_schema": [
+      {
+        "name": "half_grid_size",
+        "type": "integer",
+        "default": 37,
+        "minimum": 2,
+        "maximum": 296,
+        "role": "size",
+        "description": "Half the node count along each axis. The default gives the active SIF mesh of 74 by 74 nodes and 5,184 interior decisions. The minimum gives four interior decisions."
+      },
+      {
+        "name": "variant",
+        "type": "string",
+        "default": "TORSION1",
+        "minimum": null,
+        "maximum": null,
+        "role": "difficulty",
+        "description": "Allowed values are TORSION1 and NOBNDTOR. Selecting NOBNDTOR loosens the height bounds on exactly half the interior nodes."
+      }
+    ],
+    "data_recipe": [
+      "1. Read Q from half_grid_size. [parameter: half_grid_size]",
+      "2. Take the obstacle variant from the profile. [parameter: variant]",
+      "3. Construct all P² nodes with P = 2Q and h = 1/(P−1). Enumerate (i,j) from 1 through P along each axis and store the coordinate pair at each node. [source: \"I+ P         Q                        Q\\n IA P-1       P         -1\\n RI 1/H       P-1\\n RD H         1/H       1.0\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF]",
+      "4. At every node compute d[i,j] = h min(i−1, P−i, j−1, P−j), including zero on every boundary edge. Store these geometric distances on both halves for both variants. [source: \"Define the upper and lower bounds from the distance to the\\n*   boundary\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF]",
+      "5. Use 5 as the reference uniform force. [source: \"RE C                   5.0            $-PARAMETER force connstant\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF]",
+      "6. For seed s, let r be the integer obtained by reversing exactly 31 bits of s, including leading zeros. Draw one sign σ uniformly from {−1,+1} with a local random generator initialized by s. Store c = 5 + σr/2^31. Seed 0 gives 5 exactly. Bit reversal is a permutation, so distinct seeds have distinct absolute deviations from 5 and hence distinct loads. The values are exactly representable in binary64. [assumed: the requested synthetic instances vary the SIF load parameter by less than 20 percent while retaining a positive spatially uniform force and a collision-free seed mapping]",
+      "7. Set every witness height to its stored distance d[i,j]. This attains the upper obstacle wherever it applies and lies within the released bounds elsewhere because d[i,j] ≤ 1/2. [source: \"Start from the upper bounds (starting point U)\" https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF]"
+    ],
+    "boundary_conditions": {
+      "spatial": "Fix v[1,j] = v[P,j] = v[i,1] = v[i,P] = 0 on all four edges, including corners. Substitute these values directly into the energy.",
+      "initial_and_final_state": "The problem is static. The SIF starting surface is a feasible witness. There are no initial-state or terminal-state constraints.",
+      "conservation_and_indicators": "There are no conservation rows or indicator decisions. The input variant and the node's first index determine its bounds."
+    },
+    "assumptions": {
+      "source_supported": "Both SIF files use c = 5, an active half-grid size of 37, four squared axial differences per interior group, and the linear coefficient −ch². QPLIB reports 5,476 full-grid variables and zero rows for each base instance. NOBNDTOR explicitly overwrites the obstacle magnitude with 10^21 for 2 ≤ i ≤ Q.",
+      "user_specified": "Support both variants, allow synthetic data, scale the grid, and give every distinct supported seed a different mathematical instance at a fixed profile.",
+      "synthetic_data": "Only the nonzero-seed force values are synthetic. The interval (4,6) and the seed-to-load rule are generation choices. The source identifies the TORSION1 force as a parameter and supplies its reference value.",
+      "inferred_model": "Eliminating fixed boundary variables preserves the feasible interior surfaces and their exact energies. The squared-difference form is positive definite on the interior because a zero-energy difference field must be constant along every edge and agree with the fixed zero boundary."
+    },
+    "evidence_links": [
+      "https://raw.githubusercontent.com/ralna/SIF/master/TORSION1.SIF",
+      "https://raw.githubusercontent.com/ralna/SIF/master/NOBNDTOR.SIF",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "limitations": [
+      "At fixed Q and variant, requiring c = 5 for every seed would fix every datum and yield one mathematical model. Exact benchmark reproduction therefore applies to seed 0, with the seeded load extension explicitly identified for the other instances.",
+      "The default size follows the active SIF instance. Its solve time has not been measured for the target solver and hardware."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "half_grid_size",
+      "type": "integer",
+      "role": "size",
+      "description": "Half the node count along each axis. The default gives the active SIF mesh of 74 by 74 nodes and 5,184 interior decisions. The minimum gives four interior decisions.",
+      "default": 37,
+      "minimum": 2,
+      "maximum": 296,
+      "adjustable": true
+    },
+    {
+      "name": "variant",
+      "type": "string",
+      "default": "TORSION1",
+      "role": "other",
+      "adjustable": false,
+      "description": "Task parameter fixed at its supplied value (no validated range was declared)"
+    }
+  ],
+  "generator_sha256": "fb2353a7f385be8431c914b221c953c32f6488adcaba58625f9d7a979d74ea1d",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/qp/elastic-plastic-torsion-of-a-square-bar-bound-constrained-qp/fb2353a7f385/config.json --generator library/qp/elastic-plastic-torsion-of-a-square-bar-bound-constrained-qp/fb2353a7f385/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

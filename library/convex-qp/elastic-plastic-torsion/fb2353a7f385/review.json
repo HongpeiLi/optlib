@@ -1,0 +1,80 @@
+{
+  "semantic_checks": [
+    "Both variants have one continuous height per interior node. The one-based indices run from 2 through P−1 on both axes. The two solution mappings preserve the order of the indices and every height value (L0024–L0025, L0055–L0063, L0080–L0088).",
+    "The objective minimizes the specified energy. Each shared interior edge contributes half a squared difference, each edge to the fixed boundary contributes a quarter, and each interior height has linear coefficient −ch². The quadratic form is positive definite because zero quadratic energy forces every interior height to equal its neighbors and the zero boundary.",
+    "At a fixed profile, distinct supported seeds give distinct mathematical objectives. Reversing 31 bits gives each seed a unique magnitude in L0038. The sign in L0039 preserves that distinction, and the resulting force in L0040 enters every linear coefficient in L0073–L0075."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Fix every height on i=1, i=P, j=1 and j=P to zero, including corners.",
+      "executable_code": "L0056 `interior = range(2, p)` and L0058 `v = [[0.0] * (p + 1) for _ in range(p + 1)]`. L0059–L0063 assign variables only at interior pairs. L0070 uses `0.25 * (v[2][k] ** 2 + v[p - 1][k] ** 2 + v[k][2] ** 2 + v[k][p - 1] ** 2)`.",
+      "reason": "The four terms substitute zero for the adjacent height on each respective boundary edge. An interior node adjacent to two edges receives two contributions. A boundary corner is fixed at zero and has no axial interior neighbor."
+    },
+    {
+      "requirement": "Apply the two-sided distance obstacle throughout TORSION1 and on i≥Q+1 in NOBNDTOR. Use ±10²¹ on the released half.",
+      "executable_code": "L0035 `distances = [[h * min(i, p - 1 - i, j, p - 1 - j) for j in range(p)] for i in range(p)]`. L0060 `released = data['variant'] == 'NOBNDTOR' and i <= q`. L0062 `bound = 1e21 if released else data['boundary_distances'][i - 1][j - 1]`. L0063 `v[i][j] = model.addVar(name=_name(i, j), vtype='C', lb=-bound, ub=bound)`.",
+      "reason": "The lookup converts one-based interior indices to the stored zero-based distances. The release includes row Q and ends before row Q+1. Both signs of each limit are passed as variable bounds."
+    },
+    {
+      "requirement": "Minimize the four-neighbor torsion energy with zero linear constraint rows.",
+      "executable_code": "L0066 uses `for i in range(2, p - 1) for j in interior` for the i+1 differences. L0067 uses `for i in interior for j in range(2, p - 1)` for the j+1 differences. L0069–L0072 add the boundary terms. L0073–L0074 compute `load = data['force_constant'] * (h * h)` using the first positive x coordinate. L0075 subtracts `load * quicksum(v[i][j] for i in interior for j in interior)`. L0076 calls `set_nonlinear_objective(model, energy, 'minimize')`.",
+      "reason": "Each forward loop ends at P−2, so its last edge reaches interior index P−1. The coefficient 0.5 counts both endpoint contributions exactly once per shared edge. All height restrictions are imposed in L0063. The static problem has no initial state, terminal state, flow balance or indicator condition."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user requires distinct instances across seeds and permits synthetic data. The specification varies only the spatially uniform force. Seed zero gives the source value 5, and nonzero seeds give synthetic loads strictly between 4 and 6.",
+    "The specification permits eliminating the fixed boundary variables. Their values and all energy contributions involving them are determined by the interior surface."
+  ],
+  "notes": "At Q=2, the feasible surface with all four interior heights equal to 1/3 tests boundary-edge multiplicity. It has eight edges to the boundary and zero interior differences. At seed zero, L0066–L0075 give 8(1/4)(1/3)² − 4(5/9)(1/3) = −14/27, exactly the defined energy. The variant split also survives an asymmetric check at Q=2. Height 1 at (2,3), with all other heights zero, is admissible only in NOBNDTOR. Moving that height to (3,2) violates the 1/3 obstacle in both variants.",
+  "source_alignment": "The supplied TORSION1 and NOBNDTOR SIF excerpts specify P=2Q, h=1/(P−1), reference force 5, four quarter-weight squared axial differences per interior group, and linear coefficient −ch². The NOBNDTOR excerpt sets the bound magnitude to 10²¹ for i=2 through Q. The QPLIB entries report zero rows for both variants. The implementation preserves these conditions under boundary elimination.",
+  "harness_checked_notes": [
+    "L0041–L0042 assign the stored geometric distance to each interior height in the feasibility witness. This satisfies the obstacle at equality and lies within the released bounds.",
+    "This review inspected the supplied executable expressions. Solver execution, QPS roundtrip and default solve time were not measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The square-bar torsion problem minimizes discrete elastic energy minus uniform-load work over real interior heights on a uniform unit-square grid, with zero boundary heights, two-sided obstacle bounds on all interior nodes in TORSION1 or the half with i ≥ Q+1 in NOBNDTOR, and zero linear constraint rows.",
+    "checks": [
+      {
+        "requirement": "Generate the full grid and its nearest-edge distances.",
+        "executable_code": "L0029–L0035 set P = 2Q and h = 1/(P−1), form all P² coordinate pairs (ih,jh) for zero-based i,j from 0 through P−1, and assign each pair the distance h·min(i,P−1−i,j,P−1−j). The four arguments are the distances to the four edges in grid steps.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Use one spatially uniform force and distinguish models across seeds.",
+        "executable_code": "L0038–L0046 use the benchmark force c = 5 for seed zero. For other seeds they generate a synthetic force in (4,6). Reversing exactly 31 bits gives every allowed seed a distinct magnitude, so the absolute deviations from 5 are distinct regardless of sign. L0073–L0075 apply that scalar to every interior height, giving distinct linear coefficients at fixed grid size.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Represent every interior height and fix all boundary heights at zero.",
+        "executable_code": "L0055–L0063 initialize the grid to zero and create one continuous variable for each pair i,j from 2 through P−1. All boundary entries retain zero. L0080–L0088 read and write precisely those (P−2)² interior heights in the same order.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Apply the specified two-sided bounds on exactly the nodes selected by each variant.",
+        "executable_code": "L0059–L0063 give every interior variable lower and upper bounds −b and b. In TORSION1, b is the generated distance everywhere. In NOBNDTOR, b is 10²¹ for every j when 2 ≤ i ≤ Q, and the distance for every j when Q+1 ≤ i ≤ P−1. Each range contains Q−1 interior columns.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Count every axial edge with its prescribed quadratic weight.",
+        "executable_code": "L0066–L0067 enumerate each interior-to-interior edge once by increasing one index from 2 through P−2 and holding the other in 2 through P−1. Each squared difference has weight 1/2. L0069–L0072 add one quarter of the adjacent interior height squared for each edge to the zero boundary. An interior node adjacent to two boundary edges contributes twice, once for each edge.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Subtract the load work once per interior node and minimize the resulting nonconstant energy.",
+        "executable_code": "L0073–L0076 read h from the second grid point on the first axis and subtract c·h² times the sum of all interior heights. Raising one height from zero to a sufficiently small positive t is feasible in either variant. Its load term decreases linearly in t while its edge energy grows quadratically, giving a strictly smaller value than at zero.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Preserve the height problem with zero linear constraint rows.",
+        "executable_code": "L0062–L0063 impose the obstacles through variable bounds. L0076 uses the nonlinear-objective recipe to minimize an auxiliary value subject to that value being at least the quadratic energy. For every feasible height field, the smallest feasible auxiliary value equals its energy. This adds a quadratic epigraph row and leaves the linear row count at zero. All squared differences are direct continuous quadratic terms, with no binary products or logical linearizations.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}
