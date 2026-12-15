@@ -125,13 +125,15 @@ LEVELS = {
 
 def definition_of(meta: dict) -> dict | None:
     """The source that defines the entry's problem as the site shows it: its address, title, authors and year, an
-    author-year label, and its relation to the instance (``definition.RELATIONS``)."""
+    author-year label, its relation to the instance (``definition.RELATIONS``), and the parts of the statement the
+    task's description supplies, where it supplies any."""
     record = meta.get("definition")
     if not isinstance(record, dict) or record.get("relation") not in definition.RELATIONS:
         return None
     return {**{key: record.get(key) for key in ("title", "authors", "year", "relation")},
             "url": sources.canonical(record["url"]) if record.get("url") else None,
-            "citation": definition.citation_label(record), "relation_label": definition.RELATIONS[record["relation"]]}
+            "citation": definition.citation_label(record), "relation_label": definition.RELATIONS[record["relation"]],
+            **({"task_supplied": record["task_supplied"]} if record.get("task_supplied") else {})}
 
 
 def level_of(meta: dict) -> dict | None:

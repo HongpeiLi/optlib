@@ -50,6 +50,7 @@
 .lib-level-note{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--text-secondary)}
 .lib-defined-by{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--text-primary)}
 .lib-defined-by a{display:inline-flex;align-items:center;gap:2px}
+.lib-task-parts{margin:2px 0 0;padding-left:24px;list-style:disc;font-size:14px;line-height:1.55;color:var(--text-primary)}
 .lib-source-role{font-size:13px;color:var(--text-secondary)}
 
 /* Tables: a light frame, a shaded header, rules between rows */

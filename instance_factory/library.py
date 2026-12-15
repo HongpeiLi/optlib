@@ -340,7 +340,9 @@ def card(entry: Path) -> str:
              *([f"- Reference: {', '.join(cited['authors'])}" + (f" ({cited['year']})" if cited.get("year") else "")
                 + f". [{cited['title']}]({cited['url']})."
                 + (f" {cited['venue']}." if cited.get("venue") else "")] if (cited := _citation(entry)) else []),
-             *([f"- Defined by: {_defined_by(defined)}"] if (defined := site.definition_of(meta)) else []), "",
+             *([f"- Defined by: {_defined_by(defined)}"] if (defined := site.definition_of(meta)) else []),
+             *(["- From its own problem statement:", *(f"  - {part}" for part in defined["task_supplied"])]
+               if defined and defined.get("task_supplied") else []), "",
              "## Parameters", "", "| Parameter | Role | Default | Range | Description |", "| --- | --- | --- | --- | --- |"]
     lines += [f"| `{item['name']}` | {item.get('role')} | {item.get('default')} | {_range(item)} | "
               f"{(item.get('description') or '').replace('|', '/')} |" for item in schema]

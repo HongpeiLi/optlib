@@ -95,13 +95,15 @@ function source(url:string){
   try{const parsed=new URL(url);return `${parsed.hostname.replace(/^www\./,'')}${parsed.pathname.replace(/\/$/,'')}`}catch{return url}
 }
 
-/** The source that defines the problem: its author-year citation and title, linked, and its relation to the
- * instance. */
+/** The source that defines the problem: its author-year citation and title, linked, its relation to the instance, and
+ * the parts of the statement that the task's description supplies. */
 function DefinedBy({definition}:{definition:LibraryDefinition}){
-  return <p className="lib-defined-by"><strong>Defined by</strong>{' '}
+  return <><p className="lib-defined-by"><strong>Defined by</strong>{' '}
     {definition.url?<>{definition.citation&&<>{definition.citation}, </>}<a href={definition.url} target="_blank" rel="noreferrer">
       {definition.title||definition.url}<ArrowUpRight size={13} aria-hidden="true"/></a>. </>:null}
-    <span className="lib-muted">{definition.relation_label}</span></p>;
+    <span className="lib-muted">{definition.relation_label}</span></p>
+    {!!definition.task_supplied?.length&&<><p className="lib-defined-by"><strong>From its own problem statement</strong></p>
+      <ul className="lib-task-parts">{definition.task_supplied.map((part,index)=><li key={index}>{part}</li>)}</ul></>}</>;
 }
 
 /** A paper as a reference: authors and year, title, venue, linked by its DOI. */

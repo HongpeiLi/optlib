@@ -66,7 +66,8 @@ export type LibraryEntry={collection:string;family:string;version:string;title:s
 export type LibraryLevel={rank:1|2|3;name:string;meaning:string;reason:string|null};
 export type LibraryReference={citation:string;authors:string[];year:number;title:string;venue:string;url:string};
 export type LibraryDefinition={url:string|null;title:string|null;authors:string[]|null;year:number|null;
-  relation:'cited'|'same_authors'|'submitter'|'problem_class'|'other'|'task'|'instance';citation:string|null;relation_label:string};
+  relation:'cited'|'same_authors'|'submitter'|'problem_class'|'other'|'task'|'instance';citation:string|null;relation_label:string;
+  task_supplied?:string[]};
 /** Where a problem comes from: its MIPLIB 2017 instance, else the paper that states its model. */
 export function sourceOf(entry:LibraryEntry):{label:string;url:string;title:string}|null{
   if(entry.miplib_instance)return {label:entry.miplib_instance,url:`https://miplib.zib.de/instance_details_${entry.miplib_instance}.html`,

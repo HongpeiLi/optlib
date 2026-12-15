@@ -74,6 +74,9 @@ relation to the instance (`definition` in `metadata.json`), and its README and p
 | `other` | A document that states the same problem |
 | `task` | The task's own description, for a task without a MIPLIB instance |
 
+Where the task's description states a part of the problem that the source leaves open, the entry lists it
+(`task_supplied` in `definition`), and its README and page name it under "From its own problem statement".
+
 An entry whose model does not solve the problem it names is withdrawn (`withdrawn` in `metadata.json`, with the
 reason): it stays in the collection until a new version replaces it, and the website does not list it.
 

@@ -283,13 +283,16 @@ def attribute(answer, texts: dict[str, str]):
 
 def record(answer) -> dict | None:
     """The source that defines the problem as the library records it: its address, its citation and its relation to
-    the instance."""
+    the instance, with the parts of the statement that the task's description supplies (``task_supplied``), where it
+    supplies any."""
     if not isinstance(answer, dict) or not answer.get("source"):
         return None
     citation = answer.get("citation") if isinstance(answer.get("citation"), dict) else {}
     task = answer["source"] == "task"
+    supplied = [str(part).strip() for part in answer.get("task_supplied") or [] if str(part).strip()]
     return {"url": None if task else answer["source"], "relation": "task" if task else answer.get("relation"),
-            **{key: citation.get(key) for key in ("title", "authors", "year")}}
+            **{key: citation.get(key) for key in ("title", "authors", "year")},
+            **({"task_supplied": supplied} if supplied and not task else {})}
 
 
 def citation_label(record: dict) -> str | None:

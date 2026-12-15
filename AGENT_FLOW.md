@@ -190,7 +190,8 @@ reference is `cited`, one whose authors wrote a cited publication is `same_autho
 `submitter`), and one the references bear out neither way, answered as `cited` or `same_authors`, is `other`, as is a relation outside the list; a page
 that cites nothing leaves the relation as answered, since a MIPLIB paper may cite the source instead. The library entry records the source, its
 citation and its relation (`metadata.json` `definition`), and its page and README name them under "Defined by", with the
-source first among the entry's sources. Domains of the decisions (binary, integer, nonnegative) belong to the solution
+source first among the entry's sources. The parts of the statement that the task's description supplies
+(`task_supplied`) are recorded with them and listed under "From its own problem statement". Domains of the decisions (binary, integer, nonnegative) belong to the solution
 fields and need no quote. The
 harness checks the source and the quotes: a quote must hold at least 20 letters and digits and appear in the source's
 extracted text (passages joined by an ellipsis appear in their order, each of at least 10 letters and digits; a shorter passage of at least 8, such as a formula with its number, counts where it occurs exactly once), compared by letters and digits alone, ligatures unfolded and page breaks (the page marker and a page

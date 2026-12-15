@@ -169,6 +169,14 @@ def test_an_entry_names_the_source_that_defines_its_problem_and_its_relation_to_
     assert shown["formulation"]["sources"] == ["https://doi.org/10.1/prepack", "https://example.org/survey"]
     assert ("- Defined by: Fischetti et al. (2016), [The prepack optimization problem](https://doi.org/10.1/prepack). "
             + definition.RELATIONS["same_authors"]) in (entry / "README.md").read_text()
+    # The parts of the statement the task's description supplies are recorded and shown with the source.
+    assert "task_supplied" not in definition.record({**answer, "task_supplied": []})
+    parts = definition.record({**answer, "task_supplied": ["At most p facilities open; fewer are allowed."]})
+    (entry / "metadata.json").write_text(json.dumps({**meta, "definition": parts}))
+    library.write_cards(tmp_path / "lib")
+    assert site.summary(entry, "milp")["definition"]["task_supplied"] == ["At most p facilities open; fewer are allowed."]
+    assert ("- From its own problem statement:\n  - At most p facilities open; fewer are allowed.\n\n## Parameters"
+            in (entry / "README.md").read_text())
     task = definition.record({"source": "task"})
     (entry / "metadata.json").write_text(json.dumps({**meta, "definition": task}))
     assert site.summary(entry, "milp")["definition"]["relation_label"] == definition.RELATIONS["task"]
