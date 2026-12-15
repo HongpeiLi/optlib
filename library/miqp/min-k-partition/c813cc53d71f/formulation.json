@@ -1,0 +1,77 @@
+{
+  "generator_sha256": "c813cc53d71f749cf7d51323dd0f52c62a64b0f23b55b615ea0bab5737099731",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:50:19+00:00",
+  "title": "Graph partitioning with minimum within-part edge weight",
+  "summary": "Assign each vertex $i \\in V$ to exactly one part $p \\in P$, allowing parts to remain empty. Minimize the sum of the positive weights $w_{i,j}$ of edges $(i,j) \\in E$ whose endpoints lie in the same part.",
+  "formulation_summary": "A binary variable indicates whether a vertex has a given part label. One equality per vertex selects exactly one label, and labels may go unused. The quadratic objective counts each edge's weight once if its endpoints share a label. The default instance has 40 vertices, 780 edges, three labels, 120 binary variables and 40 assignment equalities.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{(i,j) in E with w[i,j] > 0} w[i,j] * sum_{p in P} x[i,p] * x[j,p]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i",
+        "p"
+      ],
+      "type": "binary",
+      "description": "For each vertex i in V and label p in P, x[i,p] equals 1 if vertex i has label p and 0 otherwise."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assign",
+      "indices": [
+        "i"
+      ],
+      "expression": "sum_{p in P} x[i,p] = 1 for each i in V",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n to num_vertices, an integer from 7 through 320 with default 40. Number the vertices V from 1 through n. Set k to num_parts, an integer from 2 through 6 with default 3. Number the available labels P from 1 through k. 2. 2. Build the complete undirected edge set E by listing every pair (i,j) with i < j in lexicographic order. The edges list contains n * (n - 1) / 2 entries, including edges that receive weight zero. 3. 3. Generate synthetic integer weights in the specified range from 0 through 9. Initialize the random generator with seed, an integer from 0 through 2147483647. Write seed + 1 as ten decimal digits, padding on the left with zeros. Match the digits from left to right to consecutive pairs among the first 20 edges. For each digit d, draw a fresh uniform integer a from 0 through 9. Give the first edge in the pair weight a and the second weight (a + d) modulo 10. The difference within each pair modulo 10 recovers its digit, so distinct seeds produce distinct labeled weight lists. 4. 4. Draw a fresh uniform integer from 0 through 9 for each remaining edge. Store all weights in edge_weights in the same order as edges. For edge (i,j), its entry w[i,j] is the objective coefficient for every label shared by its endpoints. Edges of weight zero contribute no objective terms.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{(i,j) \\in E \\text{ with } w_{i,j} > 0} w_{i,j} \\sum_{p \\in P} x_{i,p} x_{j,p}",
+    "variables": {
+      "x": {
+        "symbol": "x_{i,p}",
+        "domain": "x_{i,p} \\in \\{0,1\\}",
+        "forall": "i \\in V,\\ p \\in P"
+      }
+    },
+    "constraints": {
+      "assign": {
+        "rows": [
+          "\\sum_{p \\in P} x_{i,p} = 1"
+        ],
+        "forall": "i \\in V",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "E",
+        "meaning": "Undirected edges, each listed once",
+        "field": "edges"
+      },
+      {
+        "symbol": "w_{i,j}",
+        "meaning": "Weight of the edge joining vertices i and j",
+        "field": "edge_weights"
+      },
+      {
+        "symbol": "P",
+        "meaning": "Part labels numbered from one through the number of parts",
+        "field": "num_parts"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Vertices numbered from one through the number of vertices",
+        "field": "num_vertices"
+      }
+    ]
+  }
+}

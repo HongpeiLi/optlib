@@ -1,0 +1,47 @@
+{
+  "sources": [
+    {
+      "url": "https://www.minlplib.org/graphpart_clique-40.html",
+      "title": "graphpart_clique-40",
+      "kind": "html",
+      "sha256": "3b61ed2059803d4e35f936ad96d545541470cfdeec04d6d3f26a3669f1febc52"
+    },
+    {
+      "url": "https://qplib.zib.de/QPLIB_3714.html",
+      "title": "QPLIB_3714",
+      "kind": "html",
+      "sha256": "d6d31215e78efe45db7390c9a1415293ba26dd13ee59f87f13644318c24b042f"
+    },
+    {
+      "url": "https://pure.uvt.nl/ws/portalfiles/portal/4350090/Final_manuscript_Thesis_Uwe_Truetsch_v2.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "5a58eaab15110b43886180fe1145cc2bccfec556abc97f5d8d6b0b66ed4d76b6"
+    },
+    {
+      "url": "https://optimization-online.org/2007/07/1736/",
+      "title": "The minimum k-partition (MkP) problem is the problem of partitioning the set of vertices of a graph into k disjoint subsets so as to minimize the total weight of the edges joining vertices in the same",
+      "kind": "html",
+      "sha256": "b3334be64c3b53a0b255ee4dd8ceb382f2d8c17cef194c41811d0bbafb914d2c"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2403.11351v3",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "eaf1747028bd2f7de1102c474fcb15023d3ab5ad7444dc58f8a6e4061701414c"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2010.07839v2",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "8165d999d7e1b596e5bc737f5c362db4803a1a5957c4241524d418af7e882271"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1711.03471v1",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "64552dc4ee55a3cbe7f5d2c36f3c0e542064d5d24f14f7f5a33cb6eefbadfc41"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

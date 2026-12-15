@@ -1,0 +1,119 @@
+{
+  "id": "min-k-partition/c813cc53d71f",
+  "family_id": "min-k-partition",
+  "version": "c813cc53d71f",
+  "collection": "miqp",
+  "title": "Minimum k-partition of a weighted graph",
+  "miplib_instance": null,
+  "description": "Partition the vertices of a weighted graph into at most k parts to minimize the total weight of edges inside parts. QP form: binary x_{i,p} (vertex i in part p), one assignment row per vertex, objective sum_{i<j} w_ij sum_p x_ip x_jp. QPLIB_3714 (graphpart_clique-40): complete graph on 40 vertices, k=3, 120 binaries, 40 rows. The benchmark instance QPLIB_3714 of Hans Mittelmann's Binary Non-Convex QPLIB benchmark is an instance of this problem; its data: Ghaddar, Anjos, Liers: 'random instances' are complete graphs with edge weights drawn at random between 0 and 9; physics instances from the rudy generator (spinglass2g: 2D toroidal grid with Gaussian weights; Grid2D: planar grid with unit weights). POLIP also has 3D torus classes with Gaussian (3g) or +-1 (3pm) weights.",
+  "formulation_summary": "Assign each vertex exactly one of k labels. Vertices with the same label form a part, and labels may be unused. Each undirected edge contributes its weight once when its endpoints share a label. The default complete graph has 40 vertices, 780 edges, 3 labels, 120 binary variables and 40 assignment equalities.",
+  "problem_class": "graphs",
+  "tags": [],
+  "created_utc": "2026-12-12T15:49:13.874469+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "c813cc53d71f749cf7d51323dd0f52c62a64b0f23b55b615ea0bab5737099731",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_parts",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Maximum number of nonempty parts. Increasing this parameter allows more ways to separate endpoints.",
+      "default": 3,
+      "minimum": 2,
+      "maximum": 6,
+      "adjustable": true
+    },
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of vertices in the complete graph. Seven vertices provide 21 edges, enough for the seed-distinct weight construction.",
+      "default": 22,
+      "minimum": 7,
+      "maximum": 320,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_parts": 3,
+      "num_vertices": 40
+    },
+    "usefulness": "passed",
+    "tiers": {
+      "hard": 2
+    },
+    "diversity": "near_duplicates",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 120,
+        "constraints": 40,
+        "nonzeros": 120,
+        "integer_variables": 120,
+        "quadratic_nonzeros": 2145
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://optimization-online.org/2007/07/1736/",
+    "relation": "cited",
+    "title": "A Branch-and-Cut Algorithm based on Semidefinite Programming for the Minimum k-Partition Problem",
+    "authors": [
+      "Bissan Ghaddar",
+      "Miguel F. Anjos",
+      "Frauke Liers"
+    ],
+    "year": 2008,
+    "task_supplied": [
+      "Labels may stay unused, for any number of parts k.",
+      "The quadratic objective sums, over the edges and the labels, the edge weight times the product of the two endpoints' assignment variables for that label."
+    ]
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_vertices",
+      "rule": "Convert the profile parameter num_vertices to an integer and return it as the vertex count n. Vertex numbers run from 1 through n.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_vertices supplies n directly."
+    },
+    {
+      "field": "num_parts",
+      "rule": "Convert the profile parameter num_parts to an integer and return it as the number k of available part labels. Labels run from 1 through k and may be empty.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_parts supplies k directly. The problem statement allows at most k nonempty parts."
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Visit vertices i from 1 through num_vertices and, for each vertex, labels p from 1 through num_parts. Store the integer 1 under the key x_{i}_{p} when p = 1 and 0 otherwise, substituting the vertex and label numbers into each key. This assigns every vertex to label 1 and satisfies the one-label-per-vertex constraint. The witness affects only this field. Edge generation and weight generation proceed independently of the assignment.",
+      "basis": "parameter",
+      "evidence": "num_vertices and num_parts determine all witness keys. The generator chooses label 1 as a fixed convention for constructing a feasible assignment."
+    },
+    {
+      "field": "edges",
+      "rule": "Visit vertices i in increasing order from 1 through num_vertices. For each i, append [i, j] for every j from i + 1 through num_vertices in increasing order. This lists each undirected edge of the complete graph exactly once, in lexicographic order. Every pair stays in the list, including pairs that later receive weight 0.",
+      "basis": "parameter",
+      "evidence": "The problem statement specifies a complete graph. num_vertices determines every endpoint pair through the bounds 1 \u2264 i < j \u2264 num_vertices."
+    },
+    {
+      "field": "edge_weights",
+      "rule": "Initialize Python\u2019s random.Random with seed before constructing the witness and edges. Its first draw occurs when weight generation begins. Write seed + 1 as a decimal string padded on the left with zeros to ten digits. Read the digits from left to right. For each digit d, draw one integer a uniformly from 0 through 9, then append a followed by (a + d) mod 10 as the weights of the next two edges. After these ten pairs, draw one more integer uniformly from 0 through 9 for each remaining edge, using the same random stream in edge order. Keep every weight as generated, including zeros.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the range 0 through 9 and requires distinct models for distinct seeds. The discrete uniform draws and the decimal pairing rule are synthetic choices. Subtracting the first weight of each pair from the second modulo 10 recovers the corresponding digit of seed + 1, so distinct seeds in the stated range change at least one edge weight."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "Every pair of vertices has an edge, and the default graph has 40 vertices to divide into at most three parts. Edge weights are random integers from 0 to 9, with the first ten pairs linked so that their differences modulo 10 spell out the digits of the seed plus one."
+  }
+}

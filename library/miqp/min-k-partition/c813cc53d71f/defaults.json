@@ -1,0 +1,306 @@
+{
+  "generator_sha256": "c813cc53d71f749cf7d51323dd0f52c62a64b0f23b55b615ea0bab5737099731",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T15:55:45+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_vertices": 40
+  },
+  "chosen": {
+    "set": {
+      "num_vertices": 22
+    },
+    "variables": 66,
+    "constraints": 22,
+    "median_seconds": 110.19,
+    "seconds": [
+      110.19,
+      43.78,
+      120.0
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 120,
+          "constraints": 40,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.00217413902283,
+          "objective": 1003.0,
+          "dual_bound": 189.37799026651967,
+          "gap": 0.8111884444002795,
+          "nodes": 809
+        },
+        {
+          "seed": 2,
+          "variables": 120,
+          "constraints": 40,
+          "build_seconds": 0.01,
+          "status": "time_limit",
+          "seconds": 120.00235104560852,
+          "objective": 988.0,
+          "dual_bound": 187.99999999999997,
+          "gap": 0.8097165991902834,
+          "nodes": 5620
+        },
+        {
+          "seed": 3,
+          "variables": 120,
+          "constraints": 40,
+          "build_seconds": 0.02,
+          "status": "time_limit",
+          "seconds": 120.00215196609497,
+          "objective": 976.0,
+          "dual_bound": 227.21428571428572,
+          "gap": 0.7671984777517564,
+          "nodes": 4822
+        }
+      ],
+      "variables": 120,
+      "constraints": 40,
+      "seconds": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "median_seconds": 120.0,
+      "solved": 0
+    },
+    {
+      "set": {
+        "num_vertices": 22,
+        "num_parts": 2
+      },
+      "rationale": "With 44 assignment variables, splitting every vertex half-and-half lets every same-part product take value zero in the basic McCormick relaxation, even though any positive-weight triangle forces an integer solution to pay for an edge.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 44,
+          "constraints": 22,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 9.48566198348999,
+          "objective": 424.0,
+          "dual_bound": 424.0,
+          "gap": 0.0,
+          "nodes": 369
+        },
+        {
+          "seed": 2,
+          "variables": 44,
+          "constraints": 22,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 4.975071907043457,
+          "objective": 369.0,
+          "dual_bound": 368.99999999999994,
+          "gap": 0.0,
+          "nodes": 68
+        },
+        {
+          "seed": 3,
+          "variables": 44,
+          "constraints": 22,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 7.457179069519043,
+          "objective": 430.0,
+          "dual_bound": 430.0,
+          "gap": 0.0,
+          "nodes": 112
+        }
+      ],
+      "variables": 44,
+      "constraints": 22,
+      "seconds": [
+        9.49,
+        4.98,
+        7.46
+      ],
+      "median_seconds": 7.46,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 16,
+        "num_parts": 3
+      },
+      "rationale": "With 48 assignment variables, every partition using all three parts has six equivalent labelings, and each positive-weight four-vertex clique forces a cost that the basic product relaxation can miss.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 48,
+          "constraints": 16,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 2.0281221866607666,
+          "objective": 101.0,
+          "dual_bound": 101.0,
+          "gap": 0.0,
+          "nodes": 983
+        },
+        {
+          "seed": 2,
+          "variables": 48,
+          "constraints": 16,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 3.185817003250122,
+          "objective": 105.0,
+          "dual_bound": 105.0,
+          "gap": 0.0,
+          "nodes": 1208
+        },
+        {
+          "seed": 3,
+          "variables": 48,
+          "constraints": 16,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 4.937870979309082,
+          "objective": 104.0,
+          "dual_bound": 104.0,
+          "gap": 0.0,
+          "nodes": 1923
+        }
+      ],
+      "variables": 48,
+      "constraints": 16,
+      "seconds": [
+        2.03,
+        3.19,
+        4.94
+      ],
+      "median_seconds": 3.19,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 19,
+        "num_parts": 3
+      },
+      "rationale": "With 57 assignment variables, even the most evenly split partition leaves at least 51 vertex pairs inside parts, so the solver must choose which overlapping edge penalties to incur.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 57,
+          "constraints": 19,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 9.428956031799316,
+          "objective": 148.0,
+          "dual_bound": 148.0,
+          "gap": 0.0,
+          "nodes": 2703
+        },
+        {
+          "seed": 2,
+          "variables": 57,
+          "constraints": 19,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 8.8145010471344,
+          "objective": 139.0,
+          "dual_bound": 139.0,
+          "gap": 0.0,
+          "nodes": 2103
+        },
+        {
+          "seed": 3,
+          "variables": 57,
+          "constraints": 19,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 11.229625225067139,
+          "objective": 161.0,
+          "dual_bound": 161.0,
+          "gap": 0.0,
+          "nodes": 2532
+        }
+      ],
+      "variables": 57,
+      "constraints": 19,
+      "seconds": [
+        9.43,
+        8.81,
+        11.23
+      ],
+      "median_seconds": 9.43,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_vertices": 22,
+        "num_parts": 3
+      },
+      "rationale": "With 66 assignment variables, every partition leaves at least 70 vertex pairs inside parts, while the uniform fractional assignment still permits a zero lower bound in the basic product relaxation.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 66,
+          "constraints": 22,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 110.18604898452759,
+          "objective": 222.0000000000021,
+          "dual_bound": 222.00000000000017,
+          "gap": 0.0,
+          "nodes": 4166
+        },
+        {
+          "seed": 2,
+          "variables": 66,
+          "constraints": 22,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 43.779552936553955,
+          "objective": 188.0,
+          "dual_bound": 188.0,
+          "gap": 0.0,
+          "nodes": 9481
+        },
+        {
+          "seed": 3,
+          "variables": 66,
+          "constraints": 22,
+          "build_seconds": 0.01,
+          "status": "time_limit",
+          "seconds": 120.00072312355042,
+          "objective": 230.0000000000001,
+          "dual_bound": 187.61546448843976,
+          "gap": 0.18428058918069712,
+          "nodes": 6813
+        }
+      ],
+      "variables": 66,
+      "constraints": 22,
+      "seconds": [
+        110.19,
+        43.78,
+        120.0
+      ],
+      "median_seconds": 110.19,
+      "solved": 2
+    }
+  ]
+}

@@ -36,7 +36,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [gnss-integer-least-squares](gnss-integer-least-squares/db418e630610/README.md) | Integer least squares for satellite carrier phase ambiguities | Engineering and physical sciences | Synthetic | 3 | – | – | – |
 | [hybrid-mpc-cart-pole-soft-walls](hybrid-mpc-cart-pole-soft-walls/101ab1a517cf/README.md) | Model predictive control of a cart-pole between soft walls | Optimal control and PDE-constrained optimization | Synthetic | 6 | 664 | – | – |
 | [mean-variance-portfolio-min-buy-in](mean-variance-portfolio-min-buy-in/719596436968/README.md) | Minimum-variance portfolio selection with buy-in and cardinality limits | Statistics, finance and machine learning | Synthetic | 3 | 192 | – | – |
-| [min-k-partition](min-k-partition/9cde7bfb885f/README.md) | Minimum weight graph partition with a bounded number of parts | Graph problems | withdrawn | 2 | 72 | – | – |
+| [min-k-partition](min-k-partition/c813cc53d71f/README.md) | Graph partitioning with minimum within-part edge weight | Graph problems | Synthetic | 2 | 66 | – | – |
 | [neonatal-nurse-workload-balance](neonatal-nurse-workload-balance/550551634a63/README.md) | Balanced nurse-to-infant assignment in neonatal intensive care | Covering, partitioning and assignment | Synthetic | 1 | 698 | – | – |
 | [number-partitioning-qubo](number-partitioning-qubo/afa30c320bef/README.md) | Number partitioning | Covering, partitioning and assignment | Synthetic | 2 | 64 | – | – |
 | [quadratic-assignment](quadratic-assignment/f8c3797b801d/README.md) | Quadratic assignment with tree-structured facility flows | Covering, partitioning and assignment | Synthetic | 1 | 121 | – | – |

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "num_parts",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Maximum number of nonempty parts. Increasing this parameter allows more ways to separate endpoints.",
+    "default": 3,
+    "minimum": 2,
+    "maximum": 6,
+    "adjustable": true
+  },
+  {
+    "name": "num_vertices",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of vertices in the complete graph. Seven vertices provide 21 edges, enough for the seed-distinct weight construction.",
+    "default": 22,
+    "minimum": 7,
+    "maximum": 320,
+    "adjustable": true
+  }
+]

@@ -161,7 +161,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 26
+   "count": 27
   },
   {
    "id": "qubo",
@@ -135374,6 +135374,475 @@
     "generator": "library/miqp/mean-variance-portfolio-min-buy-in/generator.py",
     "bundle": "library/miqp/mean-variance-portfolio-min-buy-in/mean-variance-portfolio-min-buy-in.zip",
     "patterns": "library/miqp/mean-variance-portfolio-min-buy-in/patterns.json"
+   }
+  },
+  {
+   "collection": "miqp",
+   "family": "min-k-partition",
+   "version": "c813cc53d71f",
+   "title": "Graph partitioning with minimum within-part edge weight",
+   "summary": "Assign each vertex $i \\in V$ to exactly one part $p \\in P$, allowing parts to remain empty. Minimize the sum of the positive weights $w_{i,j}$ of edges $(i,j) \\in E$ whose endpoints lie in the same part.",
+   "problem": "A binary variable indicates whether a vertex has a given part label. One equality per vertex selects exactly one label, and labels may go unused. The quadratic objective counts each edge's weight once if its endpoints share a label. The default instance has 40 vertices, 780 edges, three labels, 120 binary variables and 40 assignment equalities.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{(i,j) in E with w[i,j] > 0} w[i,j] * sum_{p in P} x[i,p] * x[j,p]",
+     "latex": "\\sum_{(i,j) \\in E \\text{ with } w_{i,j} > 0} w_{i,j} \\sum_{p \\in P} x_{i,p} x_{j,p}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "i",
+       "p"
+      ],
+      "type": "binary",
+      "description": "For each vertex i in V and label p in P, x[i,p] equals 1 if vertex i has label p and 0 otherwise.",
+      "symbol": "x_{i,p}",
+      "domain": "x_{i,p} \\in \\{0,1\\}",
+      "forall": "i \\in V,\\ p \\in P"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "assign",
+      "indices": [
+       "i"
+      ],
+      "expression": "sum_{p in P} x[i,p] = 1 for each i in V",
+      "optional": false,
+      "rows": [
+       "\\sum_{p \\in P} x_{i,p} = 1"
+      ],
+      "forall": "i \\in V",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "E",
+      "meaning": "Undirected edges, each listed once",
+      "field": "edges"
+     },
+     {
+      "symbol": "w_{i,j}",
+      "meaning": "Weight of the edge joining vertices i and j",
+      "field": "edge_weights"
+     },
+     {
+      "symbol": "P",
+      "meaning": "Part labels numbered from one through the number of parts",
+      "field": "num_parts"
+     },
+     {
+      "symbol": "V",
+      "meaning": "Vertices numbered from one through the number of vertices",
+      "field": "num_vertices"
+     }
+    ],
+    "data": "1. 1. Set n to num_vertices, an integer from 7 through 320 with default 40. Number the vertices V from 1 through n. Set k to num_parts, an integer from 2 through 6 with default 3. Number the available labels P from 1 through k. 2. 2. Build the complete undirected edge set E by listing every pair (i,j) with i < j in lexicographic order. The edges list contains n * (n - 1) / 2 entries, including edges that receive weight zero. 3. 3. Generate synthetic integer weights in the specified range from 0 through 9. Initialize the random generator with seed, an integer from 0 through 2147483647. Write seed + 1 as ten decimal digits, padding on the left with zeros. Match the digits from left to right to consecutive pairs among the first 20 edges. For each digit d, draw a fresh uniform integer a from 0 through 9. Give the first edge in the pair weight a and the second weight (a + d) modulo 10. The difference within each pair modulo 10 recovers its digit, so distinct seeds produce distinct labeled weight lists. 4. 4. Draw a fresh uniform integer from 0 through 9 for each remaining edge. Store all weights in edge_weights in the same order as edges. For edge (i,j), its entry w[i,j] is the objective coefficient for every label shared by its endpoints. Edges of weight zero contribute no objective terms.",
+    "data_rules": [
+     {
+      "field": "num_vertices",
+      "rule": "Convert the profile parameter num_vertices to an integer and return it as the vertex count n. Vertex numbers run from 1 through n.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_vertices supplies n directly."
+     },
+     {
+      "field": "num_parts",
+      "rule": "Convert the profile parameter num_parts to an integer and return it as the number k of available part labels. Labels run from 1 through k and may be empty.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_parts supplies k directly. The problem statement allows at most k nonempty parts."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Visit vertices i from 1 through num_vertices and, for each vertex, labels p from 1 through num_parts. Store the integer 1 under the key x_{i}_{p} when p = 1 and 0 otherwise, substituting the vertex and label numbers into each key. This assigns every vertex to label 1 and satisfies the one-label-per-vertex constraint. The witness affects only this field. Edge generation and weight generation proceed independently of the assignment.",
+      "basis": "parameter",
+      "evidence": "num_vertices and num_parts determine all witness keys. The generator chooses label 1 as a fixed convention for constructing a feasible assignment."
+     },
+     {
+      "field": "edges",
+      "rule": "Visit vertices i in increasing order from 1 through num_vertices. For each i, append [i, j] for every j from i + 1 through num_vertices in increasing order. This lists each undirected edge of the complete graph exactly once, in lexicographic order. Every pair stays in the list, including pairs that later receive weight 0.",
+      "basis": "parameter",
+      "evidence": "The problem statement specifies a complete graph. num_vertices determines every endpoint pair through the bounds 1 \u2264 i < j \u2264 num_vertices."
+     },
+     {
+      "field": "edge_weights",
+      "rule": "Initialize Python\u2019s random.Random with seed before constructing the witness and edges. Its first draw occurs when weight generation begins. Write seed + 1 as a decimal string padded on the left with zeros to ten digits. Read the digits from left to right. For each digit d, draw one integer a uniformly from 0 through 9, then append a followed by (a + d) mod 10 as the weights of the next two edges. After these ten pairs, draw one more integer uniformly from 0 through 9 for each remaining edge, using the same random stream in edge order. Keep every weight as generated, including zeros.",
+      "basis": "assumed",
+      "evidence": "The problem statement gives the range 0 through 9 and requires distinct models for distinct seeds. The discrete uniform draws and the decimal pairing rule are synthetic choices. Subtracting the first weight of each pair from the second modulo 10 recovers the corresponding digit of seed + 1, so distinct seeds in the stated range change at least one edge weight."
+     }
+    ],
+    "sources": [
+     "https://optimization-online.org/2007/07/1736/",
+     "https://www.minlplib.org/graphpart_clique-40.html",
+     "https://qplib.zib.de/QPLIB_3714.html"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_vertices",
+     "description": "Number n of vertices, numbered 1 through n."
+    },
+    {
+     "name": "num_parts",
+     "description": "Number k of available part labels, numbered 1 through k."
+    },
+    {
+     "name": "edges",
+     "description": "Lexicographically ordered list of all undirected edges, each stored once as [i, j] with i < j, including edges of weight zero."
+    },
+    {
+     "name": "edge_weights",
+     "description": "Entry e is the weight of edges[e], in objective units incurred when its endpoints share a label."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "vertex_assignment",
+     "description": "Binary array ordered by vertex then label. Entry [i-1][p-1] equals 1 exactly when vertex i belongs to label p."
+    }
+   ],
+   "checker": true,
+   "problem_class": "graphs",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Every pair of vertices has an edge, and the default graph has 40 vertices to divide into at most three parts. Edge weights are random integers from 0 to 9, with the first ten pairs linked so that their differences modulo 10 spell out the digits of the seed plus one."
+   },
+   "reference": {
+    "citation": "Ghaddar et al. (2008)",
+    "authors": [
+     "Ghaddar",
+     "Anjos",
+     "Liers"
+    ],
+    "year": 2008,
+    "title": "A Branch-and-Cut Algorithm based on Semidefinite Programming for the Minimum k-Partition Problem",
+    "venue": "",
+    "url": "https://optimization-online.org/2007/07/1736/"
+   },
+   "definition": {
+    "title": "A Branch-and-Cut Algorithm based on Semidefinite Programming for the Minimum k-Partition Problem",
+    "authors": [
+     "Bissan Ghaddar",
+     "Miguel F. Anjos",
+     "Frauke Liers"
+    ],
+    "year": 2008,
+    "relation": "cited",
+    "url": "https://optimization-online.org/2007/07/1736/",
+    "citation": "Ghaddar et al. (2008)",
+    "relation_label": "The publication MIPLIB cites for this instance.",
+    "task_supplied": [
+     "Labels may stay unused, for any number of parts k.",
+     "The quadratic objective sums, over the edges and the labels, the edge weight times the product of the two endpoints' assignment variables for that label."
+    ]
+   },
+   "parameters": [
+    {
+     "name": "num_parts",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 3,
+     "minimum": 2,
+     "maximum": 6,
+     "description": "Maximum number of nonempty parts. Increasing this parameter allows more ways to separate endpoints.",
+     "adjustable": true
+    },
+    {
+     "name": "num_vertices",
+     "role": "size",
+     "type": "integer",
+     "default": 22,
+     "minimum": 7,
+     "maximum": 320,
+     "description": "Number of vertices in the complete graph. Seven vertices provide 21 edges, enough for the seed-distinct weight construction.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_vertices"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_vertices": 7
+      },
+      "variables": 21,
+      "constraints": 7,
+      "nonzeros": 21,
+      "pattern": true,
+      "quadratic_nonzeros": 63
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_vertices": 11
+      },
+      "variables": 33,
+      "constraints": 11,
+      "nonzeros": 33,
+      "pattern": true,
+      "quadratic_nonzeros": 141
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_vertices": 16
+      },
+      "variables": 48,
+      "constraints": 16,
+      "nonzeros": 48,
+      "pattern": true,
+      "quadratic_nonzeros": 321
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_vertices": 22
+      },
+      "variables": 66,
+      "constraints": 22,
+      "nonzeros": 66,
+      "pattern": true,
+      "quadratic_nonzeros": 612
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_vertices": 33
+      },
+      "variables": 99,
+      "constraints": 33,
+      "nonzeros": 99,
+      "pattern": true,
+      "quadratic_nonzeros": 1428
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_vertices": 44
+      },
+      "variables": 132,
+      "constraints": 44,
+      "nonzeros": 132,
+      "pattern": true,
+      "quadratic_nonzeros": 2559
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_vertices": 66
+      },
+      "variables": 198,
+      "constraints": 66,
+      "nonzeros": 198,
+      "pattern": true,
+      "quadratic_nonzeros": 5799
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_vertices": 88
+      },
+      "variables": 264,
+      "constraints": 88,
+      "nonzeros": 264,
+      "pattern": true,
+      "quadratic_nonzeros": 10359
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_vertices": 132
+      },
+      "variables": 396,
+      "constraints": 132,
+      "nonzeros": 396,
+      "pattern": true,
+      "quadratic_nonzeros": 23358
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_vertices": 176
+      },
+      "variables": 528,
+      "constraints": 176,
+      "nonzeros": 528,
+      "pattern": true,
+      "quadratic_nonzeros": 41544
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_vertices": 264
+      },
+      "variables": 792,
+      "constraints": 264,
+      "nonzeros": 792,
+      "pattern": true,
+      "quadratic_nonzeros": 93783
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_vertices": 352
+      },
+      "variables": 1056,
+      "constraints": 352,
+      "nonzeros": 1056,
+      "pattern": true,
+      "quadratic_nonzeros": 166656
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_vertices": 528
+      },
+      "variables": 1584,
+      "constraints": 528,
+      "nonzeros": 1584,
+      "pattern": true,
+      "quadratic_nonzeros": 375798
+     },
+     {
+      "factor": 32,
+      "set": {
+       "num_vertices": 704
+      },
+      "variables": 2112,
+      "constraints": 704,
+      "nonzeros": 2112,
+      "pattern": true,
+      "quadratic_nonzeros": 668346
+     },
+     {
+      "factor": 48,
+      "set": {
+       "num_vertices": 1056
+      },
+      "variables": 3168,
+      "constraints": 1056,
+      "nonzeros": 3168,
+      "pattern": true,
+      "quadratic_nonzeros": 1504335
+     },
+     {
+      "factor": 64,
+      "set": {
+       "num_vertices": 1408
+      },
+      "variables": 4224,
+      "constraints": 1408,
+      "nonzeros": 4224,
+      "pattern": true,
+      "quadratic_nonzeros": 2674332
+     },
+     {
+      "factor": 96,
+      "set": {
+       "num_vertices": 2112
+      },
+      "variables": 6336,
+      "constraints": 2112,
+      "nonzeros": 6336,
+      "pattern": true,
+      "quadratic_nonzeros": 6019023
+     },
+     {
+      "factor": 128,
+      "set": {
+       "num_vertices": 2816
+      },
+      "variables": 8448,
+      "constraints": 2816,
+      "nonzeros": 8448,
+      "pattern": true,
+      "quadratic_nonzeros": 10702749
+     }
+    ],
+    "formula": {
+     "variables": "num_vertices * num_parts",
+     "constraints": "num_vertices",
+     "nonzeros": "num_vertices * num_parts",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_vertices"
+        },
+        {
+         "var": "num_parts"
+        }
+       ]
+      },
+      "constraints": {
+       "var": "num_vertices"
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_vertices"
+        },
+        {
+         "var": "num_parts"
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 66,
+    "constraints": 22,
+    "median_seconds": 110.19,
+    "seconds": [
+     110.19,
+     43.78,
+     120.0
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 120,
+     "constraints": 40,
+     "nonzeros": 120,
+     "integer_variables": 120,
+     "quadratic_nonzeros": 2145
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "c813cc53d71f749cf7d51323dd0f52c62a64b0f23b55b615ea0bab5737099731",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/miqp/min-k-partition/generator.py",
+    "bundle": "library/miqp/min-k-partition/min-k-partition.zip",
+    "patterns": "library/miqp/min-k-partition/patterns.json"
    }
   },
   {

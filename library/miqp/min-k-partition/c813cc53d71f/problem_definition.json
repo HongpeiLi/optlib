@@ -1,0 +1,75 @@
+{
+  "ready": true,
+  "source": "https://optimization-online.org/2007/07/1736/",
+  "citation": {
+    "title": "A Branch-and-Cut Algorithm based on Semidefinite Programming for the Minimum k-Partition Problem",
+    "authors": [
+      "Bissan Ghaddar",
+      "Miguel F. Anjos",
+      "Frauke Liers"
+    ],
+    "year": 2008
+  },
+  "relation": "cited",
+  "problem": "Partition the vertices of a weighted undirected graph into at most k nonempty parts to minimize the total weight of edges whose endpoints lie in the same part.",
+  "data": {
+    "num_vertices": "Number n of vertices, indexed from 1 through n. QPLIB_3714 has 40 vertices.",
+    "num_parts": "Number k of available part labels, indexed from 1 through k. QPLIB_3714 has 3 labels.",
+    "edges": "List of undirected edges indexed by e, each stored once as an endpoint pair (i, j) with i < j. The complete graph in QPLIB_3714 has 780 such pairs.",
+    "edge_weights": "Numeric weight of each edge, in objective units, indexed by e in the same order as edges."
+  },
+  "solution": {
+    "vertex_assignment": "Binary array x[i,p], indexed by vertex then part label. Its value is 1 when vertex i belongs to part p and 0 otherwise."
+  },
+  "requirements": [
+    {
+      "statement": "Assign each vertex to at least one and at most one of the k available labels. This gives at most k nonempty parts and one linear equality per vertex.",
+      "quote": "The model assigns each node to one of the three parts.",
+      "source": "https://www.minlplib.org/graphpart_clique-40.html"
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize sum over edges e = (i,j) of edge_weights[e] times sum over labels p of x[i,p] * x[j,p]. Each edge contributes its weight once if its endpoints share a label and zero otherwise.",
+    "quote": "minimize the total weight of the edges joining vertices in the same partition",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "The retrieved abstract describes k disjoint subsets and leaves empty labels implicit. The retrieved benchmark pages establish the three-label assignment model, its 120 binary variables and its 40 linear rows, but leave the sampling laws for the graph families unspecified.",
+  "task_supplied": [
+    "The task explicitly permits unused labels for general k.",
+    "The task specifies the vertex-by-label product formula for the quadratic objective."
+  ],
+  "generation": [],
+  "deterministic": false,
+  "parameter_schema": {
+    "num_vertices": {
+      "type": "integer",
+      "minimum": 5,
+      "default": 40,
+      "description": "Vertex count for synthetic complete graphs. The default matches QPLIB_3714. The lower bound gives the synthetic seed encoding at least ten edges."
+    },
+    "num_parts": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 3,
+      "description": "Number of available labels. The default matches QPLIB_3714. Solve time for a synthetic draw has not been measured."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "Seed for the synthetic clique family. The task supplies the weight range 0 through 9. An inferred integer sampling convention that guarantees distinct models is to order edges lexicographically and give the first ten edges the zero-padded decimal digits of (6180339887 * seed + 3141592653) modulo 10000000000. The multiplier is coprime to the modulus, so every allowed seed gives a distinct coefficient vector. Draw each remaining edge weight uniformly from the integers 0 through 9 using the seed."
+    }
+  },
+  "search": {
+    "queries": [
+      "Exploiting sparsity for the min k-partition problem Wang"
+    ],
+    "candidate_urls": [
+      "https://optimization-online.org/wp-content/uploads/2017/09/6190.pdf",
+      "https://www.math.uwaterloo.ca/~hwolkowi/henry/reports/Mprime/pdf/Anjos/the1.pdf",
+      "https://www.academia.edu/106700633/A_branch_and_cut_algorithm_based_on_semidefinite_programming_for_the_minimum_k_partition_problem"
+    ]
+  }
+}

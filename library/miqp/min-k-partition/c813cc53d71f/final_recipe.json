@@ -1,0 +1,159 @@
+{
+  "problem": {
+    "title": "Minimum k-partition of a weighted graph",
+    "description": "Partition the vertices of a weighted graph into at most k parts to minimize the total weight of edges inside parts. QP form: binary x_{i,p} (vertex i in part p), one assignment row per vertex, objective sum_{i<j} w_ij sum_p x_ip x_jp. QPLIB_3714 (graphpart_clique-40): complete graph on 40 vertices, k=3, 120 binaries, 40 rows. The benchmark instance QPLIB_3714 of Hans Mittelmann's Binary Non-Convex QPLIB benchmark is an instance of this problem; its data: Ghaddar, Anjos, Liers: 'random instances' are complete graphs with edge weights drawn at random between 0 and 9; physics instances from the rudy generator (spinglass2g: 2D toroidal grid with Gaussian weights; Grid2D: planar grid with unit weights). POLIP also has 3D torus classes with Gaussian (3g) or +-1 (3pm) weights.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. The benchmark instance QPLIB_3714 has 120 variables, 120 of them binary and 40 linear constraints. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://kups.ub.uni-koeln.de/54913/1/zaik2007-557.pdf",
+      "https://www.minlplib.org/graphpart_clique-40.html",
+      "https://qplib.zib.de/QPLIB_3714.html"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "minimum_k_partition",
+    "title": "Minimum k-partition of a weighted graph",
+    "formulation_summary": "Assign each vertex exactly one of k labels. Vertices with the same label form a part, and labels may be unused. Each undirected edge contributes its weight once when its endpoints share a label. The default complete graph has 40 vertices, 780 edges, 3 labels, 120 binary variables and 40 assignment equalities.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "i",
+          "p"
+        ],
+        "type": "binary",
+        "description": "For vertex i = 1,...,n and label p = 1,...,k, x[i,p] is 1 exactly when vertex i belongs to part p, and 0 otherwise. Its bounds are 0 and 1. The variable name is x_i_p with the numerical indices substituted."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "sum_{e=(i,j) in edges} edge_weights[e] * sum_{p=1}^k x[i,p] * x[j,p]"
+    },
+    "constraints": [
+      {
+        "name": "assign",
+        "indices": [
+          "i"
+        ],
+        "expression": "sum_{p=1}^k x[i,p] = 1 for each vertex i = 1,...,n.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "DATA_FIELDS": {
+        "num_vertices": "Number n of vertices. Vertex identifiers run from 1 through n.",
+        "num_parts": "Number k of available part labels. Label identifiers run from 1 through k.",
+        "edges": "List of undirected edges in lexicographic order. Entry e is a two-element list [i,j] of vertex identifiers with i < j. Each edge occurs once, including edges of weight zero.",
+        "edge_weights": "List of edge weights in objective units. Entry e is the cost incurred when the two endpoints of edges[e] share a label."
+      },
+      "feasibility_witness": "Flat dictionary giving a binary value for every x_i_p. Assign every vertex to label 1.",
+      "SOLUTION_FIELDS": {
+        "vertex_assignment": "Binary array with n rows and k columns, ordered by vertex then label. Entry [i-1][p-1] equals x[i,p]."
+      },
+      "solution_mapping": "Export each x_i_p to the corresponding array entry, rounding the solver's binary value to an integer. Import each entry at the same position as the value of x_i_p, preserving the supplied labels."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_vertices",
+        "type": "integer",
+        "default": 40,
+        "minimum": 7,
+        "maximum": 320,
+        "role": "size",
+        "description": "Number of vertices in the complete graph. Seven vertices provide 21 edges, enough for the seed-distinct weight construction."
+      },
+      {
+        "name": "num_parts",
+        "type": "integer",
+        "default": 3,
+        "minimum": 2,
+        "maximum": 6,
+        "role": "difficulty",
+        "description": "Maximum number of nonempty parts. Increasing this parameter allows more ways to separate endpoints. The default reproduces the benchmark's three label choices per vertex."
+      }
+    ],
+    "data_recipe": [
+      "1. Create n vertices numbered from 1 through num_vertices. [parameter: num_vertices]",
+      "2. Make labels 1 through num_parts available to every vertex. [parameter: num_parts]",
+      "3. Construct the complete undirected graph by listing every pair [i,j] with 1 ≤ i < j ≤ n in lexicographic order. At n = 40 this yields 780 edges. [assumed: the task explicitly identifies the random-instance topology as complete, and QPLIB reports all 2,340 possible edge-label products for the reference instance]",
+      "4. Use integer edge weights in the inclusive range 0 through 9. For the first 20 edges, write seed + 1 as ten decimal digits with leading zeros, in most-significant-first order. For each successive pair of edges and its digit d, draw a fresh uniform integer a from 0 through 9 using the local seeded generator. Store a on the first edge and (a + d) modulo 10 on the second. For every remaining edge, store a fresh uniform integer from 0 through 9. [assumed: the task supplies the random weight range; discrete uniform draws and the paired sampling rule implement that range while guaranteeing distinct labeled models for all allowed seeds]",
+      "5. Record the all-in-one-part witness by setting x_i_1 to 1 and every other x_i_p to 0. Each assignment row then sums to one, and its objective is the sum of all edge weights. [source: \"The model assigns each node to one of the three parts.\" https://www.minlplib.org/graphpart_clique-40.html]"
+    ],
+    "boundary_conditions": [
+      "Every vertex contributes one unit of membership across the k labels. The part sizes therefore sum to n, and an individual part size may be zero.",
+      "The partition is static. Initial states, terminal states and interperiod conservation laws do not apply."
+    ],
+    "assumptions": {
+      "source_supported": [
+        "The published minimum k-partition objective counts the weight of edges joining vertices in the same part. MINLPLib documents the three-label assignment model used for graphpart_clique-40.",
+        "QPLIB_3714 has 120 binary variables, 40 linear equalities and an indefinite minimizing objective with 2,340 quadratic terms and zero square terms. The reported solution value is 1183."
+      ],
+      "user_specified": [
+        "Use at most k nonempty parts and retain the binary vertex-by-label formulation. The task identifies the complete-graph random class and its weight range of 0 through 9. Synthetic weights are permitted, and different seeds must produce different models."
+      ],
+      "synthetic_data": [
+        "The numerical edge weights are generated. For each of the first ten edge pairs, subtracting the first weight from the second modulo 10 recovers one digit of seed + 1. Hence two allowed seeds differ on at least one edge weight and on its corresponding quadratic coefficient."
+      ],
+      "inferred_model": [
+        "The requested assignment and objective determine the entire formulation. The profile ranges, integer weight distribution and dependence within the first ten edge pairs are generator choices.",
+        "At least one digit of seed + 1 is nonzero, so at least one edge has positive weight w. Within any label block, the two endpoint variables give a principal Hessian submatrix with diagonal zero and off-diagonal w. Its eigenvalues are w and −w, ensuring an indefinite objective for every generated instance."
+      ]
+    },
+    "evidence_links": [
+      "https://optimization-online.org/2007/07/1736/",
+      "https://www.minlplib.org/graphpart_clique-40.html",
+      "https://qplib.zib.de/QPLIB_3714.html"
+    ],
+    "limitations": [
+      "The retrieved benchmark excerpts give dimensions, curvature and a reference solution value. The original edge-weight list was not recovered. Generated zero-weight edges can reduce the number of nonzero quadratic terms below 2,340 at the default size, and generated optima may differ from 1183.",
+      "The default matches the benchmark dimensions. Solver runtime for generated instances has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_parts",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Maximum number of nonempty parts. Increasing this parameter allows more ways to separate endpoints. The default reproduces the benchmark's three label choices per vertex.",
+      "default": 3,
+      "minimum": 2,
+      "maximum": 6,
+      "adjustable": true
+    },
+    {
+      "name": "num_vertices",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of vertices in the complete graph. Seven vertices provide 21 edges, enough for the seed-distinct weight construction.",
+      "default": 40,
+      "minimum": 7,
+      "maximum": 320,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "c813cc53d71f749cf7d51323dd0f52c62a64b0f23b55b615ea0bab5737099731",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/nonconvex-qp/minimum-k-partition-of-a-weighted-graph/c813cc53d71f/config.json --generator library/nonconvex-qp/minimum-k-partition-of-a-weighted-graph/c813cc53d71f/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

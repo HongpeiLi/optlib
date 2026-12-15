@@ -1,0 +1,76 @@
+{
+  "semantic_checks": [
+    "Every feasible assignment gives each vertex exactly one label. Conversely, every partition into at most k nonempty parts can be represented by giving each part a distinct label. Unused labels are permitted.",
+    "The objective minimizes the total weight of edges within parts. Each undirected edge is visited once, and its endpoints share exactly one label or none.",
+    "Every decision variable is binary with finite bounds [0, 1]. Every generated instance has a positive-weight edge because seed + 1 has a nonzero digit, and its corresponding pair of weights differs modulo 10. For an edge of weight w > 0, the two endpoint variables for one label have a principal Hessian block with eigenvalues +w and -w. The objective is indefinite.",
+    "The partition is static. There are no initial or terminal conditions, flow balances, capacity limits, or big-M bounds in the problem definition."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Assign each vertex to exactly one of the k available labels.",
+      "executable_code": "L0041:     labels = range(1, data['num_parts'] + 1)\nL0043:     for i in range(1, data['num_vertices'] + 1):\nL0044:         row = [model.addVar(name=f'x_{i}_{p}', vtype='B', lb=0, ub=1) for p in labels]\nL0046:         model.addCons(quicksum(row) == 1, name=f'assign_{i}')",
+      "reason": "The loops include vertex n and label k. Each row contains all k binary choices for one vertex, so both an unassigned vertex and a vertex assigned twice violate its equality. Assigning every vertex to label k satisfies every row and leaves the other labels empty."
+    },
+    {
+      "requirement": "Minimize each edge's weight counted once when its endpoints share a label.",
+      "executable_code": "L0029:     edges = [[i, j] for i in range(1, n + 1) for j in range(i + 1, n + 1)]\nL0047:     objective = quicksum(\nL0048:         weight * x[i - 1][p - 1] * x[j - 1][p - 1]\nL0049:         for (i, j), weight in zip(data['edges'], data['edge_weights'])\nL0050:         if weight != 0\nL0051:         for p in labels\nL0052:     )\nL0053:     set_nonlinear_objective(model, objective, 'minimize')",
+      "reason": "The endpoint order i < j prevents double counting. The product uses the same label at both endpoints and the weight at the matching edge position. Skipping a zero coefficient preserves the cost of every assignment."
+    },
+    {
+      "requirement": "Preserve vertex and label order in both solution mappings.",
+      "executable_code": "L0059:         [int(round(values[f'x_{i}_{p}'])) for p in range(1, data['num_parts'] + 1)]\nL0060:         for i in range(1, data['num_vertices'] + 1)\nL0066:     return {f'x_{i}_{p}': assignment[i - 1][p - 1]\nL0067:             for i in range(1, data['num_vertices'] + 1)\nL0068:             for p in range(1, data['num_parts'] + 1)}",
+      "reason": "Both mappings associate x_i_p with array entry [i-1][p-1], including the last vertex and last label. A feasible binary assignment round-trips with its labels intact."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The task specifies a complete graph and permits synthetic weights from 0 through 9. The specification supplies the integer sampling rule and the dependence between the first ten pairs of weights.",
+    "At a fixed profile, subtracting the first weight of each pair from the second modulo 10 recovers all ten digits of seed + 1 (L0031–L0033). Distinct allowed seeds therefore change at least one labeled edge coefficient."
+  ],
+  "notes": "The published objective value of 1183 belongs to QPLIB_3714. The synthetic coefficients determine each generated optimum. Zero-weight edges remain present in the data and can reduce the number of nonzero quadratic terms.",
+  "source_alignment": "The supplied Optimization Online excerpt defines the within-part edge cost. MINLPLib documents assignment of each node to one of three labels, and QPLIB documents an indefinite minimizing objective with 120 binary variables and 40 linear constraints. The default formulation matches those dimensions. The explicit problem definition permits unused labels.",
+  "harness_checked_notes": [
+    "L0027–L0028 give every assignment variable a witness value. Each vertex selects label 1, so every assignment row sums to one and the witness cost is the sum of the edge weights.",
+    "The default loop bounds give 780 edges, 120 assignment variables, and 40 assignment equalities. This review used code inspection. No solver timing or QPS round-trip result was supplied."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Minimum k-partition assigns every vertex of a weighted undirected graph to exactly one of k available labels, allowing unused labels, and minimizes the total weight of edges whose endpoints share a label.",
+    "checks": [
+      {
+        "requirement": "Generate the complete graph with one weight per undirected edge.",
+        "executable_code": "L0029 visits every i from 1 through n and every j from i+1 through n, so each unordered pair appears exactly once. L0031–L0034 produce 20 initial weights and fill the remaining positions to len(edges). The smallest supported graph has 21 edges. At the default n=40, the two lists each have 780 entries.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Generate synthetic weights from 0 through 9 and give distinct seeds distinct model coefficients.",
+        "executable_code": "L0026 and L0031–L0034 use seeded draws in range(10). For each of the first ten weight pairs (a,b), (b-a) modulo 10 recovers one decimal digit of seed+1. These ten digits distinguish every allowed seed. The paired weights are dependent, but the stated generation rule requires random weights in the specified range and imposes no independence condition. A changed weight changes the coefficient of a product specific to its edge at L0048–L0051.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Represent every partition into at most k nonempty parts using one assignment equality per vertex.",
+        "executable_code": "L0041–L0046 create k binary variables for each vertex and set their sum equal to 1. Each feasible row selects exactly one label. A label may be unused across all rows, and every partition into at most k parts can be represented by giving its parts distinct labels. The default sizes give 120 assignment binaries and 40 assignment equalities. The witness at L0027–L0028 does not fix any variable in build_model.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Charge each edge its weight exactly once when its endpoints share a label, and minimize the sum.",
+        "executable_code": "L0047–L0053 pair each edge with its weight and sum the direct binary product over every label. For endpoint bits (1,1) the term contributes the edge weight. For (1,0), (0,1), and (0,0) it contributes zero. The assignment equalities therefore give exactly one contribution for a shared label and zero for different labels. L0050 skips only zero coefficients. L0053 minimizes the expression through the nonlinear-objective helper, whose auxiliary objective variable can attain the expression value for every assignment.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Preserve an objective that varies across feasible partitions.",
+        "executable_code": "At L0031–L0033, seed+1 has at least one nonzero digit, so at least one generated weight pair differs and contains a positive weight. Starting with all vertices in label 1, moving one endpoint of a positive-weight edge to label 2 removes that edge's cost and can only remove other nonnegative costs. Both assignments satisfy L0046 and have different objective values.",
+        "verdict": "Pass"
+      },
+      {
+        "requirement": "Return the binary assignment indexed by vertex and then by label.",
+        "executable_code": "L0057–L0061 read x_i_p into array entry [i-1][p-1] over all vertices and labels. L0064–L0068 map the same entry back to x_i_p.",
+        "verdict": "Pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}
