@@ -1,0 +1,78 @@
+{
+  "ready": true,
+  "source": "https://www.numerical.rl.ac.uk/media/people/nick-gould/Goul91_imajna.pdf",
+  "citation": {
+    "title": "An Algorithm for Large-Scale Quadratic Programming",
+    "authors": [
+      "Nicholas I. M. Gould"
+    ],
+    "year": 1991
+  },
+  "relation": "cited",
+  "problem": "Place k knots for a boundary-value ODE scheme so that adjacent knot spacings vary as little as possible, subject to a prescribed interval for each knot and lower and upper limits on each spacing.",
+  "data": {
+    "num_knots": "Integer count k of knots, giving k − 1 adjacent spacings, 2k − 1 decision variables and k − 1 linear equality constraints.",
+    "a": "Array of k + 1 breakpoint coordinates in mesh-coordinate units, named A(I) in the SIF and indexed from left to right. Entries a[i] and a[i + 1] bound knot i."
+  },
+  "solution": {
+    "knot_positions": "Continuous coordinates x[1], …, x[k] in mesh-coordinate units, indexed by knot.",
+    "knot_spacings": "Continuous distances h[1], …, h[k − 1] in mesh-coordinate units, with h[i] assigned to the gap from knot i to knot i + 1."
+  },
+  "requirements": [
+    {
+      "statement": "For each i from 1 through k, x[i] is at least a[i] and at most a[i + 1].",
+      "quote": "ZL GOULDQP2  KNOT(I)                  A(I)\n ZU GOULDQP2  KNOT(I)                  A(I+1)",
+      "source": "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+    },
+    {
+      "statement": "For each i from 1 through k − 1, the residual h[i] − x[i + 1] + x[i] is at least 0 and at most 0, so the spacing equals the difference between the two knot positions.",
+      "quote": "XE CON(I)    SPACE(I)  1.0\n XE CON(I)    KNOT(I+1) -1.0           KNOT(I)   1.0",
+      "source": "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+    },
+    {
+      "statement": "For each i from 1 through k − 1, h[i] is at least 0.4 times (a[i + 2] − a[i]) and at most 0.6 times (a[i + 2] − a[i]).",
+      "quote": "A- DIF       A(I+2)                   A(I)\n AM DIFL      DIF       0.4\n AM DIFU      DIF       0.6\n ZL GOULDQP2  SPACE(I)                 DIFL\n ZU GOULDQP2  SPACE(I)                 DIFU",
+      "source": "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize one half of the sum of (h[i + 1] − h[i])² over i from 1 through k − 2.",
+    "quote": "XN OBJ(I)    SPACE(I+1)1.0            SPACE(I)  -1.0...XT OBJ(I)    SQUARE...T  SQUARE\n F                      5.0D-1 * ALPHA * ALPHA",
+    "source": "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+  },
+  "objects": [],
+  "missing": "Gould treats the breakpoints as given for the general problem class. The paper and the revised SIF each fix the breakpoints for their test series and leave seed-based variation unspecified.",
+  "task_supplied": [
+    "The task identifies the ODE scheme specifically as collocation. Gould describes a scheme for solving ordinary differential equations with given boundary values."
+  ],
+  "generation": [
+    {
+      "fields": [
+        "a"
+      ],
+      "rule": "In the revised GOULDQP2 SIF, use r = 1.01 for k below 1000 and r = 1.0001 for k at least 1000. Set a[1] = 2 and initialize beta = r. For i from 2 through k + 1, set a[i] = 1 + beta, then multiply beta by r.",
+      "quote": "I/ K/1000    K                        1000\n IM I2        K/1000    2\n IA I+1       K/1000    1\n I/ K>1000    I2                       I+1\n IS K<1000    K>1000    1\n RI RK<1000   K<1000\n RI RK>1000   K>1000...RM FACT1     RK<1000   1.01\n RM FACT2     RK>1000   1.0001\n R+ FACTOR    FACT1                    FACT2...RE ALPHA               1.0\n R= BETA      FACTOR\n RE A1                  2.0...DO I         2                        K+1\n A+ A(I)      ALPHA                    BETA\n A* BETA      BETA                     FACTOR\n ND",
+      "source": "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+    }
+  ],
+  "deterministic": true,
+  "parameter_schema": {
+    "num_knots": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 50001,
+      "default": 50001,
+      "description": "The proposed generator default is the largest knot count listed in the SIF, giving 100001 variables and 50000 equalities. Runtime at this size is unmeasured. The original 350-knot benchmark has 699 variables and 349 equalities. The CUTEst default of 10000 knots has 19999 variables and 9999 equalities."
+    }
+  },
+  "synthetic_data_assumption": "For the requested seed-varying family, start with the revised SIF breakpoints and set a[1] = 2 − seed × 2^(−48) for integer seeds from 0 through 2147483647. Seed 0 reproduces the benchmark. The largest shift is less than 0.000008 mesh units, below the smallest initial interval width of 0.0001. Each seed gives an exactly representable, distinct binary64 lower bound for the first knot when serialized with round-trip precision. The midpoint choice x[i] = (a[i] + a[i + 1])/2 remains feasible because each resulting spacing is exactly half its two-interval span. This synthetic rule is an inferred generator choice. The deterministic flag describes the published benchmark rules.",
+  "search": {
+    "queries": [
+      "GOULDQP2 Gould"
+    ],
+    "candidate_urls": [
+      "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+    ]
+  }
+}

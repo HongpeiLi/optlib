@@ -1,0 +1,514 @@
+{
+  "generator_sha256": "1f36247ed7e99af6f77f3e9222ef049afe8d6632366f4141ff81d90b1a7b4690",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:52:34+00:00",
+  "solver_name": "copt",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 19999,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 19999,
+    "constraints": 9999,
+    "median_seconds": 0.22,
+    "seconds": [
+      0.22,
+      0.22,
+      0.22
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 19999,
+          "constraints": 9999,
+          "build_seconds": 0.34,
+          "status": "optimal",
+          "seconds": 0.2194838523864746,
+          "objective": 1.5887362410278015e-12,
+          "dual_bound": 1.5887362410278015e-12,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 19999,
+          "constraints": 9999,
+          "build_seconds": 0.34,
+          "status": "optimal",
+          "seconds": 0.21645092964172363,
+          "objective": 1.5887362410278015e-12,
+          "dual_bound": 1.5887362410278015e-12,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 19999,
+          "constraints": 9999,
+          "build_seconds": 0.34,
+          "status": "optimal",
+          "seconds": 0.22035789489746094,
+          "objective": 1.5887362410278015e-12,
+          "dual_bound": 1.5887362410278015e-12,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 19999,
+      "constraints": 9999,
+      "seconds": [
+        0.22,
+        0.22,
+        0.22
+      ],
+      "median_seconds": 0.22,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 256
+      },
+      "rationale": "With 511 variables, the widest mesh interval is already about 13 times the narrowest, so this tests whether uneven spacing bounds slow the solve on a small chain.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 511,
+          "constraints": 255,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.009962081909179688,
+          "objective": 2.810720582585558e-05,
+          "dual_bound": 2.810720582585558e-05,
+          "gap": null,
+          "nodes": 16
+        },
+        {
+          "seed": 2,
+          "variables": 511,
+          "constraints": 255,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.007143974304199219,
+          "objective": 2.810720582585558e-05,
+          "dual_bound": 2.810720582585558e-05,
+          "gap": null,
+          "nodes": 16
+        },
+        {
+          "seed": 3,
+          "variables": 511,
+          "constraints": 255,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.011601924896240234,
+          "objective": 2.810720582585558e-05,
+          "dual_bound": 2.810720582585558e-05,
+          "gap": null,
+          "nodes": 16
+        }
+      ],
+      "variables": 511,
+      "constraints": 255,
+      "seconds": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "median_seconds": 0.01,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 640
+      },
+      "rationale": "With 1,279 variables, the interval-width ratio reaches about 580, forcing the gaps to grow substantially along a chain whose objective penalizes each change in spacing.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1279,
+          "constraints": 639,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.018279075622558594,
+          "objective": 0.05923983351656466,
+          "dual_bound": 0.05923983351656466,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 1279,
+          "constraints": 639,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.0182039737701416,
+          "objective": 0.05923983351656466,
+          "dual_bound": 0.05923983351656466,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 3,
+          "variables": 1279,
+          "constraints": 639,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.018219947814941406,
+          "objective": 0.05923983351656466,
+          "dual_bound": 0.05923983351656466,
+          "gap": null,
+          "nodes": 19
+        }
+      ],
+      "variables": 1279,
+      "constraints": 639,
+      "seconds": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 896
+      },
+      "rationale": "With 1,791 variables, the interval-width ratio exceeds 7,300, testing whether nearly the full range of spacing scales is enough to slow the solver before the mesh-growth cutoff.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1791,
+          "constraints": 895,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.02892303466796875,
+          "objective": 9.664058930395218,
+          "dual_bound": 9.664058930395218,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 1791,
+          "constraints": 895,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.02859807014465332,
+          "objective": 9.664058930395218,
+          "dual_bound": 9.664058930395218,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 1791,
+          "constraints": 895,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.028851032257080078,
+          "objective": 9.664058930395218,
+          "dual_bound": 9.664058930395218,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 1791,
+      "constraints": 895,
+      "seconds": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "median_seconds": 0.03,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 999
+      },
+      "rationale": "With 1,997 variables, this setting gives the largest interval-width ratio allowed under the variable cap, about 20,500, before the generator switches to slower mesh growth at 1,000 knots.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1997,
+          "constraints": 998,
+          "build_seconds": 0.04,
+          "status": "optimal",
+          "seconds": 0.03439497947692871,
+          "objective": 75.05205384796136,
+          "dual_bound": 75.05205384796136,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 2,
+          "variables": 1997,
+          "constraints": 998,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.03568291664123535,
+          "objective": 75.05205384796136,
+          "dual_bound": 75.05205384796136,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 1997,
+          "constraints": 998,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.03522896766662598,
+          "objective": 75.05205384796136,
+          "dual_bound": 75.05205384796136,
+          "gap": null,
+          "nodes": 23
+        }
+      ],
+      "variables": 1997,
+      "constraints": 998,
+      "seconds": [
+        0.03,
+        0.04,
+        0.04
+      ],
+      "median_seconds": 0.04,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 43
+      },
+      "rationale": "At 43 knots the first and last spacing bounds become disjoint for the first time, forcing the objective to absorb a spacing change in just 85 variables.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 85,
+          "constraints": 42,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0017168521881103516,
+          "objective": 6.97891614955936e-08,
+          "dual_bound": 6.97891614955936e-08,
+          "gap": null,
+          "nodes": 10
+        },
+        {
+          "seed": 2,
+          "variables": 85,
+          "constraints": 42,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.0016841888427734375,
+          "objective": 6.97891614955936e-08,
+          "dual_bound": 6.97891614955936e-08,
+          "gap": null,
+          "nodes": 10
+        },
+        {
+          "seed": 3,
+          "variables": 85,
+          "constraints": 42,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.005450010299682617,
+          "objective": 6.97891614955936e-08,
+          "dual_bound": 6.97891614955936e-08,
+          "gap": null,
+          "nodes": 10
+        }
+      ],
+      "variables": 85,
+      "constraints": 42,
+      "seconds": [
+        0.0,
+        0.0,
+        0.01
+      ],
+      "median_seconds": 0.0,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 1000
+      },
+      "rationale": "At the mesh-growth cutoff, consecutive interval widths differ by only 0.01%, testing how the solver resolves small spacing changes coupled across 999 gaps.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 1999,
+          "constraints": 999,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.017611026763916016,
+          "objective": 5.3097995280192145e-14,
+          "dual_bound": 5.3097995280192145e-14,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 1999,
+          "constraints": 999,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.017467021942138672,
+          "objective": 5.3097995280192145e-14,
+          "dual_bound": 5.3097995280192145e-14,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 1999,
+          "constraints": 999,
+          "build_seconds": 0.03,
+          "status": "optimal",
+          "seconds": 0.017613887786865234,
+          "objective": 5.3097995280192145e-14,
+          "dual_bound": 5.3097995280192145e-14,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 1999,
+      "constraints": 999,
+      "seconds": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "median_seconds": 0.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 4057
+      },
+      "rationale": "This is the smallest knot count above the cutoff where the last spacing\u2019s lower bound exceeds the first spacing\u2019s upper bound, forcing a net change even on the gently graded mesh.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8113,
+          "constraints": 4056,
+          "build_seconds": 0.13,
+          "status": "optimal",
+          "seconds": 0.0680539608001709,
+          "objective": 3.0952818526225466e-13,
+          "dual_bound": 3.0952818526225466e-13,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 8113,
+          "constraints": 4056,
+          "build_seconds": 0.13,
+          "status": "optimal",
+          "seconds": 0.0685420036315918,
+          "objective": 3.0952818526225466e-13,
+          "dual_bound": 3.0952818526225466e-13,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 8113,
+          "constraints": 4056,
+          "build_seconds": 0.12,
+          "status": "optimal",
+          "seconds": 0.07410001754760742,
+          "objective": 3.0952818526225466e-13,
+          "dual_bound": 3.0952818526225466e-13,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 8113,
+      "constraints": 4056,
+      "seconds": [
+        0.07,
+        0.07,
+        0.07
+      ],
+      "median_seconds": 0.07,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_knots": 6934
+      },
+      "rationale": "The last gap must be more than one third larger than the first, and the quadratic objective couples how that required increase is distributed across 6,933 gaps.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 13867,
+          "constraints": 6933,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.12198996543884277,
+          "objective": 7.451644174802757e-13,
+          "dual_bound": 7.451644174802757e-13,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 2,
+          "variables": 13867,
+          "constraints": 6933,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.11686182022094727,
+          "objective": 7.451644174802757e-13,
+          "dual_bound": 7.451644174802757e-13,
+          "gap": null,
+          "nodes": 5
+        },
+        {
+          "seed": 3,
+          "variables": 13867,
+          "constraints": 6933,
+          "build_seconds": 0.21,
+          "status": "optimal",
+          "seconds": 0.11591291427612305,
+          "objective": 7.451644174802757e-13,
+          "dual_bound": 7.451644174802757e-13,
+          "gap": null,
+          "nodes": 5
+        }
+      ],
+      "variables": 13867,
+      "constraints": 6933,
+      "seconds": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "median_seconds": 0.12,
+      "solved": 3
+    }
+  ]
+}

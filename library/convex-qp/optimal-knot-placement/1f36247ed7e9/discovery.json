@@ -1,0 +1,418 @@
+{
+  "research_plan": {
+    "queries": [
+      "GOULDQP2 Gould Kightley boundary-value collocation knot placement minimum spacing",
+      "A repository of convex quadratic programming problems Maros",
+      "GOULDQP2 CUTEst instance generation knot count minimum spacing 1998 rescaling"
+    ],
+    "candidate_urls": [],
+    "rationale": "The first query targets the original knot-placement formulation, particularly the objective and the role of the auxiliary variables. The Maros–Mészáros publication is a lead for the provenance of the 699-variable, 349-constraint instance. The final query targets the parameter and scaling rules needed to distinguish that instance from the larger CUTEst default. Any seed-dependent variation should be identified as synthetic unless a defining source documents it."
+  },
+  "search_results": [
+    {
+      "query": "GOULDQP2 Gould Kightley boundary-value collocation knot placement minimum spacing",
+      "results": []
+    },
+    {
+      "query": "A repository of convex quadratic programming problems Maros",
+      "results": [
+        {
+          "title": "A New Heuristic for the Convex Quadratic Programming Problem",
+          "year": 2015,
+          "doi": "https://doi.org/10.4236/ajor.2015.55031",
+          "urls": [
+            "https://content.scirp.org/pdf/ajor_2015090214360917.pdf",
+            "https://doi.org/10.4236/ajor.2015.55031"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "An interior point-proximal method of multipliers for convex quadratic programming",
+          "year": 2020,
+          "doi": "https://doi.org/10.1007/s10589-020-00240-9",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10589-020-00240-9.pdf",
+            "https://doi.org/10.1007/s10589-020-00240-9",
+            "https://www.research.ed.ac.uk/files/174251471/ProxIPM_22oct20.pdf",
+            "https://discovery.dundee.ac.uk/en/publications/b93dfe5b-d4b1-4218-85de-83ebd6dadc25",
+            "https://kclpure.kcl.ac.uk/portal/en/publications/ef59521c-f67e-4f75-b5f7-0e7d74927a8f",
+            "https://arxiv.org/pdf/1904.10369",
+            "http://arxiv.org/abs/1904.10369"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "On a primal-dual Newton proximal method for convex quadratic programs",
+          "year": 2022,
+          "doi": "https://doi.org/10.1007/s10589-021-00342-y",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10589-021-00342-y.pdf",
+            "https://doi.org/10.1007/s10589-021-00342-y",
+            "https://hdl.handle.net/10419/306269"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "A Practical and Optimal First-Order Method for Large-Scale Convex Quadratic Programming",
+          "year": 2025,
+          "doi": "https://doi.org/10.1007/s10107-025-02241-0",
+          "urls": [
+            "https://link.springer.com/content/pdf/10.1007/s10107-025-02241-0.pdf",
+            "https://doi.org/10.1007/s10107-025-02241-0",
+            "https://arxiv.org/pdf/2311.07710",
+            "http://arxiv.org/abs/2311.07710",
+            "https://dspace.mit.edu/bitstream/1721.1/163600/1/10107_2025_Article_2241.pdf",
+            "https://hdl.handle.net/1721.1/163600"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "A repository of convex quadratic programming problems",
+          "year": 1999,
+          "doi": "https://doi.org/10.1080/10556789908805768",
+          "urls": [
+            "http://spiral.imperial.ac.uk/bitstream/10044/1/95240/2/DTR97-6.pdf"
+          ],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "A Heuristic for Complementarity Problems Using Difference of Convex Functions",
+          "year": 2025,
+          "doi": "https://doi.org/10.1287/ijoc.2024.0822",
+          "urls": [],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "qpOASES: a parametric active-set algorithm for quadratic programming",
+          "year": 2014,
+          "doi": "https://doi.org/10.1007/s12532-014-0071-1",
+          "urls": [],
+          "index": "semantic_scholar"
+        }
+      ]
+    },
+    {
+      "query": "GOULDQP2 CUTEst instance generation knot count minimum spacing 1998 rescaling",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "GOULDQP2 Gould Kightley boundary-value collocation knot placement minimum spacing",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=GOULDQP2+Gould+Kightley+boundary-value+collocation+knot+placement+minimum+spacing&limit=5&fields=title%2Cyear%2C"
+    },
+    {
+      "query": "GOULDQP2 Gould Kightley boundary-value collocation knot placement minimum spacing",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/GOULDQP2%20Gould%20Kightley%20boundary-value%20collocatio"
+    },
+    {
+      "query": "A repository of convex quadratic programming problems Maros",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/A%20repository%20of%20convex%20quadratic%20programming%20"
+    },
+    {
+      "query": "GOULDQP2 CUTEst instance generation knot count minimum spacing 1998 rescaling",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=GOULDQP2+CUTEst+instance+generation+knot+count+minimum+spacing+1998+rescaling&limit=5&fields=title%2Cyear%2Cexte"
+    },
+    {
+      "query": "GOULDQP2 CUTEst instance generation knot count minimum spacing 1998 rescaling",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/GOULDQP2%20CUTEst%20instance%20generation%20knot%20count%"
+    },
+    {
+      "url": "https://bitbucket.org/optrove/sif/raw/master/GOULDQP2.SIF",
+      "error": "HTTPError",
+      "reason": "410 Client Error: Gone for url: https://bitbucket.org/optrove/sif/raw/master/GOULDQP2.SIF"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 7,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "An Algorithm for Large-Scale Quadratic Programming Gould"
+        ],
+        "candidate_urls": [
+          "https://www.numerical.rl.ac.uk/media/people/nick-gould/Goul91_imajna.pdf",
+          "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "An Algorithm for Large-Scale Quadratic Programming Gould",
+          "results": [
+            {
+              "title": "Sequential quadratic programming for large-scale nonlinear optimization",
+              "year": 2000,
+              "doi": "https://doi.org/10.1016/s0377-0427(00)00429-5",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0377042700004295/pdf",
+                "https://doi.org/10.1016/s0377-0427(00)00429-5"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Deep Distributed Optimization for Large-Scale Quadratic Programming",
+              "year": 2025,
+              "doi": "https://doi.org/10.48550/arxiv.2412.12156",
+              "urls": [
+                "https://proceedings.iclr.cc/paper_files/paper/2025/file/e9df55bf67e499635908395931ed6ea9-Paper-Conference.pdf",
+                "https://proceedings.iclr.cc/paper_files/paper/2025/hash/e9df55bf67e499635908395931ed6ea9-Abstract-Conference.html",
+                "https://arxiv.org/pdf/2412.12156",
+                "http://arxiv.org/abs/2412.12156"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A conjugate gradient-based algorithm for large-scale quadratic programming problem with one quadratic constraint",
+              "year": 2019,
+              "doi": "https://doi.org/10.1007/s10589-019-00105-w",
+              "urls": [
+                "https://arxiv.org/pdf/1807.05387",
+                "http://arxiv.org/abs/1807.05387"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Algorithms for the solution of the quadratic programming problem",
+              "year": 2004,
+              "doi": null,
+              "urls": [
+                "https://dspacecris-nc1.mandela.ac.za/bitstreams/8c124293-df07-4d07-b6b2-c2a5101816ca/download",
+                "https://hdl.handle.net/10948/14093"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "QPLIB: a library of quadratic programming instances",
+              "year": 2018,
+              "doi": "https://doi.org/10.1007/s12532-018-0147-4",
+              "urls": [
+                "https://iris.uniroma1.it/bitstream/11573/1571718/3/Furini_preprint_QPLIB_2019.pdf",
+                "http://hdl.handle.net/11573/1571718",
+                "https://re.public.polimi.it/bitstream/11311/1163700/1/5846.pdf",
+                "http://hdl.handle.net/11311/1163700",
+                "https://hal.science/hal-02177672",
+                "https://link.springer.com/article/10.1007/s12532-018-0147-4"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A Dual Gradient-Projection Method for Large-Scale Strictly Convex Quadratic Problems",
+              "year": 2016,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2016/02/5332/"
+              ],
+              "index": "optimization_online"
+            },
+            {
+              "title": "Methods for Convex and General Quadratic Programming",
+              "year": 2010,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2010/09/2749/"
+              ],
+              "index": "optimization_online"
+            },
+            {
+              "title": "An Active-Set Algorithm for Nonlinear Programming Using Linear Programming and Equality Constrained Subproblems",
+              "year": 2002,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2002/11/564/"
+              ],
+              "index": "optimization_online"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "An Algorithm for Large-Scale Quadratic Programming Gould",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=An+Algorithm+for+Large-Scale+Quadratic+Programming+Gould&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessP"
+        },
+        {
+          "query": "An Algorithm for Large-Scale Quadratic Programming Gould",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20Algorithm%20for%20Large-Scale%20Quadratic%20Programm"
+        },
+        {
+          "url": "https://www.sciencedirect.com/science/article/pii/S0377042700004295/pdf",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.sciencedirect.com/science/article/pii/S0377042700004295/pdf"
+        }
+      ],
+      "retrieved": [
+        "https://www.numerical.rl.ac.uk/media/people/nick-gould/Goul91_imajna.pdf",
+        "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF",
+        "https://proceedings.iclr.cc/paper_files/paper/2025/file/e9df55bf67e499635908395931ed6ea9-Paper-Conference.pdf",
+        "https://arxiv.org/pdf/2412.12156",
+        "https://arxiv.org/pdf/1807.05387"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "An Algorithm for Large-Scale Quadratic Programming Gould"
+        ],
+        "candidate_urls": []
+      },
+      "search_results": [
+        {
+          "query": "An Algorithm for Large-Scale Quadratic Programming Gould",
+          "results": [
+            {
+              "title": "Sequential quadratic programming for large-scale nonlinear optimization",
+              "year": 2000,
+              "doi": "https://doi.org/10.1016/s0377-0427(00)00429-5",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0377042700004295/pdf",
+                "https://doi.org/10.1016/s0377-0427(00)00429-5"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Deep Distributed Optimization for Large-Scale Quadratic Programming",
+              "year": 2025,
+              "doi": "https://doi.org/10.48550/arxiv.2412.12156",
+              "urls": [
+                "https://proceedings.iclr.cc/paper_files/paper/2025/file/e9df55bf67e499635908395931ed6ea9-Paper-Conference.pdf",
+                "https://proceedings.iclr.cc/paper_files/paper/2025/hash/e9df55bf67e499635908395931ed6ea9-Abstract-Conference.html",
+                "https://arxiv.org/pdf/2412.12156",
+                "http://arxiv.org/abs/2412.12156"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "A conjugate gradient-based algorithm for large-scale quadratic programming problem with one quadratic constraint",
+              "year": 2019,
+              "doi": "https://doi.org/10.1007/s10589-019-00105-w",
+              "urls": [
+                "https://arxiv.org/pdf/1807.05387",
+                "http://arxiv.org/abs/1807.05387"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Algorithms for the solution of the quadratic programming problem",
+              "year": 2004,
+              "doi": null,
+              "urls": [
+                "https://dspacecris-nc1.mandela.ac.za/bitstreams/8c124293-df07-4d07-b6b2-c2a5101816ca/download",
+                "https://hdl.handle.net/10948/14093"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "QPLIB: a library of quadratic programming instances",
+              "year": 2018,
+              "doi": "https://doi.org/10.1007/s12532-018-0147-4",
+              "urls": [
+                "https://iris.uniroma1.it/bitstream/11573/1571718/3/Furini_preprint_QPLIB_2019.pdf",
+                "http://hdl.handle.net/11573/1571718",
+                "https://re.public.polimi.it/bitstream/11311/1163700/1/5846.pdf",
+                "http://hdl.handle.net/11311/1163700",
+                "https://hal.science/hal-02177672",
+                "https://link.springer.com/article/10.1007/s12532-018-0147-4"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "An Algorithm for Large-Scale Quadratic Programming",
+              "year": 1991,
+              "doi": "https://doi.org/10.1093/IMANUM/11.3.299",
+              "urls": [
+                "http://www.numerical.rl.ac.uk/people/nimg/pubs/Goul91_imajna.pdf"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "An algorithm for nonlinear optimization using linear programming and equality constrained subproblems",
+              "year": 2004,
+              "doi": "https://doi.org/10.1007/s10107-003-0485-4",
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "An active-set algorithm for nonlinear programming using linear programming and equality constained subproblems",
+              "year": 2003,
+              "doi": null,
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Large-Scale Nonlinear Optimization",
+              "year": 2006,
+              "doi": "https://doi.org/10.1007/0-387-30065-1",
+              "urls": [
+                "https://doi.org/10.1007/0-387-30065-1"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "A Dual Gradient-Projection Method for Large-Scale Strictly Convex Quadratic Problems",
+              "year": 2016,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2016/02/5332/"
+              ],
+              "index": "optimization_online"
+            },
+            {
+              "title": "Methods for Convex and General Quadratic Programming",
+              "year": 2010,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2010/09/2749/"
+              ],
+              "index": "optimization_online"
+            },
+            {
+              "title": "An Active-Set Algorithm for Nonlinear Programming Using Linear Programming and Equality Constrained Subproblems",
+              "year": 2002,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2002/11/564/"
+              ],
+              "index": "optimization_online"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "An Algorithm for Large-Scale Quadratic Programming Gould",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/An%20Algorithm%20for%20Large-Scale%20Quadratic%20Programm"
+        },
+        {
+          "url": "http://www.numerical.rl.ac.uk/people/nimg/pubs/Goul91_imajna.pdf",
+          "error": "HTTPError",
+          "reason": "404 Client Error: Not Found for url: https://www.numerical.rl.ac.uk/people/nimg/pubs/Goul91_imajna.pdf"
+        }
+      ],
+      "retrieved": []
+    }
+  ]
+}

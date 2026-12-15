@@ -1,0 +1,93 @@
+{
+  "id": "optimal-knot-placement/1f36247ed7e9",
+  "family_id": "optimal-knot-placement",
+  "version": "1f36247ed7e9",
+  "collection": "convex-qp",
+  "title": "Optimal knot placement for a boundary-value ODE scheme (Gould's QP class 2)",
+  "miplib_instance": null,
+  "description": "Place knots for a collocation scheme for an ODE boundary-value problem (Kightley's suggestion): a convex QP in the knot positions and auxiliary variables with linear constraints including minimum knot spacings. Maros-Meszaros size: 699 variables, 349 constraints; CUTEst default 19999 x 9999. The benchmark instance GOULDQP2 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: number of knots and minimum spacings, rescaled for large instances (1998 revision).",
+  "formulation_summary": "Place one knot in each of k consecutive mesh intervals. Give each of the k\u22121 gaps an explicit spacing variable, equate it to the difference of its endpoint coordinates, and penalize squared changes between consecutive spacings. The bounded convex QP has 2k\u22121 continuous variables and k\u22121 linear equalities. The Maros\u2013M\u00e9sz\u00e1ros instance has k=350, giving 699 variables and 349 equalities. The revised SIF default has k=10000, giving 19999 variables and 9999 equalities.",
+  "problem_class": "control",
+  "tags": [],
+  "created_utc": "2026-12-12T14:47:52.340572+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "1f36247ed7e99af6f77f3e9222ef049afe8d6632366f4141ff81d90b1a7b4690",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "num_knots",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of knots along the ODE mesh. Three knots give the smallest instance with a quadratic spacing-change term.",
+      "default": 10000,
+      "minimum": 3,
+      "maximum": 80000,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "num_knots": 10000
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "near_duplicates",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 19999,
+        "constraints": 9999,
+        "nonzeros": 29997,
+        "integer_variables": 0,
+        "quadratic_nonzeros": 19997
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://www.numerical.rl.ac.uk/media/people/nick-gould/Goul91_imajna.pdf",
+    "relation": "cited",
+    "title": "An Algorithm for Large-Scale Quadratic Programming",
+    "authors": [
+      "Nicholas I. M. Gould"
+    ],
+    "year": 1991,
+    "task_supplied": [
+      "The scheme for the differential equation is a collocation scheme."
+    ]
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "num_knots",
+      "rule": "Convert the profile parameter num_knots to an integer k and return k as num_knots.",
+      "basis": "parameter",
+      "evidence": "The profile parameter num_knots supplies the knot count directly."
+    },
+    {
+      "field": "a",
+      "rule": "Let k = num_knots. Set r = 1.01 if k < 1000 and r = 1.0001 otherwise. Start the breakpoint list with a[0] = 2.0 and set \u03b2 = r. Repeat k times in order. Append 1.0 + \u03b2, then multiply \u03b2 by r for the next iteration. The list contains k + 1 breakpoint coordinates.",
+      "basis": "source",
+      "evidence": "The revised GOULDQP2 SIF specifies the cutoff, both factors and the breakpoint recurrence in one passage. \" IE 1000                1000\n I/ K/1000    K                        1000\n IM I2        K/1000    2\n IA I+1       K/1000    1\n I/ K>1000    I2                       I+1\n IS K<1000    K>1000    1\n RI RK<1000   K<1000\n RI RK>1000   K>1000\n \n RM FACT1     RK<1000   1.01             \n RM FACT2     RK>1000   1.0001             \n R+ FACTOR    FACT1                    FACT2\n\n RE ALPHA               1.0\n R= BETA      FACTOR\n RE A1                  2.0\n\n DO I         2                        K+1\n A+ A(I)      ALPHA                    BETA\n A* BETA      BETA                     FACTOR\n ND\" https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF"
+    },
+    {
+      "field": "feasibility_witness",
+      "rule": "Place the k knots at the first k breakpoints, in order. Compute each of the k \u2212 1 spacings as the right knot coordinate minus the left. Store the coordinates under x_1 through x_k and the spacings under h_1 through h_(k\u22121). With zero-based breakpoint indices, x_i = a[i\u22121] and h_i = a[i] \u2212 a[i\u22121].",
+      "basis": "parameter",
+      "evidence": "num_knots sets the number of coordinates and spacings. The field a supplies every coordinate and both endpoints of every spacing. The witness follows from these fields and does not alter them."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 2,
+    "reason": "The mesh starts at 2, and successive interval widths grow by a factor of 1.01 for fewer than 1,000 knots and 1.0001 for 1,000 or more. Each interval bounds one knot, and every seed gives the same instance for a given knot count."
+  }
+}

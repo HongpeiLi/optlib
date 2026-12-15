@@ -1,0 +1,143 @@
+{
+  "problem": {
+    "title": "Optimal knot placement for a boundary-value ODE scheme (Gould's QP class 2)",
+    "description": "Place knots for a collocation scheme for an ODE boundary-value problem (Kightley's suggestion): a convex QP in the knot positions and auxiliary variables with linear constraints including minimum knot spacings. Maros-Meszaros size: 699 variables, 349 constraints; CUTEst default 19999 x 9999. The benchmark instance GOULDQP2 of Hans Mittelmann's non-commercial convex QP (Maros-Meszaros collection) benchmark is an instance of this problem; its data: Deterministic: number of knots and minimum spacings, rescaled for large instances (1998 revision).",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://bitbucket.org/optrove/sif/raw/master/GOULDQP2.SIF",
+      "https://raw.githubusercontent.com/ralna/QPLIB/master/CUTEst/QPLIB_summary"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "GOULDQP2",
+    "title": "Optimal knot placement for a boundary-value ODE scheme (Gould’s QP class 2)",
+    "formulation_summary": "Place one knot in each of k consecutive mesh intervals. Give each of the k−1 gaps an explicit spacing variable, equate it to the difference of its endpoint coordinates, and penalize squared changes between consecutive spacings. The bounded convex QP has 2k−1 continuous variables and k−1 linear equalities. The Maros–Mészáros instance has k=350, giving 699 variables and 349 equalities. The revised SIF default has k=10000, giving 19999 variables and 9999 equalities.",
+    "variables": [
+      {
+        "name": "x",
+        "indices": [
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Coordinate of knot i in mesh-coordinate units, for i=1,…,k. Its bounds are a[i] ≤ x[i] ≤ a[i+1]."
+      },
+      {
+        "name": "h",
+        "indices": [
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Spacing from knot i to knot i+1 in mesh-coordinate units, for i=1,…,k−1. Its bounds are 0.4(a[i+2]−a[i]) ≤ h[i] ≤ 0.6(a[i+2]−a[i])."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "(1/2) Σ_{i=1}^{k−2} (h[i+1] − h[i])²"
+    },
+    "constraints": [
+      {
+        "name": "spacing",
+        "indices": [
+          "i"
+        ],
+        "expression": "h[i] − x[i+1] + x[i] = 0 for i=1,…,k−1.",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "indexing": "Equations and model names use one-based indices. Mathematical entry i occupies offset i−1 in its JSON list.",
+      "data_fields": {
+        "num_knots": "Integer count k of knots in the mesh.",
+        "a": "List of k+1 strictly increasing breakpoint coordinates in mesh-coordinate units, ordered from left to right. Consecutive entries bound one knot."
+      },
+      "feasibility_witness": "Flat dictionary containing every x_i and h_i under its exact one-based model name, with values defined in recipe step 4.",
+      "solution_fields": {
+        "knot_positions": "List of the k values x[i] in knot order, in mesh-coordinate units.",
+        "knot_spacings": "List of the k−1 values h[i] in gap order, in mesh-coordinate units."
+      },
+      "solution_mapping": "Read each solution list directly from its corresponding variable family. In the reverse direction, assign both lists entry by entry to their named variables so that the spacing equalities check the supplied distances."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_knots",
+        "type": "integer",
+        "default": 10000,
+        "minimum": 3,
+        "maximum": 80000,
+        "role": "size",
+        "description": "Number of knots along the ODE mesh. Three knots give the smallest instance with a quadratic spacing-change term. The default reproduces the active revised SIF size."
+      }
+    ],
+    "data_recipe": [
+      "1. Set k to num_knots. Construct k consecutive knot intervals sharing k+1 ordered breakpoints. [parameter: num_knots]",
+      "2. Choose r=1.01 for k<1000 and r=1.0001 for k≥1000, including k=1000 in the rescaled branch. [source: \"RM FACT1     RK<1000   1.01\" and \"RM FACT2     RK>1000   1.0001\" https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF]",
+      "3. Set a[1]=2 and initialize beta=r. For i=2,…,k+1 in order, store a[i]=1+beta, then multiply beta by r. Return the breakpoints in this order. [source: \"RE ALPHA               1.0\\n R= BETA      FACTOR\\n RE A1                  2.0\" and \"DO I         2                        K+1\\n A+ A(I)      ALPHA                    BETA\\n A* BETA      BETA                     FACTOR\\n ND\" https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF]",
+      "4. Form the witness from the stored coordinates. Set x_i=a[i] and h_i=x_{i+1}−x_i. Consecutive breakpoint increments have ratio r, so h_i/(a[i+2]−a[i])=1/(1+r), strictly between 0.4 and 0.6 for either factor. [source: \"Z  GOULDQP2  KNOT(I)                  A(I)\" and \"A- DIF       A(I+1)                   A(I)\" https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF]"
+    ],
+    "boundary_conditions": [
+      "The first knot can move throughout [a[1],a[2]], and the last throughout [a[k],a[k+1]]. Their witness values are starting coordinates only.",
+      "The gap equalities imply Σ_{i=1}^{k−1} h[i] = x[k]−x[1]. The last modeled spacing is h[k−1], and the final objective term compares it with h[k−2]. The mesh is an open chain.",
+      "All decisions are continuous. The formulation has no indicators or ODE state variables."
+    ],
+    "assumptions": {
+      "source_supported": [
+        "The revised GOULDQP2 SIF supplies the knot intervals, spacing bounds, gap equalities, adjacent-spacing objective and geometric breakpoint rule. Its active size is 10000 knots.",
+        "Munapo and Kumar, Table 1, report the 349-constraint, 699-variable GOULDQP2 instance."
+      ],
+      "user_specified": [
+        "The problem definition makes generation deterministic at fixed k. Every supported seed therefore gives the same data and mathematical model for that k."
+      ],
+      "synthetic_data": [],
+      "inferred_model": [
+        "The profile range 3 through 80000 retains a quadratic objective throughout and allows eightfold growth from the SIF default. The formulation itself requires no inferred coefficients or constraints."
+      ]
+    },
+    "evidence_links": [
+      "https://raw.githubusercontent.com/ralna/SIF/master/GOULDQP2.SIF",
+      "https://www.numerical.rl.ac.uk/media/people/nick-gould/Goul91_imajna.pdf",
+      "https://content.scirp.org/pdf/ajor_2015090214360917.pdf"
+    ],
+    "limitations": [
+      "The separate request for a different model for every seed conflicts with the explicit deterministic problem definition. At fixed k, the recurrence fixes every breakpoint and hence every bound. Benchmark instances vary by num_knots.",
+      "Solve time at the 10000-knot default has not been measured here. The reported timings for the 350-knot instance do not establish a runtime for the default."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "num_knots",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of knots along the ODE mesh. Three knots give the smallest instance with a quadratic spacing-change term. The default reproduces the active revised SIF size.",
+      "default": 10000,
+      "minimum": 3,
+      "maximum": 80000,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "1f36247ed7e99af6f77f3e9222ef049afe8d6632366f4141ff81d90b1a7b4690",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": "same by definition",
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "flagged",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/qp/optimal-knot-placement-for-a-boundary-value-ode-scheme-gould/1f36247ed7e9/config.json --generator library/qp/optimal-knot-placement-for-a-boundary-value-ode-scheme-gould/1f36247ed7e9/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

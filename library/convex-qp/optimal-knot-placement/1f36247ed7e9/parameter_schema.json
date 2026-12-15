@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_knots",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of knots along the ODE mesh. Three knots give the smallest instance with a quadratic spacing-change term.",
+    "default": 10000,
+    "minimum": 3,
+    "maximum": 80000,
+    "adjustable": true
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "semantic_checks": [
+    "The code creates k continuous knot coordinates and k−1 continuous spacings. Every decision has finite lower and upper bounds.",
+    "The first and last knots each have their prescribed interval. The first and last spacing equalities both exist, and summing all k−1 equalities gives the required open-chain identity: total spacing equals the last coordinate minus the first.",
+    "The objective minimizes exactly k−2 squared changes in spacing with coefficient 0.5. Its Hessian is positive semidefinite because each term is a nonnegative multiple of a squared linear expression.",
+    "Both solution mappings preserve the order and values of the two decision lists. In particular, L0023 uses the supplied spacings directly, so the model checks their consistency with the coordinates."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Each knot lies in its own consecutive breakpoint interval, including both endpoint knots.",
+      "executable_code": "L0056–L0057: x = [model.addVar(name=f'x_{i + 1}', vtype='C', lb=a[i], ub=a[i + 1]) for i in range(k)]",
+      "reason": "At offset 0, x_1 has bounds [a[0], a[1]]. At offset k−1, x_k has bounds [a[k−1], a[k]]. The same expression covers every interior knot."
+    },
+    {
+      "requirement": "Each spacing lies between 40% and 60% of its two-interval span.",
+      "executable_code": "L0059: for i in range(k - 1):\nL0060: span = a[i + 2] - a[i]\nL0061: gap = model.addVar(name=f'h_{i + 1}', vtype='C', lb=0.4 * span, ub=0.6 * span)",
+      "reason": "The first spacing uses a[2]−a[0]. The last uses a[k]−a[k−2], so the final breakpoint contributes to the last spacing bound."
+    },
+    {
+      "requirement": "Each spacing equals the coordinate difference of its two endpoint knots.",
+      "executable_code": "L0059: for i in range(k - 1):\nL0063: model.addCons(gap - x[i + 1] + x[i] == 0, name=f'spacing_{i + 1}')",
+      "reason": "The first row enforces h_1 = x_2 − x_1. The last enforces h_(k−1) = x_k − x_(k−1). Changing the last spacing alone therefore violates an explicit row."
+    },
+    {
+      "requirement": "Minimize half the sum of squared differences between successive spacings.",
+      "executable_code": "L0062: h.append(gap)\nL0065: objective = 0.5 * quicksum((h[i + 1] - h[i]) ** 2 for i in range(k - 2))\nL0066: set_nonlinear_objective(model, objective, 'minimize')",
+      "reason": "The list retains gap order. The first term compares h_2 with h_1, and the last compares h_(k−1) with h_(k−2). At the minimum size k=3, these are the same pair and the loop counts it once."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The explicit deterministic problem definition governs the conflicting request for distinct models across seeds. At fixed k, L0036–L0044 produce the same breakpoints for every seed, including the prescribed change of factor at k=1000.",
+    "The range 3 through 80000 is a specification choice. The model introduces no synthetic coefficients or inferred constraints."
+  ],
+  "notes": "The endpoint witness values do not fix either knot in build_model. For example, assigning every knot the midpoint of its interval gives each gap exactly half its two-interval span. This is a feasible assignment with both endpoint knots strictly inside their bounds.",
+  "source_alignment": "The retrieved GOULDQP2.SIF excerpt supports the breakpoint recurrence, active size of 10000 knots, knot and spacing bounds, signed equality coefficients, and adjacent-spacing differences. The problem definition supplies the quoted half-square objective coefficient. At k=350 the code gives 699 decisions and 349 spacing equalities, matching the GOULDQP2 entry in Munapo and Kumar, Table 1.",
+  "harness_checked_notes": [
+    "L0045–L0048 assign the witness to the left breakpoints and their successive differences. Each witness gap is a fraction 1/(1+r) of its two-interval span, within the required bounds for both values of r.",
+    "This was a static semantic review. Solver runtime and QPS round-trip results were not measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Gould’s GOULDQP2 places one continuous knot in each prescribed interval, bounds each adjacent spacing between 40% and 60% of its two-interval span, and minimizes half the sum of squared differences between consecutive spacings.",
+    "checks": [
+      {
+        "requirement": "Generate all k + 1 breakpoints using the revised deterministic rule.",
+        "executable_code": "L0036–L0044 start with a[0] = 2 and append 1 + beta exactly k times, multiplying beta by r after each append. Thus a[j] = 1 + r^j for j = 0 through k, with r = 1.01 below k = 1000 and r = 1.0001 at and above 1000. The seed is unused, as the explicit deterministic rule requires.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Place one continuous knot in each breakpoint interval.",
+        "executable_code": "L0056–L0057 create k continuous variables. For every zero-based index i from 0 through k − 1, the bounds are a[i] ≤ x[i] ≤ a[i + 1], including the final interval ending at a[k].",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Apply both spacing limits and the spacing equality to every adjacent knot pair.",
+        "executable_code": "L0059–L0063 visit i = 0 through k − 2. Each iteration creates one continuous h[i] with bounds 0.4(a[i + 2] − a[i]) and 0.6(a[i + 2] − a[i]), then sets h[i] − x[i + 1] + x[i] = 0. This gives all k − 1 gap equalities. L0053–L0063 use only k and a from the data, so the stored witness imposes no restriction.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize half the sum of squared changes between consecutive spacings.",
+        "executable_code": "L0065–L0066 minimize 0.5 times the sum of (h[i + 1] − h[i])² for i = 0 through k − 3. Each of the k − 2 consecutive spacing pairs occurs once. The nonlinear-objective helper’s epigraph variable can attain this expression for every feasible placement, so minimization preserves the objective value. The squares act directly on continuous differences and require no binary linearization.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "The objective must distinguish feasible placements.",
+        "executable_code": "For the breakpoints at L0037–L0042, choosing every knot at its left endpoint gives each gap a fraction 1/(1 + r) of its two-interval span. Choosing every right endpoint gives the fraction r/(1 + r). Both fractions satisfy L0061 for either generated r. The right-endpoint gaps are r times the left-endpoint gaps, so L0065 gives r² times the left placement’s positive objective. The two feasible values differ for every supported k ≥ 3.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

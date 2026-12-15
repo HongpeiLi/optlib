@@ -1,0 +1,79 @@
+{
+  "generator_sha256": "1f36247ed7e99af6f77f3e9222ef049afe8d6632366f4141ff81d90b1a7b4690",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T14:49:22+00:00",
+  "title": "Optimal knot placement for boundary value collocation",
+  "summary": "Choose each knot position $x_{i}$ within its mesh interval $[a_{i},a_{i+1}]$ to minimize the sum of squared changes between consecutive spacings. Each spacing $h_{i}=x_{i+1}-x_{i}$ lies between 40 and 60 percent of the combined width $a_{i+2}-a_{i}$ of the two adjacent intervals.",
+  "formulation_summary": "A continuous convex quadratic program chooses each knot position and the spacing between each pair of consecutive knots. A linear equality sets each spacing to the difference between its endpoint positions. Each spacing must lie between 40 and 60 percent of the combined width of the two knot intervals. The objective minimizes half the sum of squared differences between consecutive spacings.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "0.5 * sum_{i=1}^{k-2} (h[i+1] - h[i])^2"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Position of knot i, with a[i] <= x[i] <= a[i+1] for i = 1, ..., k."
+    },
+    {
+      "name": "h",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Spacing from knot i to knot i+1, with 0.4 * (a[i+2] - a[i]) <= h[i] <= 0.6 * (a[i+2] - a[i]) for i = 1, ..., k-1."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "spacing",
+      "indices": [
+        "i"
+      ],
+      "expression": "h[i] - x[i+1] + x[i] = 0 for i = 1, ..., k-1",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set k to num_knots, an integer from 3 to 80000 with default 10000. Index the k knots from 1 to k, the k-1 gaps from 1 to k-1, and the k+1 breakpoints from 1 to k+1. All seeds give the same instance at fixed num_knots. 2. 2. Set the growth factor r to 1.01 if k < 1000 and to 1.0001 if k >= 1000. 3. 3. Set a[1] = 2 and beta = r. For j = 2, ..., k+1 in order, set a[j] = 1 + beta, then multiply beta by r. 4. 4. Use a[i] and a[i+1] as the position bounds for knot i. For each gap i, compute the span a[i+2] - a[i] and multiply it by 0.4 and 0.6 to obtain the lower and upper spacing bounds. Give every squared spacing change the same objective weight of 0.5.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{1}{2}\\sum_{i \\in \\{1,\\ldots,k-2\\}} \\left(h_{i+1}-h_{i}\\right)^2",
+    "variables": {
+      "x": {
+        "symbol": "x_{i}",
+        "domain": "a_{i} \\le x_{i} \\le a_{i+1}",
+        "forall": "i \\in \\{1,\\ldots,k\\}"
+      },
+      "h": {
+        "symbol": "h_{i}",
+        "domain": "0.4\\left(a_{i+2}-a_{i}\\right) \\le h_{i} \\le 0.6\\left(a_{i+2}-a_{i}\\right)",
+        "forall": "i \\in \\{1,\\ldots,k-1\\}"
+      }
+    },
+    "constraints": {
+      "spacing": {
+        "rows": [
+          "h_{i}-x_{i+1}+x_{i}=0"
+        ],
+        "forall": "i \\in \\{1,\\ldots,k-1\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "k",
+        "meaning": "Number of knots",
+        "field": "num_knots"
+      },
+      {
+        "symbol": "a_{i}",
+        "meaning": "Position of breakpoint i",
+        "field": "a"
+      }
+    ]
+  }
+}
