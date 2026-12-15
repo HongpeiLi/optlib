@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "url": "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "bc5379d51afcaea1c843c2336fc435494a0b468ab38e8896439638f383312a64"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

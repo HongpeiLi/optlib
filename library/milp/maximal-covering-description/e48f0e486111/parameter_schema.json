@@ -1,0 +1,32 @@
+[
+  {
+    "name": "coverage_distance",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Service radius in road-distance units. Increasing it expands the eligible set at each customer.",
+    "default": 13.0,
+    "minimum": 0.0,
+    "maximum": 16.0,
+    "adjustable": true
+  },
+  {
+    "name": "facility_share",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Facility allowance per district, converted to the nearest whole facility.",
+    "default": 0.0933,
+    "minimum": 0.0,
+    "maximum": 1.0,
+    "adjustable": true
+  },
+  {
+    "name": "num_customers",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of inhabited districts in the road network. Each district adds one demand node and one candidate site.",
+    "default": 225,
+    "minimum": 8,
+    "maximum": 1800,
+    "adjustable": true
+  }
+]

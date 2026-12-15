@@ -1,0 +1,133 @@
+{
+  "generator_sha256": "e48f0e486111fadcbdaac80a850720ba59d8d1af5a4eac6b46f147d8779b7290",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:15:04+00:00",
+  "title": "Maximal covering location",
+  "summary": "Choose which candidate sites $j \\in J$ receive a facility ($x_j=1$), opening at most $B$ facilities. A district $i \\in I$ is covered ($y_i=1$) if at least one open facility lies within road distance $R$ of it. The objective maximizes the total covered population $\\sum_{i \\in I} p_i y_i$, counting each covered district\u2019s population $p_i$ once.",
+  "formulation_summary": "A binary decision at each district indicates whether a facility opens there, and a budget limits the number of openings. A second binary indicator equals one exactly when at least one open facility lies within the district\u2019s service distance, including at the distance limit. The objective maximizes the sum of the populations of the covered districts.",
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_{i in I} customer_demands[i] * y[i]"
+  },
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "j"
+      ],
+      "type": "binary",
+      "description": "Equals one if a facility opens at site j in J, and zero otherwise."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "i"
+      ],
+      "type": "binary",
+      "description": "Equals one if at least one open facility covers district i in I, and zero otherwise."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "budget",
+      "indices": [],
+      "expression": "sum_{j in J} x[j] <= facility_limit",
+      "optional": false
+    },
+    {
+      "name": "cover",
+      "indices": [
+        "i"
+      ],
+      "expression": "y[i] <= sum_{j in N(i)} x[j] for each i in I",
+      "optional": false
+    },
+    {
+      "name": "recognition",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "y[i] >= x[j] for each i in I and each j in N(i)",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set n = num_customers, an integer from 8 to 1800 with default 225. The districts I and candidate sites J both have indices 0 through n - 1, with site j at district j and num_sites = n. Use the seed for all random draws in the synthetic instance. 2. 2. Place the districts in row-major order on a grid with c = ceil(sqrt(n)) columns and ceil(n / c) rows. On each axis with m positions, start at zero. For k from 0 through m - 2, set the spacing from position k to position k + 1 to 5.2 + 1.6 * abs(2 * (k + 0.5) / (m - 1) - 1) distance units. Independently displace each coordinate of each district by a uniform draw from -0.65 to 0.65 units. Round each resulting coordinate to the nearest hundredth, with ties to even, to obtain coordinates[i]. 3. 3. Join each pair of horizontally or vertically adjacent occupied grid positions by an undirected road. In every grid cell with all four corners occupied, add one diagonal road, independently choosing either diagonal with equal probability. For each road, round the Euclidean distance between its rounded endpoints upward to a hundredth. Store the two endpoint indices and this length in roads. 4. 4. Set distances[i][j] to the shortest road distance from district i to site j. Sum road lengths in integer hundredths and convert the result back to distance units. The matrix is symmetric and its diagonal is zero. 5. 5. Draw housing[i] independently and uniformly from the integers 4 through 14. Let r[i] be the Euclidean distance from district i to the centroid of the rounded district coordinates divided by the greatest such distance. Set the residential weight of district i to w[i] = housing[i] * (2 - r[i]). 6. 6. Set the total population to T = floor(640 * n / 55 + 0.5). Give every district two residents and reserve the district with the smallest w[i] at that population, breaking a tie by lowest index. Divide the remaining T - 2 * n residents among the other districts in proportion to their weights. Give each its quota rounded down, then assign one additional resident per district in descending order of fractional remainder until the total reaches T, breaking ties by lowest index. The resulting integer populations are customer_demands[i]. 7. 7. Use coverage_distance, from 0 to 16 road-distance units with default 10, as the common inclusive service distance. Define N(i) as the set of sites j in J with distances[i][j] <= coverage_distance. Each district\u2019s own site belongs to N(i), even at zero service distance. 8. 8. Set facility_limit = floor(n * facility_share + 0.5), where facility_share ranges from 0 to 1 with default 0.1455. The default of 225 districts permits up to 33 facilities.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{i \\in I} p_{i} y_{i}",
+    "variables": {
+      "x": {
+        "symbol": "x_{j}",
+        "domain": "x_{j} \\in \\{0,1\\}",
+        "forall": "j \\in J"
+      },
+      "y": {
+        "symbol": "y_{i}",
+        "domain": "y_{i} \\in \\{0,1\\}",
+        "forall": "i \\in I"
+      }
+    },
+    "constraints": {
+      "budget": {
+        "rows": [
+          "\\sum_{j \\in J} x_{j} \\le B"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "cover": {
+        "rows": [
+          "y_{i} \\le \\sum_{j \\in N_{i}} x_{j}"
+        ],
+        "forall": "i \\in I",
+        "condition": "where $N_{i} = \\{j \\in J \\mid d_{i,j} \\le R\\}$"
+      },
+      "recognition": {
+        "rows": [
+          "y_{i} \\ge x_{j}"
+        ],
+        "forall": "i \\in I,\\ j \\in N_{i}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Set of districts",
+        "field": "num_customers"
+      },
+      {
+        "symbol": "p_{i}",
+        "meaning": "Population of district i",
+        "field": "customer_demands"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Set of candidate facility sites",
+        "field": "num_sites"
+      },
+      {
+        "symbol": "B",
+        "meaning": "Maximum number of open facilities",
+        "field": "facility_limit"
+      },
+      {
+        "symbol": "N_{i}",
+        "meaning": "Sites whose road distance to district i is at most the service distance",
+        "field": ""
+      },
+      {
+        "symbol": "d_{i,j}",
+        "meaning": "Shortest road distance from district i to site j",
+        "field": "distances"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Maximum service distance",
+        "field": "coverage_distance"
+      }
+    ]
+  }
+}

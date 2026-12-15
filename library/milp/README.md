@@ -75,7 +75,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [lr1dr04vc05v17a-t360](lr1dr04vc05v17a-t360/050b428473cf/README.md) | Maritime inventory routing | Transportation and routing | Scenario | 2 | 844 | – | – |
 | [map10](map10/884e3ea37418/README.md) | Land parcel selection for red-cockaded woodpecker conservation | Production, supply chain and natural resources | withdrawn | 3 | 11,778 | – | 0.7364 |
 | [markshare-4-0](markshare-4-0/d3ae3bcb599b/README.md) | Market sharing with indivisible customer accounts | Statistics, finance and machine learning | Imitation | 2 | 34 | – | 1.0 |
-| [maximal-covering-description](maximal-covering-description/677e47f980b0/README.md) | Maximal covering location | Location and layout | withdrawn | 2 | 2,600 | – | – |
+| [maximal-covering-description](maximal-covering-description/e48f0e486111/README.md) | Maximal covering location | Location and layout | Scenario | 3 | 450 | – | – |
 | [maximum-density-still-life](maximum-density-still-life/32ae2abe4a68/README.md) | Maximum density still life in Conway's Game of Life | Logic and puzzles | withdrawn | 1 | 242 | – | – |
 | [multidimensional-knapsack-description](multidimensional-knapsack-description/7cf9b4d390ad/README.md) | Multidimensional binary knapsack | Packing, cutting and knapsack | Synthetic | 3 | 40 | – | – |
 | [n5-3](n5-3/a8eac9902280/README.md) | Capacitated multicommodity network design | Network design and telecommunications | Scenario | 1 | 1,640 | – | 0.9261 |

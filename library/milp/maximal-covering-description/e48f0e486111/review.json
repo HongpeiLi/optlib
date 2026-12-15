@@ -1,0 +1,84 @@
+{
+  "semantic_checks": [
+    "L0126–L0129 give every customer one candidate site at the same node and one distance row in customer order. L0141–L0147 use the row index for the customer and the column index for the site.",
+    "L0141–L0142 bound every decision to binary values. L0144 imposes the facility limit on open sites. The model has no facility throughput capacity or big-M bound.",
+    "At p = 0, the budget and the nonnegative site bounds force every x[j] to zero. L0148–L0149 and the customer lower bounds then force every y[i] to zero.",
+    "At S = 0, each customer can be covered only by its own site. L0068 sets the self-distance to zero, and generated roads have positive lengths. L0149 and L0151 therefore give y[i] = x[i].",
+    "The model has a single siting decision. There are no initial states, final states, or interperiod flow balances to enforce.",
+    "L0158–L0159 decode both decision vectors in index order. L0164–L0165 encode those same entries into every corresponding binary variable."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Open at most p candidate sites.",
+      "executable_code": "L0144: model.addCons(pyscipopt.quicksum(x) <= data['facility_limit'], name='budget')",
+      "reason": "L0141 creates one binary x[j] for each site, so the sum counts open facilities. Deployments using fewer than p remain feasible."
+    },
+    {
+      "requirement": "A customer can be marked covered only if an open site is within the inclusive service distance.",
+      "executable_code": "L0146: eligible = [j for j, distance in enumerate(row) if distance <= data['coverage_distance']]\nL0147: terms = [x[j] for j in eligible]\nL0148: upper = pyscipopt.quicksum(terms) if terms else 0\nL0149: model.addCons(y[i] <= upper, name=f'cover_{i}')",
+      "reason": "The comparison includes sites exactly at S. When all eligible sites are closed, the upper bound is zero. An empty neighborhood also gives an upper bound of zero."
+    },
+    {
+      "requirement": "Every customer reached by an open site must be marked covered, including a customer with zero demand.",
+      "executable_code": "L0150: for j in eligible:\nL0151:     model.addCons(y[i] >= x[j], name=f'recognition_{i}_{j}')",
+      "reason": "Any eligible open site forces y[i] to one regardless of the customer's objective coefficient."
+    },
+    {
+      "requirement": "Maximize covered population and count each customer once.",
+      "executable_code": "L0152: model.setObjective(pyscipopt.quicksum(demand * y[i] for i, demand in enumerate(data['customer_demands'])), 'maximize')",
+      "reason": "Each customer contributes one population-weighted binary term. Additional open sites covering that customer cannot increase its contribution."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user permits synthetic networks and specifies an upper bound of p facilities.",
+    "The grid spacing, coordinate displacements, diagonal avenues, housing factors, and population apportionment are documented synthetic choices. The population scale and minimum draw on the paper's 55-node example.",
+    "The recognition constraints are a documented formulation choice that makes the reported coverage vector exact for every feasible deployment."
+  ],
+  "notes": "For any deployment within budget, assigning each customer the logical OR of its eligible site decisions satisfies every coverage row. Conversely, those rows force that same vector for every feasible model assignment. The model therefore represents every allowed deployment with its specified objective value.",
+  "source_alignment": "The supplied Church and ReVelle excerpts support shortest network distances, inclusive coverage, and population weighting on PDF pages 3–4, and candidate sites at every demand node on page 9. L0059–L0062 and L0066–L0079 compute shortest distances over the undirected synthetic roads. The paper uses a fixed facility count. L0144 follows the controlling problem definition's explicit at-most-p budget. Mandatory coverage at a second distance T belongs to the separate variant described on pages 12–13.",
+  "harness_checked_notes": [
+    "L0123–L0124 assign zero to every generated binary variable in the witness. This assignment satisfies the budget and both coverage directions for every allowed radius and facility share.",
+    "No configured SCIP run result was supplied. Incumbent timing, a positive gap after root cuts, and branching beyond the root at the default sizes remain unverified."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The maximal covering location problem opens at most p candidate sites and maximizes the total demand of customers within shortest network distance S of at least one open site, counting each customer once.",
+    "checks": [
+      {
+        "requirement": "Generate random, geographically feasible shortest network distances.",
+        "executable_code": "L0113–L0121 place the nodes on a grid with seeded coordinate perturbations. L0043–L0062 connect horizontal and vertical neighbors, choose one diagonal per complete cell, and assign each undirected road its Euclidean length rounded up to the next hundredth when needed. The horizontal and vertical roads connect every node, including a partial final row. L0066–L0079 compute shortest paths using the positive road lengths, and L0129 runs that computation from every customer.",
+        "verdict": "Pass. Every matrix entry is a shortest road distance in the generated geographic network."
+      },
+      {
+        "requirement": "Include every demand node as a candidate site and assign it nonnegative demand.",
+        "executable_code": "L0126–L0129 use the same n nodes for customer rows and site columns. L0068 sets each node's distance to itself to zero. L0087–L0105 and L0122 assign each customer at least two people, then distribute the remaining population using synthetic housing and location weights.",
+        "verdict": "Pass. Each customer has a candidate site at its own node and a positive integer demand."
+      },
+      {
+        "requirement": "Allow every selection of at most p sites.",
+        "executable_code": "L0112 and L0131 set p to the rounded product of n and the facility share. L0141 creates one binary x[j] per candidate. Since generated instances have at least eight sites, L0143–L0144 always impose sum(x) <= p. For any selection within that budget, setting each y[i] to its coverage status satisfies L0145–L0151.",
+        "verdict": "Pass. The model permits every site selection within the stated maximum, including the empty selection."
+      },
+      {
+        "requirement": "A customer's indicator must equal one exactly when at least one open site is within the inclusive distance S.",
+        "executable_code": "L0142 makes y[i] binary. L0145–L0151 scan every distance in every row and select each j with distance <= S. They impose y[i] <= sum(x[j] for eligible j) and y[i] >= x[j] separately for every eligible j. If all eligible sites are closed, the upper bound forces zero. If any one is open, its lower bound forces one. This also covers all sites open, or any one site closed while another remains open. Sites farther than S enter neither bound.",
+        "verdict": "Pass. The rows force the exact coverage indicator for every customer independently of the objective."
+      },
+      {
+        "requirement": "Maximize covered demand and count overlapping coverage once.",
+        "executable_code": "L0152 maximizes one term demand[i] * y[i] per customer. The multiplier is input data, and opening a second eligible site leaves y[i] at one. At the default size and share, L0112 gives p = 33. Opening no sites scores zero, while opening any one site covers at least its own positive demand. At a generated limit of zero, the budget itself requires the empty selection.",
+        "verdict": "Pass. The objective equals the demand of the union of the open sites' coverage areas."
+      },
+      {
+        "requirement": "Represent the site and customer decisions in the solution fields.",
+        "executable_code": "L0156–L0159 return the site and customer indicators over their full index ranges. L0163–L0166 map both arrays back to the corresponding model variables in the same order.",
+        "verdict": "Pass. The solution fields preserve the opening decision for every site and the coverage status for every customer."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

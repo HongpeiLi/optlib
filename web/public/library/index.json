@@ -40,7 +40,7 @@
      "description": "The model in MPS format"
     }
    ],
-   "count": 93
+   "count": 94
   },
   {
    "id": "convex-qp",
@@ -52110,6 +52110,1119 @@
     "generator": "library/milp/markshare-4-0/generator.py",
     "bundle": "library/milp/markshare-4-0/markshare-4-0.zip",
     "patterns": "library/milp/markshare-4-0/patterns.json"
+   }
+  },
+  {
+   "collection": "milp",
+   "family": "maximal-covering-description",
+   "version": "e48f0e486111",
+   "title": "Maximal covering location",
+   "summary": "Choose which candidate sites $j \\in J$ receive a facility ($x_j=1$), opening at most $B$ facilities. A district $i \\in I$ is covered ($y_i=1$) if at least one open facility lies within road distance $R$ of it. The objective maximizes the total covered population $\\sum_{i \\in I} p_i y_i$, counting each covered district\u2019s population $p_i$ once.",
+   "problem": "A binary decision at each district indicates whether a facility opens there, and a budget limits the number of openings. A second binary indicator equals one exactly when at least one open facility lies within the district\u2019s service distance, including at the distance limit. The objective maximizes the sum of the populations of the covered districts.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "sum_{i in I} customer_demands[i] * y[i]",
+     "latex": "\\sum_{i \\in I} p_{i} y_{i}"
+    },
+    "variables": [
+     {
+      "name": "x",
+      "indices": [
+       "j"
+      ],
+      "type": "binary",
+      "description": "Equals one if a facility opens at site j in J, and zero otherwise.",
+      "symbol": "x_{j}",
+      "domain": "x_{j} \\in \\{0,1\\}",
+      "forall": "j \\in J"
+     },
+     {
+      "name": "y",
+      "indices": [
+       "i"
+      ],
+      "type": "binary",
+      "description": "Equals one if at least one open facility covers district i in I, and zero otherwise.",
+      "symbol": "y_{i}",
+      "domain": "y_{i} \\in \\{0,1\\}",
+      "forall": "i \\in I"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "budget",
+      "indices": [],
+      "expression": "sum_{j in J} x[j] <= facility_limit",
+      "optional": false,
+      "rows": [
+       "\\sum_{j \\in J} x_{j} \\le B"
+      ],
+      "forall": "",
+      "condition": ""
+     },
+     {
+      "name": "cover",
+      "indices": [
+       "i"
+      ],
+      "expression": "y[i] <= sum_{j in N(i)} x[j] for each i in I",
+      "optional": false,
+      "rows": [
+       "y_{i} \\le \\sum_{j \\in N_{i}} x_{j}"
+      ],
+      "forall": "i \\in I",
+      "condition": "where $N_{i} = \\{j \\in J \\mid d_{i,j} \\le R\\}$"
+     },
+     {
+      "name": "recognition",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "y[i] >= x[j] for each i in I and each j in N(i)",
+      "optional": false,
+      "rows": [
+       "y_{i} \\ge x_{j}"
+      ],
+      "forall": "i \\in I,\\ j \\in N_{i}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "I",
+      "meaning": "Set of districts",
+      "field": "num_customers"
+     },
+     {
+      "symbol": "p_{i}",
+      "meaning": "Population of district i",
+      "field": "customer_demands"
+     },
+     {
+      "symbol": "J",
+      "meaning": "Set of candidate facility sites",
+      "field": "num_sites"
+     },
+     {
+      "symbol": "B",
+      "meaning": "Maximum number of open facilities",
+      "field": "facility_limit"
+     },
+     {
+      "symbol": "N_{i}",
+      "meaning": "Sites whose road distance to district i is at most the service distance",
+      "field": ""
+     },
+     {
+      "symbol": "d_{i,j}",
+      "meaning": "Shortest road distance from district i to site j",
+      "field": "distances"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Maximum service distance",
+      "field": "coverage_distance"
+     }
+    ],
+    "data": "1. 1. Set n = num_customers, an integer from 8 to 1800 with default 225. The districts I and candidate sites J both have indices 0 through n - 1, with site j at district j and num_sites = n. Use the seed for all random draws in the synthetic instance. 2. 2. Place the districts in row-major order on a grid with c = ceil(sqrt(n)) columns and ceil(n / c) rows. On each axis with m positions, start at zero. For k from 0 through m - 2, set the spacing from position k to position k + 1 to 5.2 + 1.6 * abs(2 * (k + 0.5) / (m - 1) - 1) distance units. Independently displace each coordinate of each district by a uniform draw from -0.65 to 0.65 units. Round each resulting coordinate to the nearest hundredth, with ties to even, to obtain coordinates[i]. 3. 3. Join each pair of horizontally or vertically adjacent occupied grid positions by an undirected road. In every grid cell with all four corners occupied, add one diagonal road, independently choosing either diagonal with equal probability. For each road, round the Euclidean distance between its rounded endpoints upward to a hundredth. Store the two endpoint indices and this length in roads. 4. 4. Set distances[i][j] to the shortest road distance from district i to site j. Sum road lengths in integer hundredths and convert the result back to distance units. The matrix is symmetric and its diagonal is zero. 5. 5. Draw housing[i] independently and uniformly from the integers 4 through 14. Let r[i] be the Euclidean distance from district i to the centroid of the rounded district coordinates divided by the greatest such distance. Set the residential weight of district i to w[i] = housing[i] * (2 - r[i]). 6. 6. Set the total population to T = floor(640 * n / 55 + 0.5). Give every district two residents and reserve the district with the smallest w[i] at that population, breaking a tie by lowest index. Divide the remaining T - 2 * n residents among the other districts in proportion to their weights. Give each its quota rounded down, then assign one additional resident per district in descending order of fractional remainder until the total reaches T, breaking ties by lowest index. The resulting integer populations are customer_demands[i]. 7. 7. Use coverage_distance, from 0 to 16 road-distance units with default 10, as the common inclusive service distance. Define N(i) as the set of sites j in J with distances[i][j] <= coverage_distance. Each district\u2019s own site belongs to N(i), even at zero service distance. 8. 8. Set facility_limit = floor(n * facility_share + 0.5), where facility_share ranges from 0 to 1 with default 0.1455. The default of 225 districts permits up to 33 facilities.",
+    "data_rules": [
+     {
+      "field": "num_customers",
+      "rule": "Convert the num_customers parameter to an integer n. Number the districts from 0 through n \u2212 1 in row-major order.",
+      "basis": "parameter",
+      "evidence": "The num_customers parameter supplies the district count and determines the index range."
+     },
+     {
+      "field": "num_sites",
+      "rule": "Set num_sites = num_customers. Site j occupies the same district as customer j.",
+      "basis": "source",
+      "evidence": "The paper states, \"It is assumed that each demand node is a possible facility site.\" https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf"
+     },
+     {
+      "field": "coverage_distance",
+      "rule": "Convert the coverage_distance parameter to a floating-point number. Apply this radius to every district. Site j can cover customer i when distances[i][j] \u2264 coverage_distance, including equality.",
+      "basis": "parameter",
+      "evidence": "The coverage_distance parameter supplies the radius directly. The model compares each entry of distances with that radius."
+     },
+     {
+      "field": "facility_limit",
+      "rule": "Convert facility_share to a floating-point number and set facility_limit = \u230anum_customers \u00d7 facility_share + 0.5\u230b. This rounds the facility allowance to the nearest integer, with a half rounded up. The result is the maximum number of sites that may open.",
+      "basis": "parameter",
+      "evidence": "The num_customers field and the facility_share parameter determine the allowance. The problem statement specifies an upper bound on the number of open facilities."
+     },
+     {
+      "field": "coordinates",
+      "rule": "For n = num_customers, use C = \u2308\u221an\u2309 columns and R = \u2308n/C\u2309 rows. Construct the east axis first and the north axis second. For an axis with m positions, start at 0 and add 5.2 + 1.6 \u00d7 |2(k + 0.5)/(m \u2212 1) \u2212 1| to move from position k to k + 1, for k from 0 through m \u2212 2. In increasing district order, place i at column i mod C and row \u230ai/C\u230b. Draw an independent uniform offset on [\u22120.65, 0.65] for its east coordinate, then another for its north coordinate. Add each offset to its axis position, multiply by 100 and round to the nearest integer, with ties to even. Use these integer hundredths for road lengths and population calculations. Divide each by 100 to return the east and north coordinates in distance units.",
+      "basis": "assumed",
+      "evidence": "The paper calls for geographically interpretable distances. The grid shape, spacing formula, offset distribution and coordinate precision are synthetic choices."
+     },
+     {
+      "field": "roads",
+      "rule": "Visit districts i in increasing order, using C columns. First add the road to i + 1 if that district exists in the same row. Next add the road to i + C if it exists. If the right neighbor exists in the same row and i + C + 1 exists, draw an integer uniformly from {0, 1}. For 0, add the diagonal from i to i + C + 1. For 1, add the diagonal from i + 1 to i + C. Make no diagonal draw for an incomplete cell. For each selected road [u, v], take the coordinate differences in integer hundredths and compute q = (x\u1d64 \u2212 x\u1d65)\u00b2 + (y\u1d64 \u2212 y\u1d65)\u00b2. Set L = 1 + \u230a\u221a(q \u2212 1)\u230b, which rounds the positive straight-line length up to a whole hundredth. Append [u, v, L/100] to roads and enter L in both directions in the road network.",
+      "basis": "assumed",
+      "evidence": "The paper motivates a geographic road network. The horizontal and vertical links, the equally likely diagonal orientations and the upward rounding of road lengths are synthetic construction choices."
+     },
+     {
+      "field": "housing",
+      "rule": "After all road orientations are set, draw one independent integer uniformly from 4 through 14 inclusive for each district, in increasing district order. Store it as the district's residential density factor.",
+      "basis": "assumed",
+      "evidence": "The density factors introduce district-level population variation. Their range and discrete uniform distribution are synthetic assumptions."
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "Create an entry named x_j for each site index j and set it to 0. Then create an entry named y_i for each customer index i and set it to 0. This assignment opens zero facilities and covers zero customers. It satisfies the nonnegative facility limit and every coverage constraint for any generated road network. It constrains no data field and triggers no repair.",
+      "basis": "parameter",
+      "evidence": "The num_sites and num_customers fields determine the entries. The problem statement permits opening at most facility_limit sites, and the coverage indicators can all equal zero when every site is closed."
+     },
+     {
+      "field": "customer_demands",
+      "rule": "For n = num_customers, sum the east and north coordinates in integer hundredths to obtain X and Y. For each district i, compute s\u1d62 = (n x\u1d62 \u2212 X)\u00b2 + (n y\u1d62 \u2212 Y)\u00b2 and weight w\u1d62 = housing[i] \u00d7 (2 \u2212 \u221a(s\u1d62/max\u2c7c s\u2c7c)). Reserve the district with the smallest weight, breaking ties by lowest index, and exclude it from further allocations. Set the target total to T = \u230a(1280n + 55)/110\u230b and give every district 2 people. Sum the weights of the remaining districts using accurate floating-point summation. For each remaining district, divide (T \u2212 2n)w\u1d62 by that sum, add the floor of its quota to its demand and retain the fractional remainder. Rank those districts by decreasing remainder, breaking ties by increasing index. Give one more person to each of the first T \u2212 \u03a3\u1d62 demand[i] districts in that order, using the sum after the floor allocations. The final demands sum to T, and the reserved district keeps exactly 2 people.",
+      "basis": "assumed",
+      "evidence": "The problem statement names no original instance. The paper reports 640 people across 55 nodes and a minimum node population of 2 in one example. Applying that mean and minimum to synthetic districts is an assumption. The housing and centroid weights, the choice of which district keeps the minimum, and the largest-remainder allocation with index tie-breaking are also synthetic choices. https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf"
+     },
+     {
+      "field": "distances",
+      "rule": "For each customer i in increasing order, compute shortest paths on the undirected roads using integer lengths in hundredths. Initialize i at distance 0, all other districts at infinity and the minimum-priority queue with i at 0. Remove the entry with the smallest distance, breaking queue ties by district index. Skip an entry if its distance differs from the current best for that district. Otherwise, add each outgoing road length to the current distance. Update the neighbor and enqueue it only if the candidate distance is strictly smaller than its current best. When the queue is empty, divide every best distance by 100 and return the row in site-index order. Keep the full matrix, including the zero diagonal and distances beyond coverage_distance.",
+      "basis": "source",
+      "evidence": "The paper describes the test networks, \"Each network ensures randomness and feasibility of the internode distances for geographic interpretation.\" It defines the model distance as \"the shortest distance from node i to node j;\" https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf"
+     }
+    ],
+    "sources": [
+     "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf",
+     "https://doi.org/10.1007/BF01942293"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_customers",
+     "description": "Number of inhabited districts, indexed by customer i in row-major order from zero."
+    },
+    {
+     "name": "num_sites",
+     "description": "Number of candidate facility sites, with site j at district j."
+    },
+    {
+     "name": "customer_demands",
+     "description": "customer_demands[i] is the population of district i in people."
+    },
+    {
+     "name": "distances",
+     "description": "distances[i][j] is the shortest road distance from customer i to site j in distance units."
+    },
+    {
+     "name": "coverage_distance",
+     "description": "Inclusive service distance shared by all districts, in road-distance units."
+    },
+    {
+     "name": "facility_limit",
+     "description": "Maximum number of facilities that may open, in facilities."
+    },
+    {
+     "name": "coordinates",
+     "description": "coordinates[i] gives the east and north coordinates of district i in distance units."
+    },
+    {
+     "name": "roads",
+     "description": "Each [u, v, length] is an undirected road between districts u and v, with u < v and length in distance units."
+    },
+    {
+     "name": "housing",
+     "description": "housing[i] is the dimensionless residential density factor of district i."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "open_sites",
+     "description": "open_sites[j] is 1 if a facility opens at site j and 0 otherwise."
+    },
+    {
+     "name": "covered_customers",
+     "description": "covered_customers[i] is 1 if any open site is within the inclusive service distance of customer i and 0 otherwise."
+    }
+   ],
+   "checker": true,
+   "problem_class": "location",
+   "miplib_instance": null,
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Each district is both a demand point and a candidate site on a grid with randomly shifted district centers and one randomly oriented diagonal road per complete cell. A site covers districts within the distance limit by the shortest road path, and population is allocated using random housing densities and proximity to the grid\u2019s population-independent geographic center."
+   },
+   "reference": {
+    "citation": "Church and ReVelle (1974)",
+    "authors": [
+     "Church",
+     "ReVelle"
+    ],
+    "year": 1974,
+    "title": "The Maximal Covering Location Problem",
+    "venue": "",
+    "url": "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf"
+   },
+   "definition": {
+    "title": "The Maximal Covering Location Problem",
+    "authors": [
+     "Richard Church",
+     "Charles ReVelle"
+    ],
+    "year": 1974,
+    "relation": "problem_class",
+    "url": "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf",
+    "citation": "Church and ReVelle (1974)",
+    "relation_label": "A definition of the problem class the instance belongs to.",
+    "task_supplied": [
+     "At most p facilities open; fewer are allowed."
+    ]
+   },
+   "parameters": [
+    {
+     "name": "coverage_distance",
+     "role": "difficulty",
+     "type": "number",
+     "default": 13.0,
+     "minimum": 0.0,
+     "maximum": 16.0,
+     "description": "Service radius in road-distance units. Increasing it expands the eligible set at each customer.",
+     "adjustable": true
+    },
+    {
+     "name": "facility_share",
+     "role": "difficulty",
+     "type": "number",
+     "default": 0.0933,
+     "minimum": 0.0,
+     "maximum": 1.0,
+     "description": "Facility allowance per district, converted to the nearest whole facility.",
+     "adjustable": true
+    },
+    {
+     "name": "num_customers",
+     "role": "size",
+     "type": "integer",
+     "default": 225,
+     "minimum": 8,
+     "maximum": 1800,
+     "description": "Number of inhabited districts in the road network. Each district adds one demand node and one candidate site.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_customers"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_customers": 28
+      },
+      "variables": 56,
+      "constraints": 287,
+      "nonzeros": 830,
+      "pattern": true
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_customers": 56
+      },
+      "variables": 112,
+      "constraints": 644,
+      "nonzeros": 1876,
+      "pattern": true
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_customers": 112
+      },
+      "variables": 224,
+      "constraints": 1349,
+      "nonzeros": 3962,
+      "pattern": true
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_customers": 169
+      },
+      "variables": 338,
+      "constraints": 2053,
+      "nonzeros": 5951,
+      "pattern": true
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_customers": 225
+      },
+      "variables": 450,
+      "constraints": 2803,
+      "nonzeros": 8187,
+      "pattern": true
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_customers": 338
+      },
+      "variables": 676,
+      "constraints": 4286,
+      "nonzeros": 12478,
+      "pattern": true
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_customers": 450
+      },
+      "variables": 900,
+      "constraints": 5756,
+      "nonzeros": 16842,
+      "pattern": true
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_customers": 675
+      },
+      "variables": 1350,
+      "constraints": 8709,
+      "nonzeros": 25491,
+      "pattern": true
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_customers": 900
+      },
+      "variables": 1800,
+      "constraints": 11720,
+      "nonzeros": 34302,
+      "pattern": true
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_customers": 1350
+      },
+      "variables": 2700,
+      "constraints": 17721,
+      "nonzeros": 51822,
+      "pattern": true
+     },
+     {
+      "factor": 8,
+      "set": {
+       "num_customers": 1800
+      },
+      "variables": 3600,
+      "constraints": 23673,
+      "nonzeros": 69330,
+      "pattern": true
+     },
+     {
+      "factor": 12,
+      "set": {
+       "num_customers": 2700
+      },
+      "variables": 5400,
+      "constraints": 35731,
+      "nonzeros": 104490,
+      "pattern": true
+     },
+     {
+      "factor": 16,
+      "set": {
+       "num_customers": 3600
+      },
+      "variables": 7200,
+      "constraints": 47699,
+      "nonzeros": 139494,
+      "pattern": true
+     },
+     {
+      "factor": 24,
+      "set": {
+       "num_customers": 5400
+      },
+      "variables": 10800,
+      "constraints": 71863,
+      "nonzeros": 210186,
+      "pattern": true
+     },
+     {
+      "factor": 32,
+      "set": {
+       "num_customers": 7200
+      },
+      "variables": 14400,
+      "constraints": 96141,
+      "nonzeros": 281220,
+      "pattern": true
+     }
+    ],
+    "formula": {
+     "variables": "2*num_customers",
+     "constraints": "1 + num_customers*(2 + min(num_customers-1, max(0.5, 1-coverage_distance/(16*sqrt(num_customers)))**2 * (max(0, 0.85*coverage_distance-3.87) if coverage_distance < 5.25 else 1.90*coverage_distance-9.38 if coverage_distance < 6.75 else 0.91*coverage_distance-2.70 if coverage_distance < 9.25 else 0.73*coverage_distance-1.03 if coverage_distance < 11 else 2.28*coverage_distance-18.08 if coverage_distance <= 16 else 0.078*(coverage_distance-0.64)**2)))",
+     "nonzeros": "num_customers*(5 + 3*min(num_customers-1, max(0.5, 1-coverage_distance/(16*sqrt(num_customers)))**2 * (max(0, 0.85*coverage_distance-3.87) if coverage_distance < 5.25 else 1.90*coverage_distance-9.38 if coverage_distance < 6.75 else 0.91*coverage_distance-2.70 if coverage_distance < 9.25 else 0.73*coverage_distance-1.03 if coverage_distance < 11 else 2.28*coverage_distance-18.08 if coverage_distance <= 16 else 0.078*(coverage_distance-0.64)**2)))",
+     "trees": {
+      "variables": {
+       "op": "*",
+       "args": [
+        {
+         "num": 2.0
+        },
+        {
+         "var": "num_customers"
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "num": 1.0
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "var": "num_customers"
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "call": "min",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "num_customers"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "**",
+                 "args": [
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.5
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "num": 1.0
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "coverage_distance"
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 16.0
+                          },
+                          {
+                           "call": "sqrt",
+                           "args": [
+                            {
+                             "var": "num_customers"
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "<",
+                   "args": [
+                    {
+                     "var": "coverage_distance"
+                    },
+                    {
+                     "num": 5.25
+                    }
+                   ]
+                  },
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.0
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 0.85
+                        },
+                        {
+                         "var": "coverage_distance"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 3.87
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "<",
+                     "args": [
+                      {
+                       "var": "coverage_distance"
+                      },
+                      {
+                       "num": 6.75
+                      }
+                     ]
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 1.9
+                        },
+                        {
+                         "var": "coverage_distance"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 9.38
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "<",
+                       "args": [
+                        {
+                         "var": "coverage_distance"
+                        },
+                        {
+                         "num": 9.25
+                        }
+                       ]
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 0.91
+                          },
+                          {
+                           "var": "coverage_distance"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 2.7
+                        }
+                       ]
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "<",
+                         "args": [
+                          {
+                           "var": "coverage_distance"
+                          },
+                          {
+                           "num": 11.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 0.73
+                            },
+                            {
+                             "var": "coverage_distance"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 1.03
+                          }
+                         ]
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "<=",
+                           "args": [
+                            {
+                             "var": "coverage_distance"
+                            },
+                            {
+                             "num": 16.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 2.28
+                              },
+                              {
+                               "var": "coverage_distance"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 18.08
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 0.078
+                            },
+                            {
+                             "op": "**",
+                             "args": [
+                              {
+                               "op": "-",
+                               "args": [
+                                {
+                                 "var": "coverage_distance"
+                                },
+                                {
+                                 "num": 0.64
+                                }
+                               ]
+                              },
+                              {
+                               "num": 2.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "*",
+       "args": [
+        {
+         "var": "num_customers"
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "num": 5.0
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 3.0
+            },
+            {
+             "call": "min",
+             "args": [
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "num_customers"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "**",
+                 "args": [
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.5
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "num": 1.0
+                      },
+                      {
+                       "op": "/",
+                       "args": [
+                        {
+                         "var": "coverage_distance"
+                        },
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 16.0
+                          },
+                          {
+                           "call": "sqrt",
+                           "args": [
+                            {
+                             "var": "num_customers"
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "<",
+                   "args": [
+                    {
+                     "var": "coverage_distance"
+                    },
+                    {
+                     "num": 5.25
+                    }
+                   ]
+                  },
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.0
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 0.85
+                        },
+                        {
+                         "var": "coverage_distance"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 3.87
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "<",
+                     "args": [
+                      {
+                       "var": "coverage_distance"
+                      },
+                      {
+                       "num": 6.75
+                      }
+                     ]
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 1.9
+                        },
+                        {
+                         "var": "coverage_distance"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 9.38
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "<",
+                       "args": [
+                        {
+                         "var": "coverage_distance"
+                        },
+                        {
+                         "num": 9.25
+                        }
+                       ]
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 0.91
+                          },
+                          {
+                           "var": "coverage_distance"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 2.7
+                        }
+                       ]
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "<",
+                         "args": [
+                          {
+                           "var": "coverage_distance"
+                          },
+                          {
+                           "num": 11.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "-",
+                         "args": [
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 0.73
+                            },
+                            {
+                             "var": "coverage_distance"
+                            }
+                           ]
+                          },
+                          {
+                           "num": 1.03
+                          }
+                         ]
+                        },
+                        {
+                         "if": [
+                          {
+                           "op": "<=",
+                           "args": [
+                            {
+                             "var": "coverage_distance"
+                            },
+                            {
+                             "num": 16.0
+                            }
+                           ]
+                          },
+                          {
+                           "op": "-",
+                           "args": [
+                            {
+                             "op": "*",
+                             "args": [
+                              {
+                               "num": 2.28
+                              },
+                              {
+                               "var": "coverage_distance"
+                              }
+                             ]
+                            },
+                            {
+                             "num": 18.08
+                            }
+                           ]
+                          },
+                          {
+                           "op": "*",
+                           "args": [
+                            {
+                             "num": 0.078
+                            },
+                            {
+                             "op": "**",
+                             "args": [
+                              {
+                               "op": "-",
+                               "args": [
+                                {
+                                 "var": "coverage_distance"
+                                },
+                                {
+                                 "num": 0.64
+                                }
+                               ]
+                              },
+                              {
+                               "num": 2.0
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0264,
+      "nonzeros": 0.0283
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 450,
+    "constraints": 2805,
+    "median_seconds": 29.03,
+    "seconds": [
+     29.03,
+     29.33,
+     10.72
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "easy": 1,
+     "medium": 1
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 450,
+     "constraints": 1705,
+     "nonzeros": 4887,
+     "integer_variables": 450
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "e48f0e486111fadcbdaac80a850720ba59d8d1af5a4eac6b46f147d8779b7290",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/milp/maximal-covering-description/generator.py",
+    "bundle": "library/milp/maximal-covering-description/maximal-covering-description.zip",
+    "patterns": "library/milp/maximal-covering-description/patterns.json"
    }
   },
   {

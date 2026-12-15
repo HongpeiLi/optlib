@@ -1,0 +1,128 @@
+{
+  "ready": true,
+  "family": "maximal_covering_location",
+  "title": "Maximal covering location on a regional road network",
+  "formulation_summary": "Choose up to p candidate sites for emergency facilities. For each customer i, derive N(i) = {j : distances[i][j] <= coverage_distance}. A binary indicator records whether any open site belongs to N(i). Maximizing the population attached to these indicators counts each covered customer exactly once.",
+  "variables": [
+    {
+      "name": "x",
+      "indices": [
+        "j"
+      ],
+      "type": "binary",
+      "description": "Equals 1 exactly when a facility opens at candidate site j."
+    },
+    {
+      "name": "y",
+      "indices": [
+        "i"
+      ],
+      "type": "binary",
+      "description": "Equals 1 exactly when at least one open site covers customer i, including when that customer's demand is zero."
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "expression": "sum_i customer_demands[i] * y[i]"
+  },
+  "constraints": [
+    {
+      "name": "budget",
+      "indices": [],
+      "expression": "sum_j x[j] <= facility_limit",
+      "optional": false
+    },
+    {
+      "name": "cover",
+      "indices": [
+        "i"
+      ],
+      "expression": "y[i] <= sum_{j in N(i)} x[j] for every customer i. An empty neighborhood gives y[i] <= 0.",
+      "optional": false
+    },
+    {
+      "name": "recognition",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "y[i] >= x[j] for every customer i and site j in N(i). Every generated customer has at least its own site in N(i).",
+      "optional": false
+    }
+  ],
+  "data_schema": {
+    "num_customers": "Number of customer demand nodes. Customer indices i start at zero.",
+    "num_sites": "Number of candidate facility sites. In generated networks, site j occupies demand node j.",
+    "customer_demands": "customer_demands[i] is the nonnegative population in people at customer i.",
+    "distances": "distances[i][j] is the shortest road-network distance from customer i to site j, in distance units. Rows follow customer order and columns follow site order.",
+    "coverage_distance": "Inclusive service distance S in the same units as distances.",
+    "facility_limit": "Maximum number p of facilities that may open.",
+    "coordinates": "coordinates[i] gives the east and north coordinates of demand node i in distance units.",
+    "roads": "Each record [u, v, length] describes one undirected road between demand nodes u and v, with u < v and length in distance units.",
+    "housing": "housing[i] is a relative residential density factor for the district at node i, in dimensionless units.",
+    "feasibility_witness": "Flat mapping from every x_j and y_i variable name to its value in the all-closed solution."
+  },
+  "parameter_schema": [
+    {
+      "name": "num_customers",
+      "type": "integer",
+      "default": 225,
+      "minimum": 8,
+      "maximum": 1800,
+      "role": "size",
+      "description": "Number of inhabited districts in the road network. Each district adds one demand node and one candidate site."
+    },
+    {
+      "name": "coverage_distance",
+      "type": "number",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 16,
+      "role": "difficulty",
+      "description": "Service radius in road-distance units. Increasing it expands the eligible set at each customer. The default is a service distance used in the paper's ordinary maximal covering example."
+    },
+    {
+      "name": "facility_share",
+      "type": "number",
+      "default": 0.1455,
+      "minimum": 0,
+      "maximum": 1,
+      "role": "difficulty",
+      "description": "Facility allowance per district, converted to the nearest whole facility. The default corresponds to eight facilities for 55 districts, a source example with a fractional LP optimum."
+    }
+  ],
+  "data_recipe": [
+    "1. Set n = num_customers and create n inhabited districts numbered in row-major order. [parameter: num_customers]",
+    "2. Use the same ordered nodes as candidate sites and set num_sites = n. [source: \"It is assumed that each demand node is a possible facility site.\" https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf]",
+    "3. Use ceil(sqrt(n)) columns and as many rows as needed. On each axis of m positions, start at zero and set the spacing from position k to k+1 to 5.2 + 1.6 * abs(2*(k+0.5)/(m-1)-1) distance units. Displace each node independently on each axis by a uniform draw from -0.65 to 0.65 units, then round coordinates to hundredths. [assumed: smaller central blocks represent a denser urban core, while bounded displacement preserves the street layout]",
+    "4. Join horizontally and vertically adjacent occupied positions. In each fully occupied block, add one diagonal avenue, choosing either diagonal with equal probability independently across blocks. Set each road length to the Euclidean separation of its endpoints rounded upward to a hundredth. [assumed: local streets connect all districts, and diagonal avenues create triangular blocks and overlapping service areas with different approaches]",
+    "5. Compute distances from the realized roads by shortest paths from each node, accumulating integer hundredths before converting to distance units. This gives symmetric, geographically feasible random internode distances and a zero diagonal. [source: \"Each network ensures randomness and feasibility of the internode distances for geographic interpretation.\" https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf]",
+    "6. Draw housing[i] independently and uniformly from the integers 4 through 14. Let r[i] be Euclidean distance to the centroid of the realized coordinates divided by the largest such distance. Give each district residential weight housing[i] * (2-r[i]). [assumed: districts differ in housing density, with higher expected density near the center]",
+    "7. Give each district two people and reserve the district of lowest residential weight at two. Distribute another floor(640*n/55 + 0.5) - 2*n people among the remaining districts in proportion to their residential weights. Use largest-remainder apportionment and break all ties by node index. [fitted: the reported 55-node population totals 640 people, has integer counts and has a minimum of two]",
+    "8. Set the common inclusive threshold S to coverage_distance. [parameter: coverage_distance]",
+    "9. Set p = floor(n * facility_share + 0.5). [parameter: facility_share]",
+    "10. Record x_j = 0 for every site and y_i = 0 for every customer in the feasibility witness. [assumed: the empty deployment provides a feasible incumbent for every allowed budget and radius]"
+  ],
+  "boundary_conditions": {
+    "coverage": "Equality with S qualifies. Multiple eligible open sites still give y[i] = 1. At S = 0 each generated node covers itself. At p = 0 all indicators are zero.",
+    "state_and_conservation": "This is a single siting decision. Initial states, terminal states and flow balances do not apply. Population stays at its demand node and contributes at most once.",
+    "solution_fields": {
+      "open_sites": "Binary vector in candidate-site order, with entry j equal to x[j].",
+      "covered_customers": "Binary vector in customer order, with entry i equal to y[i], the logical OR of the open-site decisions in N(i)."
+    },
+    "solution_mapping": "Decode both vectors from their corresponding binary variable values. To encode a solution, assign every x_j from open_sites[j] and every y_i from covered_customers[i]."
+  },
+  "assumptions": {
+    "source_supported": "Church and ReVelle use population-weighted coverage, shortest network distances, an inclusive threshold and candidate sites at every demand node in their 30- and 55-node tests. Their computational study minimizes uncovered population, equivalent to maximizing covered population because total population is fixed. Mandatory closeness at a second distance T is a separate problem in the paper.",
+    "user_specified": "The deployment budget is at most p. This allows deployments with fewer facilities than the paper's equality budget. Synthetic networks are permitted. Default instances must admit an incumbent within the configured limit and require branching after root cuts.",
+    "synthetic_data": "The street layout, avenue orientations, road lengths, residential density factors and individual populations are synthetic. The larger default and irregular overlapping neighborhoods target the requested branching behavior.",
+    "inferred_model": "The recognition rows enforce the stated meaning of covered_customers for every feasible deployment, independently of objective weights. Together with the cover rows they implement an exact logical OR."
+  },
+  "evidence_links": [
+    "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf"
+  ],
+  "limitations": [
+    "The recipe reconstructs the benchmark's siting and distance rules. The original road lengths and district populations were not recovered as complete numerical tables from the retrieved evidence.",
+    "The witness establishes feasibility. Incumbent timing and a surviving root gap are unmeasured for the proposed defaults. Acceptance requires a configured SCIP run that finds an incumbent within the limit and branches beyond the root with a positive gap after root cuts. A fractional uncut LP alone does not establish that result."
+  ]
+}

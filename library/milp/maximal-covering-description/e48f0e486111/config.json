@@ -1,0 +1,108 @@
+{
+  "model": "gpt-6.2-astra",
+  "seeds": [
+    20261201,
+    20261202
+  ],
+  "solve_time_limit": 60,
+  "max_repairs": 8,
+  "crosscheck": "gate",
+  "usefulness": {
+    "policy": "require_nontrivial"
+  },
+  "objective_check": "gate",
+  "reference_fit": "auto",
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "time": "00:25:00"
+  },
+  "thinking": "code",
+  "imitation": "on",
+  "problem": {
+    "title": "Maximal covering location",
+    "description": "Maximal covering location: open at most p facilities among candidate sites to maximize the total demand of the customers that lie within a given coverage distance of at least one open facility.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which SCIP finds an incumbent within the configured solve limit, and declare size parameters in parameter_schema. At the default sizes, a branch-and-bound solver must not solve the instances at the root node: generate data that leave an integrality gap after the root relaxation and its cuts, for example by avoiding totally unimodular or naturally integral structure in the data, and keep every instance feasible.",
+    "source_urls": [],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "instance": "custom",
+  "family": "custom_milp",
+  "profile": {
+    "coverage_distance": 10.0,
+    "facility_share": 0.1455,
+    "num_customers": 225
+  },
+  "collection": "milp",
+  "parameter_schema": [
+    {
+      "name": "coverage_distance",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Service radius in road-distance units. Increasing it expands the eligible set at each customer. The default is a service distance used in the paper's ordinary maximal covering example.",
+      "default": 10.0,
+      "minimum": 0.0,
+      "maximum": 16.0,
+      "adjustable": true
+    },
+    {
+      "name": "facility_share",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Facility allowance per district, converted to the nearest whole facility. The default corresponds to eight facilities for 55 districts, a source example with a fractional LP optimum.",
+      "default": 0.1455,
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "adjustable": true
+    },
+    {
+      "name": "num_customers",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of inhabited districts in the road network. Each district adds one demand node and one candidate site.",
+      "default": 225,
+      "minimum": 8,
+      "maximum": 1800,
+      "adjustable": true
+    }
+  ],
+  "validation_profiles": [
+    {
+      "name": "small",
+      "profile": {
+        "coverage_distance": 10.0,
+        "facility_share": 0.1455,
+        "num_customers": 113
+      }
+    }
+  ],
+  "families": {
+    "sense": "maximize",
+    "variables": [
+      {
+        "name": "x",
+        "type": "binary"
+      },
+      {
+        "name": "y",
+        "type": "binary"
+      }
+    ],
+    "constraints": [
+      {
+        "name": "budget",
+        "optional": false
+      },
+      {
+        "name": "cover",
+        "optional": false
+      },
+      {
+        "name": "recognition",
+        "optional": false
+      }
+    ]
+  },
+  "problem_check": "gate"
+}

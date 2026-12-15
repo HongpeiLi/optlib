@@ -1,0 +1,78 @@
+{
+  "ready": true,
+  "source": "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf",
+  "citation": {
+    "title": "The Maximal Covering Location Problem",
+    "authors": [
+      "Richard Church",
+      "Charles ReVelle"
+    ],
+    "year": 1974
+  },
+  "relation": "problem_class",
+  "problem": "Open at most p facilities at candidate sites to maximize the total demand of customers within the coverage distance of at least one open facility, counting each customer's demand once.",
+  "data": {
+    "num_customers": "Number of customer demand nodes, indexed by i.",
+    "num_sites": "Number of candidate facility sites, indexed by j.",
+    "customer_demands": "Nonnegative demand at each customer, measured in people in the paper and indexed by i.",
+    "distances": "Shortest network distance from customer i to candidate site j, in distance units, with customers as rows and sites as columns.",
+    "coverage_distance": "Inclusive service distance S shared by all customers, a scalar in the same units as distances.",
+    "facility_limit": "Maximum number p of candidate sites that may be opened, a nonnegative integer measured in facilities."
+  },
+  "solution": {
+    "open_sites": "Binary for each candidate site j, equal to 1 when a facility opens there.",
+    "covered_customers": "Binary for each customer i, equal to 1 when at least one open site is within the coverage distance."
+  },
+  "requirements": [
+    {
+      "statement": "Open at most p facilities among the candidate sites.",
+      "quote": "number of facilities allocated is restricted to equal p in constraint (2).",
+      "source": ""
+    },
+    {
+      "statement": "A customer is covered if and only if at least one open site is at a distance of at most S from that customer.",
+      "quote": "A demand node is \"covered\" when the closest facility to that node is at a distance less than or equal to S.",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "maximize",
+    "statement": "Maximize the sum of customer_demands over covered customers, counting each customer once regardless of how many open sites cover it.",
+    "quote": "The objective is to maximize the number of people served or \"covered\" within the desired service distance.",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "Church and ReVelle require exactly p facilities, while the task permits fewer. When p is at most the number of candidate sites, any feasible selection using fewer than p sites can be extended to p without reducing coverage, so both budgets give the same optimal value.",
+  "task_supplied": [
+    "The facility budget permits opening fewer than p sites."
+  ],
+  "generation": [
+    {
+      "fields": [
+        "distances"
+      ],
+      "rule": "The test networks use random internode distances that are geographically feasible.",
+      "quote": "Each network ensures randomness and feasibility of the internode distances for geographic interpretation.",
+      "source": ""
+    },
+    {
+      "fields": [
+        "num_sites"
+      ],
+      "rule": "Include every demand node as a candidate facility site in the test networks.",
+      "quote": "It is assumed that each demand node is a possible facility site.",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "search": {
+    "queries": [
+      "Benders Decomposition for Very Large Scale Partial Set Covering and Maximal Covering Problems Cordeau",
+      "A General Cooperative Optimization Approach for Distributing Service Points in Mobility Applications Jatschka"
+    ],
+    "candidate_urls": [
+      "https://optimization-online.org/wp-content/uploads/2018/06/6665.pdf",
+      "https://ac.tuwien.ac.at/files/tr/ac-tr-21-006.pdf"
+    ]
+  }
+}

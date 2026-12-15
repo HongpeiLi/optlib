@@ -1,0 +1,216 @@
+{
+  "research_plan": {
+    "queries": [
+      "The maximal covering location problem Church",
+      "maximal covering location problem benchmark instance generation candidate sites demand weights coverage radius"
+    ],
+    "candidate_urls": [
+      "https://doi.org/10.1007/BF01942293"
+    ],
+    "rationale": "The first query targets the original formulation by Church and ReVelle. It provides a reference for the facility limit, the distance threshold, and the rule that each customer's demand counts once even when several open facilities cover it. The second query targets benchmark documentation for how sites, demands, and coverage distances are generated. Any synthetic choices should be recorded as assumptions. Feasibility, an incumbent within the solve limit, and a gap that survives root cuts are user requirements to verify on the generated instances."
+  },
+  "search_results": [
+    {
+      "query": "The maximal covering location problem Church",
+      "results": []
+    },
+    {
+      "query": "maximal covering location problem benchmark instance generation candidate sites demand weights coverage radius",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [
+    {
+      "doi": "10.1007/BF01942293",
+      "urls": [
+        "https://doi.org/10.1111/j.1435-5597.1974.tb00902.x"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "query": "The maximal covering location problem Church",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=The+maximal+covering+location+problem+Church&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access%2C"
+    },
+    {
+      "query": "The maximal covering location problem Church",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=The+maximal+covering+location+problem+Church&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "The maximal covering location problem Church",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/The%20maximal%20covering%20location%20problem%20Church/ro"
+    },
+    {
+      "query": "maximal covering location problem benchmark instance generation candidate sites demand weights coverage radius",
+      "index": "openalex",
+      "error": "HTTPError",
+      "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=maximal+covering+location+problem+benchmark+instance+generation+candidate+sites+demand+weights+coverage+radius&per_pa"
+    },
+    {
+      "query": "maximal covering location problem benchmark instance generation candidate sites demand weights coverage radius",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/maximal%20covering%20location%20problem%20benchmark%20ins"
+    },
+    {
+      "doi": "10.1007/BF01942293",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "404 Client Error: Not Found for url: https://api.semanticscholar.org/graph/v1/paper/DOI:10.1007/BF01942293?fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "url": "https://doi.org/10.1111/j.1435-5597.1974.tb00902.x",
+      "error": "ValueError",
+      "reason": "Source has insufficient extractable text"
+    },
+    {
+      "url": "https://doi.org/10.1007/BF01942293",
+      "error": "ValueError",
+      "reason": "Too many source redirects"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 1,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "The Maximal Covering Location Problem Church"
+        ],
+        "candidate_urls": [
+          "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf",
+          "https://onlinelibrary.wiley.com/doi/10.1111/j.1435-5597.1974.tb00902.x"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "The Maximal Covering Location Problem Church",
+          "results": [
+            {
+              "title": "The maximal covering location problem",
+              "year": 1974,
+              "doi": "https://doi.org/10.1111/J.1435-5597.1974.TB00902.X",
+              "urls": [
+                "https://doi.org/10.1111/j.1435-5597.1974.tb00902.x"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Theoretical and Computational Links between the p‐Median, Location Set‐covering, and the Maximal Covering Location Problem",
+              "year": 2010,
+              "doi": "https://doi.org/10.1111/J.1538-4632.1976.TB00547.X",
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "Reserve selection as a maximal covering location problem",
+              "year": 1996,
+              "doi": "https://doi.org/10.1016/0006-3207(95)00102-6",
+              "urls": [],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "A GENERALIZED APPROACH TO MODELING THE HIERARCHICAL MAXIMAL COVERING LOCATION PROBLEM WITH REFERRAL",
+              "year": 2005,
+              "doi": "https://doi.org/10.1111/J.1435-5597.1994.TB00623.X",
+              "urls": [
+                "https://doi.org/10.1111/j.1435-5597.1994.tb00623.x"
+              ],
+              "index": "semantic_scholar"
+            },
+            {
+              "title": "The fixed charge maximal covering location problem",
+              "year": 1992,
+              "doi": "https://doi.org/10.1007/BF01434264",
+              "urls": [
+                "https://doi.org/10.1111/j.1435-5597.1992.tb01843.x"
+              ],
+              "index": "semantic_scholar"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "The Maximal Covering Location Problem Church",
+          "index": "openalex",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=The+Maximal+Covering+Location+Problem+Church&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Copen_access%2C"
+        },
+        {
+          "query": "The Maximal Covering Location Problem Church",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/The%20Maximal%20Covering%20Location%20Problem%20Church/ro"
+        },
+        {
+          "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1435-5597.1974.tb00902.x",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://onlinelibrary.wiley.com/doi/10.1111/j.1435-5597.1974.tb00902.x"
+        },
+        {
+          "url": "https://doi.org/10.1111/j.1435-5597.1974.tb00902.x",
+          "error": "ValueError",
+          "reason": "Source has insufficient extractable text"
+        }
+      ],
+      "retrieved": [
+        "https://people.geog.ucsb.edu/~forest/G294download/MAX_COVER_RLC_CSR.pdf"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "The maximal covering location disruption problem Lunday"
+        ],
+        "candidate_urls": [
+          "https://www.sciencedirect.com/science/article/pii/S030505482400193X"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "The maximal covering location disruption problem Lunday",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "The maximal covering location disruption problem Lunday",
+          "index": "openalex",
+          "error": "HTTPError",
+          "reason": "429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=The+maximal+covering+location+disruption+problem+Lunday&per_page=5&select=display_name%2Cdoi%2Cpublication_year%2Cope"
+        },
+        {
+          "query": "The maximal covering location disruption problem Lunday",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=The+maximal+covering+location+disruption+problem+Lunday&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPd"
+        },
+        {
+          "query": "The maximal covering location disruption problem Lunday",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/The%20maximal%20covering%20location%20disruption%20proble"
+        },
+        {
+          "url": "https://www.sciencedirect.com/science/article/pii/S030505482400193X",
+          "error": "HTTPError",
+          "reason": "403 Client Error: Forbidden for url: https://www.sciencedirect.com/science/article/pii/S030505482400193X"
+        }
+      ],
+      "retrieved": []
+    }
+  ]
+}

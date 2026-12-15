@@ -1,0 +1,312 @@
+{
+  "generator_sha256": "e48f0e486111fadcbdaac80a850720ba59d8d1af5a4eac6b46f147d8779b7290",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T20:17:37+00:00",
+  "solver_name": "scip",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10000,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "coverage_distance": 10.0,
+    "facility_share": 0.1455
+  },
+  "chosen": {
+    "set": {
+      "coverage_distance": 13.0,
+      "facility_share": 0.0933
+    },
+    "variables": 450,
+    "constraints": 2805,
+    "median_seconds": 29.03,
+    "seconds": [
+      29.03,
+      29.33,
+      10.72
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 450,
+          "constraints": 1707,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 10.907583,
+          "objective": 2582.0,
+          "dual_bound": 2582.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 450,
+          "constraints": 1707,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 7.363077,
+          "objective": 2566.0,
+          "dual_bound": 2566.0,
+          "gap": 0.0,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 450,
+          "constraints": 1699,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 5.682311,
+          "objective": 2545.0,
+          "dual_bound": 2545.0,
+          "gap": 0.0,
+          "nodes": 16
+        }
+      ],
+      "variables": 450,
+      "constraints": 1707,
+      "seconds": [
+        10.91,
+        7.36,
+        5.68
+      ],
+      "median_seconds": 7.36,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_customers": 144,
+        "coverage_distance": 14.5,
+        "facility_share": 0.0833
+      },
+      "rationale": "With 12 openings on a 12-by-12 grid, the radius admits some two-road routes through diagonals, giving nearby sites similar coverage while making the few districts they cover differently matter.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 288,
+          "constraints": 2169,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 2.558379,
+          "objective": 1670.0,
+          "dual_bound": 1670.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 288,
+          "constraints": 2135,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 2.517292,
+          "objective": 1660.0,
+          "dual_bound": 1660.0,
+          "gap": 0.0,
+          "nodes": 9
+        },
+        {
+          "seed": 3,
+          "variables": 288,
+          "constraints": 2173,
+          "build_seconds": 0.05,
+          "status": "optimal",
+          "seconds": 1.249147,
+          "objective": 1668.0,
+          "dual_bound": 1668.0,
+          "gap": 0.0,
+          "nodes": 3
+        }
+      ],
+      "variables": 288,
+      "constraints": 2169,
+      "seconds": [
+        2.56,
+        2.52,
+        1.25
+      ],
+      "median_seconds": 2.52,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_customers": 182,
+        "coverage_distance": 12.5,
+        "facility_share": 0.1
+      },
+      "rationale": "With 18 openings, the radius reaches two orthogonal road segments more often near the tightly spaced center, forcing a choice between overlapping central populations and distinct outer districts.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 364,
+          "constraints": 2071,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 10.64369,
+          "objective": 2071.0,
+          "dual_bound": 2071.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 2,
+          "variables": 364,
+          "constraints": 2047,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 8.080419,
+          "objective": 2044.0,
+          "dual_bound": 2044.0,
+          "gap": 0.0,
+          "nodes": 9
+        },
+        {
+          "seed": 3,
+          "variables": 364,
+          "constraints": 2077,
+          "build_seconds": 0.06,
+          "status": "optimal",
+          "seconds": 9.451301,
+          "objective": 2058.0,
+          "dual_bound": 2058.0,
+          "gap": 0.0,
+          "nodes": 75
+        }
+      ],
+      "variables": 364,
+      "constraints": 2071,
+      "seconds": [
+        10.64,
+        8.08,
+        9.45
+      ],
+      "median_seconds": 9.45,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_customers": 225,
+        "coverage_distance": 13.0,
+        "facility_share": 0.0933
+      },
+      "rationale": "At the measured baseline size, the wider radius and smaller budget of 21 openings let fractional sites share coverage across overlapping neighborhoods while integer solutions must commit to particular sites.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 450,
+          "constraints": 2805,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 29.030104,
+          "objective": 2564.0,
+          "dual_bound": 2564.0,
+          "gap": 0.0,
+          "nodes": 839
+        },
+        {
+          "seed": 2,
+          "variables": 450,
+          "constraints": 2801,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 29.331738,
+          "objective": 2570.0,
+          "dual_bound": 2570.0,
+          "gap": 0.0,
+          "nodes": 781
+        },
+        {
+          "seed": 3,
+          "variables": 450,
+          "constraints": 2807,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 10.718243,
+          "objective": 2588.0,
+          "dual_bound": 2588.0,
+          "gap": 0.0,
+          "nodes": 84
+        }
+      ],
+      "variables": 450,
+      "constraints": 2805,
+      "seconds": [
+        29.03,
+        29.33,
+        10.72
+      ],
+      "median_seconds": 29.03,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_customers": 256,
+        "coverage_distance": 10.0,
+        "facility_share": 0.1455
+      },
+      "rationale": "Keeping the measured radius and facility share extends the same competition among overlapping neighborhoods to a 16-by-16 grid with 37 openings.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 512,
+          "constraints": 1947,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 7.014551,
+          "objective": 2910.0,
+          "dual_bound": 2910.0,
+          "gap": 0.0,
+          "nodes": 17
+        },
+        {
+          "seed": 2,
+          "variables": 512,
+          "constraints": 1943,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 10.671072,
+          "objective": 2929.0,
+          "dual_bound": 2929.0,
+          "gap": 0.0,
+          "nodes": 1
+        },
+        {
+          "seed": 3,
+          "variables": 512,
+          "constraints": 1947,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 23.816178999999998,
+          "objective": 2904.0,
+          "dual_bound": 2904.0,
+          "gap": 0.0,
+          "nodes": 1
+        }
+      ],
+      "variables": 512,
+      "constraints": 1947,
+      "seconds": [
+        7.01,
+        10.67,
+        23.82
+      ],
+      "median_seconds": 10.67,
+      "solved": 3
+    }
+  ]
+}
