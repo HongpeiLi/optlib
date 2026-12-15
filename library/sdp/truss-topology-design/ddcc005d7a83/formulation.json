@@ -1,0 +1,144 @@
+{
+  "generator_sha256": "ddcc005d7a833da56cf3656468b35d5643465c7a2fbd1cde1c14414fb5358234",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T20:56:54+00:00",
+  "title": "Minimum-volume truss topology design with a compliance bound",
+  "summary": "Choose a volume $t_{i} \\ge 0$ for each candidate bar $i \\in I$ to minimize total volume $\\sum_{i \\in I} t_{i}$. A bar with $t_{i}=0$ is omitted. The retained bars must carry a single load with force components $f_{p}$ in equilibrium, and the work of that load must stay within the compliance bound $\\gamma$.",
+  "formulation_summary": "Each candidate bar contributes a rank-one stiffness matrix in proportion to its volume. The model minimizes the sum of the bar volumes. Equalities fix the upper triangle of a symmetric positive semidefinite matrix to the scaled compliance bound, load vector and assembled stiffness matrix. This condition requires the retained bars to carry the load in equilibrium and bounds the resulting load work, even when the stiffness matrix is singular.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{i in I} t[i]"
+  },
+  "variables": [
+    {
+      "name": "t",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Volume in cubic metres of candidate bar i in I, with lower bound zero and no upper bound. A zero volume omits the bar."
+    },
+    {
+      "name": "S",
+      "indices": [
+        "r",
+        "s"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite matrix of order n+1, with r and s in R. Index 0 is the compliance border, and index p+1 corresponds to free coordinate p."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "cap",
+      "indices": [],
+      "expression": "S[0,0] = gamma / W0",
+      "optional": false
+    },
+    {
+      "name": "load",
+      "indices": [
+        "p"
+      ],
+      "expression": "S[0,p+1] = f[p] / F0 for p in D",
+      "optional": false
+    },
+    {
+      "name": "stiff",
+      "indices": [
+        "p",
+        "q"
+      ],
+      "expression": "S[p+1,q+1] - sum_{i in I} (H[i,p,q] / K0) * t[i] = 0 for p, q in D with p <= q",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Use an integer seed from 0 through 2147483647. Set J = free_joint_count, an integer from 2 to 880 with default 72. The geometry is a synthetic planar cantilever on a one-metre square grid. Set h = max(2, floor(sqrt(J/2))). Number the h+J joints from 0 to h+J-1, placing joint b at (floor(b/h), b mod h) in metres. This fills each column from bottom to top. The span L is the last joint's horizontal coordinate. 2. 2. Fix both coordinates of the h wall joints at x = 0 and leave both coordinates of the other J joints free. Number the n = 2J free coordinates in joint order, horizontal before vertical. Let D = {0, ..., n-1} index these coordinates and R = {0, ..., n} index the bordered matrix. 3. 3. Visit each free joint b = (x,y) in joint order. Add a horizontal bar to (x-1,y). Add a diagonal bar to (x-1,y+1) if y < h-1 and to (x-1,y-1) at the top level. For additional bars, consider earlier joints other than these two parents in increasing joint order. An offset (dx,dy) is eligible if dx\u00b2 + dy\u00b2 <= 9 and gcd(|dx|,|dy|) = 1. This limits length to three metres and excludes segments with an intermediate lattice joint. 4. 4. Set e = extra_bars_per_joint, an integer from 1 to 5 with default 3. From the c eligible earlier joints at each free joint, use the seeded random generator to sample min(e, max(0, c-1)) distinct endpoints uniformly without replacement. If c is positive, at least one eligible endpoint remains unselected. Sort all bars lexicographically by their endpoint indices (a,b), with a < b. Let I = {0, ..., m-1} index the sorted bars, where m is 2J plus the total number of sampled endpoints. 5. 5. Assign every bar the same Young modulus E[i] = 200 billion pascals. For bar i from a to b, let l[i] be its Euclidean length and v its unit direction from a to b. Form g[i] by placing -v at a and +v at b, dropping fixed coordinates and taking all other entries as zero. The stiffness coefficient per unit volume is H[i,p,q] = E[i] * g[i,p] * g[i,q] / l[i]\u00b2. 6. 6. Form one simultaneous load vector f in newtons. At the bottom joint of each column from x = 1 through L-1, draw an independent downward force magnitude uniformly from 8000 to 16000 using the same random generator after bar sampling. At the bottom of the tip column, use magnitude 98304 + u/262144, where u = (1103515245 * seed + 12345) mod 2147483648. The vertical component is the negative of the magnitude at each loaded joint. All other components are zero. The seed formula gives every allowed seed a distinct tip load. 7. 7. Set gamma = (-sum_{p in D} f[p]) * L / span_deflection_ratio in newton-metres. The parameter span_deflection_ratio ranges from 200 to 600 with default 360, so the allowable force-weighted mean downward displacement is L / span_deflection_ratio. The matrix equalities use fixed reference scales F0 = 131072 newtons, K0 = 134217728 newtons per metre and W0 = F0\u00b2 / K0 = 128 newton-metres.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{i \\in I} t_{i}",
+    "variables": {
+      "t": {
+        "symbol": "t_{i}",
+        "domain": "t_{i} \\ge 0",
+        "forall": "i \\in I"
+      },
+      "S": {
+        "symbol": "S_{r,s}",
+        "domain": "S \\succeq 0",
+        "forall": "r \\in R,\\ s \\in R"
+      }
+    },
+    "constraints": {
+      "cap": {
+        "rows": [
+          "S_{0,0} = \\frac{\\gamma}{W_{0}}"
+        ],
+        "forall": "",
+        "condition": ""
+      },
+      "load": {
+        "rows": [
+          "S_{0,p+1} = \\frac{f_{p}}{F_{0}}"
+        ],
+        "forall": "p \\in D",
+        "condition": ""
+      },
+      "stiff": {
+        "rows": [
+          "S_{p+1,q+1} - \\sum_{i \\in I} \\frac{H_{i,p,q}}{K_{0}} t_{i} = 0"
+        ],
+        "forall": "p \\in D,\\ q \\in D \\text{ with } p \\le q",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "I",
+        "meaning": "Zero-based indices of candidate bars",
+        "field": "bar_count"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Bordered matrix indices from zero through the free coordinate count, inclusive",
+        "field": "free_coordinate_count"
+      },
+      {
+        "symbol": "\\gamma",
+        "meaning": "Compliance bound in newton-metres",
+        "field": "compliance_bound"
+      },
+      {
+        "symbol": "W_{0}",
+        "meaning": "Reference work of 128 newton-metres, obtained by dividing squared reference force by reference stiffness",
+        "field": ""
+      },
+      {
+        "symbol": "f_{p}",
+        "meaning": "Applied force at free coordinate p, in newtons",
+        "field": "load"
+      },
+      {
+        "symbol": "F_{0}",
+        "meaning": "Reference force fixed by the generator at 131072 newtons",
+        "field": ""
+      },
+      {
+        "symbol": "D",
+        "meaning": "Zero-based indices of free coordinates",
+        "field": "free_coordinate_count"
+      },
+      {
+        "symbol": "H_{i,p,q}",
+        "meaning": "Stiffness per unit volume of bar i at free coordinates p and q, from its Young modulus times the two signed direction components divided by its squared length",
+        "field": ""
+      },
+      {
+        "symbol": "K_{0}",
+        "meaning": "Reference stiffness fixed by the generator at 134217728 newtons per metre",
+        "field": ""
+      }
+    ]
+  }
+}

@@ -232,7 +232,7 @@
      "description": "The model in SDPA sparse format: the block-diagonal objective and constraint matrices, one nonzero entry per line"
     }
    ],
-   "count": 25
+   "count": 26
   }
  ],
  "entries": [
@@ -180935,6 +180935,1105 @@
     "generator": "library/sdp/stable-set-moment-relaxation/generator.py",
     "bundle": "library/sdp/stable-set-moment-relaxation/stable-set-moment-relaxation.zip",
     "patterns": "library/sdp/stable-set-moment-relaxation/patterns.json"
+   }
+  },
+  {
+   "collection": "sdp",
+   "family": "truss-topology-design",
+   "version": "ddcc005d7a83",
+   "title": "Minimum-volume truss topology design with a compliance bound",
+   "summary": "Choose a volume $t_{i} \\ge 0$ for each candidate bar $i \\in I$ to minimize total volume $\\sum_{i \\in I} t_{i}$. A bar with $t_{i}=0$ is omitted. The retained bars must carry a single load with force components $f_{p}$ in equilibrium, and the work of that load must stay within the compliance bound $\\gamma$.",
+   "problem": "Each candidate bar contributes a rank-one stiffness matrix in proportion to its volume. The model minimizes the sum of the bar volumes. Equalities fix the upper triangle of a symmetric positive semidefinite matrix to the scaled compliance bound, load vector and assembled stiffness matrix. This condition requires the retained bars to carry the load in equilibrium and bounds the resulting load work, even when the stiffness matrix is singular.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{i in I} t[i]",
+     "latex": "\\sum_{i \\in I} t_{i}"
+    },
+    "variables": [
+     {
+      "name": "t",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Volume in cubic metres of candidate bar i in I, with lower bound zero and no upper bound. A zero volume omits the bar.",
+      "symbol": "t_{i}",
+      "domain": "t_{i} \\ge 0",
+      "forall": "i \\in I"
+     },
+     {
+      "name": "S",
+      "indices": [
+       "r",
+       "s"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite matrix of order n+1, with r and s in R. Index 0 is the compliance border, and index p+1 corresponds to free coordinate p.",
+      "symbol": "S_{r,s}",
+      "domain": "S \\succeq 0",
+      "forall": "r \\in R,\\ s \\in R"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "cap",
+      "indices": [],
+      "expression": "S[0,0] = gamma / W0",
+      "optional": false,
+      "rows": [
+       "S_{0,0} = \\frac{\\gamma}{W_{0}}"
+      ],
+      "forall": "",
+      "condition": ""
+     },
+     {
+      "name": "load",
+      "indices": [
+       "p"
+      ],
+      "expression": "S[0,p+1] = f[p] / F0 for p in D",
+      "optional": false,
+      "rows": [
+       "S_{0,p+1} = \\frac{f_{p}}{F_{0}}"
+      ],
+      "forall": "p \\in D",
+      "condition": ""
+     },
+     {
+      "name": "stiff",
+      "indices": [
+       "p",
+       "q"
+      ],
+      "expression": "S[p+1,q+1] - sum_{i in I} (H[i,p,q] / K0) * t[i] = 0 for p, q in D with p <= q",
+      "optional": false,
+      "rows": [
+       "S_{p+1,q+1} - \\sum_{i \\in I} \\frac{H_{i,p,q}}{K_{0}} t_{i} = 0"
+      ],
+      "forall": "p \\in D,\\ q \\in D \\text{ with } p \\le q",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "I",
+      "meaning": "Zero-based indices of candidate bars",
+      "field": "bar_count"
+     },
+     {
+      "symbol": "R",
+      "meaning": "Bordered matrix indices from zero through the free coordinate count, inclusive",
+      "field": "free_coordinate_count"
+     },
+     {
+      "symbol": "\\gamma",
+      "meaning": "Compliance bound in newton-metres",
+      "field": "compliance_bound"
+     },
+     {
+      "symbol": "W_{0}",
+      "meaning": "Reference work of 128 newton-metres, obtained by dividing squared reference force by reference stiffness",
+      "field": ""
+     },
+     {
+      "symbol": "f_{p}",
+      "meaning": "Applied force at free coordinate p, in newtons",
+      "field": "load"
+     },
+     {
+      "symbol": "F_{0}",
+      "meaning": "Reference force fixed by the generator at 131072 newtons",
+      "field": ""
+     },
+     {
+      "symbol": "D",
+      "meaning": "Zero-based indices of free coordinates",
+      "field": "free_coordinate_count"
+     },
+     {
+      "symbol": "H_{i,p,q}",
+      "meaning": "Stiffness per unit volume of bar i at free coordinates p and q, from its Young modulus times the two signed direction components divided by its squared length",
+      "field": ""
+     },
+     {
+      "symbol": "K_{0}",
+      "meaning": "Reference stiffness fixed by the generator at 134217728 newtons per metre",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Use an integer seed from 0 through 2147483647. Set J = free_joint_count, an integer from 2 to 880 with default 72. The geometry is a synthetic planar cantilever on a one-metre square grid. Set h = max(2, floor(sqrt(J/2))). Number the h+J joints from 0 to h+J-1, placing joint b at (floor(b/h), b mod h) in metres. This fills each column from bottom to top. The span L is the last joint's horizontal coordinate. 2. 2. Fix both coordinates of the h wall joints at x = 0 and leave both coordinates of the other J joints free. Number the n = 2J free coordinates in joint order, horizontal before vertical. Let D = {0, ..., n-1} index these coordinates and R = {0, ..., n} index the bordered matrix. 3. 3. Visit each free joint b = (x,y) in joint order. Add a horizontal bar to (x-1,y). Add a diagonal bar to (x-1,y+1) if y < h-1 and to (x-1,y-1) at the top level. For additional bars, consider earlier joints other than these two parents in increasing joint order. An offset (dx,dy) is eligible if dx\u00b2 + dy\u00b2 <= 9 and gcd(|dx|,|dy|) = 1. This limits length to three metres and excludes segments with an intermediate lattice joint. 4. 4. Set e = extra_bars_per_joint, an integer from 1 to 5 with default 3. From the c eligible earlier joints at each free joint, use the seeded random generator to sample min(e, max(0, c-1)) distinct endpoints uniformly without replacement. If c is positive, at least one eligible endpoint remains unselected. Sort all bars lexicographically by their endpoint indices (a,b), with a < b. Let I = {0, ..., m-1} index the sorted bars, where m is 2J plus the total number of sampled endpoints. 5. 5. Assign every bar the same Young modulus E[i] = 200 billion pascals. For bar i from a to b, let l[i] be its Euclidean length and v its unit direction from a to b. Form g[i] by placing -v at a and +v at b, dropping fixed coordinates and taking all other entries as zero. The stiffness coefficient per unit volume is H[i,p,q] = E[i] * g[i,p] * g[i,q] / l[i]\u00b2. 6. 6. Form one simultaneous load vector f in newtons. At the bottom joint of each column from x = 1 through L-1, draw an independent downward force magnitude uniformly from 8000 to 16000 using the same random generator after bar sampling. At the bottom of the tip column, use magnitude 98304 + u/262144, where u = (1103515245 * seed + 12345) mod 2147483648. The vertical component is the negative of the magnitude at each loaded joint. All other components are zero. The seed formula gives every allowed seed a distinct tip load. 7. 7. Set gamma = (-sum_{p in D} f[p]) * L / span_deflection_ratio in newton-metres. The parameter span_deflection_ratio ranges from 200 to 600 with default 360, so the allowable force-weighted mean downward displacement is L / span_deflection_ratio. The matrix equalities use fixed reference scales F0 = 131072 newtons, K0 = 134217728 newtons per metre and W0 = F0\u00b2 / K0 = 128 newton-metres.",
+    "data_rules": [
+     {
+      "field": "node_coordinates",
+      "rule": "Read free_joint_count as the integer J. Set the column height to H = max(2, \u230a\u221a\u230aJ/2\u230b\u230b). For each joint index i from 0 through H + J \u2212 1, assign the position [\u230ai/H\u230b, i mod H] in metres. The grid spacing is one metre on both axes. The first H joints form the wall at x = 0. The remaining J joints fill successive columns from bottom to top, so a partial final column starts at y = 0.",
+      "basis": "parameter",
+      "evidence": "free_joint_count determines every position. The one-metre spacing, height formula and column order are synthetic geometry assumptions."
+     },
+     {
+      "field": "fixed_coordinates",
+      "rule": "For each [x, y] in node_coordinates, return [x = 0, x = 0]. A true entry fixes that displacement to zero. Both coordinates are fixed at every wall joint and free at every other joint.",
+      "basis": "parameter",
+      "evidence": "node_coordinates supplies x. Fixing both displacements along the wall is the assumed cantilever support condition."
+     },
+     {
+      "field": "free_coordinate_count",
+      "rule": "Start a counter at zero. Visit fixed_coordinates in joint order, with the horizontal coordinate first and the vertical coordinate second. Give each fixed coordinate no free index. Give each free coordinate the current counter value and increment the counter by one. Return the final counter, which equals 2 \u00d7 free_joint_count. The same indices identify the entries of direction_cosines and load.",
+      "basis": "parameter",
+      "evidence": "fixed_coordinates determines which coordinates receive indices. Each of the free_joint_count movable joints contributes two."
+     },
+     {
+      "field": "bar_endpoints",
+      "rule": "Initialize one Python random.Random stream with seed. Read extra_bars_per_joint as an integer. Visit each movable joint b = [x, y] in increasing joint-index order. Always connect b to the horizontal parent h = b \u2212 H and the diagonal parent d = h + 1 if y < H \u2212 1, or d = h \u2212 1 on the top row, where H is the column height. Enumerate additional parent indices a in increasing order from max(0, x \u2212 3) \u00d7 H through b \u2212 1, including earlier joints in the same column. Skip h and d. For the displacement (dx, dy) from a to b, retain a only if dx\u00b2 + dy\u00b2 \u2264 9 and gcd(dx, dy) = 1. These tests limit length to three metres and exclude segments with an intermediate lattice point. If C candidates survive, sample min(extra_bars_per_joint, max(0, C \u2212 1)) uniformly without replacement. Thus a pool of zero or one supplies no extra bar, and every nonempty pool leaves at least one candidate unused. Add [h, b], [d, b] and one [a, b] per sampled parent. After processing all movable joints, sort all pairs lexicographically. Each pair has its smaller joint index first.",
+      "basis": "assumed",
+      "evidence": "The two-parent backbone gives each movable joint two directions for transmitting force to the preceding column. The radius, lattice filter, sampling distribution and rule that leaves one candidate unused are synthetic choices. extra_bars_per_joint sets the sampling cap."
+     },
+     {
+      "field": "young_moduli",
+      "rule": "Assign a Young modulus of 200 \u00d7 10\u2079 pascals to every bar, in bar_endpoints order.",
+      "basis": "assumed",
+      "evidence": "The problem statement identifies the Young modulus of each bar. A common steel modulus of 200 gigapascals is a synthetic material choice."
+     },
+     {
+      "field": "bar_lengths",
+      "rule": "For each [a, b] in bar_endpoints order, subtract the position of a from the position of b to obtain (dx, dy). Store the Euclidean length \u2113 = hypot(dx, dy) in metres.",
+      "basis": "parameter",
+      "evidence": "bar_endpoints selects the two positions in node_coordinates. The problem statement identifies \u2113 as the bar length."
+     },
+     {
+      "field": "direction_cosines",
+      "rule": "For each bar [a, b], use the displacement (dx, dy) from a to b and its length \u2113. Visit a with sign \u22121 and then b with sign +1. At each endpoint visit dx first and dy second. For each component c, append [free index, sign \u00d7 c/\u2113] only if the coordinate is free and c \u2260 0. The resulting pairs are in increasing free-index order. All omitted coefficients are zero.",
+      "basis": "parameter",
+      "evidence": "bar_endpoints, node_coordinates and bar_lengths determine the unit direction. fixed_coordinates determines the free indices. The problem statement specifies direction cosines on the free nodal coordinates."
+     },
+     {
+      "field": "load",
+      "rule": "Set the span L to the x coordinate of the last joint. Compute q = (1103515245 \u00d7 seed + 12345) mod 2\u00b3\u00b9 and the tip-force magnitude T = 98304 + q/262144 newtons. Initialize every free-coordinate force to zero. Visit columns x = 1 through L in increasing order and select the vertical coordinate of the bottom joint, whose index is x \u00d7 H. For each x < L, continue the random stream used for bar selection, draw one magnitude uniformly from 8000 to 16000 newtons, and store its negative. At x = L, store \u2212T without a draw. If L = 1, only the tip force is applied. All horizontal forces and all vertical forces above the bottom row remain zero. The entries act simultaneously as one load case.",
+      "basis": "assumed",
+      "evidence": "The PENNON truss page describes the load-case structure as \"are problems from single-load truss topology design.\" The bottom-row placement, downward direction, interior force distribution and seed-based tip magnitude are synthetic choices. https://web.mat.bham.ac.uk/kocvara/pennon/truss.html"
+     },
+     {
+      "field": "compliance_bound",
+      "rule": "Sum the signed entries of load with math.fsum and negate the result to obtain the total downward force F. Multiply F by the span L in metres, then divide by span_deflection_ratio read as a floating-point number. Return \u03b3 = F \u00d7 L / span_deflection_ratio in newton-metres.",
+      "basis": "parameter",
+      "evidence": "load supplies F, the last position in node_coordinates supplies L, and span_deflection_ratio sets the allowable load-weighted mean downward displacement to L / span_deflection_ratio."
+     },
+     {
+      "field": "spatial_dimension, node_count, bar_count",
+      "rule": "Return the number of components in the first joint position as spatial_dimension, the number of positions as node_count, and the number of sorted endpoint pairs as bar_count. Each position has two components, and node_count includes the wall joints.",
+      "basis": "parameter",
+      "evidence": "node_coordinates determines spatial_dimension and node_count. bar_endpoints determines bar_count after all sampling and filtering."
+     },
+     {
+      "field": "feasibility_witness.axial_forces",
+      "rule": "Initialize a two-component residual of [0, 0] at each wall joint and copy each movable joint\u2019s horizontal and vertical load entries into its residual. Initialize every bar force to zero. Visit movable joints b in decreasing index order. Take the same horizontal parent h and diagonal parent d as in bar_endpoints. For the current residual [F\u2093, F\u1d67], compute \u0394y = y_b \u2212 y_d, D = F\u1d67/\u0394y and P = F\u2093 \u2212 D. Locate [h, b] and [d, b] in the sorted bar list. Assign the horizontal bar the signed axial force P and the diagonal bar the signed axial force D \u00d7 \u2113_db, where \u2113_db is its length. Add P to the horizontal residual at h. Add D and F\u1d67 to the horizontal and vertical residuals at d, respectively. Stop after the last movable joint is processed. Return the signed forces in bar order, with zero force on every sampled extra bar.",
+      "basis": "parameter",
+      "evidence": "node_coordinates and bar_endpoints identify the backbone parents. load initializes the residuals, and bar_lengths converts the diagonal force\u2019s horizontal component to axial force because the diagonal spans one metre horizontally. Routing the reference forces through the backbone is an assumed certificate construction."
+     },
+     {
+      "field": "feasibility_witness.bar_volumes",
+      "rule": "Set the reference area A to 0.001 square metres for every bar. Using the witness axial forces Q\u1d62, compute W = \u03a3\u1d62 Q\u1d62\u00b2\u2113\u1d62/(E\u1d62A) with math.fsum. Set s = 1 + W/\u03b3. Return t\u1d62 = A\u2113\u1d62s cubic metres for every bar in endpoint order, including bars with zero witness force. These positive volumes give the equilibrated reference forces a load-work upper bound of W/s < \u03b3. The construction uses the compliance bound already computed from the load and span.",
+      "basis": "parameter",
+      "evidence": "feasibility_witness.axial_forces, bar_lengths, young_moduli and compliance_bound determine the volumes. The reference area and the additive one in the scale factor are assumed choices for constructing a feasible design."
+     }
+    ],
+    "sources": [
+     "https://arxiv.org/pdf/1311.5240",
+     "https://web.mat.bham.ac.uk/kocvara/pennon/problems.html",
+     "https://web.mat.bham.ac.uk/kocvara/pennon/truss.html",
+     "https://arxiv.org/pdf/1711.02351",
+     "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "spatial_dimension",
+     "description": "Number of spatial axes per joint, a dimensionless count."
+    },
+    {
+     "name": "node_count",
+     "description": "Total number of joints, including supports."
+    },
+    {
+     "name": "bar_count",
+     "description": "Number of potential straight pin-jointed bars."
+    },
+    {
+     "name": "free_coordinate_count",
+     "description": "Number of unrestrained nodal displacement coordinates."
+    },
+    {
+     "name": "node_coordinates",
+     "description": "Position in metres indexed by joint then axis, with wall joints first and each column ordered bottom to top."
+    },
+    {
+     "name": "fixed_coordinates",
+     "description": "Boolean mask indexed by joint then axis, with True prescribing zero displacement."
+    },
+    {
+     "name": "bar_endpoints",
+     "description": "Zero-based joint indices [a, b] for each bar, with a < b and bars in lexicographic order."
+    },
+    {
+     "name": "young_moduli",
+     "description": "Axial Young modulus in pascals indexed by bar."
+    },
+    {
+     "name": "bar_lengths",
+     "description": "Euclidean endpoint distance in metres indexed by bar."
+    },
+    {
+     "name": "direction_cosines",
+     "description": "For each bar, sorted [free coordinate, signed direction cosine] pairs, dimensionless, with negative unit direction at a and positive at b. Omitted entries are zero."
+    },
+    {
+     "name": "load",
+     "description": "Signed force in newtons for one simultaneous load case, indexed by free coordinate in joint-major, axis-minor order."
+    },
+    {
+     "name": "compliance_bound",
+     "description": "Maximum equilibrium load work in newton-metres."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "bar_volumes",
+     "description": "Entry i is scalar t_i, the nonnegative volume in cubic metres of bar_endpoints[i]. Zero omits that bar."
+    }
+   ],
+   "checker": true,
+   "problem_class": "engineering",
+   "miplib_instance": null,
+   "level": {
+    "rank": 1,
+    "name": "Scenario",
+    "meaning": "Instances are built from a simulated application, following its rules.",
+    "reason": "Each movable joint on a wall-supported grid connects to the preceding column by a horizontal bar and a diagonal bar, with extra bars sampled from nearby connections that pass through no intermediate joint. Each bar\u2019s length, direction and common steel modulus determine its stiffness per unit volume, while the total downward load along the bottom row and the span set the compliance bound."
+   },
+   "reference": {
+    "citation": "Fiala et al. (2013)",
+    "authors": [
+     "Fiala",
+     "Ko\u010dvara",
+     "Stingl"
+    ],
+    "year": 2013,
+    "title": "PENLAB: A MATLAB solver for nonlinear semidefinite optimization",
+    "venue": "",
+    "url": "https://arxiv.org/pdf/1311.5240"
+   },
+   "definition": {
+    "title": "PENLAB: A MATLAB solver for nonlinear semidefinite optimization",
+    "authors": [
+     "Jan Fiala",
+     "Michal Ko\u010dvara",
+     "Michael Stingl"
+    ],
+    "year": 2013,
+    "relation": "submitter",
+    "url": "https://arxiv.org/pdf/1311.5240",
+    "citation": "Fiala et al. (2013)",
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "extra_bars_per_joint",
+     "role": "difficulty",
+     "type": "integer",
+     "default": 3,
+     "minimum": 1,
+     "maximum": 5,
+     "description": "Target number of additional eligible members sampled at each movable joint beyond its two backbone members. Larger values expand the design alternatives.",
+     "adjustable": true
+    },
+    {
+     "name": "free_joint_count",
+     "role": "size",
+     "type": "integer",
+     "default": 72,
+     "minimum": 2,
+     "maximum": 880,
+     "description": "Number of movable planar joints in the cantilever. Each adds two displacement coordinates. The resulting PSD orders range from 5 to 1761.",
+     "adjustable": true
+    },
+    {
+     "name": "span_deflection_ratio",
+     "role": "difficulty",
+     "type": "number",
+     "default": 360.0,
+     "minimum": 200.0,
+     "maximum": 600.0,
+     "description": "Cantilever span divided by the allowable load-weighted mean downward displacement. Larger values tighten the compliance bound.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "free_joint_count"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "free_joint_count": 9
+      },
+      "variables": 211,
+      "constraints": 190,
+      "nonzeros": 305,
+      "pattern": true,
+      "objective_nonzeros": 21
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "free_joint_count": 18
+      },
+      "variables": 771,
+      "constraints": 703,
+      "nonzeros": 1139,
+      "pattern": true,
+      "objective_nonzeros": 68
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "free_joint_count": 36
+      },
+      "variables": 2850,
+      "constraints": 2701,
+      "nonzeros": 3721,
+      "pattern": true,
+      "objective_nonzeros": 149
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "free_joint_count": 54
+      },
+      "variables": 6229,
+      "constraints": 5995,
+      "nonzeros": 7632,
+      "pattern": true,
+      "objective_nonzeros": 234
+     },
+     {
+      "factor": 1,
+      "set": {
+       "free_joint_count": 72
+      },
+      "variables": 10905,
+      "constraints": 10585,
+      "nonzeros": 12877,
+      "pattern": true,
+      "objective_nonzeros": 320
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "free_joint_count": 108
+      },
+      "variables": 24142,
+      "constraints": 23653,
+      "nonzeros": 27262,
+      "pattern": true,
+      "objective_nonzeros": 489
+     },
+     {
+      "factor": 2,
+      "set": {
+       "free_joint_count": 144
+      },
+      "variables": 42567,
+      "constraints": 41905,
+      "nonzeros": 46794,
+      "pattern": true,
+      "objective_nonzeros": 662
+     },
+     {
+      "factor": 3,
+      "set": {
+       "free_joint_count": 216
+      },
+      "variables": 94972,
+      "constraints": 93961,
+      "nonzeros": 101608,
+      "pattern": true,
+      "objective_nonzeros": 1011
+     },
+     {
+      "factor": 4,
+      "set": {
+       "free_joint_count": 288
+      },
+      "variables": 168117,
+      "constraints": 166753,
+      "nonzeros": 177093,
+      "pattern": true,
+      "objective_nonzeros": 1364
+     },
+     {
+      "factor": 6,
+      "set": {
+       "free_joint_count": 432
+      },
+      "variables": 376609,
+      "constraints": 374545,
+      "nonzeros": 390376,
+      "pattern": true,
+      "objective_nonzeros": 2064
+     },
+     {
+      "factor": 8,
+      "set": {
+       "free_joint_count": 576
+      },
+      "variables": 668049,
+      "constraints": 665281,
+      "nonzeros": 686531,
+      "pattern": true,
+      "objective_nonzeros": 2768
+     },
+     {
+      "factor": 12,
+      "set": {
+       "free_joint_count": 864
+      },
+      "variables": 1499770,
+      "constraints": 1495585,
+      "nonzeros": 1528064,
+      "pattern": true,
+      "objective_nonzeros": 4185
+     },
+     {
+      "factor": 16,
+      "set": {
+       "free_joint_count": 1152
+      },
+      "variables": 2663277,
+      "constraints": 2657665,
+      "nonzeros": 2701221,
+      "pattern": true,
+      "objective_nonzeros": 5612
+     }
+    ],
+    "formula": {
+     "variables": "(free_joint_count+1)*(2*free_joint_count+1) + 2*free_joint_count + (free_joint_count//2-1 if free_joint_count<18 else free_joint_count*min(extra_bars_per_joint,5) - free_joint_count/floor(sqrt(free_joint_count//2))*(min(7,max(0,2*extra_bars_per_joint-3))+2*(extra_bars_per_joint>=5)))",
+     "constraints": "(free_joint_count+1)*(2*free_joint_count+1)",
+     "nonzeros": "(free_joint_count+1)*(2*free_joint_count+1) + 13*free_joint_count - 9*max(2,floor(sqrt(free_joint_count//2))) + (6.5*(free_joint_count//2-1)-3.5*(free_joint_count>=4) if free_joint_count<18 else (53/6)*((free_joint_count-floor(sqrt(free_joint_count//2)))*min(extra_bars_per_joint,5) - free_joint_count/floor(sqrt(free_joint_count//2))*(min(7,max(0,2*extra_bars_per_joint-3))+2*(extra_bars_per_joint>=5))))",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "free_joint_count"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "var": "free_joint_count"
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "var": "free_joint_count"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "<",
+           "args": [
+            {
+             "var": "free_joint_count"
+            },
+            {
+             "num": 18.0
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "//",
+             "args": [
+              {
+               "var": "free_joint_count"
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "var": "free_joint_count"
+              },
+              {
+               "call": "min",
+               "args": [
+                {
+                 "var": "extra_bars_per_joint"
+                },
+                {
+                 "num": 5.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "/",
+               "args": [
+                {
+                 "var": "free_joint_count"
+                },
+                {
+                 "call": "floor",
+                 "args": [
+                  {
+                   "call": "sqrt",
+                   "args": [
+                    {
+                     "op": "//",
+                     "args": [
+                      {
+                       "var": "free_joint_count"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "call": "min",
+                 "args": [
+                  {
+                   "num": 7.0
+                  },
+                  {
+                   "call": "max",
+                   "args": [
+                    {
+                     "num": 0.0
+                    },
+                    {
+                     "op": "-",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 2.0
+                        },
+                        {
+                         "var": "extra_bars_per_joint"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 3.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "op": ">=",
+                   "args": [
+                    {
+                     "var": "extra_bars_per_joint"
+                    },
+                    {
+                     "num": 5.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "constraints": {
+       "op": "*",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "var": "free_joint_count"
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        },
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "var": "free_joint_count"
+            }
+           ]
+          },
+          {
+           "num": 1.0
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "-",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "free_joint_count"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "var": "free_joint_count"
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 13.0
+              },
+              {
+               "var": "free_joint_count"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 9.0
+            },
+            {
+             "call": "max",
+             "args": [
+              {
+               "num": 2.0
+              },
+              {
+               "call": "floor",
+               "args": [
+                {
+                 "call": "sqrt",
+                 "args": [
+                  {
+                   "op": "//",
+                   "args": [
+                    {
+                     "var": "free_joint_count"
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "<",
+           "args": [
+            {
+             "var": "free_joint_count"
+            },
+            {
+             "num": 18.0
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 6.5
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "op": "//",
+                 "args": [
+                  {
+                   "var": "free_joint_count"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "num": 3.5
+              },
+              {
+               "op": ">=",
+               "args": [
+                {
+                 "var": "free_joint_count"
+                },
+                {
+                 "num": 4.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "/",
+             "args": [
+              {
+               "num": 53.0
+              },
+              {
+               "num": 6.0
+              }
+             ]
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "-",
+                 "args": [
+                  {
+                   "var": "free_joint_count"
+                  },
+                  {
+                   "call": "floor",
+                   "args": [
+                    {
+                     "call": "sqrt",
+                     "args": [
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "var": "free_joint_count"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "call": "min",
+                 "args": [
+                  {
+                   "var": "extra_bars_per_joint"
+                  },
+                  {
+                   "num": 5.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "/",
+                 "args": [
+                  {
+                   "var": "free_joint_count"
+                  },
+                  {
+                   "call": "floor",
+                   "args": [
+                    {
+                     "call": "sqrt",
+                     "args": [
+                      {
+                       "op": "//",
+                       "args": [
+                        {
+                         "var": "free_joint_count"
+                        },
+                        {
+                         "num": 2.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "call": "min",
+                   "args": [
+                    {
+                     "num": 7.0
+                    },
+                    {
+                     "call": "max",
+                     "args": [
+                      {
+                       "num": 0.0
+                      },
+                      {
+                       "op": "-",
+                       "args": [
+                        {
+                         "op": "*",
+                         "args": [
+                          {
+                           "num": 2.0
+                          },
+                          {
+                           "var": "extra_bars_per_joint"
+                          }
+                         ]
+                        },
+                        {
+                         "num": 3.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 2.0
+                    },
+                    {
+                     "op": ">=",
+                     "args": [
+                      {
+                       "var": "extra_bars_per_joint"
+                      },
+                      {
+                       "num": 5.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0052,
+      "constraints": 0.0,
+      "nonzeros": 0.0079
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 10905,
+    "constraints": 10585,
+    "median_seconds": 0.37,
+    "seconds": [
+     0.38,
+     0.37,
+     0.36
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "trivial": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 10905,
+     "constraints": 10585,
+     "nonzeros": 13183,
+     "integer_variables": 0,
+     "matrices": 1,
+     "largest_matrix": 145,
+     "scalars": 320
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "ddcc005d7a833da56cf3656468b35d5643465c7a2fbd1cde1c14414fb5358234",
+    "created": "2026-12-15"
+   },
+   "files": {
+    "generator": "library/sdp/truss-topology-design/generator.py",
+    "bundle": "library/sdp/truss-topology-design/truss-topology-design.zip",
+    "patterns": "library/sdp/truss-topology-design/patterns.json"
    }
   }
  ]

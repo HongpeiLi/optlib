@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "url": "https://arxiv.org/pdf/1311.5240",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "3a82756fc6956ba6252c5a2ed3d5a8912b88c1b5a3e7c89b4ccc2cd913a7c7b4"
+    },
+    {
+      "url": "https://web.mat.bham.ac.uk/kocvara/pennon/problems.html",
+      "title": "Sparse SDP problems",
+      "kind": "html",
+      "sha256": "e0ba78684eb3f06535f9445aaefd72852e00771e8aa9d64a681912e87062cc14"
+    },
+    {
+      "url": "https://web.mat.bham.ac.uk/kocvara/pennon/truss.html",
+      "title": "PENNON on truss problems",
+      "kind": "html",
+      "sha256": "956437d555592f2b17d33020a9d27ef293e7f8b0be906437adfc5ebfb4507038"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1711.02351",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "68f060da9db2d85cb290905e182f05f4def7ec17efc985de620440f66c31d063"
+    },
+    {
+      "url": "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "6588c0e66adaa273511e81b6affe415dbcbe7d3dfdf16241e729316d0b555f15"
+    }
+  ],
+  "grounding_status": "documents_retrieved"
+}

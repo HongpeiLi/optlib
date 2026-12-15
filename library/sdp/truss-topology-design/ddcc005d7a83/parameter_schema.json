@@ -1,0 +1,32 @@
+[
+  {
+    "name": "extra_bars_per_joint",
+    "type": "integer",
+    "role": "difficulty",
+    "description": "Target number of additional eligible members sampled at each movable joint beyond its two backbone members. Larger values expand the design alternatives.",
+    "default": 3,
+    "minimum": 1,
+    "maximum": 5,
+    "adjustable": true
+  },
+  {
+    "name": "free_joint_count",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of movable planar joints in the cantilever. Each adds two displacement coordinates. The resulting PSD orders range from 5 to 1761.",
+    "default": 72,
+    "minimum": 2,
+    "maximum": 880,
+    "adjustable": true
+  },
+  {
+    "name": "span_deflection_ratio",
+    "type": "number",
+    "role": "difficulty",
+    "description": "Cantilever span divided by the allowable load-weighted mean downward displacement. Larger values tighten the compliance bound.",
+    "default": 360.0,
+    "minimum": 200.0,
+    "maximum": 600.0,
+    "adjustable": true
+  }
+]

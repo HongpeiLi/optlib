@@ -1,0 +1,97 @@
+{
+  "ready": true,
+  "family": "Single-load minimum-volume truss topology SDP",
+  "title": "Minimum-volume truss topology design under a compliance bound",
+  "formulation_summary": "Choose volumes for the potential bars of a supported, pin-jointed ground structure. One prescribed force vector acts on its free coordinates. The design must admit static equilibrium with load work at most γ. One positive semidefinite block enforces both conditions, including when removing bars makes the stiffness matrix singular.",
+  "variables": {
+    "bar_volumes": "Solution field indexed in bar_endpoints order. Scalar t_i is the continuous volume of bar i in m³, with lower bound 0 and no upper bound. Zero volume omits the member.",
+    "S": "Auxiliary symmetric PSD matrix of order n+1, where n is free_coordinate_count. Index 0 represents the compliance border and index p+1 represents free coordinate p."
+  },
+  "objective": {
+    "sense": "minimize",
+    "expression": "Σ_i t_i",
+    "units": "m³",
+    "constant": 0.0
+  },
+  "constraints": [
+    "Define H_i=(E_i/l_i²)g_i g_iᵀ and K(t)=Σ_i t_i H_i. The physical LMI is [[γ,fᵀ],[f,K(t)]] ⪰ 0. Equivalently, f belongs to the range of K(t) and fᵀK(t)†f ≤ γ, where † denotes the Moore–Penrose inverse.",
+    "Use fixed reference scales F₀=131072 N, K₀=134217728 N/m and W₀=F₀²/K₀=128 N·m. Encode S[0,0]=γ/W₀, S[0,p+1]=f[p]/F₀, and S[p+1,q+1]−Σ_i (H_i[p,q]/K₀)t_i=0 for 0≤p≤q<n. These factors give a diagonal congruence of the physical LMI and preserve t_i in m³.",
+    "Write every upper-triangle equality, including S entries fixed to zero. Accumulate stiffness terms from the nonzero coordinates of each bar. Each equality refers to a matrix entry once with coefficient 1. Use names cap, load_p and stiff_p_q respectively."
+  ],
+  "data_schema": {
+    "spatial_dimension": "Integer d, coordinates per node. The formulation accepts planar (2) or spatial (3) trusses. The synthetic recipe generates planar trusses.",
+    "node_count": "Integer N, total number of ground-structure joints including supports.",
+    "bar_count": "Integer m, number of distinct potential straight members.",
+    "free_coordinate_count": "Integer n, number of false entries in fixed_coordinates.",
+    "node_coordinates": "N by d list of joint positions in metres, indexed by node then axis.",
+    "fixed_coordinates": "N by d Boolean list. True prescribes zero displacement along that axis.",
+    "bar_endpoints": "Length-m list of two distinct zero-based node indices in increasing order, sorted lexicographically across bars.",
+    "young_moduli": "Length-m list of axial Young moduli in Pa, in bar order.",
+    "bar_lengths": "Length-m list of Euclidean endpoint distances in metres, in bar order.",
+    "direction_cosines": "Length-m list of sparse dimensionless vectors. Each bar stores sorted [free_coordinate_index,value] pairs. Unlisted entries are zero. Free coordinates follow node order, then axis order.",
+    "load": "Length-n list of signed prescribed forces in N, in free-coordinate order. All entries act simultaneously as one load case.",
+    "compliance_bound": "Positive scalar γ in N·m, the permitted equilibrium load work."
+  },
+  "parameter_schema": [
+    {
+      "name": "free_joint_count",
+      "type": "integer",
+      "default": 72,
+      "minimum": 2,
+      "maximum": 880,
+      "role": "size",
+      "description": "Number of movable planar joints in the cantilever. Each adds two displacement coordinates. The resulting PSD orders range from 5 to 1761."
+    },
+    {
+      "name": "extra_bars_per_joint",
+      "type": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 5,
+      "role": "difficulty",
+      "description": "Target number of additional eligible members sampled at each movable joint beyond its two backbone members. Larger values expand the design alternatives."
+    },
+    {
+      "name": "span_deflection_ratio",
+      "type": "number",
+      "default": 360,
+      "minimum": 200,
+      "maximum": 600,
+      "role": "difficulty",
+      "description": "Cantilever span divided by the allowable load-weighted mean downward displacement. Larger values tighten the compliance bound."
+    }
+  ],
+  "data_recipe": [
+    "1. Set J to the number of movable joints. [parameter: free_joint_count]",
+    "2. Use a planar one-metre square grid. [source: \"In Figure 2(b) and Figure 3(a), the nodes are aligned on a 1 m×1 m grid.\" https://arxiv.org/pdf/1711.02351]",
+    "3. Build a wall-mounted cantilever with h=max(2,floor(sqrt(J/2))) joint levels. Place h wall joints at (0,r) for r=0,…,h−1 and fix both coordinates. Place J free joints by filling successive columns x=1,2,… from the bottom level upwards, numbering wall joints first. Thus only the tip column can be partial. The span L is the largest x coordinate in metres. [assumed: a roughly two-to-one panel layout gives a deep cantilever with a supported root and distinct free-end loading positions]",
+    "4. Give each free joint (x,r) a horizontal backbone member to (x−1,r) and a diagonal to (x−1,r+1) if r<h−1, otherwise to (x−1,r−1). Both parents always exist. These two independent directions can transmit any planar joint force toward the wall. [assumed: a triangulated load path guarantees equilibrium at every allowed size]",
+    "5. Consider additional straight members up to 3 m long. [source: \"In Figure 3(a), the ground structure has all possible members connecting two nodes but are no longer than 3 m.\" https://arxiv.org/pdf/1711.02351]",
+    "6. At each free joint, enumerate earlier joints within that radius, excluding backbone edges and segments passing through another joint. With c remaining candidates, draw min(extra_bars_per_joint,max(0,c−1)) distinct candidates uniformly without replacement using the seeded local generator. Earlier-endpoint ownership prevents duplicates. Only listed endpoints transfer force at a crossing. [assumed: local fabrication alternatives give a sampled ground structure while retaining the triangulated backbone]",
+    "7. Sort the bars and assign structural steel with E_i=200×10⁹ Pa. For endpoints a<b compute l_i=‖x_b−x_a‖₂ and v=(x_b−x_a)/l_i. Place −v at a and +v at b, drop fixed coordinates and store the remaining nonzero entries of g_i. Derive all counts from these objects. [assumed: homogeneous structural steel supplies the material datum, with axial member geometry derived as required by the problem definition]",
+    "8. Apply a downward service load to each bottom free joint. At the tip use P=98304+q/262144 N, where q=(1103515245·seed+12345) modulo 2³¹. At each other bottom joint independently draw a downward load uniformly from 8000 to 16000 N. Set every other force component to zero. The odd multiplier permutes all allowed seeds, and both P and P/F₀ are exactly representable in binary64. Thus a physical load equality distinguishes every seed at a fixed profile. [assumed: distributed deck loading and a heavier tip attachment give one asymmetric service load case]",
+    "9. Set γ=(Σ downward force magnitudes)·L/span_deflection_ratio. This bounds the force-weighted mean downward displacement. [parameter: span_deflection_ratio]",
+    "10. A feasible reference design can be constructed without an SDP solve. Process movable joints from tip to wall, resolving each outstanding force along its two backbone directions and passing the balancing forces to the parents. Denote the resulting equilibrated axial forces by Q_i, zero on extra bars. Start from areas A=0.001 m² on all bars. With B=Σ_i Q_i²l_i/(E_i A), volumes t_i=A l_i(1+B/γ) give compliance at most B/(1+B/γ)<γ by complementary energy. This is a feasibility certificate only. [assumed: a positive reference section and uniform resizing certify the prescribed bound without restricting the optimized volumes]"
+  ],
+  "boundary_conditions": [
+    "At each fixed coordinate the displacement is zero and the support supplies the reaction. At every free coordinate the assembled internal force equals the prescribed external force, K(t)u=f. Each axial member exerts opposite endpoint forces and transmits zero joint moment.",
+    "The problem is static. There are no initial or terminal state conditions. The support mask is input data. Bar presence is determined by positive volume."
+  ],
+  "assumptions": {
+    "source_supported": "The PENNON pages identify trto as single-load truss topology design with one sparse semidefinite block and linear constraints. Ben-Tal and Nemirovski describe prescribed node positions, volume variables and rank-one member stiffness contributions. Kanno supplies the pin-joint interpretation and grid and length examples.",
+    "user_specified": "The supplied equation (19) problem definition fixes the minimum-volume objective, stiffness normalization, single prescribed load, load-work convention and compliance LMI. Synthetic instances must differ across seeds.",
+    "synthetic_data": "The wall supports, cantilever dimensions, sampled local bars, steel grade, service loads and displacement target define new engineering instances. The grid spacing and candidate radius borrow values from Kanno's examples.",
+    "inferred_model": "The planar cantilever is the chosen instance family. The sparse direction-vector representation and fixed congruence scaling encode the supplied equations. The reference areas and axial forces certify feasibility and impose no design bounds."
+  },
+  "evidence_links": [
+    "https://arxiv.org/pdf/1311.5240",
+    "https://web.mat.bham.ac.uk/kocvara/pennon/problems.html",
+    "https://web.mat.bham.ac.uk/kocvara/pennon/truss.html",
+    "https://arxiv.org/pdf/1711.02351",
+    "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf"
+  ],
+  "limitations": [
+    "The supplied PENLAB excerpts skip equation (19). Its specific formulation comes from the supplied problem definition. The retrieved benchmark pages give dimensions and objectives, while the original trto geometries, loads and material data were not recovered.",
+    "The default gives a PSD block of order 145 with 10585 upper-triangle equalities. BRISK runtime is unmeasured. At the maximum size the exact encoding requires 1551441 equalities."
+  ]
+}

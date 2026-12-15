@@ -52,4 +52,4 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [sparse-pca-relaxation](sparse-pca-relaxation/b8154b9eeaca/README.md) | Semidefinite relaxation of sparse principal component analysis | Statistics, finance and machine learning | Synthetic | 2 | 3,136 | – | – |
 | [sparse-sos-chained-polynomial](sparse-sos-chained-polynomial/55e0630ee30a/README.md) | Sparse sum of squares relaxation of the chained singular function | Mathematical problem classes | Synthetic | 1 | 54,890 | – | – |
 | [stable-set-moment-relaxation](stable-set-moment-relaxation/c4bca6bb4926/README.md) | Order-two Lasserre relaxation of the Motzkin–Straus stable set program | Graph problems | Synthetic | 1 | 5,278 | – | – |
-| [truss-topology-design](truss-topology-design/53b4915fda56/README.md) | Minimum-volume truss topology design with a compliance bound | Engineering and physical sciences | withdrawn | 1 | – | – | – |
+| [truss-topology-design](truss-topology-design/ddcc005d7a83/README.md) | Minimum-volume truss topology design with a compliance bound | Engineering and physical sciences | Scenario | 3 | 10,905 | – | – |

@@ -1,0 +1,89 @@
+{
+  "semantic_checks": [
+    "Each potential bar has one continuous volume in cubic metres. Zero volume is allowed, there is no upper bound, and the objective minimizes the sum of all bar volumes.",
+    "The PSD block enforces equilibrium and the compliance limit for one simultaneous load case, including designs with singular stiffness.",
+    "Every upper-triangle entry is fixed by an equality. This includes zero-load coordinates, stiffness entries shared by no bar, and the final diagonal entry S[n,n].",
+    "The only displacement boundary conditions are the fixed support coordinates. The problem is static and has no initial or terminal state conditions."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Apply zero displacement at supports and assemble each straight member on the free coordinates.",
+      "executable_code": "L0076: `fixed = [[x == 0, x == 0] for x, y in nodes]`. L0082: `indices.append(None if restrained else n)`. L0111: `length = math.hypot(*delta)`. L0114: `for node, sign in [(a, -1), (b, 1)]:`. L0117–L0118: `if p is not None and component != 0:` followed by `entries.append([p, sign * component / length])`.",
+      "reason": "The node-major, axis-minor traversal at L0079–L0085 assigns indices only to free coordinates. Projecting the opposite endpoint unit directions onto those coordinates enforces the prescribed supports by elimination and gives the axial deformation of each member."
+    },
+    {
+      "requirement": "Minimize total volume over continuous nonnegative bar volumes.",
+      "executable_code": "L0157: `for i in range(data['bar_count']):`. L0159: `scalars.append({'name': name, 'lower': 0.0, 'upper': None})`. L0160: `objective_terms.append([name, 1.0])`. L0167–L0168 set `'sense': 'minimize'` and `'objective': {'constant': 0.0, 'terms': objective_terms}`.",
+      "reason": "Every bar contributes exactly its volume to the objective. Setting a volume to zero also removes its stiffness contribution at L0165."
+    },
+    {
+      "requirement": "Fix the compliance border to γ/W₀ and the complete signed load vector to f/F₀.",
+      "executable_code": "L0140: `return {'name': name, 'terms': [[['S', i, j], 1.0]], 'lower': value, 'upper': value}`. L0145: `rows = [_entry_equality('cap', 0, 0, data['compliance_bound'] / 128.0)]`. L0146–L0147: `for p, force in enumerate(data['load']):` followed by `rows.append(_entry_equality(f'load_{p}', 0, p + 1, force / 131072.0))`.",
+      "reason": "Equal lower and upper sides fix each entry. All forces appear in the same border, with their signs preserved."
+    },
+    {
+      "requirement": "Link every lower-block entry to the corresponding entry of K(t)/K₀.",
+      "executable_code": "L0150–L0153 use `for p in range(n):`, `starts.append(len(rows))`, `for q in range(p, n):`, and `rows.append(_entry_equality(f'stiff_{p}_{q}', p + 1, q + 1, 0.0))`. L0161: `scale = data['young_moduli'][i] / (134217728.0 * data['bar_lengths'][i] ** 2)`. L0163–L0165 use `for k, (p, gp) in enumerate(entries):`, `for q, gq in entries[k:]:`, and `rows[starts[p] + q - p]['terms'].append([name, -scale * gp * gq])`.",
+      "reason": "The sorted direction entries place each product in the row for its free-coordinate pair exactly once. The negative coefficient moves the stiffness contribution to the right side of the equality. Each row specifies a single matrix entry, so off-diagonal products have no factor of two. Rows receiving no product fix their entries to zero."
+    },
+    {
+      "requirement": "Enforce equilibrium and load work at most γ, even when bars are omitted.",
+      "executable_code": "L0167: `'sense': 'minimize', 'matrices': [{'name': 'S', 'size': n + 1}],`.",
+      "reason": "The matrix declaration imposes S PSD. Since 128 × 134217728 = 131072², the linked S is a positive diagonal congruence of the physical block. Its generalized Schur complement requires f to lie in the range of K(t) and fᵀK(t)†f ≤ γ."
+    }
+  ],
+  "counterexamples": [
+    "Setting all volumes to zero leaves a nonzero tip load beside a zero stiffness diagonal. The corresponding two-by-two principal minor has negative determinant, so the code excludes this unequilibrated design.",
+    "A zero-stiffness mode orthogonal to the load is allowed when the remaining structure satisfies the compliance bound. The PSD condition therefore preserves required feasible singular designs."
+  ],
+  "assumptions": [
+    "The user fixes the single-load formulation, the load-work convention and the minimum-volume objective.",
+    "The cantilever layout, wall supports, backbone, extra-member sampling, steel modulus, service loads and span-based compliance target are documented synthetic choices.",
+    "The reference area and equilibrated backbone forces construct a feasibility certificate. The scalar bounds at L0159 permit optimized volumes below the reference volumes."
+  ],
+  "notes": "At a fixed profile, the odd multiplier at L0122 permutes the allowed seeds modulo 2³¹. The tip-force increment at L0123 and its scaling at L0147 are exactly representable in binary64. Distinct seeds therefore change a physical load equality.",
+  "source_alignment": "The retrieved PENNON pages identify trto as single-load truss topology design with one sparse semidefinite block. Ben-Tal and Nemirovski support the use of prescribed nodes, nonnegative bar volumes and rank-one stiffness contributions. Kanno supplies the pin-joint interpretation and the grid and length examples. The supplied problem definition establishes the precise objective and compliance convention attributed to equation (19), which is outside the retrieved PENLAB excerpts.",
+  "harness_checked_notes": [
+    "The default gives 144 free coordinates, a PSD block of order 145 and 10,585 entry equalities. BRISK runtime, SDPA roundtrip and numerical witness residuals were not measured in this review."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Choose a continuous nonnegative volume for each potential truss bar to minimize total volume while admitting an equilibrium displacement under the single prescribed load with load work at most γ.",
+    "checks": [
+      {
+        "requirement": "Derive each bar and its stiffness data from the supported nodal geometry.",
+        "executable_code": "L0074–L0085 place nodes at distinct planar grid points, fix both coordinates on the wall x = 0, and index free coordinates in node-major, axis-minor order. L0088–L0104 give each movable node two distinct parents in the preceding column and sample additional earlier nodes within three metres. These pairs form the instance's potential bars. For every pair, L0106–L0119 assign E_i = 200 GPa, compute l_i as the Euclidean endpoint distance, and store opposite signed copies of the unit direction on the free endpoint coordinates. Omitted components are zero.",
+        "verdict": "Pass. The grid, supports, bar selection and modulus are synthetic data choices. Every generated member satisfies the definition of a straight bar between distinct nodes."
+      },
+      {
+        "requirement": "Generate one prescribed load and compliance bound, with distinct models for distinct allowed seeds.",
+        "executable_code": "L0121–L0128 place downward forces on the bottom free node of each column in a single vector f and set γ = (−Σ_p f_p) × span / ratio, which is positive. The tip magnitude is 98304 + q/2^18. L0122 computes q by an odd-multiplier affine permutation modulo 2^31, so every allowed seed has a distinct tip magnitude. L0146–L0147 preserve that distinction in the tip entry equality through exact power-of-two scaling.",
+        "verdict": "Pass. The synthetic forces and bound define a single load case, and the seed changes an actual model coefficient."
+      },
+      {
+        "requirement": "Allow every potential bar to have any continuous nonnegative volume, including zero.",
+        "executable_code": "L0157–L0160 create one scalar for each index from 0 through bar_count − 1, with lower bound zero and no upper bound. The reference volumes returned at L0135 do not enter any expression in build_model.",
+        "verdict": "Pass. Every input bar has an independent volume decision. Sampling bars when constructing the ground structure does not omit constraints for any bar in that structure."
+      },
+      {
+        "requirement": "Assemble the full stiffness matrix K(t) = Σ_i t_i(E_i/l_i²)g_i g_iᵀ.",
+        "executable_code": "L0149–L0153 initialize an equality for every upper-triangular pair 0 ≤ p ≤ q < n. L0161–L0165 visit every bar and every ordered upper-triangular pair in its sparse direction vector. The entries are in increasing free-coordinate order by L0079–L0085 and L0114–L0119, so starts[p] + q − p selects exactly the row for (p,q). With the positive unit coefficient on S from L0139–L0140, that row enforces S[p+1,q+1] = K(t)[p,q]/2^27. A pair with no contributing bar is fixed to zero.",
+        "verdict": "Pass. Every stiffness entry is enforced. Each product g_i[p]g_i[q] uses two input constants, so its coefficient on t_i is linear and there are no binary cases to check."
+      },
+      {
+        "requirement": "Enforce equilibrium and the compliance bound, including for singular stiffness matrices.",
+        "executable_code": "L0139–L0147 fix S[0,0] = γ/2^7 and S[0,p+1] = f_p/2^17 for every free coordinate. Together with the stiffness rows and the order-(n+1) PSD matrix declared at L0167, these equalities impose S = D [[γ,fᵀ],[f,K(t)]] D, where D has first diagonal entry 2^(−7/2) and all remaining diagonal entries 2^(−27/2). The product of the two diagonal scales is exactly 2^−17.",
+        "verdict": "Pass. D is invertible, so the two matrices are PSD for exactly the same volumes. For singular K(t), the block condition still requires f to lie in its range and the equilibrium work to be at most γ."
+      },
+      {
+        "requirement": "Minimize the total volume of all bars with unit weight.",
+        "executable_code": "L0156–L0160 append one objective term of coefficient 1 for every bar, and L0166–L0169 return their sum with constant zero and minimization sense. The nonzero tip load rules out the all-zero design. Increasing any feasible bar volume adds a PSD stiffness contribution, preserves feasibility and strictly increases the objective.",
+        "verdict": "Pass. The objective is exactly Σ_i t_i and varies over feasible designs."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

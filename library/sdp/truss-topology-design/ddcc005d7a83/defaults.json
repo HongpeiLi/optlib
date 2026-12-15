@@ -1,0 +1,523 @@
+{
+  "generator_sha256": "ddcc005d7a833da56cf3656468b35d5643465c7a2fbd1cde1c14414fb5358234",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-15T21:00:16+00:00",
+  "solver_name": "brisk",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10905,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 10905,
+    "constraints": 10585,
+    "median_seconds": 0.37,
+    "seconds": [
+      0.38,
+      0.37,
+      0.36
+    ],
+    "slow": false
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10905,
+          "constraints": 10585,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.38,
+          "objective": 0.042715596655,
+          "dual_bound": 0.042715593136,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 2,
+          "variables": 10905,
+          "constraints": 10585,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.37,
+          "objective": 0.039976968454,
+          "dual_bound": 0.03997696589,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 10905,
+          "constraints": 10585,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.36,
+          "objective": 0.041956137804,
+          "dual_bound": 0.041956130789,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 10905,
+      "constraints": 10585,
+      "seconds": [
+        0.38,
+        0.37,
+        0.36
+      ],
+      "median_seconds": 0.37,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 31,
+        "extra_bars_per_joint": 5
+      },
+      "rationale": "This three-row cantilever concentrates the tip load at a lone joint in column 11, while the five-extra-bar cap gives the solver competing load paths through the interior.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 2135,
+          "constraints": 2016,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.09,
+          "objective": 0.10431613587,
+          "dual_bound": 0.10431613554,
+          "gap": null,
+          "nodes": 14
+        },
+        {
+          "seed": 2,
+          "variables": 2135,
+          "constraints": 2016,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.1,
+          "objective": 0.099352895349,
+          "dual_bound": 0.099352893875,
+          "gap": null,
+          "nodes": 13
+        },
+        {
+          "seed": 3,
+          "variables": 2135,
+          "constraints": 2016,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.1,
+          "objective": 0.10301088481,
+          "dual_bound": 0.10301088448,
+          "gap": null,
+          "nodes": 13
+        }
+      ],
+      "variables": 2135,
+      "constraints": 2016,
+      "seconds": [
+        0.09,
+        0.1,
+        0.1
+      ],
+      "median_seconds": 0.1,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 49,
+        "extra_bars_per_joint": 5
+      },
+      "rationale": "Four rows support more overlapping diagonal paths with identical lengths and moduli, which may make competing volume allocations harder to distinguish.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 5175,
+          "constraints": 4950,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.15,
+          "objective": 0.089666022601,
+          "dual_bound": 0.089666022329,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 5175,
+          "constraints": 4950,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.15,
+          "objective": 0.082808029209,
+          "dual_bound": 0.082808029058,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 5175,
+          "constraints": 4950,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.15,
+          "objective": 0.086794941113,
+          "dual_bound": 0.086794937866,
+          "gap": null,
+          "nodes": 20
+        }
+      ],
+      "variables": 5175,
+      "constraints": 4950,
+      "seconds": [
+        0.15,
+        0.15,
+        0.15
+      ],
+      "median_seconds": 0.15,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 71,
+        "extra_bars_per_joint": 1
+      },
+      "rationale": "The 15-column span has at most one extra bar per joint, testing whether limited transverse bracing leaves weak stiffness directions as bar volumes approach zero.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10508,
+          "constraints": 10296,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.25,
+          "objective": 0.094048211478,
+          "dual_bound": 0.094048206099,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 2,
+          "variables": 10508,
+          "constraints": 10296,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.24,
+          "objective": 0.1022513236,
+          "dual_bound": 0.10225132014,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 10508,
+          "constraints": 10296,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.25,
+          "objective": 0.096010600589,
+          "dual_bound": 0.096010589719,
+          "gap": null,
+          "nodes": 23
+        }
+      ],
+      "variables": 10508,
+      "constraints": 10296,
+      "seconds": [
+        0.25,
+        0.24,
+        0.25
+      ],
+      "median_seconds": 0.25,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 71,
+        "extra_bars_per_joint": 5
+      },
+      "rationale": "The same slender geometry admits more alternative force paths, and bars sharing a joint couple more volume variables through the same stiffness entries.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10655,
+          "constraints": 10296,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.31,
+          "objective": 0.087659267682,
+          "dual_bound": 0.087659267345,
+          "gap": null,
+          "nodes": 24
+        },
+        {
+          "seed": 2,
+          "variables": 10655,
+          "constraints": 10296,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.28,
+          "objective": 0.083203577531,
+          "dual_bound": 0.083203575596,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 10655,
+          "constraints": 10296,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.27,
+          "objective": 0.089416086205,
+          "dual_bound": 0.089416077416,
+          "gap": null,
+          "nodes": 22
+        }
+      ],
+      "variables": 10655,
+      "constraints": 10296,
+      "seconds": [
+        0.31,
+        0.28,
+        0.27
+      ],
+      "median_seconds": 0.28,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 48,
+        "extra_bars_per_joint": 5
+      },
+      "rationale": "Twelve complete four-joint columns give the sampler repeated equal-length alternatives for carrying the bottom-row loads, which can make several volume allocations competitive in a small model.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 4975,
+          "constraints": 4753,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.17,
+          "objective": 0.074398472157,
+          "dual_bound": 0.074398467159,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 4975,
+          "constraints": 4753,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.17,
+          "objective": 0.06859400346,
+          "dual_bound": 0.068593995552,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 3,
+          "variables": 4975,
+          "constraints": 4753,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.27,
+          "objective": 0.072892251112,
+          "dual_bound": 0.072892247111,
+          "gap": null,
+          "nodes": 15
+        }
+      ],
+      "variables": 4975,
+      "constraints": 4753,
+      "seconds": [
+        0.17,
+        0.17,
+        0.27
+      ],
+      "median_seconds": 0.17,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 66,
+        "extra_bars_per_joint": 2
+      },
+      "rationale": "A lone joint in column 14 carries the tip force, and the two-extra-bar cap tests whether routing that force through a sparsely braced span leaves weak stiffness directions near the optimum.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 9159,
+          "constraints": 8911,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.3,
+          "objective": 0.082439917057,
+          "dual_bound": 0.08243991564,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 2,
+          "variables": 9159,
+          "constraints": 8911,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.3,
+          "objective": 0.072771617196,
+          "dual_bound": 0.072771612922,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 9159,
+          "constraints": 8911,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 0.32,
+          "objective": 0.076062655066,
+          "dual_bound": 0.076062655635,
+          "gap": null,
+          "nodes": 24
+        }
+      ],
+      "variables": 9159,
+      "constraints": 8911,
+      "seconds": [
+        0.3,
+        0.3,
+        0.32
+      ],
+      "median_seconds": 0.3,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 70,
+        "extra_bars_per_joint": 5
+      },
+      "rationale": "Fourteen complete five-joint columns combine a long span with overlapping diagonal routes, allowing many bar volumes to compete to carry the same bending load.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10367,
+          "constraints": 10011,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.39,
+          "objective": 0.072119141695,
+          "dual_bound": 0.072119139425,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 2,
+          "variables": 10367,
+          "constraints": 10011,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.38,
+          "objective": 0.074146418807,
+          "dual_bound": 0.074146413094,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 10367,
+          "constraints": 10011,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.35,
+          "objective": 0.072364954318,
+          "dual_bound": 0.072364946913,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 10367,
+      "constraints": 10011,
+      "seconds": [
+        0.39,
+        0.38,
+        0.35
+      ],
+      "median_seconds": 0.38,
+      "solved": 3
+    },
+    {
+      "set": {
+        "free_joint_count": 72,
+        "extra_bars_per_joint": 3,
+        "span_deflection_ratio": 600
+      },
+      "rationale": "The six-row grid retains competing local load paths at the 10,905-variable ceiling, and the maximum deflection ratio tests whether numerical scaling slows this measured geometry.",
+      "round": 2,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10905,
+          "constraints": 10585,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.4,
+          "objective": 0.071192657784,
+          "dual_bound": 0.07119265694,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 2,
+          "variables": 10905,
+          "constraints": 10585,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.4,
+          "objective": 0.06662828073,
+          "dual_bound": 0.066628276499,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 10905,
+          "constraints": 10585,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.38,
+          "objective": 0.069926892513,
+          "dual_bound": 0.069926887934,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 10905,
+      "constraints": 10585,
+      "seconds": [
+        0.4,
+        0.4,
+        0.38
+      ],
+      "median_seconds": 0.4,
+      "solved": 3
+    }
+  ]
+}

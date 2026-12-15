@@ -1,0 +1,102 @@
+{
+  "ready": true,
+  "source": "https://arxiv.org/pdf/1311.5240",
+  "citation": {
+    "title": "PENLAB: A MATLAB solver for nonlinear semidefinite optimization",
+    "authors": [
+      "Jan Fiala",
+      "Michal Kočvara",
+      "Michael Stingl"
+    ],
+    "year": 2013
+  },
+  "relation": "submitter",
+  "problem": "Choose the volume of each potential truss bar to minimize total volume while keeping compliance under one prescribed nodal load at most γ, as formulated in equation (19).",
+  "data": {
+    "spatial_dimension": "Number d of spatial coordinates per node, either 2 for a planar truss or 3 for a spatial truss.",
+    "node_count": "Number N of nodes in the given ground structure.",
+    "bar_count": "Number m of potential bars, including bars whose optimal volume may be zero.",
+    "free_coordinate_count": "Number n of free nodal displacement coordinates after supports are applied.",
+    "node_coordinates": "Positions in metres, indexed by node then spatial coordinate.",
+    "fixed_coordinates": "Boolean support mask indexed by node then spatial coordinate, with true denoting zero prescribed displacement.",
+    "bar_endpoints": "Pair of distinct node indices for each potential bar, indexed by bar then endpoint.",
+    "young_moduli": "Young modulus E_i in pascals, indexed by bar i.",
+    "bar_lengths": "Length l_i in metres, indexed by bar i and derived as the Euclidean distance between its endpoints.",
+    "direction_cosines": "Dimensionless vector g_i indexed by bar then free coordinate, derived by placing opposite copies of the bar's unit direction at its endpoints, setting other entries to zero and dropping fixed coordinates.",
+    "load": "Single prescribed force vector f in newtons, indexed by free coordinate in node-major, coordinate-minor order.",
+    "compliance_bound": "Scalar γ in newton-metres, the upper bound on load work fᵀu at equilibrium."
+  },
+  "solution": {
+    "bar_volumes": "Continuous nonnegative volume t_i in cubic metres for each potential bar i, with zero volume omitting the bar."
+  },
+  "requirements": [
+    {
+      "statement": "Under the prescribed load f, an equilibrium displacement u must exist with K(t)u = f and compliance fᵀu at most γ. Equivalently, the smallest eigenvalue of the block matrix [[γ, fᵀ], [f, K(t)]] must be at least 0, where K(t) = Σ_i t_i (E_i/l_i²) g_i g_iᵀ.",
+      "quote": "This constraint, together with the equilibrium conditions, can be formulated as a single linear matrix inequality",
+      "source": ""
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize Σ_i t_i, the total volume of all bars in cubic metres.",
+    "quote": "equivalent to minimizing the volume of the truss",
+    "source": ""
+  },
+  "objects": [
+    {
+      "kind": "potential bar",
+      "field": "bar_endpoints",
+      "made_of": "nodes",
+      "conditions": [
+        {
+          "statement": "Each potential bar is a straight member joining two distinct nodes at pin joints.",
+          "quote": "A truss is an assemblage of straight bars (called members) connected by pin-joints (called nodes) that do not transfer moment.",
+          "source": "https://arxiv.org/pdf/1711.02351"
+        }
+      ]
+    },
+    {
+      "kind": "node",
+      "field": "node_coordinates",
+      "made_of": "",
+      "conditions": [
+        {
+          "statement": "Each node has a prescribed position in the plane or in three-dimensional space.",
+          "quote": "the nodes form a given in advance ﬁnite set in Rd, where d = 2 for planar and d = 3 for spatial constructions",
+          "source": "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf"
+        }
+      ]
+    }
+  ],
+  "missing": "Equation (19) defines the complete optimization problem. The retrieved benchmark descriptions give dimensions and objective values for trto instances but give no rule for generating their geometry, supports, material data, load or compliance bound from a size and seed.",
+  "task_supplied": [],
+  "generation": [],
+  "deterministic": false,
+  "parameter_schema": {
+    "grid_columns": {
+      "type": "integer",
+      "minimum": 2,
+      "default": 41,
+      "description": "Number of node columns in the synthetic planar ground structure."
+    },
+    "grid_rows": {
+      "type": "integer",
+      "minimum": 2,
+      "default": 17,
+      "description": "Number of node rows in the synthetic planar ground structure."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "default": 0,
+      "description": "Seed for the synthetic load and unique compliance bound."
+    }
+  },
+  "synthetic_assumptions": [
+    "Use a planar rectangular grid with one-metre spacing. Include every horizontal and vertical nearest-neighbour bar and both diagonals of every cell. Diagonals share joints only at their endpoints. Fix both displacement coordinates of every node in the leftmost column.",
+    "Use a common Young modulus of 200 billion pascals as a nominal steel stiffness. At the rightmost node of row floor((grid_rows − 1)/2), counting rows from zero, apply one downward force with magnitude drawn uniformly from the integers 50000 through 100000 newtons using the seed. All other load components are zero.",
+    "Set γ = 1024 + seed/2097152 newton-metres. This synthetic interval keeps the bound positive and within a factor of two across seeds. Each permitted seed gives a distinct, exactly representable binary64 coefficient in the compliance matrix. Preserve that distinction in model output by writing γ with round-trip precision.",
+    "The default grid gives 697 nodes, 2612 potential bars and 1360 free coordinates, with a semidefinite block of order 1361. The default targets a solve lasting more than a few seconds. Runtime on this synthetic family has not been measured."
+  ]
+}

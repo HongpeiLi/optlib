@@ -1,0 +1,92 @@
+{
+  "model": "gpt-6.2-astra",
+  "seeds": [
+    20261201,
+    20261202
+  ],
+  "solve_time_limit": 60,
+  "max_repairs": 8,
+  "crosscheck": "gate",
+  "usefulness": {
+    "policy": "report"
+  },
+  "objective_check": "off",
+  "reference_fit": "auto",
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "time": "00:25:00"
+  },
+  "thinking": "code",
+  "collection": "sdp",
+  "replaces": "sdp/truss-topology-design",
+  "problem": {
+    "title": "Minimum-volume truss topology design under a compliance bound",
+    "description": "Variables: the bar volumes t_i >= 0, one per potential bar of a truss. Minimize the total volume sum t_i subject to the LMI [gamma f^T; f K(t)] PSD, where K(t) = sum t_i (E_i/l_i^2) g_i g_i^T is the stiffness matrix (E_i is the Young modulus of bar i, l_i its length and g_i its vector of direction cosines on the free nodal coordinates), f is the load and gamma the compliance bound. The trto instances of Kocvara's PENNON test problems come from single-load truss topology design.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://arxiv.org/pdf/1311.5240",
+      "https://web.mat.bham.ac.uk/kocvara/pennon/problems.html",
+      "https://web.mat.bham.ac.uk/kocvara/pennon/truss.html",
+      "https://arxiv.org/pdf/1711.02351",
+      "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "instance": "custom",
+  "family": "custom_milp",
+  "profile": {
+    "extra_bars_per_joint": 3,
+    "free_joint_count": 72,
+    "span_deflection_ratio": 360.0
+  },
+  "solver": {
+    "name": "brisk"
+  },
+  "family_check": "off",
+  "problem_check": "off",
+  "feasibility_fit": "off",
+  "parameter_schema": [
+    {
+      "name": "extra_bars_per_joint",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Target number of additional eligible members sampled at each movable joint beyond its two backbone members. Larger values expand the design alternatives.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 5,
+      "adjustable": true
+    },
+    {
+      "name": "free_joint_count",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of movable planar joints in the cantilever. Each adds two displacement coordinates. The resulting PSD orders range from 5 to 1761.",
+      "default": 72,
+      "minimum": 2,
+      "maximum": 880,
+      "adjustable": true
+    },
+    {
+      "name": "span_deflection_ratio",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Cantilever span divided by the allowable load-weighted mean downward displacement. Larger values tighten the compliance bound.",
+      "default": 360.0,
+      "minimum": 200.0,
+      "maximum": 600.0,
+      "adjustable": true
+    }
+  ],
+  "validation_profiles": [
+    {
+      "name": "small",
+      "profile": {
+        "extra_bars_per_joint": 3,
+        "free_joint_count": 36,
+        "span_deflection_ratio": 360.0
+      }
+    }
+  ]
+}

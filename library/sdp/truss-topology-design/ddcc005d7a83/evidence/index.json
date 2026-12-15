@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://arxiv.org/pdf/1311.5240",
+    "resolved_url": "https://arxiv.org/pdf/1311.5240",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "3a82756fc6956ba6252c5a2ed3d5a8912b88c1b5a3e7c89b4ccc2cd913a7c7b4",
+    "bytes": 244287,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://web.mat.bham.ac.uk/kocvara/pennon/problems.html",
+    "resolved_url": "https://web.mat.bham.ac.uk/kocvara/pennon/problems.html",
+    "kind": "html",
+    "title": "Sparse SDP problems",
+    "sha256": "e0ba78684eb3f06535f9445aaefd72852e00771e8aa9d64a681912e87062cc14",
+    "bytes": 7692,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://web.mat.bham.ac.uk/kocvara/pennon/truss.html",
+    "resolved_url": "https://web.mat.bham.ac.uk/kocvara/pennon/truss.html",
+    "kind": "html",
+    "title": "PENNON on truss problems",
+    "sha256": "956437d555592f2b17d33020a9d27ef293e7f8b0be906437adfc5ebfb4507038",
+    "bytes": 4403,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://arxiv.org/pdf/1711.02351",
+    "resolved_url": "https://arxiv.org/pdf/1711.02351",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "68f060da9db2d85cb290905e182f05f4def7ec17efc985de620440f66c31d063",
+    "bytes": 1486971,
+    "snapshot_included": false
+  },
+  {
+    "url": "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf",
+    "resolved_url": "https://www2.isye.gatech.edu/~nemirovs/genstructdes.pdf",
+    "kind": "pdf",
+    "title": "[PDF PAGE 1]",
+    "sha256": "6588c0e66adaa273511e81b6affe415dbcbe7d3dfdf16241e729316d0b555f15",
+    "bytes": 263799,
+    "snapshot_included": false
+  }
+]

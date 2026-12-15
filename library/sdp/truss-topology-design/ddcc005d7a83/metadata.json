@@ -1,0 +1,170 @@
+{
+  "id": "truss-topology-design/ddcc005d7a83",
+  "family_id": "truss-topology-design",
+  "version": "ddcc005d7a83",
+  "collection": "sdp",
+  "title": "Minimum-volume truss topology design under a compliance bound",
+  "miplib_instance": null,
+  "description": "Variables: the bar volumes t_i >= 0, one per potential bar of a truss. Minimize the total volume sum t_i subject to the LMI [gamma f^T; f K(t)] PSD, where K(t) = sum t_i (E_i/l_i^2) g_i g_i^T is the stiffness matrix (E_i is the Young modulus of bar i, l_i its length and g_i its vector of direction cosines on the free nodal coordinates), f is the load and gamma the compliance bound. The trto instances of Kocvara's PENNON test problems come from single-load truss topology design.",
+  "formulation_summary": "Choose volumes for the potential bars of a supported, pin-jointed ground structure. One prescribed force vector acts on its free coordinates. The design must admit static equilibrium with load work at most \u03b3. One positive semidefinite block enforces both conditions, including when removing bars makes the stiffness matrix singular.",
+  "problem_class": "engineering",
+  "tags": [],
+  "created_utc": "2026-12-15T20:55:08.785620+00:00",
+  "workflow_version": "0.1.0",
+  "generator_sha256": "ddcc005d7a833da56cf3656468b35d5643465c7a2fbd1cde1c14414fb5358234",
+  "model": "gpt-6.2-astra",
+  "review_model": null,
+  "parameter_schema": [
+    {
+      "name": "extra_bars_per_joint",
+      "type": "integer",
+      "role": "difficulty",
+      "description": "Target number of additional eligible members sampled at each movable joint beyond its two backbone members. Larger values expand the design alternatives.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 5,
+      "adjustable": true
+    },
+    {
+      "name": "free_joint_count",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of movable planar joints in the cantilever. Each adds two displacement coordinates. The resulting PSD orders range from 5 to 1761.",
+      "default": 72,
+      "minimum": 2,
+      "maximum": 880,
+      "adjustable": true
+    },
+    {
+      "name": "span_deflection_ratio",
+      "type": "number",
+      "role": "difficulty",
+      "description": "Cantilever span divided by the allowable load-weighted mean downward displacement. Larger values tighten the compliance bound.",
+      "default": 360.0,
+      "minimum": 200.0,
+      "maximum": 600.0,
+      "adjustable": true
+    }
+  ],
+  "validated": {
+    "seeds": [
+      20261201,
+      20261202
+    ],
+    "profile": {
+      "extra_bars_per_joint": 3,
+      "free_joint_count": 72,
+      "span_deflection_ratio": 360.0
+    },
+    "usefulness": "flagged",
+    "tiers": {
+      "trivial": 2
+    },
+    "diversity": "ok",
+    "fidelity": null,
+    "crosscheck": "agree",
+    "dimensions": [
+      {
+        "variables": 10905,
+        "constraints": 10585,
+        "nonzeros": 13183,
+        "integer_variables": 0,
+        "matrices": 1,
+        "largest_matrix": 145,
+        "scalars": 320
+      }
+    ]
+  },
+  "difficulty_curve": null,
+  "definition": {
+    "url": "https://arxiv.org/pdf/1311.5240",
+    "relation": "submitter",
+    "title": "PENLAB: A MATLAB solver for nonlinear semidefinite optimization",
+    "authors": [
+      "Jan Fiala",
+      "Michal Ko\u010dvara",
+      "Michael Stingl"
+    ],
+    "year": 2013
+  },
+  "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
+  "data_rules": [
+    {
+      "field": "node_coordinates",
+      "rule": "Read free_joint_count as the integer J. Set the column height to H = max(2, \u230a\u221a\u230aJ/2\u230b\u230b). For each joint index i from 0 through H + J \u2212 1, assign the position [\u230ai/H\u230b, i mod H] in metres. The grid spacing is one metre on both axes. The first H joints form the wall at x = 0. The remaining J joints fill successive columns from bottom to top, so a partial final column starts at y = 0.",
+      "basis": "parameter",
+      "evidence": "free_joint_count determines every position. The one-metre spacing, height formula and column order are synthetic geometry assumptions."
+    },
+    {
+      "field": "fixed_coordinates",
+      "rule": "For each [x, y] in node_coordinates, return [x = 0, x = 0]. A true entry fixes that displacement to zero. Both coordinates are fixed at every wall joint and free at every other joint.",
+      "basis": "parameter",
+      "evidence": "node_coordinates supplies x. Fixing both displacements along the wall is the assumed cantilever support condition."
+    },
+    {
+      "field": "free_coordinate_count",
+      "rule": "Start a counter at zero. Visit fixed_coordinates in joint order, with the horizontal coordinate first and the vertical coordinate second. Give each fixed coordinate no free index. Give each free coordinate the current counter value and increment the counter by one. Return the final counter, which equals 2 \u00d7 free_joint_count. The same indices identify the entries of direction_cosines and load.",
+      "basis": "parameter",
+      "evidence": "fixed_coordinates determines which coordinates receive indices. Each of the free_joint_count movable joints contributes two."
+    },
+    {
+      "field": "bar_endpoints",
+      "rule": "Initialize one Python random.Random stream with seed. Read extra_bars_per_joint as an integer. Visit each movable joint b = [x, y] in increasing joint-index order. Always connect b to the horizontal parent h = b \u2212 H and the diagonal parent d = h + 1 if y < H \u2212 1, or d = h \u2212 1 on the top row, where H is the column height. Enumerate additional parent indices a in increasing order from max(0, x \u2212 3) \u00d7 H through b \u2212 1, including earlier joints in the same column. Skip h and d. For the displacement (dx, dy) from a to b, retain a only if dx\u00b2 + dy\u00b2 \u2264 9 and gcd(dx, dy) = 1. These tests limit length to three metres and exclude segments with an intermediate lattice point. If C candidates survive, sample min(extra_bars_per_joint, max(0, C \u2212 1)) uniformly without replacement. Thus a pool of zero or one supplies no extra bar, and every nonempty pool leaves at least one candidate unused. Add [h, b], [d, b] and one [a, b] per sampled parent. After processing all movable joints, sort all pairs lexicographically. Each pair has its smaller joint index first.",
+      "basis": "assumed",
+      "evidence": "The two-parent backbone gives each movable joint two directions for transmitting force to the preceding column. The radius, lattice filter, sampling distribution and rule that leaves one candidate unused are synthetic choices. extra_bars_per_joint sets the sampling cap."
+    },
+    {
+      "field": "young_moduli",
+      "rule": "Assign a Young modulus of 200 \u00d7 10\u2079 pascals to every bar, in bar_endpoints order.",
+      "basis": "assumed",
+      "evidence": "The problem statement identifies the Young modulus of each bar. A common steel modulus of 200 gigapascals is a synthetic material choice."
+    },
+    {
+      "field": "bar_lengths",
+      "rule": "For each [a, b] in bar_endpoints order, subtract the position of a from the position of b to obtain (dx, dy). Store the Euclidean length \u2113 = hypot(dx, dy) in metres.",
+      "basis": "parameter",
+      "evidence": "bar_endpoints selects the two positions in node_coordinates. The problem statement identifies \u2113 as the bar length."
+    },
+    {
+      "field": "direction_cosines",
+      "rule": "For each bar [a, b], use the displacement (dx, dy) from a to b and its length \u2113. Visit a with sign \u22121 and then b with sign +1. At each endpoint visit dx first and dy second. For each component c, append [free index, sign \u00d7 c/\u2113] only if the coordinate is free and c \u2260 0. The resulting pairs are in increasing free-index order. All omitted coefficients are zero.",
+      "basis": "parameter",
+      "evidence": "bar_endpoints, node_coordinates and bar_lengths determine the unit direction. fixed_coordinates determines the free indices. The problem statement specifies direction cosines on the free nodal coordinates."
+    },
+    {
+      "field": "load",
+      "rule": "Set the span L to the x coordinate of the last joint. Compute q = (1103515245 \u00d7 seed + 12345) mod 2\u00b3\u00b9 and the tip-force magnitude T = 98304 + q/262144 newtons. Initialize every free-coordinate force to zero. Visit columns x = 1 through L in increasing order and select the vertical coordinate of the bottom joint, whose index is x \u00d7 H. For each x < L, continue the random stream used for bar selection, draw one magnitude uniformly from 8000 to 16000 newtons, and store its negative. At x = L, store \u2212T without a draw. If L = 1, only the tip force is applied. All horizontal forces and all vertical forces above the bottom row remain zero. The entries act simultaneously as one load case.",
+      "basis": "assumed",
+      "evidence": "The PENNON truss page describes the load-case structure as \"are problems from single-load truss topology design.\" The bottom-row placement, downward direction, interior force distribution and seed-based tip magnitude are synthetic choices. https://web.mat.bham.ac.uk/kocvara/pennon/truss.html"
+    },
+    {
+      "field": "compliance_bound",
+      "rule": "Sum the signed entries of load with math.fsum and negate the result to obtain the total downward force F. Multiply F by the span L in metres, then divide by span_deflection_ratio read as a floating-point number. Return \u03b3 = F \u00d7 L / span_deflection_ratio in newton-metres.",
+      "basis": "parameter",
+      "evidence": "load supplies F, the last position in node_coordinates supplies L, and span_deflection_ratio sets the allowable load-weighted mean downward displacement to L / span_deflection_ratio."
+    },
+    {
+      "field": "spatial_dimension, node_count, bar_count",
+      "rule": "Return the number of components in the first joint position as spatial_dimension, the number of positions as node_count, and the number of sorted endpoint pairs as bar_count. Each position has two components, and node_count includes the wall joints.",
+      "basis": "parameter",
+      "evidence": "node_coordinates determines spatial_dimension and node_count. bar_endpoints determines bar_count after all sampling and filtering."
+    },
+    {
+      "field": "feasibility_witness.axial_forces",
+      "rule": "Initialize a two-component residual of [0, 0] at each wall joint and copy each movable joint\u2019s horizontal and vertical load entries into its residual. Initialize every bar force to zero. Visit movable joints b in decreasing index order. Take the same horizontal parent h and diagonal parent d as in bar_endpoints. For the current residual [F\u2093, F\u1d67], compute \u0394y = y_b \u2212 y_d, D = F\u1d67/\u0394y and P = F\u2093 \u2212 D. Locate [h, b] and [d, b] in the sorted bar list. Assign the horizontal bar the signed axial force P and the diagonal bar the signed axial force D \u00d7 \u2113_db, where \u2113_db is its length. Add P to the horizontal residual at h. Add D and F\u1d67 to the horizontal and vertical residuals at d, respectively. Stop after the last movable joint is processed. Return the signed forces in bar order, with zero force on every sampled extra bar.",
+      "basis": "parameter",
+      "evidence": "node_coordinates and bar_endpoints identify the backbone parents. load initializes the residuals, and bar_lengths converts the diagonal force\u2019s horizontal component to axial force because the diagonal spans one metre horizontally. Routing the reference forces through the backbone is an assumed certificate construction."
+    },
+    {
+      "field": "feasibility_witness.bar_volumes",
+      "rule": "Set the reference area A to 0.001 square metres for every bar. Using the witness axial forces Q\u1d62, compute W = \u03a3\u1d62 Q\u1d62\u00b2\u2113\u1d62/(E\u1d62A) with math.fsum. Set s = 1 + W/\u03b3. Return t\u1d62 = A\u2113\u1d62s cubic metres for every bar in endpoint order, including bars with zero witness force. These positive volumes give the equilibrated reference forces a load-work upper bound of W/s < \u03b3. The construction uses the compliance bound already computed from the load and span.",
+      "basis": "parameter",
+      "evidence": "feasibility_witness.axial_forces, bar_lengths, young_moduli and compliance_bound determine the volumes. The reference area and the additive one in the scale factor are assumed choices for constructing a feasible design."
+    }
+  ],
+  "data_fidelity": null,
+  "level": {
+    "level": 1,
+    "reason": "Each movable joint on a wall-supported grid connects to the preceding column by a horizontal bar and a diagonal bar, with extra bars sampled from nearby connections that pass through no intermediate joint. Each bar\u2019s length, direction and common steel modulus determine its stiffness per unit volume, while the total downward load along the bottom row and the span set the compliance bound."
+  }
+}
