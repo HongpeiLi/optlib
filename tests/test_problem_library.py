@@ -972,7 +972,7 @@ def test_a_data_revision_keeps_the_model_and_grounds_every_rule():
     from instance_factory import datarules
 
     revised = GENERATOR.replace("rng.randint(1, 20)", "rng.randint(5, 40)")
-    sources = "Item weights are drawn uniformly from the integers between 5 and 40 in all test instances."
+    sources = ["Item weights are drawn uniformly from the integers between 5 and 40 in all test instances."]
     good = {"python_code": revised, "parameter_defaults": {"items": 20}, "data_rules": [
         {"field": "weights", "rule": "uniform integers in [5, 40]", "basis": "source",
          "evidence": '"Item weights are drawn uniformly from the integers between 5 and 40" https://example.org/paper'},
@@ -1004,6 +1004,29 @@ def test_a_data_revision_keeps_the_model_and_grounds_every_rule():
     assert "leaves its declared range 4–80" in datarules.problems(outside, GENERATOR, SCHEMA, sources, False)[0]
 
 
+def test_a_short_formula_stands_when_it_occurs_once_in_one_of_the_documents():
+    from instance_factory import datarules
+
+    def found(quote, *sources):
+        rules = [{"field": "weights", "rule": "zero at time zero", "basis": "source",
+                  "evidence": f'"{quote}" https://example.org/a.mod'}]
+        return datarules.problems({"python_code": GENERATOR, "data_rules": rules}, GENERATOR, SCHEMA, list(sources), False)
+
+    initial = "s.t. ic {j in 0..n}: y[0,j] = 0;"
+    model = f"param n;\nvar y{{0..n, 0..n}};\n{initial}\ns.t. bc {{i in 1..n}}: y[i,0] = y[i,1];"
+    # Two model files of one collection state the same line: it marks one place in each.
+    assert found(initial, model) == []
+    assert found(initial, model, model.replace("param n;", "param n default 400;")) == []
+    # Within one document it has to mark one place, and the feedback says so.
+    assert "is too short to mark one place" in found(initial, model + "\n" + model)[0]
+    assert "stands 2 times" in found(initial, model + "\n" + model)[0]
+    assert "not in the retrieved sources word for word" in found("s.t. ic {j in 0..n}: y[1,j] = 4;", model, model)[0]
+    # Passages joined by an ellipsis come from one document.
+    assert "not in the retrieved sources word for word" in found(
+        "the first passage stands here ... the second passage stands there", "the first passage stands here",
+        "the second passage stands there")[0]
+
+
 def test_rules_answer_to_the_static_checks_the_accepted_module_passed():
     from instance_factory import datarules
 
@@ -1013,15 +1036,15 @@ def test_rules_answer_to_the_static_checks_the_accepted_module_passed():
     # Against a schema the accepted module meets, a revision meets every check: one that stops reading a declared
     # parameter is rejected.
     assert datarules.accepted_audit(GENERATOR, SCHEMA)["schema"] == SCHEMA
-    assert "change nothing" in datarules.problems({"python_code": unread, "data_rules": rules}, GENERATOR, SCHEMA, "",
+    assert "change nothing" in datarules.problems({"python_code": unread, "data_rules": rules}, GENERATOR, SCHEMA, [],
                                                    False)[0]
     # A size parameter whose maximum is below four times its default fails the schema check, which the workflow's
     # last static fix sets aside: the accepted module carries it, and neither the rules written for that module nor a
     # revision of it fail on it.
     cramped = [{**SCHEMA[0], "maximum": 20}, SCHEMA[1]]
     assert datarules.accepted_audit(GENERATOR, cramped)["schema"] is None
-    assert datarules.problems({"python_code": GENERATOR, "data_rules": rules}, GENERATOR, cramped, "", False) == []
-    assert datarules.problems({"python_code": revised, "data_rules": rules}, GENERATOR, cramped, "", False) == []
+    assert datarules.problems({"python_code": GENERATOR, "data_rules": rules}, GENERATOR, cramped, [], False) == []
+    assert datarules.problems({"python_code": revised, "data_rules": rules}, GENERATOR, cramped, [], False) == []
 
 
 def test_the_default_search_keeps_the_smallest_slow_setting_and_rewrites_the_defaults(tmp_path, monkeypatch):
@@ -1170,7 +1193,7 @@ def test_a_revision_gets_the_frozen_builder_back_however_the_agent_retyped_it(tm
     (entry / "metadata.json").write_text(json.dumps({**meta, "source_run": str(run)}))
     retyped = GENERATOR.replace("rng.randint(1, 20)", "rng.randint(5, 40)").replace(
         'name="capacity"', "name='cap' + 'acity'")
-    assert datarules.problems({"python_code": retyped, "data_rules": [{}]}, GENERATOR, SCHEMA, "", False)[0].startswith(
+    assert datarules.problems({"python_code": retyped, "data_rules": [{}]}, GENERATOR, SCHEMA, [], False)[0].startswith(
         "build_model must stay as it is")
 
     class Agent:

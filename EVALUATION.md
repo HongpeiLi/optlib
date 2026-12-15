@@ -172,7 +172,7 @@ Entries are public from the start ([`publicize.py`](instance_factory/publicize.p
 | Basis | Meaning | Checked |
 |---|---|---|
 | `parameter` | The field is a parameter's value, or computed from parameters and other data fields without a random draw | The rule names a parameter of the schema or another data field |
-| `source` | A generation rule a retrieved source states for the problem or its benchmark instances | The quoted passage (at least 25 characters) appears word for word in the retrieved text |
+| `source` | A generation rule a retrieved source states for the problem or its benchmark instances | The quoted passage (at least 20 letters and digits, or a shorter formula that occurs once in its document) appears word for word in one retrieved document |
 | `fitted` | A distribution fitted to the original instance's statistics | The task names an original instance |
 | `assumed` | Neither exists; the evidence says why | |
 

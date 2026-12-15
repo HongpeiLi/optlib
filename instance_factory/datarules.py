@@ -93,9 +93,17 @@ def accepted_audit(before: str, schema: list[dict]) -> dict:
     return {"schema": None, "data_fields": False}
 
 
-def problems(answer: dict, before: str, schema: list[dict], sources: str, original: bool) -> list[str]:
+def texts_of(records: list[dict]) -> list[str]:
+    """The text of each retrieved document."""
+    return [Path(record["text_path"]).read_text(errors="replace") for record in records
+            if record.get("text_path") and Path(record["text_path"]).is_file()]
+
+
+def problems(answer: dict, before: str, schema: list[dict], sources: list[str], original: bool) -> list[str]:
     """What keeps a revision from standing: the code, the frozen model, the rules' bases and the defaults. Rules
-    written for the accepted module itself (``describe``) leave its code as its run validated it."""
+    written for the accepted module itself (``describe``) leave its code as its run validated it. A quote stands in
+    one of ``sources``: a formula that marks one place in a document does so when a sibling document (another model
+    file of the same collection) states it too."""
     found = []
     code = answer.get("python_code")
     if not isinstance(code, str) or "def generate_data" not in code:
@@ -113,7 +121,11 @@ def problems(answer: dict, before: str, schema: list[dict], sources: str, origin
     if not isinstance(rules, list) or not rules or not all(isinstance(rule, dict) for rule in rules):
         found.append("data_rules must be a nonempty list of {field, rule, basis, evidence}")
         rules = []
-    text = definition.source_text(sources)
+    texts = [definition.source_text(source) for source in sources]
+
+    def stands(*quotes: str) -> bool:
+        return any(all(definition.in_source(quote, text) for quote in quotes) for text in texts)
+
     identifier = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
     fields = {token for rule in rules for token in identifier.findall(str(rule.get("field") or ""))}
     for rule in rules:
@@ -132,13 +144,18 @@ def problems(answer: dict, before: str, schema: list[dict], sources: str, origin
             quoted = re.findall(r"[\"“]([^\"”]+)[\"”]", evidence) or [re.split(r"\s+https?://", evidence)[0]]
             quote = max(quoted, key=len)
             parts = [part for part in re.split(r"\s*(?:\.\.\.|…)\s*", quote) if part.strip()]
-            if not definition.in_source(quote, text) and len(parts) > 1 and all(definition.in_source(part, text)
-                                                                                 for part in parts):
+            if stands(quote):
+                continue
+            repeated = max((definition.occurrences(quote, text) for text in texts), default=0)
+            if len(parts) > 1 and stands(*parts):
                 found.append(f"the passages the quote for {name} joins by an ellipsis are each in the retrieved "
                              f"sources, but in another order: {quote[:160]!r}; quote them in the order the source gives, "
                              "or quote one of them")
-            elif not definition.in_source(quote, text):
-                near = definition.closest(quote, sources)
+            elif repeated > 1:
+                found.append(f"the quote for {name} is too short to mark one place: {quote[:160]!r} stands {repeated} "
+                             "times in its source; quote it together with the text before or after it")
+            else:
+                near = definition.closest(quote, "\n\n".join(sources))
                 found.append(f"the quoted source sentence for {name} is not in the retrieved sources word for word: "
                              f"{quote[:160]!r} (quote one contiguous passage of the evidence exactly; a value read from "
                              "the original instance's statistics is fitted, and a parameter's value is parameter)"
@@ -199,8 +216,7 @@ def revise(entry: Path, client, *, attempts: int = ATTEMPTS, work: Path | None =
     schema = json.loads((entry / "parameter_schema.json").read_text())
     plan = json.loads((run / "specification.json").read_text())
     records = json.loads((run / "evidence/index.json").read_text())
-    sources = "\n".join(Path(record["text_path"]).read_text(errors="replace") for record in records
-                        if record.get("text_path") and Path(record["text_path"]).is_file())
+    sources = texts_of(records)
     original, generated, distance = numbers_of(run, meta)
     prompt = generic_prompts.data_rules_prompt(json.loads((run / "problem.json").read_text()), plan, schema, before,
                                                discovery.context(records, EVIDENCE_BUDGET), original, generated, distance,
@@ -241,8 +257,7 @@ def describe(code: str, schema: list[dict], problem: dict, records: list[dict], 
     """Data rules written for a final generator and checked against its code by a second reading: the rules, with the
     check that approved them. Validation repairs may change generate_data after a revision's rules were written, and an
     author misreads its own code, so the rules an entry keeps come from here."""
-    sources = "\n".join(Path(record["text_path"]).read_text(errors="replace") for record in records
-                        if record.get("text_path") and Path(record["text_path"]).is_file())
+    sources = texts_of(records)
     prompt = generic_prompts.data_rules_describe_prompt(problem, schema, code, discovery.context(records, EVIDENCE_BUDGET),
                                                         original, generation)
     feedback, found = "", []

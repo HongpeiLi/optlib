@@ -216,6 +216,13 @@ def in_source(quote: str, text: str) -> bool:
     return False
 
 
+def occurrences(quote: str, text: str) -> int:
+    """How often a quote too short to count wherever it stands (under QUOTE_CHARACTERS) occurs in ``text``, as
+    ``source_text`` gives it; 0 for a longer one."""
+    whole = _normal(quote)
+    return text.split("|")[0].count(whole) if QUOTE_SHORT <= len(whole) < QUOTE_CHARACTERS else 0
+
+
 def settle(answer, texts: dict[str, str], task: dict):
     """The definition with the relation the instance page's references establish, where the page cites anything: a
     source with the title of a publication the page cites is ``cited``; one by the authors of a cited publication is
