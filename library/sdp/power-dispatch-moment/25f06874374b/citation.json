@@ -1,0 +1,12 @@
+{
+  "authors": [
+    "Lasserre"
+  ],
+  "year": 2001,
+  "title": "Global Optimization with Polynomials and the Problem of Moments",
+  "venue": "SIAM Journal on Optimization 11, 796–817",
+  "doi": "10.1137/s1052623400366802",
+  "url": "https://doi.org/10.1137/s1052623400366802",
+  "verified": "crossref",
+  "why": "At order two, Lasserre’s formulation uses one joint moment sequence through degree four, expresses the linear and quartic dispatch costs as a linear function of those moments, and imposes positive semidefiniteness on the moment matrix M₂(y) and one localizing matrix M₁(gⱼy) for each of the 47 linear dispatch inequalities."
+}

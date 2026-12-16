@@ -1,0 +1,341 @@
+{
+  "generator_sha256": "25f06874374b8f50672b98d3295bc8dc3467d0b22dcba3c6da6e8c358e341f42",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T16:20:34+00:00",
+  "title": "Order-two moment relaxation of power dispatch with quartic costs",
+  "summary": "The relaxation chooses joint output moments $y_{\\alpha}$ for three generators in $U$ over four periods in $T$ to minimize linear and quartic generation costs with coefficients $c_g$ and $k_g$. Positive semidefinite constraints encode output bounds $a_{t,g}$ and $b_{t,g}$, ramp limits $r^{+}_{g}$ and $r^{-}_{g}$, demand $d_t$ in each period, and a minimum total output $h$ for the first generator.",
+  "formulation_summary": "The semidefinite relaxation uses one joint moment sequence through degree four for all unit outputs in all four periods. It minimizes a weighted sum of first and fourth moments. A positive semidefinite moment matrix and one positive semidefinite localizing matrix for each dispatch inequality share that sequence through equalities on their upper-triangular entries. With three units, the model has 1,819 free moments, one moment matrix of order 91 and 47 localizing matrices of order 13.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "sum_{t in T} sum_{g in U} (linear_costs[g] * y[e(t,g)] + quartic_costs[g] * y[4*e(t,g)])"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "alpha"
+      ],
+      "type": "continuous",
+      "description": "Unrestricted joint moment for each nonzero alpha in B_4. The notation y[0] denotes the constant 1."
+    },
+    {
+      "name": "M",
+      "indices": [
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite moment matrix with rows and columns indexed by B_2."
+    },
+    {
+      "name": "Lo",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the minimum output of unit g in period t, with rows and columns indexed by B_1."
+    },
+    {
+      "name": "Hi",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the maximum output of unit g in period t, with rows and columns indexed by B_1."
+    },
+    {
+      "name": "Up",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the maximum increase in unit g's output from period t-1 to period t, for t in R. Its rows and columns are indexed by B_1."
+    },
+    {
+      "name": "Down",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the maximum decrease in unit g's output from period t-1 to period t, for t in R. Its rows and columns are indexed by B_1."
+    },
+    {
+      "name": "Demand",
+      "indices": [
+        "t",
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for minimum fleet output in period t, with rows and columns indexed by B_1."
+    },
+    {
+      "name": "Total",
+      "indices": [
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the four-period minimum output of the first unit. There is one block, with g = 0 and rows and columns indexed by B_1."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "M",
+      "indices": [
+        "alpha",
+        "beta"
+      ],
+      "expression": "M[alpha,beta] = y[q] for (alpha,beta) in P_2",
+      "optional": false
+    },
+    {
+      "name": "Lo",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "expression": "Lo[t,g,alpha,beta] = y[q+e(t,g)] - min_outputs[t,g] * y[q] for t in T, g in U, (alpha,beta) in P_1",
+      "optional": false
+    },
+    {
+      "name": "Hi",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "expression": "Hi[t,g,alpha,beta] = max_outputs[t,g] * y[q] - y[q+e(t,g)] for t in T, g in U, (alpha,beta) in P_1",
+      "optional": false
+    },
+    {
+      "name": "Up",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "expression": "Up[t,g,alpha,beta] = ramp_up_limits[g] * y[q] + y[q+e(t-1,g)] - y[q+e(t,g)] for t in R, g in U, (alpha,beta) in P_1",
+      "optional": false
+    },
+    {
+      "name": "Down",
+      "indices": [
+        "t",
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "expression": "Down[t,g,alpha,beta] = ramp_down_limits[g] * y[q] - y[q+e(t-1,g)] + y[q+e(t,g)] for t in R, g in U, (alpha,beta) in P_1",
+      "optional": false
+    },
+    {
+      "name": "Demand",
+      "indices": [
+        "t",
+        "alpha",
+        "beta"
+      ],
+      "expression": "Demand[t,alpha,beta] = sum_{g in U} y[q+e(t,g)] - period_demands[t] * y[q] for t in T, (alpha,beta) in P_1",
+      "optional": false
+    },
+    {
+      "name": "Total",
+      "indices": [
+        "g",
+        "alpha",
+        "beta"
+      ],
+      "expression": "Total[g,alpha,beta] = sum_{t in T} y[q+e(t,g)] - unit_one_total_min * y[q] for g = 0, (alpha,beta) in P_1",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Set G = num_units, an integer from 1 through 24 with default 3. The installed units are U = {0, ..., G-1}. Set num_periods = 4, with periods T = {0, 1, 2, 3} and transitions ending in R = {1, 2, 3}. Unit g has reference type j(g) = g modulo 3, so smaller fleets use the first types in order and larger fleets repeat the three types. 2. 2. Use the integer seed from 0 through 2147483647 to initialize the rating draws. Set unit_rating_factors[g] = r_g = 1 for each installed unit with g < 3. For each additional unit in installation order, draw an integer uniformly from 90 through 110 and divide by 100 to obtain r_g. These synthetic ratings scale the output and ramp limits, the quartic cost coefficients and the demand served by the fleet. 3. 3. The three reference types have linear cost coefficients (2.3, 1.7, 2.2) and quartic cost coefficients (0.0001, 0.0001, 0.00015). Set linear_costs[g] to its type's linear coefficient and quartic_costs[g] to its type's quartic coefficient divided by r_g cubed. Both apply in every period. This scaling gives each rated unit the same generation cost per unit of rating at the same relative output. 4. 4. In period 0, the reference minimum outputs are (0, 43, 3) and the maxima are (21, 57, 16). In periods 1 through 3, the minima are all zero and the maxima are (90, 120, 60). Multiply the corresponding type entries by r_g to obtain min_outputs[t,g] and max_outputs[t,g]. For every transition, set ramp_up_limits[g] to r_g times the type entry in (6, 7, 6) and ramp_down_limits[g] to 7 times r_g. Set unit_one_total_min = 76 at every fleet size. 5. 5. Scale the reference period demands D = (60, 50, 70, 85) to the installed fleet. Use reference output vectors v_0 = (20, 55, 15) and v_t = (20, 60, 20) for t in R. The period scale is s_t = (sum_{g in U} r_g * v_t[j(g)]) / (sum_{j=0}^2 v_t[j]). Its denominator is 90 in period 0 and 100 thereafter. 6. 6. Compute k = (1103515245 * seed) modulo 2^31. Split k from least to most significant into unsigned fields of 8, 8, 8 and 7 bits, one per period. Divide each field by 64 to obtain load_increments[t]. The increments range from 0 through 255/64 in the first three periods and from 0 through 127/64 in the last, in steps of 1/64. Set period_demands[t] = (D[t] + load_increments[t]) * s_t. These synthetic load profiles are distinct across seeds because the odd multiplier permutes the 31-bit values. At three units and seed 0, all scales are one and all increments are zero. 7. 7. Index the n = 4G dispatch coordinates by i(t,g) = G*t + g. Let e(t,g) be the unit exponent vector for that coordinate and B_d the nonnegative integer exponent vectors of length n and total degree at most d. Order B_d by degree, then lexicographically by the sorted list of coordinate indices in the monomial. B_d has binomial(n+d,d) elements. Let P_d contain all pairs (alpha,beta) from B_d with alpha at or before beta in that order. In every matrix entry equation, q = alpha + beta.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\sum_{t \\in T}\\sum_{g \\in U}\\left(c_{g}\\,y_{e_{t,g}} + k_{g}\\,y_{4e_{t,g}}\\right)",
+    "variables": {
+      "y": {
+        "symbol": "y_{\\alpha}",
+        "domain": "y_{\\alpha} \\in \\mathbb{R},\\qquad y_{\\boldsymbol{0}} \\equiv 1",
+        "forall": "\\alpha \\in B_{4} \\setminus \\{\\boldsymbol{0}\\}"
+      },
+      "M": {
+        "symbol": "M_{\\alpha,\\beta}",
+        "domain": "\\left[M_{\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{2}} \\succeq 0",
+        "forall": ""
+      },
+      "Lo": {
+        "symbol": "L_{t,g,\\alpha,\\beta}",
+        "domain": "\\left[L_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+        "forall": "t \\in T,\\ g \\in U"
+      },
+      "Hi": {
+        "symbol": "H_{t,g,\\alpha,\\beta}",
+        "domain": "\\left[H_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+        "forall": "t \\in T,\\ g \\in U"
+      },
+      "Up": {
+        "symbol": "A_{t,g,\\alpha,\\beta}",
+        "domain": "\\left[A_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+        "forall": "t \\in R,\\ g \\in U"
+      },
+      "Down": {
+        "symbol": "F_{t,g,\\alpha,\\beta}",
+        "domain": "\\left[F_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+        "forall": "t \\in R,\\ g \\in U"
+      },
+      "Demand": {
+        "symbol": "D_{t,\\alpha,\\beta}",
+        "domain": "\\left[D_{t,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+        "forall": "t \\in T"
+      },
+      "Total": {
+        "symbol": "S_{g,\\alpha,\\beta}",
+        "domain": "\\left[S_{g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+        "forall": "g = 0"
+      }
+    },
+    "constraints": {
+      "M": {
+        "rows": [
+          "M_{\\alpha,\\beta} = y_{\\alpha+\\beta}"
+        ],
+        "forall": "(\\alpha,\\beta) \\in P_{2}",
+        "condition": ""
+      },
+      "Lo": {
+        "rows": [
+          "L_{t,g,\\alpha,\\beta} = y_{\\alpha+\\beta+e_{t,g}} - a_{t,g}\\,y_{\\alpha+\\beta}"
+        ],
+        "forall": "t \\in T,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+        "condition": ""
+      },
+      "Hi": {
+        "rows": [
+          "H_{t,g,\\alpha,\\beta} = b_{t,g}\\,y_{\\alpha+\\beta} - y_{\\alpha+\\beta+e_{t,g}}"
+        ],
+        "forall": "t \\in T,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+        "condition": ""
+      },
+      "Up": {
+        "rows": [
+          "A_{t,g,\\alpha,\\beta} = r^{+}_{g}\\,y_{\\alpha+\\beta} + y_{\\alpha+\\beta+e_{t-1,g}} - y_{\\alpha+\\beta+e_{t,g}}"
+        ],
+        "forall": "t \\in R,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+        "condition": ""
+      },
+      "Down": {
+        "rows": [
+          "F_{t,g,\\alpha,\\beta} = r^{-}_{g}\\,y_{\\alpha+\\beta} - y_{\\alpha+\\beta+e_{t-1,g}} + y_{\\alpha+\\beta+e_{t,g}}"
+        ],
+        "forall": "t \\in R,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+        "condition": ""
+      },
+      "Demand": {
+        "rows": [
+          "D_{t,\\alpha,\\beta} = \\sum_{g \\in U} y_{\\alpha+\\beta+e_{t,g}} - d_{t}\\,y_{\\alpha+\\beta}"
+        ],
+        "forall": "t \\in T,\\ (\\alpha,\\beta) \\in P_{1}",
+        "condition": ""
+      },
+      "Total": {
+        "rows": [
+          "S_{g,\\alpha,\\beta} = \\sum_{t \\in T} y_{\\alpha+\\beta+e_{t,g}} - h\\,y_{\\alpha+\\beta}"
+        ],
+        "forall": "g = 0,\\ (\\alpha,\\beta) \\in P_{1}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "T",
+        "meaning": "Dispatch periods numbered consecutively from zero",
+        "field": "num_periods"
+      },
+      {
+        "symbol": "U",
+        "meaning": "Installed units numbered consecutively from zero",
+        "field": "num_units"
+      },
+      {
+        "symbol": "c_{g}",
+        "meaning": "Linear cost coefficient of unit g",
+        "field": "linear_costs"
+      },
+      {
+        "symbol": "e_{t,g}",
+        "meaning": "Unit exponent vector for period t and unit g in the coordinates ordered first by period and then by unit",
+        "field": ""
+      },
+      {
+        "symbol": "k_{g}",
+        "meaning": "Quartic cost coefficient of unit g",
+        "field": "quartic_costs"
+      },
+      {
+        "symbol": "B_{j}",
+        "meaning": "Nonnegative integer exponent vectors over all period and unit coordinates with total degree at most j, ordered by degree and then lexicographically by the sorted list of coordinate indices in the monomial",
+        "field": ""
+      },
+      {
+        "symbol": "R",
+        "meaning": "Periods in T after period zero",
+        "field": ""
+      },
+      {
+        "symbol": "P_{j}",
+        "meaning": "Pairs from the ordered exponent set of degree at most j whose first vector precedes or equals the second",
+        "field": ""
+      },
+      {
+        "symbol": "a_{t,g}",
+        "meaning": "Minimum output of unit g in period t",
+        "field": "min_outputs"
+      },
+      {
+        "symbol": "b_{t,g}",
+        "meaning": "Maximum output of unit g in period t",
+        "field": "max_outputs"
+      },
+      {
+        "symbol": "r^{+}_{g}",
+        "meaning": "Maximum output increase of unit g between consecutive periods",
+        "field": "ramp_up_limits"
+      },
+      {
+        "symbol": "r^{-}_{g}",
+        "meaning": "Maximum output decrease of unit g between consecutive periods",
+        "field": "ramp_down_limits"
+      },
+      {
+        "symbol": "d_{t}",
+        "meaning": "Minimum fleet output in period t",
+        "field": "period_demands"
+      },
+      {
+        "symbol": "h",
+        "meaning": "Minimum total output of unit zero over all four periods",
+        "field": "unit_one_total_min"
+      }
+    ]
+  }
+}

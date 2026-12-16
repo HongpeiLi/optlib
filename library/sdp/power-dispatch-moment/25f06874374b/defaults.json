@@ -1,0 +1,190 @@
+{
+  "generator_sha256": "25f06874374b8f50672b98d3295bc8dc3467d0b22dcba3c6da6e8c358e341f42",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T16:25:00+00:00",
+  "solver_name": "brisk",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 10282,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {},
+  "chosen": {
+    "set": {},
+    "variables": 10282,
+    "constraints": 8463,
+    "median_seconds": 87.7,
+    "seconds": [
+      79.5,
+      89.63,
+      87.7
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 10282,
+          "constraints": 8463,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 79.5,
+          "objective": 1463.6307049,
+          "dual_bound": 1463.6307105,
+          "gap": null,
+          "nodes": 21
+        },
+        {
+          "seed": 2,
+          "variables": 10282,
+          "constraints": 8463,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 89.63,
+          "objective": 1443.5060771,
+          "dual_bound": 1443.5060779,
+          "gap": null,
+          "nodes": 23
+        },
+        {
+          "seed": 3,
+          "variables": 10282,
+          "constraints": 8463,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 87.7,
+          "objective": 1442.9371069,
+          "dual_bound": 1442.9371075,
+          "gap": null,
+          "nodes": 22
+        }
+      ],
+      "variables": 10282,
+      "constraints": 8463,
+      "seconds": [
+        79.5,
+        89.63,
+        87.7
+      ],
+      "median_seconds": 87.7,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_units": 1
+      },
+      "rationale": "At 474 variables, the 76-unit cumulative minimum couples all four periods, and the quartic objective depends on fourth moments in a single joint moment matrix.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 474,
+          "constraints": 405,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.05,
+          "objective": 226.92840053,
+          "dual_bound": 226.92839599,
+          "gap": null,
+          "nodes": 19
+        },
+        {
+          "seed": 2,
+          "variables": 474,
+          "constraints": 405,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.05,
+          "objective": 226.92840015,
+          "dual_bound": 226.92839961,
+          "gap": null,
+          "nodes": 18
+        },
+        {
+          "seed": 3,
+          "variables": 474,
+          "constraints": 405,
+          "build_seconds": 0.0,
+          "status": "optimal",
+          "seconds": 0.04,
+          "objective": 226.9284009,
+          "dual_bound": 226.92840177,
+          "gap": null,
+          "nodes": 17
+        }
+      ],
+      "variables": 474,
+      "constraints": 405,
+      "seconds": [
+        0.05,
+        0.05,
+        0.04
+      ],
+      "median_seconds": 0.05,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_units": 2
+      },
+      "rationale": "At 3,014 variables, the second unit\u2019s initial output floor of 43 and its ramp limits restrict how the fleet can share demand while the first unit supplies at least 76 across the horizon.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 3014,
+          "constraints": 2520,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 4.59,
+          "objective": 1437.7644908,
+          "dual_bound": 1437.7644973,
+          "gap": null,
+          "nodes": 20
+        },
+        {
+          "seed": 2,
+          "variables": 3014,
+          "constraints": 2520,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 5.05,
+          "objective": 1411.5091154,
+          "dual_bound": 1411.5091191,
+          "gap": null,
+          "nodes": 22
+        },
+        {
+          "seed": 3,
+          "variables": 3014,
+          "constraints": 2520,
+          "build_seconds": 0.01,
+          "status": "optimal",
+          "seconds": 4.78,
+          "objective": 1418.5685278,
+          "dual_bound": 1418.5685284,
+          "gap": null,
+          "nodes": 21
+        }
+      ],
+      "variables": 3014,
+      "constraints": 2520,
+      "seconds": [
+        4.59,
+        5.05,
+        4.78
+      ],
+      "median_seconds": 4.78,
+      "solved": 3
+    }
+  ]
+}

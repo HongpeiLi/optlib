@@ -1,0 +1,95 @@
+{
+  "ready": true,
+  "source": "https://plato.asu.edu/ftp/sdp/00README",
+  "citation": {
+    "title": "00README",
+    "authors": [],
+    "year": null
+  },
+  "relation": "submitter",
+  "problem": "Minimize the moment-linearized generation cost in the order-2 Lasserre relaxation of a three-unit, four-period dispatch problem with linear and quartic costs, output bounds, ramp limits, period demands, and a minimum total output for unit 1 across the four periods.",
+  "data": {
+    "num_units": "Number of generating units, 3, indexed by g = 1, 2, 3.",
+    "num_periods": "Number of consecutive dispatch periods, 4 in biggs, indexed by t starting at 1. The output coordinate for (t,g) is i(t,g) = 3(t−1)+g.",
+    "linear_costs": "Linear generation cost in cost units per output unit, indexed by g. The benchmark values are [2.3, 1.7, 2.2] and apply in every period.",
+    "quartic_costs": "Quartic generation cost in cost units per fourth power of output, indexed by g. The benchmark values are [0.0001, 0.0001, 0.00015] and apply in every period.",
+    "min_outputs": "Minimum output in benchmark output units, indexed by [t,g]. The first-period row is [0, 43, 3] and each later row is [0, 0, 0].",
+    "max_outputs": "Maximum output in benchmark output units, indexed by [t,g]. The first-period row is [21, 57, 16] and each later row is [90, 120, 60].",
+    "ramp_down_limits": "Maximum decrease in output between two consecutive periods, in output units, indexed by g. The benchmark values are [7, 7, 7].",
+    "ramp_up_limits": "Maximum increase in output between two consecutive periods, in output units, indexed by g. The benchmark values are [6, 7, 6]. For unit 2 in the last transition, the corrected shifted inequality x11−x8+7 ≤ 14 gives an increase of at most 7.",
+    "period_demands": "Minimum sum of the three outputs in each period, in output units, indexed by t. The four benchmark values are [60, 50, 70, 85].",
+    "unit_one_total_min": "Minimum sum of unit 1's outputs across all periods, in summed period-output units. The benchmark value is 76."
+  },
+  "solution": {
+    "moments": "Real scalars y_alpha indexed by nonnegative integer exponent vectors of length 3·num_periods and total degree at most 4. For 12 output coordinates there are C(16,4) = 1820 entries including y_0, leaving 1819 free moment variables after normalization."
+  },
+  "requirements": [
+    {
+      "statement": "The moment of the constant monomial is at least 1 and at most 1.",
+      "quote": "since trace M0(y) = y0 = 1. The norm",
+      "source": "https://arxiv.org/pdf/1405.7334"
+    },
+    {
+      "statement": "Every eigenvalue of M_2(y) must be at least 0. Its entry at (alpha,beta) is y_(alpha+beta), with both indices ranging over all monomials of degree at most 2. At the benchmark size this gives one 91 by 91 matrix.",
+      "quote": "This bilinear form also defines a positive semidefinite form",
+      "source": "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf"
+    },
+    {
+      "statement": "For each affine dispatch slack h(x) = b + sum_i a_i x_i, every eigenvalue of its own M_1(hy) must be at least 0. The (alpha,beta) entry is b·y_(alpha+beta) + sum_i a_i·y_(alpha+beta+e_i), where e_i is the ith unit exponent vector and both matrix indices have degree at most 1. Use the slack of each one-sided limit, oriented to be nonnegative: each output is at least min_outputs[t,g] and at most max_outputs[t,g], each consecutive increase is at most ramp_up_limits[g], each consecutive decrease is at most ramp_down_limits[g], each period's total is at least period_demands[t], and unit 1's total across periods is at least unit_one_total_min. This gives 24 output, 18 ramp, 4 period-demand, and 1 unit-total localizing matrices, each 13 by 13, for 48 PSD blocks including M_2(y).",
+      "quote": "Define the localizing moment matrix ... the Lasserre hierarchy for POP (1) consists of a primal moment SDP problem",
+      "source": "https://arxiv.org/pdf/1405.7334"
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Minimize sum over (t,g) of linear_costs[g]·y_(e_i) + quartic_costs[g]·y_(4e_i), where i = 3(t−1)+g. Each quartic term uses the fourth moment of that individual output.",
+    "quote": "the criterion to minimize is a linear criterion a′y on the finite collection of moments",
+    "source": "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf"
+  },
+  "objects": [],
+  "missing": "The retrieved README excerpt identifies biggs as a GloptiPoly polynomial minimization benchmark. The executable HS118 source supplies the five-period quadratic predecessor, while the task supplies the benchmark modifications and the ramp correction; the retrieved sources give no sampling rule for synthetic variants.",
+  "task_supplied": [
+    "The interpretation of x_(3(t−1)+g) as the output of generating unit g in period t and the identification of biggs as a modification of HS118.",
+    "The reduction to four periods and the use of fourth powers with the original HS118 coefficients.",
+    "The change in the first lower bound from 8 to 0.",
+    "The replacement of the fifth-period demand of 100 by x1+x4+x7+x10 ≥ 76.",
+    "The report that the benchmark file uses 14 for the shifted upper ramp bound on the transition from x8 to x11 and that the README gives 13.",
+    "The choice of relaxation order 2 for this benchmark. The moment counts and matrix dimensions then follow from the monomial basis and the 47 affine inequalities."
+  ],
+  "generation": [],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "num_units": {
+        "type": "integer",
+        "const": 3,
+        "default": 3
+      },
+      "num_periods": {
+        "type": "integer",
+        "minimum": 2,
+        "default": 4,
+        "description": "Four periods reproduce the benchmark horizon. For synthetic horizons, retain the documented first-period and later-period output bounds, repeat the four demands cyclically, and set unit_one_total_min to 19 times num_periods. These inferred choices preserve the benchmark's average unit-1 minimum of 76/4 and admit the constant dispatch [20, 52, 14] in every period."
+      },
+      "seed": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "default": 0,
+        "description": "For synthetic variation, let k = (1103515245 × seed) mod 2147483648 and write the unit-1 linear cost as the exact decimal 2.3 + k/100000000000, retaining all 11 fractional digits. This inferred range keeps the change below 1% of the benchmark cost and preserves feasibility. The odd multiplier permutes all allowed seeds, so each seed writes a distinct objective coefficient and seed 0 preserves the benchmark value."
+      }
+    }
+  },
+  "search": {
+    "queries": [
+      "The State of the Art in Software for SDP&SOCP and Applications Mittelmann",
+      "Test Examples for Nonlinear Programming Codes Hock"
+    ],
+    "candidate_urls": [
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://plato.asu.edu/talks/denver_sdp.pdf",
+      "https://link.springer.com/book/10.1007/978-3-642-48320-2"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "semantic_checks": [
+    "The model minimizes the specified linear-plus-quartic cost over one joint moment sequence. Each quartic coefficient multiplies the fourth moment of its own output coordinate.",
+    "At three units and four periods, the code creates 1,819 unrestricted continuous moment scalars, one 91-by-91 moment block and 47 localizing blocks of order 13. The constant moment is fixed at one by substitution.",
+    "The localizing blocks cover all 24 output bounds, 18 directed ramp limits, four period demands and the unit-1 horizon minimum. Demand permits excess generation. The dispatch specification requires no integrality or commitment indicators."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Normalize the constant moment and share every other moment across blocks.",
+      "executable_code": "L0061–L0062 enumerate degrees with `for degree in range(max_degree + 1):` and `yield from itertools.combinations_with_replacement(range(n), degree)`. L0073–L0077 assign `moments[monomial] = name` only under `if monomial:` and append `{'name': name, 'lower': None, 'upper': None}`. L0089 sets `side = 0.0 if product else constant`. L0095 sets `'lower': side, 'upper': side`. L0097 calls `add_block('M', basis_two, 1.0, [])`.",
+      "reason": "The empty product gives M[0,0] = 1. In every localizing block it contributes the slack constant directly to the equality. Every nonconstant monomial has one scalar in the specified degree and lexicographic order."
+    },
+    {
+      "requirement": "Enforce the full moment and localizing matrix entry identities in PSD blocks.",
+      "executable_code": "L0069–L0070 set `basis_two = list(_monomials(n, 2))` and `basis_one = basis_two[:n + 1]`. L0083 declares `matrices.append({'name': name, 'size': len(basis)})`. L0084–L0087 use `for row, left in enumerate(basis):`, `for col in range(row, len(basis)):`, `product = tuple(sorted(left + basis[col]))` and `terms = [[[name, row, col], 1.0]]`. L0090–L0095 append `[moments[product], -constant]` when applicable and `[moments[key], -coefficient]` for `key = tuple(sorted(product + (coordinate,)))`, then impose equal sides.",
+      "reason": "Each declared matrix is PSD under the model schema. Sorting concatenated coordinate lists implements exponent addition, including repeated coordinates. Each upper-triangular equality fixes one entry to its required moment expression with coefficient one on the matrix entry."
+    },
+    {
+      "requirement": "Apply the first-period operating range and every later range, including period four.",
+      "executable_code": "L0049–L0050 generate `rated([0, 43, 3])` and `rated([21, 57, 16])` for the initial bounds, followed by `[0.0] * units` and `rated([90, 120, 60])`. L0099–L0101 iterate `for t in range(periods):` and `for g in range(units):` with `i = t * units + g`. L0104–L0105 call `add_block(f'Lo_{t}_{g}', basis_one, -data['min_outputs'][t][g], [(i, 1.0)])` and `add_block(f'Hi_{t}_{g}', basis_one, data['max_outputs'][t][g], [(i, -1.0)])`.",
+      "reason": "Both one-sided slacks have the required signs at every coordinate. Initial output can vary within the starting bounds. Final output is subject to the later-period bounds."
+    },
+    {
+      "requirement": "Apply both ramp directions on exactly the three internal transitions.",
+      "executable_code": "L0051–L0052 use `rated([7, 7, 7])` and `rated([6, 7, 6])` for down and up limits. L0106–L0109 use `if t > 0:`, `prev = i - units`, `add_block(f'Up_{t}_{g}', basis_one, data['ramp_up_limits'][g], [(prev, 1.0), (i, -1.0)])` and `add_block(f'Down_{t}_{g}', basis_one, data['ramp_down_limits'][g], [(prev, -1.0), (i, 1.0)])`.",
+      "reason": "The stride reaches the same unit one period earlier. Ramping starts with periods one to two and ends with periods three to four. For reference unit 2 the final increase slack is 7 + x8 − x11, giving the corrected upper limit of 7."
+    },
+    {
+      "requirement": "Meet each period's demand and count all four outputs of unit 1 toward its cumulative minimum.",
+      "executable_code": "L0110–L0111 use `fleet = [(t * units + g, 1.0) for g in range(units)]` and `add_block(f'Demand_{t}', basis_one, -data['period_demands'][t], fleet)`. L0112–L0113 use `first_unit = [(t * units, 1.0) for t in range(periods)]` and `add_block('Total_0', basis_one, -data['unit_one_total_min'], first_unit)`. L0054 sets `'unit_one_total_min': 76.0`.",
+      "reason": "At reference size, period-four demand uses x10 + x11 + x12, and the cumulative minimum uses x1 + x4 + x7 + x10. Both are lower bounds. Final outputs remain free within their output, incoming ramp, demand and applicable cumulative conditions."
+    },
+    {
+      "requirement": "Minimize the sum of first and individual fourth moments with the corresponding unit costs.",
+      "executable_code": "L0101–L0103 use `i = t * units + g`, `objective.append([moments[(i,)], data['linear_costs'][g]])` and `objective.append([moments[(i, i, i, i)], data['quartic_costs'][g]])`. L0114–L0115 return `'sense': 'minimize'` and `'objective': {'constant': 0.0, 'terms': objective}`.",
+      "reason": "Each period-unit pair contributes exactly once at each required degree. The four identical indices select the pure fourth moment."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification authorizes synthetic fleets built from rated copies of the three reference technologies, with capacity-scaled bounds, ramps and quartic costs.",
+    "Seeded demand increments and fleet-dependent load scaling are documented synthetic inputs. The four-period horizon and unit-1 minimum of 76 apply at every fleet size."
+  ],
+  "notes": "Seed 0 at three units gives unit ratings and load scales of one, zero increments, and demands [60, 50, 70, 85]. For a fixed fleet size, distinct seeds yield distinct models. The odd multiplier in L0039 permutes the 31-bit seed space, and L0040 retains all 31 bits across four increments. Equal ratings preserve the demand distinction under positive load scaling. A change in any rating changes that unit's upper bound.",
+  "source_alignment": "The retrieved Mittelmann README excerpt identifies biggs as a GloptiPoly minimization. The retrieved HS118 model supplies the five-period quadratic parent, ramp windows, bounds, demands and starting dispatch. The supplied problem definition establishes the four-period quartic specialization, zero first-coordinate lower bound and cumulative minimum of 76. The retrieved Lasserre and Josz–Henrion excerpts support moment linearization, normalization and PSD localizing matrices. No archived biggs SDPA file was retrieved.",
+  "harness_checked_notes": [
+    "This is a static semantic review. No SDPA roundtrip, numerical feasibility check, solver run or runtime measurement was performed."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "The order-2 Lasserre relaxation minimizes the sum of each dispatch output’s linear and quartic moment costs, with a normalized moment matrix and a separate positive semidefinite localizing matrix for every output bound, ramp limit, period demand, and minimum total output for unit 1.",
+    "checks": [
+      {
+        "requirement": "Generate the benchmark dispatch data and distinct seeded instances.",
+        "executable_code": "L0028–L0056 fix four periods. With three units, every rating and load scale equals 1. Seed 0 therefore reproduces the specified costs, bounds, ramp limits, demands [60, 50, 70, 85], and unit-1 minimum of 76. The demand increments and additional-unit ratings are synthetic. L0039–L0040 encode the seed by multiplying by an odd integer modulo 2^31 and retaining all 31 bits across four increments. At a fixed fleet size, different ratings change a quartic objective coefficient. With identical ratings, the load scales are identical and positive, so different seeds change at least one demand.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Use every moment through degree four and fix the constant moment to one.",
+        "executable_code": "L0060–L0077 enumerate every sorted coordinate tuple of lengths zero through four. Repeated indices encode powers, and each nonempty tuple receives one unrestricted real scalar. L0086–L0095 substitute the constant moment directly into the equality right-hand side when the tuple is empty. At 12 coordinates this gives 1,819 free scalars and the fixed moment y_0 = 1.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Impose the full order-2 positive semidefinite moment matrix.",
+        "executable_code": "L0069 and L0082–L0097 use every monomial of degree at most two on both axes of the PSD block. For each upper-triangular pair, sorting the concatenated tuples gives the exponent sum. The equality therefore sets M[alpha,beta] = y_(alpha+beta), including M[0,0] = 1. Symmetry supplies the lower triangle. The benchmark basis has 1 + 12 + 78 = 91 entries.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Impose a full order-1 localizing matrix for each affine slack.",
+        "executable_code": "L0070 selects the empty tuple and all singletons. For a call with constant b and coefficients a_i, L0083–L0095 set every upper-triangular entry to b·y_(alpha+beta) + sum_i a_i·y_(alpha+beta+e_i). When both indices are empty, the entry is b + sum_i a_i·y_(e_i). Each call creates its own PSD block, of size 13 at the benchmark dimensions. All moment references have degree at most three.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Cover both output bounds and both ramp directions for every applicable unit and period.",
+        "executable_code": "L0099–L0109 use zero-based coordinate i = t·units + g. For every coordinate, the two slacks are x_i − min_outputs[t,g] and max_outputs[t,g] − x_i. For every t > 0, prev = i − units identifies the same unit one period earlier. The ramp slacks are ramp_up[g] + x_prev − x_i and ramp_down[g] − x_prev + x_i. This gives 24 output blocks and 18 ramp blocks at benchmark size. L0052 and L0108 give the corrected final unit-2 slack 7 + x8 − x11 in one-based notation.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Cover each period’s fleet demand and the cumulative minimum for unit 1.",
+        "executable_code": "L0110–L0111 sum every unit coordinate in period t with coefficient +1 and subtract that period’s demand. L0112–L0113 select coordinate t·units in every period and subtract 76. At three units the latter slack is x1 + x4 + x7 + x10 − 76. These five blocks bring the total to 47 localizing blocks and one moment block.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Minimize the specified nonconstant linear functional of the moments.",
+        "executable_code": "L0098–L0103 and L0114–L0115 minimize a zero-constant sum with exactly two terms per output i: linear_costs[g]·y_(e_i) and quartic_costs[g]·y_(4e_i). Each pure fourth moment occurs in the moment matrix only on the diagonal indexed by x_i². Increasing it preserves positive semidefiniteness, leaves every localizing block unchanged, and raises the objective because L0043 and L0048 give it a positive coefficient. The tuple concatenations index moments directly and introduce no binary products or logical auxiliaries.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

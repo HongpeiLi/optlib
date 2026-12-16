@@ -1,0 +1,81 @@
+{
+  "ready": true,
+  "family": "Order-2 Lasserre moment SDP for multi-period economic dispatch",
+  "title": "Four-period power dispatch with quartic generation costs",
+  "formulation_summary": "The reference instance is biggs. Three units supply four consecutive periods. Each unit has an operating range and asymmetric ramp limits. The fleet must meet a minimum output in each period, and unit 1 must supply at least 76 summed output units across the horizon. The SDP uses one joint moment sequence over all dispatch coordinates, so moments involving different units or periods are shared across blocks. Seed 0 with three units reproduces the supplied benchmark specification. Other seeds generate distinct demand scenarios.",
+  "variables": {
+    "coordinates": "Let G=num_units, T=4 and n=GT. In mathematical one-based notation, i(t,g)=G(t−1)+g. Let e_i denote coordinate i's unit exponent vector and B_d={α∈N₀ⁿ : |α|≤d}. Enumerate B_d by increasing degree, then lexicographically by the sorted list of coordinate indices in each monomial.",
+    "moments": "The solution field moments contains y_α in B_4 order. Fix y_0=1 and use one unrestricted real scalar for every other α. At G=3 there are 1820 moments including the constant, hence 1819 free moments.",
+    "psd_blocks": "Use a symmetric PSD matrix M indexed by B_2 and a separate symmetric PSD matrix indexed by B_1 for each affine slack. Each block uses the same global coordinate order."
+  },
+  "objective": {
+    "sense": "minimize",
+    "expression": "Σ_t Σ_g (linear_costs[g]·y_{e_i(t,g)} + quartic_costs[g]·y_{4e_i(t,g)}). The objective constant is zero. Each quartic term uses the fourth moment of one unit's output in one period."
+  },
+  "constraints": [
+    "Normalize y_0=1, including when it appears in matrix entries. For every upper-triangular pair α,β∈B_2 impose M[α,β]=y_{α+β}.",
+    "Create two output slacks per (t,g): x_{t,g}−min_outputs[t,g] and max_outputs[t,g]−x_{t,g}.",
+    "For each g and t=2,…,4 create two ramp slacks: ramp_up_limits[g]−x_{t,g}+x_{t−1,g} and ramp_down_limits[g]+x_{t,g}−x_{t−1,g}. In particular the last reference increase for unit 2 is bounded by 7.",
+    "Create one demand slack Σ_g x_{t,g}−period_demands[t] for each t. Create one horizon slack Σ_t x_{t,1}−unit_one_total_min.",
+    "For every listed slack h=b+Σ_i a_i x_i, impose L_h[α,β]=b·y_{α+β}+Σ_i a_i·y_{α+β+e_i} for every upper-triangular α,β∈B_1, with L_h PSD. These are entry equalities with no off-diagonal factor of two.",
+    "At G=3 the 24 output, 18 ramp, four demand and one horizon slacks give 47 localizing blocks of order 13 alongside the moment block of order 91."
+  ],
+  "data_schema": {
+    "indexing": "JSON lists use zero-based positions. Unit 1 occupies position 0. Two-dimensional dispatch data use period first, then unit.",
+    "num_units": "Number of generating units in the fleet.",
+    "num_periods": "Number of consecutive dispatch periods, fixed at four.",
+    "linear_costs": "Linear generation costs by unit, in cost units per output unit, common to all periods.",
+    "quartic_costs": "Quartic generation costs by unit, in cost units per fourth power of output, common to all periods.",
+    "min_outputs": "Minimum generation by period and unit, in benchmark output units.",
+    "max_outputs": "Maximum generation by period and unit, in benchmark output units.",
+    "ramp_down_limits": "Maximum decrease over one transition by unit, in output units.",
+    "ramp_up_limits": "Maximum increase over one transition by unit, in output units.",
+    "period_demands": "Minimum fleet generation by period, in output units.",
+    "unit_one_total_min": "Minimum cumulative generation of the first unit, in summed period-output units.",
+    "unit_rating_factors": "Installed output rating relative to the corresponding reference unit, indexed by unit, dimensionless.",
+    "load_increments": "Additional served-area load at the reference fleet scale, indexed by period, in output units."
+  },
+  "parameter_schema": [
+    {
+      "name": "num_units",
+      "type": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 24,
+      "role": "size",
+      "description": "Number of generating units serving the four-period load. Increasing it expands the fleet, its service area and the joint moment basis."
+    }
+  ],
+  "data_recipe": [
+    "1. Instantiate G generating units in order. [parameter: num_units]",
+    "2. Use four periods. The first three unit types in order carry linear costs 2.3, 1.7 and 2.2 and quartic costs 0.0001, 0.0001 and 0.00015. [source: \"The benchmark values are [0.0001, 0.0001, 0.00015] and apply in every period.\" User-supplied biggs problem definition attributed to https://plato.asu.edu/ftp/sdp/00README]",
+    "3. For the three reference types use first-period lower bounds 0, 43, 3 and upper bounds 21, 57, 16. Later lower bounds are zero and upper bounds are 90, 120, 60. Down limits are 7 for all types and up limits are 6, 7, 6. [source: \"For unit 2 in the last transition, the corrected shifted inequality x11−x8+7 ≤ 14 gives an increase of at most 7.\" User-supplied biggs problem definition attributed to https://plato.asu.edu/ftp/sdp/00README]",
+    "4. Use the first G types for a smaller fleet and cycle through the three types for additional units. The first three installed units have rating factor r=1. For each additional unit draw its rating uniformly from integer percentages 90 through 110 using the seeded local generator, and store r. Multiply its type's bounds and ramps by r. Give it cost r·f_type(x/r), hence unchanged linear cost and quartic cost divided by r³. [assumed: a larger or smaller installation of the same technology has the same per-capacity cost curve at equal utilization]",
+    "5. Establish a feasible dispatch before setting demand. For each type use the HS118 starting dispatch from the corresponding period and multiply it by the installed rating. Its first-period outputs by type are 20, 55, 15 and its later outputs are 20, 60, 20. Denote installed fleet totals by W_t and three-unit reference totals by V_t. This dispatch obeys every installed bound and ramp. [source: \"let x[1] := 20;\" and the subsequent starting-point assignments through x[12] in https://vanderbei.princeton.edu/ampl/nlmodels/cute/hs118.mod]",
+    "6. Use reference period demands D_t of 60, 50, 70 and 85 in chronological order. Require unit 1 to supply 76 across the horizon at every fleet size. It supplies 80 in the feasible dispatch. [source: \"The four benchmark values are [60, 50, 70, 85].\" and \"The benchmark value is 76.\" User-supplied biggs problem definition attributed to https://plato.asu.edu/ftp/sdp/00README]",
+    "7. Generate four additional load readings. Form k=(1103515245·seed) modulo 2³¹. Partition k from least to most significant into fields of 8, 8, 8 and 7 bits. Interpret each field as an unsigned integer and divide by 64 to obtain that period's load increment δ_t. Set period_demands[t]=(D_t+δ_t)·(W_t/V_t). Seed 0 has zero increments. The odd multiplier permutes the seed space, so different seeds have different load profiles. For a fixed G the first three units have fixed ratings. For G>3, differing installed ratings already distinguish the output bounds, and equal ratings preserve the distinction between load profiles. [assumed: the served area follows the benchmark load shape with up to four additional output units of period load at reference scale, and scales with the fleet's available dispatch]"
+  ],
+  "boundary_conditions": {
+    "initial": "First-period bounds specify the admissible starting output. Ramping begins between periods 1 and 2.",
+    "final": "Period 4 participates in its output limits, incoming ramp, demand and unit-1 cumulative requirement. Its output is free within these conditions.",
+    "conservation": "The fleet total is the sum of contemporaneous unit outputs. Demand is a lower bound, so excess generation is feasible. The only horizon-wide quantity is the sum of unit 1's four outputs.",
+    "indicators": "All dispatch coordinates are continuous. There are no commitment, startup or shutdown indicators."
+  },
+  "assumptions": {
+    "source_supported": "Mittelmann identifies biggs as a GloptiPoly polynomial minimization. The retrieved HS118 model gives the parent costs, operating ranges, ramp windows, period demands and starting dispatch. The moment and localizing constructions follow the retrieved Lasserre literature.",
+    "user_specified": "The supplied biggs definition fixes the four-period specialization, quartic powers, zero lower bound for the first coordinate, corrected unit-2 ramp, cumulative minimum of 76 and relaxation order 2. The user requires distinct seeded models.",
+    "synthetic_data": "Fleet extensions use rated copies of the three technologies. Seeded load increments and service-area scaling generate scenarios around the reference case.",
+    "inferred_model": "The period count and the first unit's delivery obligation stay fixed while fleet size varies. Feasibility follows from D_t+δ_t<V_t in every period, so the planted fleet dispatch covers demand. Its Dirac moments y_α=x^α satisfy every PSD constraint."
+  },
+  "evidence_links": [
+    "https://plato.asu.edu/ftp/sdp/00README",
+    "https://vanderbei.princeton.edu/ampl/nlmodels/cute/hs118.mod",
+    "https://optimization-online.org/wp-content/uploads/2002/02/447.pdf",
+    "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf",
+    "https://arxiv.org/pdf/1405.7334"
+  ],
+  "limitations": [
+    "The retrieved README excerpt identifies biggs but does not display its numerical formulation. The benchmark-specific edits and correction rely on the supplied problem definition. The archived SDPA file was not retrieved.",
+    "The default matches the reference dimensions. BRISK runtime and practical memory use at the largest fleet size are unmeasured. The full moment block has order (4G+1)(4G+2)/2, reaching 4753 at G=24."
+  ]
+}

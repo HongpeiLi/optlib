@@ -1,0 +1,12 @@
+[
+  {
+    "name": "num_units",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of generating units serving the four-period load. Increasing it expands the fleet, its service area and the joint moment basis.",
+    "default": 3,
+    "minimum": 1,
+    "maximum": 24,
+    "adjustable": true
+  }
+]

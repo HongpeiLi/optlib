@@ -10,7 +10,7 @@
       "url": "http://www.optimization-online.org/DB_HTML/2012/07/3544.html",
       "title": "In this paper, we consider a first-order block-decomposition method for minimizing the sum of a convex differentiable function with Lipschitz continuous gradient, and two other proper closed convex (p",
       "kind": "html",
-      "sha256": "886f8349c6d24fe4b0f8c0fa4a78833d8f694f43c53d2fc12ec87ae5d4007af3"
+      "sha256": "2bff5a3f1eacdf2e3beb006856f41ef050fa4fe822f8b5221ec4aebb54977c7a"
     },
     {
       "url": "https://optimization-online.org/wp-content/uploads/2012/07/3544.pdf",
@@ -34,13 +34,49 @@
       "url": "https://optimization-online.org/2002/02/447/",
       "title": "GloptiPoly is a Matlab/SeDuMi add-on to build and solve convex linear matrix inequality relaxations of the (generally non-convex) global optimization problem of minimizing a multivariable polynomial f",
       "kind": "html",
-      "sha256": "ccfed4f5164ecfab5b585c6f6778c53714e47d8802a3e384832c1d85f091740f"
+      "sha256": "ad57d7ed9fccb48a1bbdc1f849de27469dd0a36f6b7d540098a66e9058fdccd8"
     },
     {
       "url": "https://optimization-online.org/wp-content/uploads/2002/02/447.pdf",
       "title": "[PDF PAGE 1]",
       "kind": "pdf",
       "sha256": "928647ddc4b2137ba83894c184fe398d4aa5460d8adb2a8c7c409e8385b21f85"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/sparse_sdp.html",
+      "title": "9 Dec 2026 =================================================================",
+      "kind": "html",
+      "sha256": "5fdaa70ff066e7d146cb3d3a8ff96eaec11b5a905fd996ea6394374579a08632"
+    },
+    {
+      "url": "https://www.arxiv.org/pdf/2407.15049",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "cf85afabb2dbcc6c548faaa01d29dfc9821e77184156b0359f26e72e9e5815d2"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2611.10812",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "daaf014e4526e2286c4cccd2b6ed8632df92051d0f7933d26f4852925b60a595"
+    },
+    {
+      "url": "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "aa69c501697b262d78c8bf8d71c189ed992cb516a22b0633022df0eace407937"
+    },
+    {
+      "url": "https://arxiv.org/pdf/1405.7334",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "99285f4345c13fa39b01e7a9b9e85cf55e87e3b8da40a351be57c4459dbad804"
+    },
+    {
+      "url": "https://ir.cwi.nl/pub/16990/16990A.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "c59a4fb6967b8bc07f71c05db4b69a4fb18031e411d8eea5d9efcb579cd45e6b"
     }
   ],
   "grounding_status": "documents_retrieved"

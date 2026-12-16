@@ -1,0 +1,365 @@
+{
+  "research_plan": {
+    "queries": [
+      "Mittelmann biggs SDP benchmark instance generation HS118 four periods quartic costs GloptiPoly",
+      "Test Examples for Nonlinear Programming Codes Hock",
+      "GloptiPoly: Global Optimization over Polynomials with Matlab and SeDuMi Henrion"
+    ],
+    "candidate_urls": [
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://klaus-schittkowski.de/test_problems.pdf",
+      "https://optimization-online.org/2002/02/447/"
+    ],
+    "rationale": "Start with Mittelmann’s README to identify how the biggs benchmark was generated from HS118, especially which demand constraint replaced the fifth-period demand. Use the HS118 reference to establish the original five-period quadratic dispatch problem and the GloptiPoly paper to recover the order-2 moment and localizing matrix construction. Track the task’s reported 13-versus-14 discrepancy for the ramp bound on x11−x8 separately so the README value and the benchmark data value remain distinguishable."
+  },
+  "search_results": [
+    {
+      "query": "Mittelmann biggs SDP benchmark instance generation HS118 four periods quartic costs GloptiPoly",
+      "results": []
+    },
+    {
+      "query": "Test Examples for Nonlinear Programming Codes Hock",
+      "results": [
+        {
+          "title": "More Test Examples for Nonlinear Programming Codes",
+          "year": 1987,
+          "doi": "https://doi.org/10.1007/978-3-642-61582-5",
+          "urls": [],
+          "index": "openalex"
+        },
+        {
+          "title": "A comparative performance evaluation of 27 nonlinear programming codes",
+          "year": 1983,
+          "doi": "https://doi.org/10.1007/bf02242139",
+          "urls": [],
+          "index": "openalex"
+        },
+        {
+          "title": "Deterministic Methods for Mixed Integer Nonlinear Programming",
+          "year": 1993,
+          "doi": null,
+          "urls": [
+            "https://camo.ici.ro/books/thesis/svenleyffer.pdf"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "An efficient sequential quadratic programming algorithm for nonlinear programming",
+          "year": 2004,
+          "doi": "https://doi.org/10.1016/j.cam.2004.07.001",
+          "urls": [
+            "https://www.sciencedirect.com/science/article/pii/S0377042704003152/pdf",
+            "https://doi.org/10.1016/j.cam.2004.07.001"
+          ],
+          "index": "openalex"
+        }
+      ]
+    },
+    {
+      "query": "GloptiPoly: Global Optimization over Polynomials with Matlab and SeDuMi Henrion",
+      "results": [
+        {
+          "title": "Sums of Squares, Moment Matrices and Optimization Over Polynomials",
+          "year": 2008,
+          "doi": "https://doi.org/10.1007/978-0-387-09686-5_7",
+          "urls": [
+            "https://repository.tilburguniversity.edu/bitstreams/2cdbb98a-46a3-404d-aba3-12aeb367439d/download",
+            "https://ir.cwi.nl/pub/13237/13237C.pdf",
+            "https://ir.cwi.nl/pub/13237"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "GloptiPoly: global optimization over polynomials with Matlab and SeDuMi",
+          "year": 2002,
+          "doi": "https://doi.org/10.1109/CDC.2002.1184595",
+          "urls": [],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "Solving Global Optimization Problems over Polynomials with GloptiPoly 2.1",
+          "year": 2002,
+          "doi": "https://doi.org/10.1007/978-3-540-39901-8_4",
+          "urls": [
+            "http://www.mat.univie.ac.at/~neum/glopt/mss/HenL03.pdf"
+          ],
+          "index": "semantic_scholar"
+        },
+        {
+          "title": "GloptiPoly – Global Optimization over Polynomials withMatlab and SeDuMi",
+          "year": 2002,
+          "doi": null,
+          "urls": [
+            "https://optimization-online.org/2002/02/447/"
+          ],
+          "index": "optimization_online"
+        }
+      ]
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Mittelmann biggs SDP benchmark instance generation HS118 four periods quartic costs GloptiPoly",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mittelmann+biggs+SDP+benchmark+instance+generation+HS118+four+periods+quartic+costs+GloptiPoly&limit=5&fields=ti"
+    },
+    {
+      "query": "Mittelmann biggs SDP benchmark instance generation HS118 four periods quartic costs GloptiPoly",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Mittelmann%20biggs%20SDP%20benchmark%20instance%20generat"
+    },
+    {
+      "query": "Test Examples for Nonlinear Programming Codes Hock",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Test+Examples+for+Nonlinear+Programming+Codes+Hock&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "Test Examples for Nonlinear Programming Codes Hock",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Test%20Examples%20for%20Nonlinear%20Programming%20Codes%2"
+    },
+    {
+      "query": "GloptiPoly: Global Optimization over Polynomials with Matlab and SeDuMi Henrion",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/GloptiPoly%20Global%20Optimization%20over%20Polynomials%2"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/sdp/biggs.dat-s.gz",
+      "error": "ValueError",
+      "reason": "Source is not a text or PDF document"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 13,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "Several SDP codes on sparse and other SDP problems Mittelmann"
+        ],
+        "candidate_urls": [
+          "https://plato.asu.edu/ftp/sdp/biggs.dat-s.gz"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "Several SDP codes on sparse and other SDP problems Mittelmann",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "Several SDP codes on sparse and other SDP problems Mittelmann",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Several+SDP+codes+on+sparse+and+other+SDP+problems+Mittelmann&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAc"
+        },
+        {
+          "query": "Several SDP codes on sparse and other SDP problems Mittelmann",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Several%20SDP%20codes%20on%20sparse%20and%20other%20SDP%2"
+        },
+        {
+          "url": "https://plato.asu.edu/ftp/sdp/biggs.dat-s.gz",
+          "error": "ValueError",
+          "reason": "Source is not a text or PDF document"
+        }
+      ],
+      "retrieved": []
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "Global Optimization with Polynomials and the Problem of Moments Lasserre",
+          "Test Examples for Nonlinear Programming Codes Hock"
+        ],
+        "candidate_urls": [
+          "https://plato.asu.edu/ftp/sparse_sdp.html",
+          "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "Global Optimization with Polynomials and the Problem of Moments Lasserre",
+          "results": [
+            {
+              "title": "Strong duality in Lasserre’s hierarchy for polynomial optimization",
+              "year": 2015,
+              "doi": "https://doi.org/10.1007/s11590-015-0868-5",
+              "urls": [
+                "https://arxiv.org/pdf/1405.7334",
+                "http://arxiv.org/abs/1405.7334",
+                "https://hal.science/hal-00997726v2/document",
+                "https://hal.science/hal-00997726"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Detecting optimality and extracting optimal solutions in polynomial optimization based on the Lasserre relaxation",
+              "year": 2018,
+              "doi": null,
+              "urls": [
+                "https://kops.uni-konstanz.de/server/api/core/bitstreams/20fa2b56-4d93-458c-9c34-332443057fe9/content",
+                "https://kops.uni-konstanz.de/handle/123456789/42505"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "On the Lasserre Hierarchy of Semidefinite Programming Relaxations of Convex Polynomial Optimization Problems",
+              "year": 2011,
+              "doi": "https://doi.org/10.1137/100814147",
+              "urls": [
+                "https://ir.cwi.nl/pub/16990/16990A.pdf",
+                "https://ir.cwi.nl/pub/16990",
+                "https://ir.cwi.nl/pub/18610/18610D.pdf",
+                "https://ir.cwi.nl/pub/18610"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Lasserre Hierarchy for Large Scale Polynomial Optimization in Real and Complex Variables",
+              "year": 2018,
+              "doi": "https://doi.org/10.1137/15m1034386",
+              "urls": [
+                "https://arxiv.org/pdf/1709.04376",
+                "http://arxiv.org/abs/1709.04376"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "Jean Bernard Lasserre: Moments, Positive Polynomials and Their Applications",
+              "year": 2011,
+              "doi": "https://doi.org/10.1007/s10208-011-9092-6",
+              "urls": [],
+              "index": "openalex"
+            },
+            {
+              "title": "Lasserre hierarchy for large scale polynomial optimization in real and complex variables",
+              "year": "2017",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/1709.04376v3"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "Global weight optimization of frame structures under free-vibration eigenvalue constraints",
+              "year": "2024",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/2405.08894v4"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "Strong duality in Lasserre's hierarchy for polynomial optimization",
+              "year": "2014",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/1405.7334v1"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "A survey of semidefinite programming approaches to the generalized problem of moments and their error analysis",
+              "year": 2018,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2018/11/6924/"
+              ],
+              "index": "optimization_online"
+            },
+            {
+              "title": "Convergence analysis for Lasserre’s measure–based hierarchy of upper bounds for polynomial optimization",
+              "year": 2014,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2014/11/4680/"
+              ],
+              "index": "optimization_online"
+            }
+          ]
+        },
+        {
+          "query": "Test Examples for Nonlinear Programming Codes Hock",
+          "results": [
+            {
+              "title": "More Test Examples for Nonlinear Programming Codes",
+              "year": 1987,
+              "doi": "https://doi.org/10.1007/978-3-642-61582-5",
+              "urls": [],
+              "index": "openalex"
+            },
+            {
+              "title": "A comparative performance evaluation of 27 nonlinear programming codes",
+              "year": 1983,
+              "doi": "https://doi.org/10.1007/bf02242139",
+              "urls": [],
+              "index": "openalex"
+            },
+            {
+              "title": "Deterministic Methods for Mixed Integer Nonlinear Programming",
+              "year": 1993,
+              "doi": null,
+              "urls": [
+                "https://camo.ici.ro/books/thesis/svenleyffer.pdf"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "An efficient sequential quadratic programming algorithm for nonlinear programming",
+              "year": 2004,
+              "doi": "https://doi.org/10.1016/j.cam.2004.07.001",
+              "urls": [
+                "https://www.sciencedirect.com/science/article/pii/S0377042704003152/pdf",
+                "https://doi.org/10.1016/j.cam.2004.07.001"
+              ],
+              "index": "openalex"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "Global Optimization with Polynomials and the Problem of Moments Lasserre",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Global%20Optimization%20with%20Polynomials%20and%20the%20"
+        },
+        {
+          "query": "Test Examples for Nonlinear Programming Codes Hock",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Test+Examples+for+Nonlinear+Programming+Codes+Hock&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+        },
+        {
+          "query": "Test Examples for Nonlinear Programming Codes Hock",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Test%20Examples%20for%20Nonlinear%20Programming%20Codes%2"
+        }
+      ],
+      "retrieved": [
+        "https://plato.asu.edu/ftp/sparse_sdp.html",
+        "https://www.arxiv.org/pdf/2407.15049",
+        "https://arxiv.org/pdf/2611.10812",
+        "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf",
+        "https://arxiv.org/pdf/1405.7334",
+        "https://ir.cwi.nl/pub/16990/16990A.pdf"
+      ]
+    }
+  ]
+}

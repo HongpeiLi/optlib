@@ -232,7 +232,7 @@
      "description": "The model in SDPA sparse format: the block-diagonal objective and constraint matrices, one nonzero entry per line"
     }
    ],
-   "count": 28
+   "count": 29
   }
  ],
  "entries": [
@@ -174834,6 +174834,1292 @@
     "generator": "library/sdp/potts-multiclass-labeling/generator.py",
     "bundle": "library/sdp/potts-multiclass-labeling/potts-multiclass-labeling.zip",
     "patterns": "library/sdp/potts-multiclass-labeling/patterns.json"
+   }
+  },
+  {
+   "collection": "sdp",
+   "family": "power-dispatch-moment",
+   "version": "25f06874374b",
+   "title": "Order-two moment relaxation of power dispatch with quartic costs",
+   "summary": "The relaxation chooses joint output moments $y_{\\alpha}$ for three generators in $U$ over four periods in $T$ to minimize linear and quartic generation costs with coefficients $c_g$ and $k_g$. Positive semidefinite constraints encode output bounds $a_{t,g}$ and $b_{t,g}$, ramp limits $r^{+}_{g}$ and $r^{-}_{g}$, demand $d_t$ in each period, and a minimum total output $h$ for the first generator.",
+   "problem": "The semidefinite relaxation uses one joint moment sequence through degree four for all unit outputs in all four periods. It minimizes a weighted sum of first and fourth moments. A positive semidefinite moment matrix and one positive semidefinite localizing matrix for each dispatch inequality share that sequence through equalities on their upper-triangular entries. With three units, the model has 1,819 free moments, one moment matrix of order 91 and 47 localizing matrices of order 13.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "sum_{t in T} sum_{g in U} (linear_costs[g] * y[e(t,g)] + quartic_costs[g] * y[4*e(t,g)])",
+     "latex": "\\sum_{t \\in T}\\sum_{g \\in U}\\left(c_{g}\\,y_{e_{t,g}} + k_{g}\\,y_{4e_{t,g}}\\right)"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "alpha"
+      ],
+      "type": "continuous",
+      "description": "Unrestricted joint moment for each nonzero alpha in B_4. The notation y[0] denotes the constant 1.",
+      "symbol": "y_{\\alpha}",
+      "domain": "y_{\\alpha} \\in \\mathbb{R},\\qquad y_{\\boldsymbol{0}} \\equiv 1",
+      "forall": "\\alpha \\in B_{4} \\setminus \\{\\boldsymbol{0}\\}"
+     },
+     {
+      "name": "M",
+      "indices": [
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite moment matrix with rows and columns indexed by B_2.",
+      "symbol": "M_{\\alpha,\\beta}",
+      "domain": "\\left[M_{\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{2}} \\succeq 0",
+      "forall": ""
+     },
+     {
+      "name": "Lo",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the minimum output of unit g in period t, with rows and columns indexed by B_1.",
+      "symbol": "L_{t,g,\\alpha,\\beta}",
+      "domain": "\\left[L_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+      "forall": "t \\in T,\\ g \\in U"
+     },
+     {
+      "name": "Hi",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the maximum output of unit g in period t, with rows and columns indexed by B_1.",
+      "symbol": "H_{t,g,\\alpha,\\beta}",
+      "domain": "\\left[H_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+      "forall": "t \\in T,\\ g \\in U"
+     },
+     {
+      "name": "Up",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the maximum increase in unit g's output from period t-1 to period t, for t in R. Its rows and columns are indexed by B_1.",
+      "symbol": "A_{t,g,\\alpha,\\beta}",
+      "domain": "\\left[A_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+      "forall": "t \\in R,\\ g \\in U"
+     },
+     {
+      "name": "Down",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the maximum decrease in unit g's output from period t-1 to period t, for t in R. Its rows and columns are indexed by B_1.",
+      "symbol": "F_{t,g,\\alpha,\\beta}",
+      "domain": "\\left[F_{t,g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+      "forall": "t \\in R,\\ g \\in U"
+     },
+     {
+      "name": "Demand",
+      "indices": [
+       "t",
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for minimum fleet output in period t, with rows and columns indexed by B_1.",
+      "symbol": "D_{t,\\alpha,\\beta}",
+      "domain": "\\left[D_{t,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+      "forall": "t \\in T"
+     },
+     {
+      "name": "Total",
+      "indices": [
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite localizing matrix for the four-period minimum output of the first unit. There is one block, with g = 0 and rows and columns indexed by B_1.",
+      "symbol": "S_{g,\\alpha,\\beta}",
+      "domain": "\\left[S_{g,\\alpha,\\beta}\\right]_{\\alpha,\\beta \\in B_{1}} \\succeq 0",
+      "forall": "g = 0"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "M",
+      "indices": [
+       "alpha",
+       "beta"
+      ],
+      "expression": "M[alpha,beta] = y[q] for (alpha,beta) in P_2",
+      "optional": false,
+      "rows": [
+       "M_{\\alpha,\\beta} = y_{\\alpha+\\beta}"
+      ],
+      "forall": "(\\alpha,\\beta) \\in P_{2}",
+      "condition": ""
+     },
+     {
+      "name": "Lo",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "expression": "Lo[t,g,alpha,beta] = y[q+e(t,g)] - min_outputs[t,g] * y[q] for t in T, g in U, (alpha,beta) in P_1",
+      "optional": false,
+      "rows": [
+       "L_{t,g,\\alpha,\\beta} = y_{\\alpha+\\beta+e_{t,g}} - a_{t,g}\\,y_{\\alpha+\\beta}"
+      ],
+      "forall": "t \\in T,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+      "condition": ""
+     },
+     {
+      "name": "Hi",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "expression": "Hi[t,g,alpha,beta] = max_outputs[t,g] * y[q] - y[q+e(t,g)] for t in T, g in U, (alpha,beta) in P_1",
+      "optional": false,
+      "rows": [
+       "H_{t,g,\\alpha,\\beta} = b_{t,g}\\,y_{\\alpha+\\beta} - y_{\\alpha+\\beta+e_{t,g}}"
+      ],
+      "forall": "t \\in T,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+      "condition": ""
+     },
+     {
+      "name": "Up",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "expression": "Up[t,g,alpha,beta] = ramp_up_limits[g] * y[q] + y[q+e(t-1,g)] - y[q+e(t,g)] for t in R, g in U, (alpha,beta) in P_1",
+      "optional": false,
+      "rows": [
+       "A_{t,g,\\alpha,\\beta} = r^{+}_{g}\\,y_{\\alpha+\\beta} + y_{\\alpha+\\beta+e_{t-1,g}} - y_{\\alpha+\\beta+e_{t,g}}"
+      ],
+      "forall": "t \\in R,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+      "condition": ""
+     },
+     {
+      "name": "Down",
+      "indices": [
+       "t",
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "expression": "Down[t,g,alpha,beta] = ramp_down_limits[g] * y[q] - y[q+e(t-1,g)] + y[q+e(t,g)] for t in R, g in U, (alpha,beta) in P_1",
+      "optional": false,
+      "rows": [
+       "F_{t,g,\\alpha,\\beta} = r^{-}_{g}\\,y_{\\alpha+\\beta} - y_{\\alpha+\\beta+e_{t-1,g}} + y_{\\alpha+\\beta+e_{t,g}}"
+      ],
+      "forall": "t \\in R,\\ g \\in U,\\ (\\alpha,\\beta) \\in P_{1}",
+      "condition": ""
+     },
+     {
+      "name": "Demand",
+      "indices": [
+       "t",
+       "alpha",
+       "beta"
+      ],
+      "expression": "Demand[t,alpha,beta] = sum_{g in U} y[q+e(t,g)] - period_demands[t] * y[q] for t in T, (alpha,beta) in P_1",
+      "optional": false,
+      "rows": [
+       "D_{t,\\alpha,\\beta} = \\sum_{g \\in U} y_{\\alpha+\\beta+e_{t,g}} - d_{t}\\,y_{\\alpha+\\beta}"
+      ],
+      "forall": "t \\in T,\\ (\\alpha,\\beta) \\in P_{1}",
+      "condition": ""
+     },
+     {
+      "name": "Total",
+      "indices": [
+       "g",
+       "alpha",
+       "beta"
+      ],
+      "expression": "Total[g,alpha,beta] = sum_{t in T} y[q+e(t,g)] - unit_one_total_min * y[q] for g = 0, (alpha,beta) in P_1",
+      "optional": false,
+      "rows": [
+       "S_{g,\\alpha,\\beta} = \\sum_{t \\in T} y_{\\alpha+\\beta+e_{t,g}} - h\\,y_{\\alpha+\\beta}"
+      ],
+      "forall": "g = 0,\\ (\\alpha,\\beta) \\in P_{1}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "T",
+      "meaning": "Dispatch periods numbered consecutively from zero",
+      "field": "num_periods"
+     },
+     {
+      "symbol": "U",
+      "meaning": "Installed units numbered consecutively from zero",
+      "field": "num_units"
+     },
+     {
+      "symbol": "c_{g}",
+      "meaning": "Linear cost coefficient of unit g",
+      "field": "linear_costs"
+     },
+     {
+      "symbol": "e_{t,g}",
+      "meaning": "Unit exponent vector for period t and unit g in the coordinates ordered first by period and then by unit",
+      "field": ""
+     },
+     {
+      "symbol": "k_{g}",
+      "meaning": "Quartic cost coefficient of unit g",
+      "field": "quartic_costs"
+     },
+     {
+      "symbol": "B_{j}",
+      "meaning": "Nonnegative integer exponent vectors over all period and unit coordinates with total degree at most j, ordered by degree and then lexicographically by the sorted list of coordinate indices in the monomial",
+      "field": ""
+     },
+     {
+      "symbol": "R",
+      "meaning": "Periods in T after period zero",
+      "field": ""
+     },
+     {
+      "symbol": "P_{j}",
+      "meaning": "Pairs from the ordered exponent set of degree at most j whose first vector precedes or equals the second",
+      "field": ""
+     },
+     {
+      "symbol": "a_{t,g}",
+      "meaning": "Minimum output of unit g in period t",
+      "field": "min_outputs"
+     },
+     {
+      "symbol": "b_{t,g}",
+      "meaning": "Maximum output of unit g in period t",
+      "field": "max_outputs"
+     },
+     {
+      "symbol": "r^{+}_{g}",
+      "meaning": "Maximum output increase of unit g between consecutive periods",
+      "field": "ramp_up_limits"
+     },
+     {
+      "symbol": "r^{-}_{g}",
+      "meaning": "Maximum output decrease of unit g between consecutive periods",
+      "field": "ramp_down_limits"
+     },
+     {
+      "symbol": "d_{t}",
+      "meaning": "Minimum fleet output in period t",
+      "field": "period_demands"
+     },
+     {
+      "symbol": "h",
+      "meaning": "Minimum total output of unit zero over all four periods",
+      "field": "unit_one_total_min"
+     }
+    ],
+    "data": "1. 1. Set G = num_units, an integer from 1 through 24 with default 3. The installed units are U = {0, ..., G-1}. Set num_periods = 4, with periods T = {0, 1, 2, 3} and transitions ending in R = {1, 2, 3}. Unit g has reference type j(g) = g modulo 3, so smaller fleets use the first types in order and larger fleets repeat the three types. 2. 2. Use the integer seed from 0 through 2147483647 to initialize the rating draws. Set unit_rating_factors[g] = r_g = 1 for each installed unit with g < 3. For each additional unit in installation order, draw an integer uniformly from 90 through 110 and divide by 100 to obtain r_g. These synthetic ratings scale the output and ramp limits, the quartic cost coefficients and the demand served by the fleet. 3. 3. The three reference types have linear cost coefficients (2.3, 1.7, 2.2) and quartic cost coefficients (0.0001, 0.0001, 0.00015). Set linear_costs[g] to its type's linear coefficient and quartic_costs[g] to its type's quartic coefficient divided by r_g cubed. Both apply in every period. This scaling gives each rated unit the same generation cost per unit of rating at the same relative output. 4. 4. In period 0, the reference minimum outputs are (0, 43, 3) and the maxima are (21, 57, 16). In periods 1 through 3, the minima are all zero and the maxima are (90, 120, 60). Multiply the corresponding type entries by r_g to obtain min_outputs[t,g] and max_outputs[t,g]. For every transition, set ramp_up_limits[g] to r_g times the type entry in (6, 7, 6) and ramp_down_limits[g] to 7 times r_g. Set unit_one_total_min = 76 at every fleet size. 5. 5. Scale the reference period demands D = (60, 50, 70, 85) to the installed fleet. Use reference output vectors v_0 = (20, 55, 15) and v_t = (20, 60, 20) for t in R. The period scale is s_t = (sum_{g in U} r_g * v_t[j(g)]) / (sum_{j=0}^2 v_t[j]). Its denominator is 90 in period 0 and 100 thereafter. 6. 6. Compute k = (1103515245 * seed) modulo 2^31. Split k from least to most significant into unsigned fields of 8, 8, 8 and 7 bits, one per period. Divide each field by 64 to obtain load_increments[t]. The increments range from 0 through 255/64 in the first three periods and from 0 through 127/64 in the last, in steps of 1/64. Set period_demands[t] = (D[t] + load_increments[t]) * s_t. These synthetic load profiles are distinct across seeds because the odd multiplier permutes the 31-bit values. At three units and seed 0, all scales are one and all increments are zero. 7. 7. Index the n = 4G dispatch coordinates by i(t,g) = G*t + g. Let e(t,g) be the unit exponent vector for that coordinate and B_d the nonnegative integer exponent vectors of length n and total degree at most d. Order B_d by degree, then lexicographically by the sorted list of coordinate indices in the monomial. B_d has binomial(n+d,d) elements. Let P_d contain all pairs (alpha,beta) from B_d with alpha at or before beta in that order. In every matrix entry equation, q = alpha + beta.",
+    "data_rules": [
+     {
+      "field": "num_units, num_periods",
+      "rule": "Convert the profile parameter num_units to an integer and return it as num_units. Set num_periods to 4. Unit index g starts at 0 in installation order, and period index t starts at 0 in chronological order.",
+      "basis": "parameter",
+      "evidence": "The profile supplies num_units. The problem statement fixes the four-period horizon independently of num_units."
+     },
+     {
+      "field": "unit_rating_factors",
+      "rule": "Initialize Python\u2019s random.Random with seed. Visit units in installation order. For g < 3, set the rating r_g to 1.0 without drawing. For each remaining unit, draw one integer uniformly from 90 through 110 inclusive and divide it by 100.0. Each unit keeps its rating in every period.",
+      "basis": "assumed",
+      "evidence": "The generator keeps the reference units at their stated scale and assumes that additional units can differ in rating by up to 10 percent, in steps of one percentage point. The sources give no rating distribution for additional units."
+     },
+     {
+      "field": "load_increments",
+      "rule": "Compute B = (1103515245 \u00d7 seed) mod 2\u00b3\u00b9. For each period t, take bits 8t through 8t + 7 of B, counting from the least significant bit, interpret them as an unsigned integer, and divide by 64.0. The first three periods have possible increments from 0 to 255/64 in steps of 1/64. The last period has the same step and a maximum of 127/64 because bit 31 is zero.",
+      "basis": "parameter",
+      "evidence": "The inputs are seed and num_periods. The multiplier, byte order and divisor are synthetic choices. The calculation consumes no random draw and preserves all 31 bits of the permuted seed across the four increments."
+     },
+     {
+      "field": "linear_costs",
+      "rule": "For unit g, take entry g mod 3 of (2.3, 1.7, 2.2), counting from 0. Use this coefficient on the unit\u2019s output in every period. Its rating does not enter the calculation.",
+      "basis": "source",
+      "evidence": "The HS118 AMPL model gives the coefficients and repeats them across periods. Continuing the technology sequence for additional units is an assumption. \"(2.3*x[3*k+1] + 0.0001*x[3*k+1]^2 + 1.7*x[3*k+2] + 0.0001*x[3*k+2]^2 +\n   2.2*x[3*k+3] + 0.00015*x[3*k+3]^2)\" https://vanderbei.princeton.edu/ampl/nlmodels/cute/hs118.mod"
+     },
+     {
+      "field": "quartic_costs",
+      "rule": "For unit g, take entry g mod 3 of (0.0001, 0.0001, 0.00015) and divide it by r_g\u00b3. Use the result as the coefficient on the fourth power of the unit\u2019s output in every period.",
+      "basis": "parameter",
+      "evidence": "The calculation uses num_units and unit_rating_factors. The HS118 AMPL model supplies the quadratic coefficients, and the problem statement changes the powers to fourth powers. Repeating the technology sequence and dividing by r_g\u00b3 are scaling assumptions. At output r_g \u00d7 x, the resulting quartic cost is r_g times the reference quartic cost at x."
+     },
+     {
+      "field": "min_outputs, max_outputs",
+      "rule": "For each unit g, select entry g mod 3 from each applicable reference row. In the first period, multiply the lower bound from (0, 43, 3) and the upper bound from (21, 57, 16) by r_g. In each later period, set every lower bound directly to 0.0 and multiply the upper bound from (90, 120, 60) by r_g. Return both arrays in period order, with units in installation order within each row.",
+      "basis": "assumed",
+      "evidence": "The problem statement specifies a zero lower bound for the first unit in the first period. The HS118 AMPL excerpt declares lower and upper bounds but does not give the full numerical rows. The remaining bound values, cyclic assignment and rating adjustment are assumptions for these rules."
+     },
+     {
+      "field": "ramp_down_limits, ramp_up_limits",
+      "rule": "For unit g, multiply entry g mod 3 of (7, 7, 7) by r_g to obtain its maximum decrease. Multiply the corresponding entry of (6, 7, 6) by r_g to obtain its maximum increase. Apply both limits at every transition, so the change in output lies between the negative of the decrease limit and the positive increase limit.",
+      "basis": "parameter",
+      "evidence": "The calculation uses num_units and unit_rating_factors. The problem statement gives the reference ramp windows. Repeating those windows for additional units and scaling both limits by each unit\u2019s rating are assumptions."
+     },
+     {
+      "field": "period_demands",
+      "rule": "First construct a feasible reference dispatch. Use row a_t = (20, 55, 15) in the first period and (20, 60, 20) in each later period. Assign each installed unit output p_tg = r_g \u00d7 a_t[g mod 3]. For each period, compute s_t by summing p_tg over installed units and dividing by the sum of the three entries of a_t. After computing load_increments, take the period\u2019s base demand from (60, 50, 70, 85), add load_increments[t], and multiply the entire sum by s_t.",
+      "basis": "parameter",
+      "evidence": "The calculation uses num_units, num_periods, unit_rating_factors and load_increments. The problem statement gives the base demands. The planted dispatch rows and the ratio of installed to reference dispatch are assumptions. The ratio keeps each demand at the same fraction of planted fleet output as the incremented demand occupies in the reference dispatch."
+     },
+     {
+      "field": "unit_one_total_min",
+      "rule": "Set the minimum cumulative output of the first installed unit to 76.0 across all four periods. Apply the threshold once to that unit alone, at every fleet size.",
+      "basis": "assumed",
+      "evidence": "The problem statement explicitly gives the cumulative threshold of 76. The supplied benchmark excerpts do not independently state it. Keeping this threshold fixed as num_units changes is the generator\u2019s assumption."
+     }
+    ],
+    "sources": [
+     "https://plato.asu.edu/ftp/sdp/00README",
+     "https://doi.org/10.1137/s1052623400366802",
+     "https://vanderbei.princeton.edu/ampl/nlmodels/cute/hs118.mod",
+     "https://optimization-online.org/wp-content/uploads/2002/02/447.pdf",
+     "https://web.mit.edu/~a_a_a/Public/Publications/refs_for_seb_blog/Lasserre.pdf",
+     "https://arxiv.org/pdf/1405.7334"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_units",
+     "description": "Count of generating units, indexed by g in installation order."
+    },
+    {
+     "name": "num_periods",
+     "description": "Count of consecutive dispatch periods, indexed by t in chronological order."
+    },
+    {
+     "name": "linear_costs",
+     "description": "Linear cost by unit g, in cost units per output unit, common to all periods."
+    },
+    {
+     "name": "quartic_costs",
+     "description": "Quartic cost by unit g, in cost units per fourth power of output, common to all periods."
+    },
+    {
+     "name": "min_outputs",
+     "description": "Minimum output at [t][g], in benchmark output units."
+    },
+    {
+     "name": "max_outputs",
+     "description": "Maximum output at [t][g], in benchmark output units."
+    },
+    {
+     "name": "ramp_down_limits",
+     "description": "Maximum output decrease over one transition by unit g, in output units."
+    },
+    {
+     "name": "ramp_up_limits",
+     "description": "Maximum output increase over one transition by unit g, in output units."
+    },
+    {
+     "name": "period_demands",
+     "description": "Minimum total fleet output by period t, in output units."
+    },
+    {
+     "name": "unit_one_total_min",
+     "description": "Minimum cumulative output of the first unit across four periods, in summed period-output units."
+    },
+    {
+     "name": "unit_rating_factors",
+     "description": "Installed output rating by unit g relative to its reference technology, dimensionless."
+    },
+    {
+     "name": "load_increments",
+     "description": "Additional served-area demand by period t at the three-unit reference scale, in output units."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "moments",
+     "description": "moments[k] is the joint moment in output units to the monomial degree. Position 0 is 1.0 and position k > 0 is scalar y_k. Order is by degree through four, then lexicographic by sorted coordinate indices, with coordinates indexed by period then unit."
+    }
+   ],
+   "checker": true,
+   "problem_class": "energy",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "Three reference generator types repeat in order across the fleet. The first three units have fixed ratings, while additional units draw ratings that scale their output bounds, ramp limits and quartic cost coefficients. Each period\u2019s demand equals its reference demand plus a seed-dependent increment, with the sum scaled to the fleet\u2019s output at a reference dispatch."
+   },
+   "reference": {
+    "citation": "Lasserre (2001)",
+    "authors": [
+     "Lasserre"
+    ],
+    "year": 2001,
+    "title": "Global Optimization with Polynomials and the Problem of Moments",
+    "venue": "SIAM Journal on Optimization 11, 796\u2013817",
+    "url": "https://doi.org/10.1137/s1052623400366802"
+   },
+   "definition": {
+    "title": "00README",
+    "authors": [],
+    "year": null,
+    "relation": "submitter",
+    "url": "https://plato.asu.edu/ftp/sdp/00README",
+    "citation": null,
+    "relation_label": "The instance submitter's own description or model of the problem.",
+    "task_supplied": [
+     "Variable x_(3(t\u22121)+g) is the output of generating unit g in period t, and the benchmark biggs is a modification of Hock\u2013Schittkowski problem 118.",
+     "The benchmark has four periods and takes fourth powers of the outputs with the original quadratic cost coefficients.",
+     "The lower bound of the first output is 0 instead of 8.",
+     "The demand of 100 in the fifth period becomes x1 + x4 + x7 + x10 \u2265 76.",
+     "The upper ramp bound from x8 to x11 is 14, as in the benchmark file.",
+     "The moment relaxation has order 2."
+    ]
+   },
+   "parameters": [
+    {
+     "name": "num_units",
+     "role": "size",
+     "type": "integer",
+     "default": 3,
+     "minimum": 1,
+     "maximum": 24,
+     "description": "Number of generating units serving the four-period load. Increasing it expands the fleet, its service area and the joint moment basis.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_units"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_units": 1
+      },
+      "variables": 474,
+      "constraints": 405,
+      "nonzeros": 1903,
+      "pattern": true,
+      "objective_nonzeros": 16
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_units": 2
+      },
+      "variables": 3014,
+      "constraints": 2520,
+      "nonzeros": 11556,
+      "pattern": true,
+      "objective_nonzeros": 32
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_units": 3
+      },
+      "variables": 10282,
+      "constraints": 8463,
+      "nonzeros": 37325,
+      "pattern": true,
+      "objective_nonzeros": 48
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_units": 4
+      },
+      "variables": 25958,
+      "constraints": 21114,
+      "nonzeros": 89562,
+      "pattern": true,
+      "objective_nonzeros": 64
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_units": 6
+      },
+      "variables": 102374,
+      "constraints": 81900,
+      "nonzeros": 328760,
+      "pattern": true,
+      "objective_nonzeros": 96
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_units": 9
+      },
+      "variables": 430938,
+      "constraints": 339549,
+      "nonzeros": 1285583,
+      "pattern": true,
+      "objective_nonzeros": 144
+     },
+     {
+      "factor": 4,
+      "set": {
+       "num_units": 12
+      },
+      "variables": 1233574,
+      "constraints": 962850,
+      "nonzeros": 3505682,
+      "pattern": true,
+      "objective_nonzeros": 192
+     },
+     {
+      "factor": 6,
+      "set": {
+       "num_units": 18
+      },
+      "variables": 5626182,
+      "constraints": 4343208,
+      "nonzeros": 15060380,
+      "pattern": true,
+      "objective_nonzeros": 288
+     }
+    ],
+    "formula": {
+     "variables": "(4*num_units+1)*(2*num_units+1)*((4*num_units+1)*(2*num_units+1)+28*num_units+11)//2 + (4*num_units+1)*(4*num_units+2)*(4*num_units+3)*(4*num_units+4)//24 - 1",
+     "constraints": "(4*num_units+1)*(2*num_units+1)*((4*num_units+1)*(2*num_units+1)+28*num_units+11)//2",
+     "nonzeros": "3*(4*num_units+1)*(2*num_units+1)*((4*num_units+1)*(2*num_units+1)+1)//2 - 2 + (62*num_units+13)*(4*num_units+1)*(2*num_units+1) + 2*(11*num_units+5-(num_units+2)//3)*((4*num_units+1)*(2*num_units+1)-1)",
+     "trees": {
+      "variables": {
+       "op": "-",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "//",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "num_units"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 2.0
+                    },
+                    {
+                     "var": "num_units"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 4.0
+                        },
+                        {
+                         "var": "num_units"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 2.0
+                        },
+                        {
+                         "var": "num_units"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 28.0
+                    },
+                    {
+                     "var": "num_units"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 11.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "op": "//",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 4.0
+                      },
+                      {
+                       "var": "num_units"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 1.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 4.0
+                      },
+                      {
+                       "var": "num_units"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 2.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "num_units"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 3.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 4.0
+                  },
+                  {
+                   "var": "num_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 4.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 24.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 1.0
+        }
+       ]
+      },
+      "constraints": {
+       "op": "//",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 4.0
+                },
+                {
+                 "var": "num_units"
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "var": "num_units"
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 4.0
+                    },
+                    {
+                     "var": "num_units"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 2.0
+                    },
+                    {
+                     "var": "num_units"
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 28.0
+                },
+                {
+                 "var": "num_units"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 11.0
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "num": 2.0
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "//",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "num": 3.0
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 4.0
+                        },
+                        {
+                         "var": "num_units"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "num": 2.0
+                      },
+                      {
+                       "var": "num_units"
+                      }
+                     ]
+                    },
+                    {
+                     "num": 1.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 4.0
+                        },
+                        {
+                         "var": "num_units"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "num": 2.0
+                        },
+                        {
+                         "var": "num_units"
+                        }
+                       ]
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "num": 2.0
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 62.0
+                  },
+                  {
+                   "var": "num_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 13.0
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 4.0
+                  },
+                  {
+                   "var": "num_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 2.0
+                },
+                {
+                 "var": "num_units"
+                }
+               ]
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 2.0
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 11.0
+                  },
+                  {
+                   "var": "num_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 5.0
+                }
+               ]
+              },
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_units"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "-",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 4.0
+                  },
+                  {
+                   "var": "num_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "num": 2.0
+                  },
+                  {
+                   "var": "num_units"
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 10282,
+    "constraints": 8463,
+    "median_seconds": 87.7,
+    "seconds": [
+     79.5,
+     89.63,
+     87.7
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "hard": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 10282,
+     "constraints": 8463,
+     "nonzeros": 22918,
+     "integer_variables": 0,
+     "matrices": 48,
+     "largest_matrix": 91,
+     "scalars": 1819
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "25f06874374b8f50672b98d3295bc8dc3467d0b22dcba3c6da6e8c358e341f42",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/sdp/power-dispatch-moment/generator.py",
+    "bundle": "library/sdp/power-dispatch-moment/power-dispatch-moment.zip",
+    "patterns": "library/sdp/power-dispatch-moment/patterns.json"
    }
   },
   {
