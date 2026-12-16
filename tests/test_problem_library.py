@@ -1427,7 +1427,9 @@ def test_a_title_and_summary_use_the_symbols_of_the_typeset_formulation(tmp_path
 def accepted_run(run: Path) -> Path:
     """An accepted workflow run of the knapsack generator, as the publish stage finds it."""
     (run / "evidence").mkdir(parents=True)
-    (run / "evidence" / "index.json").write_text(json.dumps([{"url": "https://example.org/knapsack", "title": "Knapsack"}]))
+    (run / "evidence" / "source_00.txt").write_text("param items;\n# the model of Kellerer, Pferschy and Pisinger\n")
+    (run / "evidence" / "index.json").write_text(json.dumps([{
+        "url": "https://example.org/knapsack", "title": "param items;", "text_path": str(run / "evidence" / "source_00.txt")}]))
     (run / "generator.py").write_text(GENERATOR)
     sha = hashlib.sha256(GENERATOR.encode()).hexdigest()
     (run / "summary.json").write_text(json.dumps({"success": True, "generator_sha256": sha, "instances": []}))
@@ -1455,6 +1457,7 @@ def test_publishing_runs_each_step_sends_generated_code_to_jobs_and_writes_the_p
 
         def call(self, stage, system, prompt, **kwargs):
             assert stage.startswith("publish_reference_") and "Pick items under a capacity." in prompt
+            assert "the model of Kellerer, Pferschy and Pisinger" in prompt  # the opening of the retrieved document
             if stage == "publish_reference_0":
                 return {"authors": ["Martello"], "year": 1990, "title": "Knapsack problems", "doi": "10.9999/none"}
             assert "Crossref has no work with DOI 10.9999/none" in prompt

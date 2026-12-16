@@ -1,6 +1,7 @@
 """Task-derived specification and generation of MILP, QP and SDP generators, without a family whitelist."""
 
 import json
+from pathlib import Path
 
 from . import codeparts, retrieval
 
@@ -998,9 +999,17 @@ def typeset_prompt(formulation: dict, fields: list[str] | None = None) -> str:
             "DATA FIELDS: " + json.dumps(fields or []) + "\nFORMULATION:\n" + json.dumps(model))
 
 
+REFERENCE_OPENING = 1500  # characters of each retrieved document shown when the agent names the model's paper
+
+
 def reference_prompt(problem: dict, summary: str, retrieved: list[dict]) -> str:
-    """The paper that states the model of a task written from a description (see ``publish``)."""
-    titles = [{key: record.get(key) for key in ("url", "title")} for record in retrieved]
+    """The paper that states the model of a task written from a description (see ``publish``). Each retrieved document
+    comes with its opening: a model file or a README names its papers there, and its title says nothing of them."""
+    documents = []
+    for record in retrieved:
+        path = Path(str(record.get("text_path") or ""))
+        opening = path.read_text(errors="replace")[:REFERENCE_OPENING] if path.is_file() else ""
+        documents.append({**{key: record.get(key) for key in ("url", "title")}, **({"opening": opening} if opening else {})})
     return ("Name the paper that states the optimization model this generator builds: the publication that introduced "
             f"this problem's {form('formulation')}, or the standard reference for the formulation as built (the same "
             "decision variables, objective and constraint families). Prefer a peer-reviewed journal article. Give only a "
@@ -1008,7 +1017,9 @@ def reference_prompt(problem: dict, summary: str, retrieved: list[dict]) -> str:
             "Crossref and drops a paper they do not match.\n"
             "Return JSON keys authors (family names of every author, in order), year, title, doi and why (one sentence: "
             "what in the paper's model matches the one built).\nTASK:\n" + json.dumps(problem)
-            + "\nFORMULATION AS BUILT:\n" + summary + "\nRETRIEVED SOURCES:\n" + json.dumps(titles))
+            + "\nFORMULATION AS BUILT:\n" + summary
+            + "\nRETRIEVED SOURCES (a model file or a README often names its papers in its opening):\n"
+            + json.dumps(documents))
 
 
 REFERENCE_MISMATCH = "\nYOUR PREVIOUS ANSWER WAS NOT ACCEPTED: {why}. Name a paper whose Crossref record matches."

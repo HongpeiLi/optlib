@@ -251,14 +251,17 @@ class Publisher:
             return None
         return path if path.is_file() else None
 
+    def evidence(self) -> list[dict]:
+        """The sources the accepted run retrieved, with the files of their texts on this machine."""
+        path = (publicize.source_run(self.entry) or self.run) / "evidence" / "index.json"
+        return json.loads(path.read_text()) if path.is_file() else []
+
     def checker_prompt(self, found: str) -> str:
         """The workflow's prompt for an independent checker: the task, its sources and the data and solution formats,
         never the model."""
         source_run = publicize.source_run(self.entry) or self.run
         generator = (self.entry / "generator.py").read_text()
-        records = json.loads((source_run / "evidence" / "index.json").read_text()) \
-            if (source_run / "evidence" / "index.json").is_file() else []
-        available = [record for record in records if record.get("snapshot_included") is not False
+        available = [record for record in self.evidence() if record.get("snapshot_included") is not False
                      and Path(record.get("text_path", "")).is_file()]
         path = source_run / definition.FILE
         defined = json.loads(path.read_text()) if path.is_file() else None
@@ -326,12 +329,10 @@ class Publisher:
             _write(self.entry / "citation.json", reference)
             return sources.citation(reference)
         described = formulation.current(self.entry) or {}
-        records = json.loads((self.entry / "evidence" / "index.json").read_text()) \
-            if (self.entry / "evidence" / "index.json").is_file() else []
         prompt = generic_prompts.reference_prompt(
             json.loads((self.run / "problem.json").read_text()) if (self.run / "problem.json").is_file()
             else self.config.get("problem") or {},
-            described.get("formulation_summary") or meta.get("formulation_summary") or "", records)
+            described.get("formulation_summary") or meta.get("formulation_summary") or "", self.evidence())
         feedback, why = "", ""
         for attempt in range(REFERENCE_ATTEMPTS):
             try:
