@@ -1,0 +1,171 @@
+{
+  "generator_sha256": "2a2ca268db395ea1fbb1175f5f79725928d61afffa0fc68f2da54335c5ce20a7",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-16T14:49:55+00:00",
+  "title": "Boundary control of the one-dimensional heat equation",
+  "summary": "Choose the control $u_{i}$ at the right end of a rod to minimize the squared deviation of its final temperature $y_{m,j}$ from the target profile $r_{j}$ plus a quadratic control penalty weighted by $\\alpha$. The rod starts at zero temperature and is insulated at the left end. The temperature $y_{i,j}$ follows the discretized heat equation, with bounds $\\underline{y}\\le y_{i,j}\\le\\bar{y}$ and $-1\\le u_{i}\\le 1$.",
+  "formulation_summary": "The model chooses the temperature at every space-time node and the right-end control at every positive time level. Crank\u2013Nicolson equations govern heat diffusion in the interior, and three-point boundary equations impose insulation at the left end and a controlled Robin condition at the right. The convex quadratic objective uses trapezoidal weights for terminal tracking error and control effort. The control ranges from minus one to one, and the temperature ranges from either zero or minus one to one, depending on the control penalty.",
+  "objective": {
+    "sense": "minimize",
+    "expression": "(dx / 4) * ((y[m,0] - yt[0])^2 + 2 * sum_{j=1}^{n-1} (y[m,j] - yt[j])^2 + (y[m,n] - yt[n])^2) + (control_weight * dt / 4) * (2 * sum_{i=1}^{m-1} u[i]^2 + u[m]^2)"
+  },
+  "variables": [
+    {
+      "name": "y",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "type": "continuous",
+      "description": "Temperature at time i * dt and position j * dx, for i = 0,...,m and j = 0,...,n, with bounds [temperature_lower_bound, temperature_upper_bound]."
+    },
+    {
+      "name": "u",
+      "indices": [
+        "i"
+      ],
+      "type": "continuous",
+      "description": "Right-end boundary control at time i * dt, for i = 1,...,m, with bounds [control_lower_bound, control_upper_bound]."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "initial",
+      "indices": [
+        "j"
+      ],
+      "expression": "y[0,j] = initial_temperature[j] for j = 0,...,n.",
+      "optional": false
+    },
+    {
+      "name": "heat",
+      "indices": [
+        "i",
+        "j"
+      ],
+      "expression": "y[i+1,j] - y[i,j] = (dt / (2 * dx^2)) * (y[i,j-1] - 2 * y[i,j] + y[i,j+1] + y[i+1,j-1] - 2 * y[i+1,j] + y[i+1,j+1]) for i = 0,...,m-1 and j = 1,...,n-1.",
+      "optional": false
+    },
+    {
+      "name": "insulation",
+      "indices": [
+        "i"
+      ],
+      "expression": "3 * y[i,0] - 4 * y[i,1] + y[i,2] = 0 for i = 1,...,m.",
+      "optional": false
+    },
+    {
+      "name": "robin",
+      "indices": [
+        "i"
+      ],
+      "expression": "3 * y[i,n] - 4 * y[i,n-1] + y[i,n-2] = 2 * dx * (u[i] - y[i,n]) for i = 1,...,m.",
+      "optional": false
+    }
+  ],
+  "data_recipe": "1. 1. Take the integer size parameter n from the profile. It defaults to 200 and ranges from 2 to 1600 inclusive. Divide the unit rod into n equal intervals of width dx = 1/n and the time horizon final_time = 1.58 into m = n equal intervals of length dt = final_time/m. The spatial grid has n+1 nodes indexed by j = 0,...,n. The time grid has m+1 levels indexed by i = 0,...,m, of which m carry controls. 2. 2. At every spatial node j, set initial_temperature[j] = 0 and yt[j] = 0.5 * (1 - (j * dx)^2). The first value fixes the initial state. The second is the terminal tracking target. 3. 3. Let M = 2147483647. For seed 0, set control_weight = 0.001. For seed M, set control_weight = 0.05. These are the two benchmark control penalties. 4. 4. For each integer seed from 1 to M-1, reverse all 31 bits of its binary representation, including leading zeros, and interpret the result as the integer k. Using a uniform draw initialized with that seed, select control_weight from [0.001 + 0.049 * (k - 0.25)/M, 0.001 + 0.049 * (k + 0.25)/M]. These synthetic intervals are disjoint, so distinct seeds give distinct control penalties at the same grid size. 5. 5. Set control_lower_bound = -1, control_upper_bound = 1 and temperature_upper_bound = 1. Set temperature_lower_bound = 0 when control_weight - 0.001 <= 0.05 - control_weight, and set it to -1 otherwise. For intermediate weights, this pairing assigns the temperature bounds of the nearer benchmark penalty.",
+  "changes": [],
+  "checked_models": 2,
+  "latex": {
+    "objective": "\\frac{h}{4}\\left((y_{m,0}-r_{0})^{2}+2\\sum_{j\\in\\{1,\\ldots,n-1\\}}(y_{m,j}-r_{j})^{2}+(y_{m,n}-r_{n})^{2}\\right)+\\frac{\\alpha\\tau}{4}\\left(2\\sum_{i\\in\\{1,\\ldots,m-1\\}}u_{i}^{2}+u_{m}^{2}\\right)",
+    "variables": {
+      "y": {
+        "symbol": "y_{i,j}",
+        "domain": "\\underline{y}\\le y_{i,j}\\le\\bar{y}",
+        "forall": "i\\in\\{0,\\ldots,m\\},\\ j\\in\\{0,\\ldots,n\\}"
+      },
+      "u": {
+        "symbol": "u_{i}",
+        "domain": "\\underline{u}\\le u_{i}\\le\\bar{u}",
+        "forall": "i\\in\\{1,\\ldots,m\\}"
+      }
+    },
+    "constraints": {
+      "initial": {
+        "rows": [
+          "y_{0,j}=a_{j}"
+        ],
+        "forall": "j\\in\\{0,\\ldots,n\\}",
+        "condition": ""
+      },
+      "heat": {
+        "rows": [
+          "y_{i+1,j}-y_{i,j}=\\frac{\\tau}{2h^{2}}\\left(y_{i,j-1}-2y_{i,j}+y_{i,j+1}+y_{i+1,j-1}-2y_{i+1,j}+y_{i+1,j+1}\\right)"
+        ],
+        "forall": "i\\in\\{0,\\ldots,m-1\\},\\ j\\in\\{1,\\ldots,n-1\\}",
+        "condition": ""
+      },
+      "insulation": {
+        "rows": [
+          "3y_{i,0}-4y_{i,1}+y_{i,2}=0"
+        ],
+        "forall": "i\\in\\{1,\\ldots,m\\}",
+        "condition": ""
+      },
+      "robin": {
+        "rows": [
+          "3y_{i,n}-4y_{i,n-1}+y_{i,n-2}=2h\\left(u_{i}-y_{i,n}\\right)"
+        ],
+        "forall": "i\\in\\{1,\\ldots,m\\}",
+        "condition": ""
+      }
+    },
+    "symbols": [
+      {
+        "symbol": "h",
+        "meaning": "Spatial step size",
+        "field": "dx"
+      },
+      {
+        "symbol": "m",
+        "meaning": "Number of time intervals",
+        "field": "m"
+      },
+      {
+        "symbol": "r_{j}",
+        "meaning": "Target terminal temperature at spatial node j",
+        "field": "yt"
+      },
+      {
+        "symbol": "n",
+        "meaning": "Number of spatial intervals",
+        "field": "n"
+      },
+      {
+        "symbol": "\\alpha",
+        "meaning": "Control effort weight",
+        "field": "control_weight"
+      },
+      {
+        "symbol": "\\tau",
+        "meaning": "Time step size",
+        "field": "dt"
+      },
+      {
+        "symbol": "\\underline{y}",
+        "meaning": "Temperature lower bound",
+        "field": "temperature_lower_bound"
+      },
+      {
+        "symbol": "\\bar{y}",
+        "meaning": "Temperature upper bound",
+        "field": "temperature_upper_bound"
+      },
+      {
+        "symbol": "\\underline{u}",
+        "meaning": "Control lower bound",
+        "field": "control_lower_bound"
+      },
+      {
+        "symbol": "\\bar{u}",
+        "meaning": "Control upper bound",
+        "field": "control_upper_bound"
+      },
+      {
+        "symbol": "a_{j}",
+        "meaning": "Initial temperature at spatial node j",
+        "field": "initial_temperature"
+      }
+    ]
+  }
+}

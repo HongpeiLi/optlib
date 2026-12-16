@@ -1,0 +1,91 @@
+{
+  "semantic_checks": [
+    "The model has one continuous temperature at each of the (m+1)(n+1) grid nodes and one continuous control at each of the m positive time levels. Both variable families have finite pointwise bounds.",
+    "The last heat step reaches time m. Both spatial boundary equations also apply at m, so the final control is linked to the terminal temperature profile.",
+    "The objective minimizes a positive semidefinite sum of squares. It includes the full terminal tracking error and gives the final control half the weight of each earlier control.",
+    "The solution mappings preserve both required fields. L0105–L0106 and L0112–L0114 map temperature[i][j] to y_i_j and boundary_control[i-1] to u_i in both directions."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Zero initial temperature at every node, including both spatial endpoints.",
+      "executable_code": "L0047 `initial = [0.0] * (n + 1)` and L0056 `'initial_temperature': initial,`. L0077–L0078 `for j in range(n + 1):` and `model.addCons(y[0][j] == data['initial_temperature'][j], name=f'initial_{j}')`.",
+      "reason": "Each of the n+1 initial temperatures has an explicit equality to zero. The first control variable is u_1 at L0074–L0075."
+    },
+    {
+      "requirement": "Crank–Nicolson dynamics at every interior node on every time step, including the step into the terminal state.",
+      "executable_code": "L0080–L0086 `diffusion = dt / (2.0 * dx * dx)`, `for i in range(m):`, `current, following = y[i], y[i + 1]`, `for j in range(1, n):`, `d0 = current[j - 1] - 2 * current[j] + current[j + 1]`, `d1 = following[j - 1] - 2 * following[j] + following[j + 1]`, `model.addCons(following[j] - current[j] == diffusion * (d0 + d1), name=f'heat_{i}_{j}')`.",
+      "reason": "Dividing the equality by positive dt gives the specified average of centered second differences divided by dx². At i=m−1, following is y[m]."
+    },
+    {
+      "requirement": "Insulated left end and controlled Robin right end at levels 1 through m.",
+      "executable_code": "L0088–L0092 `for i in range(1, m + 1):`, `row = y[i]`, `model.addCons(3 * row[0] - 4 * row[1] + row[2] == 0, name=f'insulation_{i}')`, `right = 3 * row[n] - 4 * row[n - 1] + row[n - 2]`, `model.addCons(right == 2 * dx * (u[i - 1] - row[n]), name=f'robin_{i}')`.",
+      "reason": "The left stencil has zero flux. Rearranging the right equality gives u_i = y[i,n] + right/(2dx). At i=m it links u_m to the final profile. Both stencils have valid indices even at n=2."
+    },
+    {
+      "requirement": "Temperature bounds at every time and space node, and control bounds at all positive time levels.",
+      "executable_code": "L0071–L0073 use `vtype='C', lb=data['temperature_lower_bound']`, `ub=data['temperature_upper_bound']) for j in range(n + 1)]` and `for i in range(m + 1)]`. L0074–L0075 use `vtype='C', lb=data['control_lower_bound']` and `ub=data['control_upper_bound']) for i in range(1, m + 1)]`.",
+      "reason": "L0059–L0062 supply control bounds [−1,1] and temperature bounds [0,1] or [−1,1] for the selected regime. The ranges include both terminal spatial endpoints and the final control."
+    },
+    {
+      "requirement": "Soft terminal target and trapezoidal control penalty with the specified minimization direction.",
+      "executable_code": "L0094–L0098 `tracking = quicksum((1 if j in (0, n) else 2) * (y[m][j] - data['yt'][j]) ** 2` followed by `for j in range(n + 1))`, `effort = quicksum((1 if i == m else 2) * u[i - 1] ** 2 for i in range(1, m + 1))`, `objective = (dx / 4) * tracking + (data['control_weight'] * dt / 4) * effort`, `set_nonlinear_objective(model, objective, 'minimize')`.",
+      "reason": "L0057 evaluates the target at every spatial node. Squaring the full deviation retains its linear and constant terms. The terminal profile is penalized against that target, with endpoint weights 1 and interior weights 2. The control weights are 2 through m−1 and 1 at m."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The user permits synthetic instances and requires distinct mathematical models at fixed mesh size. Interior seeds use the specification's synthetic control weights and take the temperature bounds of the nearer published weight.",
+    "Seeds 0 and 2147483647 select the published weight and temperature-bound pairs. Reproducing a particular published mesh also requires its corresponding profile value of n."
+  ],
+  "notes": "At fixed n, reversing 31 bits assigns distinct interior seeds to distinct sampling intervals. The gap between adjacent intervals is 0.049/(2·2147483647), which exceeds binary64 rounding at these weights. The sampled weight enters the control objective at L0097, so it changes the mathematical model.",
+  "source_alignment": "The supplied excerpts of cont5_2_1.mod, cont5_2_0.mod and cont5_400.mod support the implemented grid, target, stencils, bounds and quadrature. The differently scaled heat and Robin rows in cont5_400.mod are algebraically equivalent because dx and dt are positive. The problem definition selects the AMPL control bounds [−1,1]. The related SIF excerpt uses [0,1].",
+  "harness_checked_notes": [
+    "The zero assignment in L0047–L0049 satisfies every displayed equality and lies within both temperature regimes and the control bounds.",
+    "This was a static semantic audit. No solver run, runtime measurement or QPS roundtrip was performed."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Mittelmann’s cont5 problem chooses a bounded right-end Robin control for the one-dimensional heat equation to minimize terminal tracking error and quadratic control effort, subject to Crank–Nicolson dynamics, zero initial temperature, left-end insulation, and pointwise temperature bounds.",
+    "checks": [
+      {
+        "requirement": "Generate the prescribed grid, initial state, and terminal target.",
+        "executable_code": "L0032–L0035 and L0047–L0057 set m = n, T = 1.58, dx = 1/n, and dt = T/m. For every j from 0 through n, the initial temperature is zero and yt[j] = 0.5·(1 − (j·dx)²).",
+        "verdict": "Pass. Both generation rules hold at every required index."
+      },
+      {
+        "requirement": "Distinguish the documented AMPL parameter pairs from synthetic instances and preserve seed variation.",
+        "executable_code": "L0036–L0045 and L0058–L0062 give seed 0 the pair (control weight, temperature lower bound) = (0.001, 0) and seed 2147483647 the pair (0.05, −1). Interior seeds receive synthetic weights between those endpoints. Reversing 31 bits gives each seed a distinct integer k. The sampling intervals extend only 0.25 on either side of k before rescaling, so they are disjoint. L0061 selects the lower temperature bound associated with the nearer endpoint.",
+        "verdict": "Pass for the parameterized cont5 problem. Intermediate weights and the nearest-endpoint rule are synthetic choices. Each seed changes a coefficient used by L0097, and the two endpoint seeds reproduce the documented parameter pairs."
+      },
+      {
+        "requirement": "Represent every temperature and control decision with its pointwise bounds.",
+        "executable_code": "L0071–L0075 create continuous temperatures for i = 0,…,m and j = 0,…,n, each with the generated lower bound and upper bound 1. They create m continuous controls in [−1,1], with list entry u[i−1] representing time level i. L0102–L0115 preserve these indices in both solution mappings.",
+        "verdict": "Pass. The bounds cover both spatial endpoints, both time endpoints for temperature, and every positive control time."
+      },
+      {
+        "requirement": "Enforce the initial condition and every interior Crank–Nicolson equation.",
+        "executable_code": "L0077–L0078 fix all n+1 temperatures at time zero. For each i = 0,…,m−1 and j = 1,…,n−1, L0080–L0086 equate y[i+1,j] − y[i,j] to dt/(2·dx²) times the sum of the two spatial second differences, each with coefficients (1,−2,1), at levels i and i+1.",
+        "verdict": "Pass. Dividing by the positive dt gives the specified equation at all m(n−1) interior time-step and node pairs."
+      },
+      {
+        "requirement": "Enforce left-end insulation and right-end Robin control at every positive time level.",
+        "executable_code": "For i = 1,…,m, L0088–L0092 impose 3y[i,0] − 4y[i,1] + y[i,2] = 0 and 3y[i,n] − 4y[i,n−1] + y[i,n−2] = 2·dx·(u[i−1] − y[i,n]), where u[i−1] is the control at level i.",
+        "verdict": "Pass. Solving the right-hand equation for the control gives the endpoint temperature plus the prescribed discrete outward derivative. Both stencils are defined at the minimum size n = 2."
+      },
+      {
+        "requirement": "Minimize the specified trapezoidal tracking error and control penalty.",
+        "executable_code": "L0094–L0098 give the squared terminal errors coefficients dx/4 at j = 0,n and dx/2 at j = 1,…,n−1. The squared controls receive coefficients a·dt/2 at i = 1,…,m−1 and a·dt/4 at i = m. The objective helper receives their sum with minimization sense.",
+        "verdict": "Pass. The final control has half the weight of each earlier control. All squares are direct quadratic expressions. The weight selectors depend only on loop indices, so there are no binary decisions or logical products to linearize."
+      },
+      {
+        "requirement": "Verify that the objective can distinguish feasible controls and that zero control is not universally optimal.",
+        "executable_code": "At n = m = 2, L0077–L0092 admit zero temperatures and controls through level 1 followed by terminal temperatures (54s,79s,154s) and final control 354s for sufficiently small positive s. The interior equation reads 79s = 1.58·50s, and the Robin equation reads 200s = (354−154)s. In L0094–L0097 the positive temperatures at j = 0,1 reduce error against targets 0.5 and 0.375 to first order, while the effort increases quadratically.",
+        "verdict": "Pass. This feasible perturbation improves strictly on the all-zero trajectory for sufficiently small s under either temperature lower bound."
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

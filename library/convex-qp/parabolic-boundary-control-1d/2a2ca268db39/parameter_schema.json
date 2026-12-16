@@ -1,0 +1,12 @@
+[
+  {
+    "name": "n",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of rod intervals. Refinement also increases the number of time levels through m=n. The minimum supplies the three nodes required by both boundary stencils. The range includes all three published meshes.",
+    "default": 200,
+    "minimum": 2,
+    "maximum": 1600,
+    "adjustable": true
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "authors": [
+    "Mittelmann"
+  ],
+  "year": 2001,
+  "title": "Verification of Second-Order Sufficient Optimality Conditions for Semilinear Elliptic and Parabolic Control Problems",
+  "venue": "Computational Optimization and Applications 20, 93–110",
+  "doi": "10.1023/a:1011275507262",
+  "url": "https://doi.org/10.1023/a:1011275507262",
+  "verified": "crossref",
+  "why": "The CONT5-QP source identifies Example 5.2-I as its model, in which bounded nodal temperatures and right-end Robin controls satisfy the discretized heat equation and minimize squared terminal tracking error plus quadratic control effort."
+}

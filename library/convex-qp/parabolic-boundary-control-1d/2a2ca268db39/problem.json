@@ -1,0 +1,15 @@
+{
+  "title": "Boundary control of the 1-D heat equation (Mittelmann's cont5 problems)",
+  "description": "Heat equation y_t = y_xx on [0,1] x [0,T], T = 1.58, with zero initial state, a homogeneous Neumann condition at x = 0 and the Robin boundary control y_x + y = u(t) at x = 1, discretized by the Crank-Nicolson scheme with n space and m = n time steps. Minimize the trapezoidal L2 distance of y(T,.) to the target 0.5(1 - x^2) plus a quadratic control penalty with weight a, subject to bounds on the control and on the temperature. Mittelmann's AMPL models of the problem share the dynamics, the target and -1 <= u <= 1, and differ in a and in the lower temperature bound: cont5_400.mod has n = 400, a = 0.05 and -1 <= y <= 1; cont5_2_0.mod and cont5_2_1.mod have a = 0.001 and 0 <= y <= 1.",
+  "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+  "source_urls": [
+    "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod",
+    "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod",
+    "https://plato.asu.edu/ftp/barrier/cont5_2_0.mod",
+    "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/00README",
+    "https://raw.githubusercontent.com/ralna/SIF/master/CONT5-QP.SIF",
+    "https://plato.asu.edu/ftp/papers/paper90.pdf"
+  ],
+  "allow_synthetic_data": true,
+  "parameters": {}
+}

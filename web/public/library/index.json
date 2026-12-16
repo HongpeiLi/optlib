@@ -79,7 +79,7 @@
      "description": "The model in QPS format: MPS with a QUADOBJ section that holds the lower triangle of the objective's quadratic matrix"
     }
    ],
-   "count": 16
+   "count": 17
   },
   {
    "id": "nonconvex-qp",
@@ -117138,6 +117138,661 @@
     "generator": "library/convex-qp/optimal-knot-placement/generator.py",
     "bundle": "library/convex-qp/optimal-knot-placement/optimal-knot-placement.zip",
     "patterns": "library/convex-qp/optimal-knot-placement/patterns.json"
+   }
+  },
+  {
+   "collection": "convex-qp",
+   "family": "parabolic-boundary-control-1d",
+   "version": "2a2ca268db39",
+   "title": "Boundary control of the one-dimensional heat equation",
+   "summary": "Choose the control $u_{i}$ at the right end of a rod to minimize the squared deviation of its final temperature $y_{m,j}$ from the target profile $r_{j}$ plus a quadratic control penalty weighted by $\\alpha$. The rod starts at zero temperature and is insulated at the left end. The temperature $y_{i,j}$ follows the discretized heat equation, with bounds $\\underline{y}\\le y_{i,j}\\le\\bar{y}$ and $-1\\le u_{i}\\le 1$.",
+   "problem": "The model chooses the temperature at every space-time node and the right-end control at every positive time level. Crank\u2013Nicolson equations govern heat diffusion in the interior, and three-point boundary equations impose insulation at the left end and a controlled Robin condition at the right. The convex quadratic objective uses trapezoidal weights for terminal tracking error and control effort. The control ranges from minus one to one, and the temperature ranges from either zero or minus one to one, depending on the control penalty.",
+   "formulation": {
+    "objective": {
+     "sense": "minimize",
+     "expression": "(dx / 4) * ((y[m,0] - yt[0])^2 + 2 * sum_{j=1}^{n-1} (y[m,j] - yt[j])^2 + (y[m,n] - yt[n])^2) + (control_weight * dt / 4) * (2 * sum_{i=1}^{m-1} u[i]^2 + u[m]^2)",
+     "latex": "\\frac{h}{4}\\left((y_{m,0}-r_{0})^{2}+2\\sum_{j\\in\\{1,\\ldots,n-1\\}}(y_{m,j}-r_{j})^{2}+(y_{m,n}-r_{n})^{2}\\right)+\\frac{\\alpha\\tau}{4}\\left(2\\sum_{i\\in\\{1,\\ldots,m-1\\}}u_{i}^{2}+u_{m}^{2}\\right)"
+    },
+    "variables": [
+     {
+      "name": "y",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "type": "continuous",
+      "description": "Temperature at time i * dt and position j * dx, for i = 0,...,m and j = 0,...,n, with bounds [temperature_lower_bound, temperature_upper_bound].",
+      "symbol": "y_{i,j}",
+      "domain": "\\underline{y}\\le y_{i,j}\\le\\bar{y}",
+      "forall": "i\\in\\{0,\\ldots,m\\},\\ j\\in\\{0,\\ldots,n\\}"
+     },
+     {
+      "name": "u",
+      "indices": [
+       "i"
+      ],
+      "type": "continuous",
+      "description": "Right-end boundary control at time i * dt, for i = 1,...,m, with bounds [control_lower_bound, control_upper_bound].",
+      "symbol": "u_{i}",
+      "domain": "\\underline{u}\\le u_{i}\\le\\bar{u}",
+      "forall": "i\\in\\{1,\\ldots,m\\}"
+     }
+    ],
+    "constraints": [
+     {
+      "name": "initial",
+      "indices": [
+       "j"
+      ],
+      "expression": "y[0,j] = initial_temperature[j] for j = 0,...,n.",
+      "optional": false,
+      "rows": [
+       "y_{0,j}=a_{j}"
+      ],
+      "forall": "j\\in\\{0,\\ldots,n\\}",
+      "condition": ""
+     },
+     {
+      "name": "heat",
+      "indices": [
+       "i",
+       "j"
+      ],
+      "expression": "y[i+1,j] - y[i,j] = (dt / (2 * dx^2)) * (y[i,j-1] - 2 * y[i,j] + y[i,j+1] + y[i+1,j-1] - 2 * y[i+1,j] + y[i+1,j+1]) for i = 0,...,m-1 and j = 1,...,n-1.",
+      "optional": false,
+      "rows": [
+       "y_{i+1,j}-y_{i,j}=\\frac{\\tau}{2h^{2}}\\left(y_{i,j-1}-2y_{i,j}+y_{i,j+1}+y_{i+1,j-1}-2y_{i+1,j}+y_{i+1,j+1}\\right)"
+      ],
+      "forall": "i\\in\\{0,\\ldots,m-1\\},\\ j\\in\\{1,\\ldots,n-1\\}",
+      "condition": ""
+     },
+     {
+      "name": "insulation",
+      "indices": [
+       "i"
+      ],
+      "expression": "3 * y[i,0] - 4 * y[i,1] + y[i,2] = 0 for i = 1,...,m.",
+      "optional": false,
+      "rows": [
+       "3y_{i,0}-4y_{i,1}+y_{i,2}=0"
+      ],
+      "forall": "i\\in\\{1,\\ldots,m\\}",
+      "condition": ""
+     },
+     {
+      "name": "robin",
+      "indices": [
+       "i"
+      ],
+      "expression": "3 * y[i,n] - 4 * y[i,n-1] + y[i,n-2] = 2 * dx * (u[i] - y[i,n]) for i = 1,...,m.",
+      "optional": false,
+      "rows": [
+       "3y_{i,n}-4y_{i,n-1}+y_{i,n-2}=2h\\left(u_{i}-y_{i,n}\\right)"
+      ],
+      "forall": "i\\in\\{1,\\ldots,m\\}",
+      "condition": ""
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "h",
+      "meaning": "Spatial step size",
+      "field": "dx"
+     },
+     {
+      "symbol": "m",
+      "meaning": "Number of time intervals",
+      "field": "m"
+     },
+     {
+      "symbol": "r_{j}",
+      "meaning": "Target terminal temperature at spatial node j",
+      "field": "yt"
+     },
+     {
+      "symbol": "n",
+      "meaning": "Number of spatial intervals",
+      "field": "n"
+     },
+     {
+      "symbol": "\\alpha",
+      "meaning": "Control effort weight",
+      "field": "control_weight"
+     },
+     {
+      "symbol": "\\tau",
+      "meaning": "Time step size",
+      "field": "dt"
+     },
+     {
+      "symbol": "\\underline{y}",
+      "meaning": "Temperature lower bound",
+      "field": "temperature_lower_bound"
+     },
+     {
+      "symbol": "\\bar{y}",
+      "meaning": "Temperature upper bound",
+      "field": "temperature_upper_bound"
+     },
+     {
+      "symbol": "\\underline{u}",
+      "meaning": "Control lower bound",
+      "field": "control_lower_bound"
+     },
+     {
+      "symbol": "\\bar{u}",
+      "meaning": "Control upper bound",
+      "field": "control_upper_bound"
+     },
+     {
+      "symbol": "a_{j}",
+      "meaning": "Initial temperature at spatial node j",
+      "field": "initial_temperature"
+     }
+    ],
+    "data": "1. 1. Take the integer size parameter n from the profile. It defaults to 200 and ranges from 2 to 1600 inclusive. Divide the unit rod into n equal intervals of width dx = 1/n and the time horizon final_time = 1.58 into m = n equal intervals of length dt = final_time/m. The spatial grid has n+1 nodes indexed by j = 0,...,n. The time grid has m+1 levels indexed by i = 0,...,m, of which m carry controls. 2. 2. At every spatial node j, set initial_temperature[j] = 0 and yt[j] = 0.5 * (1 - (j * dx)^2). The first value fixes the initial state. The second is the terminal tracking target. 3. 3. Let M = 2147483647. For seed 0, set control_weight = 0.001. For seed M, set control_weight = 0.05. These are the two benchmark control penalties. 4. 4. For each integer seed from 1 to M-1, reverse all 31 bits of its binary representation, including leading zeros, and interpret the result as the integer k. Using a uniform draw initialized with that seed, select control_weight from [0.001 + 0.049 * (k - 0.25)/M, 0.001 + 0.049 * (k + 0.25)/M]. These synthetic intervals are disjoint, so distinct seeds give distinct control penalties at the same grid size. 5. 5. Set control_lower_bound = -1, control_upper_bound = 1 and temperature_upper_bound = 1. Set temperature_lower_bound = 0 when control_weight - 0.001 <= 0.05 - control_weight, and set it to -1 otherwise. For intermediate weights, this pairing assigns the temperature bounds of the nearer benchmark penalty.",
+    "data_rules": [
+     {
+      "field": "n",
+      "rule": "Convert the profile parameter n to an integer and use it as the number of equal spatial intervals on the unit rod.",
+      "basis": "parameter",
+      "evidence": "The spatial interval count comes directly from the profile parameter n."
+     },
+     {
+      "field": "m, final_time, dx",
+      "rule": "Set the number of time intervals m equal to n, fix final_time at 1.58, and compute the spatial step as dx = 1/n.",
+      "basis": "source",
+      "evidence": "Mittelmann\u2019s AMPL model defines the mesh and terminal time together. \"param m default n;\nparam n1 := n-1;\nparam m1 := m-1;\nparam dx := 1/n;\nparam T default 1.58;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod"
+     },
+     {
+      "field": "control_weight",
+      "rule": "Let M = 2\u00b3\u00b9 \u2212 1. Seed 0 gives weight 0.001, and seed M gives weight 0.05. For each integer seed strictly between them, write the seed in binary using 31 digits, including leading zeros. Reverse the digits and read the result as a binary integer k. Compute L = 0.001 + 0.049 \u00d7 (k \u2212 0.25)/M and U = 0.001 + 0.049 \u00d7 (k + 0.25)/M. Initialize Python\u2019s random number generator with the original seed and take one uniform draw from L to U as the weight.",
+      "basis": "assumed",
+      "evidence": "Mittelmann\u2019s AMPL models supply the endpoint weights. The problem statement requires distinct models for distinct seeds. The assignment of the two endpoint seeds, the bit reversal, the interval around each k, and the uniform distribution are synthetic choices. Reversing the bits assigns each interior seed a distinct interval, and the intervals are disjoint."
+     },
+     {
+      "field": "initial_temperature",
+      "rule": "Set initial_temperature[j] to 0.0 at every spatial node j from 0 through n, including both ends of the rod.",
+      "basis": "source",
+      "evidence": "Mittelmann\u2019s AMPL model fixes the initial state at every node. \"s.t. ic {j in 0..n}: y[0,j] = 0;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod"
+     },
+     {
+      "field": "feasibility_witness",
+      "rule": "First assign initial_temperature[j] to each temperature entry named y_i_j, for i from 0 through m and j from 0 through n. Then assign 0.0 to each control entry named u_i, for i from 1 through m. This plants a feasible trajectory with zero temperature and zero boundary control.",
+      "basis": "parameter",
+      "evidence": "The index ranges come from n and m, and the temperature entries copy initial_temperature. Zero control preserves the zero state under the discrete heat equation and both boundary conditions. The trajectory satisfies both choices of temperature bounds and the control bounds."
+     },
+     {
+      "field": "dt",
+      "rule": "Compute the time step as dt = final_time/m when assembling the returned fields.",
+      "basis": "source",
+      "evidence": "Mittelmann\u2019s AMPL model divides the terminal time by the number of time intervals. \"param m default n;\nparam n1 := n-1;\nparam m1 := m-1;\nparam dx := 1/n;\nparam T default 1.58;\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod"
+     },
+     {
+      "field": "yt",
+      "rule": "For each j from 0 through n in increasing order, compute the position j \u00d7 dx, square it, subtract the square from 1, and multiply by 0.5 to obtain the target terminal temperature yt[j].",
+      "basis": "source",
+      "evidence": "Mittelmann\u2019s AMPL model specifies the target at each spatial node. \"param yt{j in 0..n} := .5*(1 - (j*dx)^2);\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod"
+     },
+     {
+      "field": "control_lower_bound, control_upper_bound",
+      "rule": "Set control_lower_bound to \u22121.0 and control_upper_bound to 1.0 for the right-end control at every time level i from 1 through m.",
+      "basis": "source",
+      "evidence": "Mittelmann\u2019s AMPL model gives both control bounds. \"s.t. cc{i in 1..m}: -1 <= u[i] <= 1;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod"
+     },
+     {
+      "field": "temperature_lower_bound",
+      "rule": "Compare control_weight \u2212 0.001 with 0.05 \u2212 control_weight. If the first difference is less than or equal to the second, set temperature_lower_bound to 0.0. Otherwise set it to \u22121.0. Apply this bound at every space-time node.",
+      "basis": "assumed",
+      "evidence": "Mittelmann\u2019s AMPL models pair weight 0.001 with lower bound 0 and weight 0.05 with lower bound \u22121. Extending each pairing to weights nearer its endpoint and assigning ties to lower bound 0 are synthetic choices."
+     },
+     {
+      "field": "temperature_upper_bound",
+      "rule": "Set temperature_upper_bound to 1.0 at every space-time node, including the initial and terminal time levels.",
+      "basis": "source",
+      "evidence": "Mittelmann\u2019s AMPL model applies the upper bound across the full mesh. \"s.t. sc{i in 0..m,j in 0..n}: 0 <= y[i,j] <= 1;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod"
+     }
+    ],
+    "sources": [
+     "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod",
+     "https://doi.org/10.1023/a:1011275507262",
+     "https://plato.asu.edu/ftp/barrier/cont5_2_0.mod",
+     "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod",
+     "https://raw.githubusercontent.com/ralna/SIF/master/CONT5-QP.SIF"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "n",
+     "description": "Number of equal spatial intervals on the unit rod, with nodes j = 0,...,n."
+    },
+    {
+     "name": "m",
+     "description": "Number of equal time intervals, equal to n, with levels i = 0,...,m."
+    },
+    {
+     "name": "final_time",
+     "description": "Terminal time T in model time units."
+    },
+    {
+     "name": "dx",
+     "description": "Spatial step in model length units, with node j at j*dx."
+    },
+    {
+     "name": "dt",
+     "description": "Time step in model time units, with level i at i*dt."
+    },
+    {
+     "name": "initial_temperature",
+     "description": "initial_temperature[j] is the initial temperature at spatial node j in model temperature units."
+    },
+    {
+     "name": "yt",
+     "description": "yt[j] is the desired terminal temperature at spatial node j in model temperature units."
+    },
+    {
+     "name": "control_weight",
+     "description": "Scalar weight on integrated squared right-end control, with no physical unit specified."
+    },
+    {
+     "name": "control_lower_bound",
+     "description": "Minimum right-end control at every positive time level in model control units."
+    },
+    {
+     "name": "control_upper_bound",
+     "description": "Maximum right-end control at every positive time level in model control units."
+    },
+    {
+     "name": "temperature_lower_bound",
+     "description": "Minimum temperature at every space-time node in model temperature units."
+    },
+    {
+     "name": "temperature_upper_bound",
+     "description": "Maximum temperature at every space-time node in model temperature units."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "temperature",
+     "description": "temperature[i][j] is the temperature at time i*dt and position j*dx in model temperature units, including all endpoints."
+    },
+    {
+     "name": "boundary_control",
+     "description": "boundary_control[i-1] is the right-end control at time i*dt in model control units for i = 1,...,m."
+    }
+   ],
+   "checker": true,
+   "problem_class": "control",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The unit rod starts at zero temperature, and its parabolic terminal target is sampled on a uniform spatial grid with as many time steps as spatial intervals. Two seeds give the published control penalty weights of 0.001 and 0.05, while every other seed draws a weight from its own interval between them. The nearer endpoint determines the lower temperature bound."
+   },
+   "reference": {
+    "citation": "Mittelmann (2001)",
+    "authors": [
+     "Mittelmann"
+    ],
+    "year": 2001,
+    "title": "Verification of Second-Order Sufficient Optimality Conditions for Semilinear Elliptic and Parabolic Control Problems",
+    "venue": "Computational Optimization and Applications 20, 93\u2013110",
+    "url": "https://doi.org/10.1023/a:1011275507262"
+   },
+   "definition": {
+    "title": "cont5_2_1.mod",
+    "authors": [],
+    "year": null,
+    "relation": "submitter",
+    "url": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod",
+    "citation": null,
+    "relation_label": "The instance submitter's own description or model of the problem."
+   },
+   "parameters": [
+    {
+     "name": "n",
+     "role": "size",
+     "type": "integer",
+     "default": 200,
+     "minimum": 2,
+     "maximum": 1600,
+     "description": "Number of rod intervals. Refinement also increases the number of time levels through m=n. The minimum supplies the three nodes required by both boundary stencils. The range includes all three published meshes.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "n"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "n": 25
+      },
+      "variables": 701,
+      "constraints": 676,
+      "nonzeros": 3801,
+      "pattern": true,
+      "quadratic_nonzeros": 51
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "n": 50
+      },
+      "variables": 2651,
+      "constraints": 2601,
+      "nonzeros": 15101,
+      "pattern": true,
+      "quadratic_nonzeros": 101
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "n": 100
+      },
+      "variables": 10301,
+      "constraints": 10201,
+      "nonzeros": 60201,
+      "pattern": true,
+      "quadratic_nonzeros": 201
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "n": 150
+      },
+      "variables": 22951,
+      "constraints": 22801,
+      "nonzeros": 135301,
+      "pattern": true,
+      "quadratic_nonzeros": 301
+     },
+     {
+      "factor": 1,
+      "set": {
+       "n": 200
+      },
+      "variables": 40601,
+      "constraints": 40401,
+      "nonzeros": 240401,
+      "pattern": true,
+      "quadratic_nonzeros": 401
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "n": 300
+      },
+      "variables": 90901,
+      "constraints": 90601,
+      "nonzeros": 540601,
+      "pattern": true,
+      "quadratic_nonzeros": 601
+     },
+     {
+      "factor": 2,
+      "set": {
+       "n": 400
+      },
+      "variables": 161201,
+      "constraints": 160801,
+      "nonzeros": 960801,
+      "pattern": true,
+      "quadratic_nonzeros": 801
+     },
+     {
+      "factor": 3,
+      "set": {
+       "n": 600
+      },
+      "variables": 361801,
+      "constraints": 361201,
+      "nonzeros": 2161802,
+      "pattern": true,
+      "quadratic_nonzeros": 1201
+     },
+     {
+      "factor": 4,
+      "set": {
+       "n": 800
+      },
+      "variables": 642401,
+      "constraints": 641601,
+      "nonzeros": 3842404,
+      "pattern": true,
+      "quadratic_nonzeros": 1601
+     },
+     {
+      "factor": 6,
+      "set": {
+       "n": 1200
+      },
+      "variables": 1443601,
+      "constraints": 1442401,
+      "nonzeros": 8643608,
+      "pattern": true,
+      "quadratic_nonzeros": 2401
+     },
+     {
+      "factor": 8,
+      "set": {
+       "n": 1600
+      },
+      "variables": 2564801,
+      "constraints": 2563201,
+      "nonzeros": 15363205,
+      "pattern": true,
+      "quadratic_nonzeros": 3201
+     }
+    ],
+    "formula": {
+     "variables": "(n + 1)**2 + n",
+     "constraints": "(n + 1) + n*(n - 1) + 2*n",
+     "nonzeros": "(n + 1) + 6*n*(n - 1) + 3*n + 4*n",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "**",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "var": "n"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "num": 2.0
+          }
+         ]
+        },
+        {
+         "var": "n"
+        }
+       ]
+      },
+      "constraints": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "var": "n"
+            },
+            {
+             "num": 1.0
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "var": "n"
+            },
+            {
+             "op": "-",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 2.0
+          },
+          {
+           "var": "n"
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "+",
+         "args": [
+          {
+           "op": "+",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "n"
+              },
+              {
+               "num": 1.0
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "num": 6.0
+                },
+                {
+                 "var": "n"
+                }
+               ]
+              },
+              {
+               "op": "-",
+               "args": [
+                {
+                 "var": "n"
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "*",
+           "args": [
+            {
+             "num": 3.0
+            },
+            {
+             "var": "n"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "*",
+         "args": [
+          {
+           "num": 4.0
+          },
+          {
+           "var": "n"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0003
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 40601,
+    "constraints": 40401,
+    "median_seconds": 1.95,
+    "seconds": [
+     1.95,
+     3.01,
+     1.82
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "easy": 1,
+     "hard": 1
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 40601,
+     "constraints": 40401,
+     "nonzeros": 240401,
+     "integer_variables": 0,
+     "quadratic_nonzeros": 401
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "2a2ca268db395ea1fbb1175f5f79725928d61afffa0fc68f2da54335c5ce20a7",
+    "created": "2026-12-16"
+   },
+   "files": {
+    "generator": "library/convex-qp/parabolic-boundary-control-1d/generator.py",
+    "bundle": "library/convex-qp/parabolic-boundary-control-1d/parabolic-boundary-control-1d.zip",
+    "patterns": "library/convex-qp/parabolic-boundary-control-1d/patterns.json"
    }
   },
   {

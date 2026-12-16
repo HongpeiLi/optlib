@@ -1,0 +1,42 @@
+{
+  "research_plan": {
+    "queries": [
+      "Mittelmann cont5 heat equation Robin boundary control terminal temperature tracking Crank-Nicolson",
+      "Mittelmann cont5 test instance generation mesh size control penalty temperature bounds cont5_400 cont5_2_0 cont5_2_1"
+    ],
+    "candidate_urls": [
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/00README",
+      "https://plato.asu.edu/ftp/papers/paper90.pdf"
+    ],
+    "rationale": "The first query seeks the defining formulation through its boundary condition, objective and discretization. The second seeks the construction rules for the named variants, including which parameters vary and whether the benchmark specifies any randomization. The user-supplied README and paper are candidates for checking those details. Any seed-dependent variation introduced beyond the documented construction should be identified as synthetic."
+  },
+  "search_results": [
+    {
+      "query": "Mittelmann cont5 heat equation Robin boundary control terminal temperature tracking Crank-Nicolson",
+      "results": []
+    },
+    {
+      "query": "Mittelmann cont5 test instance generation mesh size control penalty temperature bounds cont5_400 cont5_2_0 cont5_2_1",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Mittelmann cont5 heat equation Robin boundary control terminal temperature tracking Crank-Nicolson",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mittelmann+cont5+heat+equation+Robin+boundary+control+terminal+temperature+tracking+Crank-Nicolson&limit=5&field"
+    },
+    {
+      "query": "Mittelmann cont5 test instance generation mesh size control penalty temperature bounds cont5_400 cont5_2_0 cont5_2_1",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mittelmann+cont5+test+instance+generation+mesh+size+control+penalty+temperature+bounds+cont5_400+cont5_2_0+cont5"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 6,
+  "grounding_status": "documents_retrieved"
+}

@@ -1,0 +1,183 @@
+{
+  "problem": {
+    "title": "Boundary control of the 1-D heat equation (Mittelmann's cont5 problems)",
+    "description": "Heat equation y_t = y_xx on [0,1] x [0,T], T = 1.58, with zero initial state, a homogeneous Neumann condition at x = 0 and the Robin boundary control y_x + y = u(t) at x = 1, discretized by the Crank-Nicolson scheme with n space and m = n time steps. Minimize the trapezoidal L2 distance of y(T,.) to the target 0.5(1 - x^2) plus a quadratic control penalty with weight a, subject to bounds on the control and on the temperature. Mittelmann's AMPL models of the problem share the dynamics, the target and -1 <= u <= 1, and differ in a and in the lower temperature bound: cont5_400.mod has n = 400, a = 0.05 and -1 <= y <= 1; cont5_2_0.mod and cont5_2_1.mod have a = 0.001 and 0 <= y <= 1.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Each seed must give a different instance: draw the data that the sources leave open, such as coefficients, targets, demands, weights, positions or initial conditions, from the seed within ranges the sources state or justify. The problem is not a fixed construction: seeds are integers from 0 to 2³¹ − 1, and two different seeds in that range must never write the same model.",
+    "source_urls": [
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod",
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod",
+      "https://plato.asu.edu/ftp/barrier/cont5_2_0.mod",
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/00README",
+      "https://raw.githubusercontent.com/ralna/SIF/master/CONT5-QP.SIF",
+      "https://plato.asu.edu/ftp/papers/paper90.pdf"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Convex quadratic optimal control of the discretized one-dimensional heat equation",
+    "title": "Boundary control of the 1-D heat equation (Mittelmann's cont5 problems)",
+    "formulation_summary": "Choose a right-end control at each positive time level. The Crank–Nicolson equations propagate temperature through a unit rod with an insulated left end and a controlled Robin condition at the right end. The objective penalizes terminal tracking error and control effort. Two designated seeds recover the published parameter pairs exactly. Other seeds generate explicitly synthetic control weights for the same QP family.",
+    "variables": [
+      {
+        "name": "y",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "type": "continuous",
+        "description": "Temperature at time i·dt and position j·dx, for i=0,...,m and j=0,...,n. Every entry has bounds [temperature_lower_bound, temperature_upper_bound]."
+      },
+      {
+        "name": "u",
+        "indices": [
+          "i"
+        ],
+        "type": "continuous",
+        "description": "Right-end boundary control at time i·dt, for i=1,...,m, with bounds [control_lower_bound, control_upper_bound]."
+      }
+    ],
+    "objective": {
+      "sense": "minimize",
+      "expression": "Let e[j] = y[m,j] − yt[j] and a = control_weight. Minimize (dx/4)·(e[0]² + 2·sum_{j=1}^{n−1} e[j]² + e[n]²) + (a·dt/4)·(2·sum_{i=1}^{m−1} u[i]² + u[m]²). Here e is an abbreviation. The positive weights give a positive semidefinite quadratic objective."
+    },
+    "constraints": [
+      {
+        "name": "heat",
+        "indices": [
+          "i",
+          "j"
+        ],
+        "expression": "For 0 ≤ i < m and 1 ≤ j < n, (y[i+1,j] − y[i,j])/dt = (D[i,j] + D[i+1,j])/(2·dx²), where D[i,j] abbreviates y[i,j−1] − 2·y[i,j] + y[i,j+1].",
+        "optional": false
+      },
+      {
+        "name": "initial",
+        "indices": [
+          "j"
+        ],
+        "expression": "For 0 ≤ j ≤ n, y[0,j] = initial_temperature[j].",
+        "optional": false
+      },
+      {
+        "name": "insulation",
+        "indices": [
+          "i"
+        ],
+        "expression": "For 1 ≤ i ≤ m, 3·y[i,0] − 4·y[i,1] + y[i,2] = 0.",
+        "optional": false
+      },
+      {
+        "name": "robin",
+        "indices": [
+          "i"
+        ],
+        "expression": "For 1 ≤ i ≤ m, (3·y[i,n] − 4·y[i,n−1] + y[i,n−2])/(2·dx) + y[i,n] = u[i].",
+        "optional": false
+      }
+    ],
+    "data_schema": {
+      "n": "Integer count of equal spatial intervals on [0,1].",
+      "m": "Integer count of equal time intervals on [0,final_time], equal to n.",
+      "final_time": "Terminal time T = 1.58 in model time units.",
+      "dx": "Length of one spatial interval in model length units.",
+      "dt": "Duration of one time interval in model time units.",
+      "initial_temperature": "List of n+1 initial temperatures in model temperature units, ordered from j=0 to j=n.",
+      "yt": "List of n+1 desired terminal temperatures in model temperature units, ordered from j=0 to j=n.",
+      "control_weight": "Positive scalar a weighting squared control effort. The AMPL files specify no physical unit.",
+      "control_lower_bound": "Common minimum right-end control in model control units.",
+      "control_upper_bound": "Common maximum right-end control in model control units.",
+      "temperature_lower_bound": "Common minimum temperature at every space-time node in model temperature units.",
+      "temperature_upper_bound": "Common maximum temperature at every space-time node in model temperature units.",
+      "feasibility_witness": "Flat map assigning zero to every y_i_j and u_i, using their actual integer indices.",
+      "solution_fields": {
+        "temperature": "Solution output. An (m+1) by (n+1) list with temperature[i][j] equal to y[i,j].",
+        "boundary_control": "Solution output. A list of length m with boundary_control[i−1] equal to u[i] for i=1,...,m."
+      }
+    },
+    "parameter_schema": [
+      {
+        "name": "n",
+        "type": "integer",
+        "default": 200,
+        "minimum": 2,
+        "maximum": 1600,
+        "role": "size",
+        "description": "Number of rod intervals. Refinement also increases the number of time levels through m=n. The minimum supplies the three nodes required by both boundary stencils. The range includes all three published meshes."
+      }
+    ],
+    "data_recipe": [
+      "1. Take the spatial interval count n from the profile. [parameter: n]",
+      "2. Set m=n, dx=1/n, final_time=1.58 and dt=final_time/m. These define every spatial and temporal coordinate. [source: \"param m default n;\\nparam n1 := n-1;\\nparam m1 := m-1;\\nparam dx := 1/n;\\nparam T default 1.58;\\nparam dt := T/m;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod]",
+      "3. Evaluate yt[j] at every spatial node, including both endpoints. [source: \"param yt{j in 0..n} := .5*(1 - (j*dx)^2);\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod]",
+      "4. Set initial_temperature[j]=0 at every node. [source: \"s.t. ic {j in 0..n}: y[0,j] = 0;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod]",
+      "5. Set the common control bounds to −1 and 1. [source: \"s.t. cc{i in 1..m}: -1 <= u[i] <= 1;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod]",
+      "6. For seed 0 use the published weight 0.001. [source: \"param a := .001;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod]",
+      "7. For seed M=2147483647 use the published weight 0.05. [source: \"param a := .05;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod]",
+      "8. For each interior seed, let k be the integer obtained by reversing its 31 binary digits, including leading zeros. Draw control_weight uniformly from [0.001 + 0.049·(k−0.25)/M, 0.001 + 0.049·(k+0.25)/M] using the local seeded generator. Bit reversal distributes consecutive seeds across the weight range. The intervals are disjoint, strictly between the published weights, and their gaps exceed binary64 rounding error. [assumed: the user requires distinct instances at fixed size, and the two published control penalties provide endpoints for synthetic regularization weights]",
+      "9. Use the nonnegative temperature regime for weights closer to 0.001, including a tie. [source: \"s.t. sc{i in 0..m,j in 0..n}: 0 <= y[i,j] <= 1;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod]",
+      "10. Use the signed temperature regime for weights closer to 0.05. [source: \"s.t. sc{i in 0..m,j in 0..n}: -1 <= y[i,j] <= 1;\" https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod]",
+      "11. Record the all-zero temperature and control trajectory as the feasibility witness. Every equality then has zero on both sides, and both temperature regimes admit zero. [assumed: the homogeneous dynamics and zero initial temperature supply a common feasible witness]"
+    ],
+    "boundary_conditions": {
+      "initial": "The entire rod starts at zero, including both ends. The first control is u[1].",
+      "spatial": "At every positive time level, the left outward heat flux is zero and the right spatial derivative equals u[i] − y[i,n]. Both use second-order one-sided stencils.",
+      "terminal": "At i=m the dynamics, boundary rows and pointwise bounds still apply. The terminal temperature is optimized against yt through a soft penalty. The final control receives half the weight of each earlier control.",
+      "conservation": "The heat rows balance interior temperature change against the time-averaged difference of neighboring conductive fluxes. The right boundary permits heat exchange.",
+      "indicators": "There are no indicator variables."
+    },
+    "assumptions": {
+      "source_supported": "The three AMPL files specify the equations, quadrature and bounds. Their published triples (n, control_weight, temperature_lower_bound) are (200,0.001,0), (1400,0.001,0) and (400,0.05,−1).",
+      "user_specified": "Preserve the named benchmark cases, allow synthetic data and generate a different mathematical instance for every distinct seed, including at fixed profile.",
+      "synthetic_data": "Interior seeds select distinct intermediate control weights. Each uses the temperature bounds of the nearer published weight. This pairing rule and the distribution of intermediate weights are generator choices.",
+      "inferred_model": "The synthetic extension treats the scalar regularization weight as an instance attribute. All instances use the AMPL state and control meanings, dynamics, quadrature, target and boundary stencils."
+    },
+    "evidence_links": [
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod",
+      "https://plato.asu.edu/ftp/barrier/cont5_2_0.mod",
+      "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod",
+      "https://raw.githubusercontent.com/ralna/SIF/master/CONT5-QP.SIF"
+    ],
+    "limitations": [
+      "At fixed n the three AMPL files supply only two distinct mathematical instances. Seed uniqueness across the full 31-bit range therefore depends on the disclosed synthetic extension.",
+      "The related SIF file uses control bounds [0,1] and later-time state bounds [−1,1]. The requested AMPL variants govern this specification.",
+      "The default n=200 gives 40,601 decision variables. Solver runtime at this size has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "n",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of rod intervals. Refinement also increases the number of time levels through m=n. The minimum supplies the three nodes required by both boundary stencils. The range includes all three published meshes.",
+      "default": 200,
+      "minimum": 2,
+      "maximum": 1600,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "2a2ca268db395ea1fbb1175f5f79725928d61afffa0fc68f2da54335c5ce20a7",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "passed",
+    "feasibility_witnesses_checked": 2,
+    "feasibility_witnesses_not_provided": 0,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": null,
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/qp/boundary-control-of-the-1-d-heat-equation-mittelmann-s-cont5/2a2ca268db39/config.json --generator library/qp/boundary-control-of-the-1-d-heat-equation-mittelmann-s-cont5/2a2ca268db39/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

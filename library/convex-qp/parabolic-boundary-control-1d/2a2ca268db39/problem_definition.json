@@ -1,0 +1,117 @@
+{
+  "ready": true,
+  "source": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_2_1.mod",
+  "citation": {
+    "title": "cont5_2_1.mod",
+    "authors": [],
+    "year": null
+  },
+  "relation": "submitter",
+  "problem": "Choose the right-end boundary control of a one-dimensional rod over 0 ≤ t ≤ 1.58 to minimize the trapezoidal squared error from the terminal temperature target 0.5(1 − x²) plus a quadratic control penalty, subject to the Crank–Nicolson heat equation, zero initial temperature, an insulated left end, a controlled Robin condition at the right end, and pointwise control and temperature bounds.",
+  "data": {
+    "n": "Number of equal spatial intervals on [0,1], with n + 1 spatial nodes indexed by j = 0,...,n. The AMPL defaults are 200 in cont5_2_1.mod, 400 in cont5_400.mod and 1400 in cont5_2_0.mod.",
+    "m": "Number of equal time intervals, set to n, with m + 1 time levels indexed by i = 0,...,m and m control values indexed by i = 1,...,m.",
+    "final_time": "Scalar terminal time T = 1.58 in model time units.",
+    "dx": "Spatial step in model length units, equal to 1/n. Spatial node j has coordinate j·dx.",
+    "dt": "Time step in model time units, equal to T/m. Time level i has coordinate i·dt.",
+    "initial_temperature": "Initial temperature in model temperature units at each spatial node j = 0,...,n, equal to zero throughout.",
+    "yt": "Desired terminal temperature in model temperature units at each spatial node j = 0,...,n, equal to 0.5·(1 − (j·dx)²). The objective denotes yt[j] by target_temperature[j].",
+    "control_weight": "Scalar quadratic control penalty weight a, equal to 0.05 in cont5_400.mod and 0.001 in cont5_2_0.mod and cont5_2_1.mod. The sources specify no physical unit.",
+    "control_lower_bound": "Scalar lower bound of −1 in model control units, common to all m control values.",
+    "control_upper_bound": "Scalar upper bound of 1 in model control units, common to all m control values.",
+    "temperature_lower_bound": "Scalar lower bound in model temperature units, equal to −1 in cont5_400.mod and 0 in cont5_2_0.mod and cont5_2_1.mod, at every time and space node.",
+    "temperature_upper_bound": "Scalar upper bound of 1 in model temperature units at every time and space node."
+  },
+  "solution": {
+    "temperature": "Real-valued temperature y[i,j] at each grid node, indexed first by time i = 0,...,m and then by space j = 0,...,n.",
+    "boundary_control": "Real-valued right-end control u[i] at each time level i = 1,...,m."
+  },
+  "requirements": [
+    {
+      "statement": "At every time step i = 0,...,m−1 and interior spatial node j = 1,...,n−1, the temperature change divided by dt must equal the average of the centered spatial second differences at levels i and i+1, each divided by dx².",
+      "quote": "s.t. pde{i in 0..m1, j in 1..n1}:\n        (y[i+1,j] - y[i,j])/dt = .5*(y[i,j-1] - 2*y[i,j] + y[i,j+1]\n         + y[i+1,j-1] - 2*y[i+1,j] + y[i+1,j+1])/h2;",
+      "source": ""
+    },
+    {
+      "statement": "At time level 0, the temperature at every spatial node must equal zero.",
+      "quote": "s.t. ic {j in 0..n}: y[0,j] = 0;\ns.t. bc1 {i in 1..m}:",
+      "source": ""
+    },
+    {
+      "statement": "At each time level i = 1,...,m, the left-end temperature must satisfy the homogeneous Neumann condition 3y[i,0] − 4y[i,1] + y[i,2] = 0.",
+      "quote": "s.t. bc1 {i in 1..m}: y[i,2] - 4*y[i,1] + 3*y[i,0] = 0;",
+      "source": ""
+    },
+    {
+      "statement": "At each time level i = 1,...,m, the right-end control must equal the right-end temperature plus its discrete outward derivative, so u[i] = y[i,n] + (3y[i,n] − 4y[i,n−1] + y[i,n−2])/(2dx).",
+      "quote": "s.t. bc2 {i in 1..m}: (y[i,n-2] - 4*y[i,n1] + 3*y[i,n])/(2*dx) = u[i]-y[i,n];",
+      "source": ""
+    },
+    {
+      "statement": "At each time level i = 1,...,m, the control must be at least −1 and at most 1.",
+      "quote": "s.t. cc{i in 1..m}: -1 <= u[i] <= 1;    # control constraints",
+      "source": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod"
+    },
+    {
+      "statement": "In cont5_2_1.mod and cont5_2_0.mod, the temperature at every node, including both spatial endpoints and both time endpoints, must be at least 0 and at most 1.",
+      "quote": "s.t. sc{i in 0..m,j in 0..n}: 0 <= y[i,j] <= 1;",
+      "source": ""
+    },
+    {
+      "statement": "In cont5_400.mod, the temperature at every node, including both spatial endpoints and both time endpoints, must be at least −1 and at most 1.",
+      "quote": "s.t. sc{i in 0..m,j in 0..n}: -1 <= y[i,j] <= 1;    # state constraints",
+      "source": "https://plato.asu.edu/ftp/ampl_files/parabol_ampl/cont5_400.mod"
+    }
+  ],
+  "objective": {
+    "sense": "minimize",
+    "statement": "Let e[j] = y[m,j] − target_temperature[j]. Minimize (dx/4)·(e[0]² + 2·sum(e[j]², j=1,...,n−1) + e[n]²) + (a·dt/4)·(2·sum(u[i]², i=1,...,m−1) + u[m]²). The control sum starts at i = 1, and the final control has half the weight of each preceding control.",
+    "quote": "minimize f:     .25*dx*( (y[m,0] - yt[0])^2 +\n  2* sum{j in 1..n1} (y[m,j] - yt[j])^2 + (y[m,n] - yt[n])^2)\n  + .25*a*dt*( 2* sum{i in 1..m1} u[i]^2 + u[m]^2);",
+    "source": ""
+  },
+  "objects": [],
+  "missing": "The AMPL models specify two penalty-weight and temperature-bound combinations. They give no sampling rule for additional weights or bounds.",
+  "task_supplied": [],
+  "generation": [
+    {
+      "fields": [
+        "m",
+        "dx",
+        "dt"
+      ],
+      "rule": "The time-step count defaults to the spatial interval count. Divide the unit length by n for the spatial step and the final time by m for the time step.",
+      "quote": "param m default n;\nparam n1 := n-1;\nparam m1 := m-1;\nparam dx := 1/n;\nparam T default 1.58;\nparam dt := T/m;",
+      "source": ""
+    },
+    {
+      "fields": [
+        "yt"
+      ],
+      "rule": "At each spatial index j from 0 through n, evaluate the target as 0.5 times one minus the square of j·dx.",
+      "quote": "param yt{j in 0..n} := .5*(1 - (j*dx)^2);",
+      "source": ""
+    }
+  ],
+  "deterministic": false,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "n": {
+        "type": "integer",
+        "minimum": 2,
+        "default": 400,
+        "description": "Number of intervals in each direction. Two spatial intervals are the minimum for the three-point boundary formulas. The default gives 161201 temperature and control variables in total. Solve time depends on the solver and hardware and has not been measured here."
+      }
+    },
+    "additionalProperties": false
+  },
+  "synthetic_data_assumptions": {
+    "scope": "The source models are fixed once their variant and grid size are chosen. The requested seeded family varies the control penalty between its two published values. Interior weights are synthetic.",
+    "seed_mapping": "For integer seed s from 0 through 2147483647, let M = 2147483647 and k = (65537·s) mod 2147483648. Set control_weight = (M + 49·k)/(1000·M). Set temperature_lower_bound to 0 for k < M and to −1 for k = M. This retains the nonnegative-temperature formulation for synthetic interior weights and recovers both published weight-bound combinations at the endpoints.",
+    "uniqueness": "The odd multiplier permutes all 2³¹ seed indices modulo 2³¹, and the rational control weight increases strictly with k. Write the weight as the exact numerator divided by the exact denominator in the model objective so decimal rounding cannot merge distinct seeds."
+  },
+  "search": {
+    "queries": [],
+    "candidate_urls": []
+  }
+}
