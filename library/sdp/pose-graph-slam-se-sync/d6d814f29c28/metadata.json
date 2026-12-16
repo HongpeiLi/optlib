@@ -68,9 +68,6 @@
       "tau": 75.0
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

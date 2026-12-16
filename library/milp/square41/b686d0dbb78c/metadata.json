@@ -35,9 +35,6 @@
       "placement_budget": 6200
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": {
       "structure_score": null,

@@ -35,10 +35,6 @@
       "num_zones": 5
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 1,
-      "unsolved": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.8714,

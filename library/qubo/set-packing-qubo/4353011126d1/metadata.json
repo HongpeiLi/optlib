@@ -57,9 +57,6 @@
       "num_subsets": 192
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "agree",

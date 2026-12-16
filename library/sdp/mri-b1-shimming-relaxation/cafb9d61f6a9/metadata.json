@@ -46,9 +46,6 @@
       "sar_multiplier": 1.0
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

@@ -46,9 +46,6 @@
       "spare_gates": 1
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

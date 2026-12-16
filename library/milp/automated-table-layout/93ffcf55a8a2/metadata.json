@@ -68,9 +68,6 @@
       "page_fraction": 0.26
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

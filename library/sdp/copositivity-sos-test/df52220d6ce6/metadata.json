@@ -35,9 +35,6 @@
       "additional_coordinates": 2
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

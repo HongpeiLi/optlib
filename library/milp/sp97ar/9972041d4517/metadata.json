@@ -46,9 +46,6 @@
       "routes_per_link": 6
     },
     "usefulness": "passed",
-    "tiers": {
-      "unsolved": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9267,

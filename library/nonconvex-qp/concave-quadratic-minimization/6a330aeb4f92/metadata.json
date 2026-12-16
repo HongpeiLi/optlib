@@ -57,10 +57,6 @@
       "slack_fraction": 0.04
     },
     "usefulness": "passed",
-    "tiers": {
-      "trivial": 1,
-      "easy": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

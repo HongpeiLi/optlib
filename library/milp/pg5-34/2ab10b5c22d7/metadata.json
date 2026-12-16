@@ -46,10 +46,6 @@
       "num_products": 25
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 1,
-      "hard": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 1.0,

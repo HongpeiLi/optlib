@@ -35,9 +35,6 @@
       "num_features": 48
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

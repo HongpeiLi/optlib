@@ -46,9 +46,6 @@
       "num_cars": 418
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "inconclusive",

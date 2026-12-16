@@ -90,9 +90,6 @@
       "radio_range": 0.1
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

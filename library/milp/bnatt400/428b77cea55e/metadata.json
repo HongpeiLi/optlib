@@ -35,9 +35,6 @@
       "node_count": 400
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.7913,

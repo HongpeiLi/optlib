@@ -66,10 +66,6 @@
       "randomize_opes": false
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 1,
-      "unsolved": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "inconclusive",

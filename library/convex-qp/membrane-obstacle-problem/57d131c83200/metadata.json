@@ -46,9 +46,6 @@
       "py": 75
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "agree",

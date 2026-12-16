@@ -46,9 +46,6 @@
           "game_class": "CovariantGame-Zero"
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -165,10 +162,6 @@
           "n": 60
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -275,10 +268,6 @@
           "n": 1024
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -419,10 +408,6 @@
           "slack_fraction": 0.04
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "easy": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -568,9 +553,6 @@
           "n_y": 24
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -695,9 +677,6 @@
           "vertex_blocks": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -815,9 +794,6 @@
           "num_tributaries": 3
         },
         "usefulness": "flagged",
-        "tiers": {
-          "trivial": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -995,9 +971,6 @@
           "num_extra_rows": 0
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1194,9 +1167,6 @@
           "n_x": 32
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1344,9 +1314,6 @@
           "n": 800
         },
         "usefulness": "flagged",
-        "tiers": {
-          "trivial": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1470,9 +1437,6 @@
           "n": 200
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",

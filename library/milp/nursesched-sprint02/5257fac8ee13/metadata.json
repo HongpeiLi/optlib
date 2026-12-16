@@ -46,9 +46,6 @@
       "request_days": 3
     },
     "usefulness": "passed",
-    "tiers": {
-      "unsolved": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.6656,

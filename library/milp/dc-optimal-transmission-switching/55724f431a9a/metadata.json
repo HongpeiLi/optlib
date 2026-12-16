@@ -46,10 +46,6 @@
       "rating_factor": 1.0
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 1,
-      "medium": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

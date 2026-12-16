@@ -46,9 +46,6 @@
       "periods": 24
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

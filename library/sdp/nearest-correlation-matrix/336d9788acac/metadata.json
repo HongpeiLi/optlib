@@ -35,9 +35,6 @@
       "num_stocks": 40
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

@@ -46,9 +46,6 @@
       "strip_width": 24
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9299,

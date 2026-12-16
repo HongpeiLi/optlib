@@ -66,9 +66,6 @@
       "rank_fraction": 0.45
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

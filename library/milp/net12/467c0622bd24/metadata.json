@@ -35,10 +35,6 @@
       "num_demands": 12
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 1,
-      "hard": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9541,

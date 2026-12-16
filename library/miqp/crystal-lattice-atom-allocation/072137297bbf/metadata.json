@@ -55,9 +55,6 @@
       "minimum_grid_resolution": 4
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "inconclusive",

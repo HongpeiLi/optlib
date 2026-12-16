@@ -53,9 +53,6 @@
       "local_strategy_budget": 125
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

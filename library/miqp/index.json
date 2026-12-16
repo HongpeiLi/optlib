@@ -48,9 +48,6 @@
           "prerequisite_probability": 0.2
         },
         "usefulness": "flagged",
-        "tiers": {
-          "trivial": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -225,9 +222,6 @@
           "ten_active": true
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -404,9 +398,6 @@
           "num_resources": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -537,9 +528,6 @@
           "size_step": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -668,9 +656,6 @@
           "selection_fraction": 0.2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -788,9 +773,6 @@
           "slack_level": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -937,9 +919,6 @@
           "minimum_grid_resolution": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -1083,9 +1062,6 @@
           "penetration_percent": 100
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -1216,9 +1192,6 @@
           "num_programs": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -1356,10 +1329,6 @@
           "n": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1548,9 +1517,6 @@
           "trial_id": 0
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1733,9 +1699,6 @@
           "risk_class": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1866,9 +1829,6 @@
           "num_vertices": 40
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1974,9 +1934,6 @@
           "num_zones": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2106,10 +2063,6 @@
           "n": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2203,9 +2156,6 @@
           "n": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2336,10 +2286,6 @@
           "num_items": 80
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2452,9 +2398,6 @@
           "node_budget": 121
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2597,9 +2540,6 @@
           "negative_cost_percent": 75
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2697,9 +2637,6 @@
           "num_variables": 250
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2796,9 +2733,6 @@
           "tightening_probability": 0.55
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2955,9 +2889,6 @@
           "num_facilities": 40
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -3073,9 +3004,6 @@
           "num_facilities": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -3215,9 +3143,6 @@
           "support_quarters": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -3372,10 +3297,6 @@
           "num_variants": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "medium": 1
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -3512,9 +3433,6 @@
           "num_variants": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -3638,9 +3556,6 @@
           "ramp_factor": 1.0
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",

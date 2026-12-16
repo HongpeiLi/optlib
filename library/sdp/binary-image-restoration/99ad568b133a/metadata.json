@@ -55,9 +55,6 @@
       "pixel_budget": 1024
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

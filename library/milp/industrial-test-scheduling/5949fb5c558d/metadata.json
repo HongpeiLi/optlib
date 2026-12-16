@@ -57,9 +57,6 @@
       "num_tests": 32
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "inconclusive",

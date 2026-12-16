@@ -57,10 +57,6 @@
       "sets_per_element": 5
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 1,
-      "hard": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

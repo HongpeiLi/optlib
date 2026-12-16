@@ -35,10 +35,6 @@
       "num_jobs": 50
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 1,
-      "unsolved": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9185,

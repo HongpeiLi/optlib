@@ -35,9 +35,6 @@
       "num_pairs": 250
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

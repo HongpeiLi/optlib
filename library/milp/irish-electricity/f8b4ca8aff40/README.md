@@ -44,7 +44,7 @@ Each seed writes `data.json` (the instance data) and `model.mps`. `--set name=va
 ## Validation
 
 - Verified by Gurobi 11.0.1.
-- Instance tiers {'hard': 2}, crosscheck agree, structural fidelity 0.7882.
+- Crosscheck agree, structural fidelity 0.7882.
 
 ## Provenance
 

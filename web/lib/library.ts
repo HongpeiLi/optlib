@@ -58,7 +58,7 @@ export type LibraryEntry={collection:string;family:string;version:string;title:s
   reference?:LibraryReference|null;
   /** The source that defines the problem, with its relation to the instance. */
   definition?:LibraryDefinition|null;parameters:LibraryParameter[];
-  validation:{tiers:Record<string,number>|null;crosscheck:string|null;fidelity:number|null;
+  validation:{crosscheck:string|null;fidelity:number|null;
     dimensions:{variables:number;constraints:number;nonzeros:number}|null;
     evaluation:{valid:boolean;nontrivial:boolean;agree:boolean}|null};
   provenance:{model:string|null;workflow_version:string|null;generator_sha256:string;created:string};

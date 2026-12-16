@@ -226,7 +226,7 @@ def summary(entry: Path, collection: str, curated: dict | None = None, base: str
             | {key: search["chosen"].get(key) for key in ("variables", "constraints", "median_seconds", "seconds")}
             if search.get("chosen") else None,
             "data_fidelity": meta.get("data_fidelity"),
-            "validation": {"tiers": validated.get("tiers"), "crosscheck": validated.get("crosscheck"),
+            "validation": {"crosscheck": validated.get("crosscheck"),
                            "fidelity": (validated.get("fidelity") or {}).get("structure_score"),
                            "dimensions": (validated.get("dimensions") or [None])[0],
                            "evaluation": meta.get("evaluation")},

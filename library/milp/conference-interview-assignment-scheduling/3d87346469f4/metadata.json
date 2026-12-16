@@ -35,9 +35,6 @@
       "num_students": 50
     },
     "usefulness": "passed",
-    "tiers": {
-      "unsolved": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "inconclusive",

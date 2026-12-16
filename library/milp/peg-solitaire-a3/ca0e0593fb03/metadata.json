@@ -46,10 +46,6 @@
       "jump_budget": 8
     },
     "usefulness": "passed",
-    "tiers": {
-      "trivial": 1,
-      "easy": 1
-    },
     "diversity": "near_duplicates",
     "fidelity": {
       "structure_score": 0.9291,

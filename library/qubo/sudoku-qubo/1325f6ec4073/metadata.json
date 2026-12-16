@@ -46,9 +46,6 @@
       "clue_fraction": 0.25
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

@@ -48,9 +48,6 @@
           "spare_gates": 1
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -209,10 +206,6 @@
           "steeper_decay": false
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "easy": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -324,9 +317,6 @@
           "side_length": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -437,9 +427,6 @@
           "num_variables": 256
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -535,10 +522,6 @@
           "num_variables": 50
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -678,9 +661,6 @@
           "weight_max": 1
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -816,9 +796,6 @@
           "num_nodes": 34
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -942,9 +919,6 @@
           "num_steps": 5
         },
         "usefulness": "flagged",
-        "tiers": {
-          "trivial": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1103,9 +1077,6 @@
           "num_buses": 300
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1216,9 +1187,6 @@
           "n": 120
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1352,9 +1320,6 @@
           "num_subsets": 192
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1456,9 +1421,6 @@
           "team_pairs": 17
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1565,9 +1527,6 @@
           "clue_fraction": 0.25
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1672,9 +1631,6 @@
           "num_cars": 418
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "inconclusive",

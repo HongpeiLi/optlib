@@ -46,9 +46,6 @@
       "line_pairs": 11
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.8837,

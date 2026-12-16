@@ -86,9 +86,6 @@
       "trial_id": 0
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "agree",

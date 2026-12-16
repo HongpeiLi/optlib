@@ -47,7 +47,7 @@ Each seed writes `data.json` (the instance data) and `model.mps`. `--set name=va
 ## Validation
 
 - Verified by SCIP 10.0.2.
-- Instance tiers {'easy': 1, 'unsolved': 1}, crosscheck agree, structural fidelity 0.9855.
+- Crosscheck agree, structural fidelity 0.9855.
 
 ## Provenance
 

@@ -55,9 +55,6 @@
       "passenger_network": false
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

@@ -55,9 +55,6 @@
       "feed_intervals_per_fifth": 6
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "inconclusive",

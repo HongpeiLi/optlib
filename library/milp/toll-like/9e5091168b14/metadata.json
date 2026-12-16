@@ -35,9 +35,6 @@
       "num_vertices": 679
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 1.0,

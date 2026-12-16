@@ -35,9 +35,6 @@
       "n": 14
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": {
       "structure_score": 0.8951,

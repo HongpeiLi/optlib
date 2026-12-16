@@ -46,9 +46,6 @@
       "regular_time_ratio": 0.95
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.76,

@@ -46,9 +46,6 @@
       "num_programs": 3
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "inconclusive",

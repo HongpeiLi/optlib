@@ -46,9 +46,6 @@
       "duties_per_task": 48
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.901,

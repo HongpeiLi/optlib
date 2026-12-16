@@ -46,9 +46,6 @@
       "num_tributaries": 3
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

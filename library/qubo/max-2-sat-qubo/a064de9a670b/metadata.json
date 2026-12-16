@@ -46,9 +46,6 @@
       "num_variables": 256
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "agree",

@@ -68,9 +68,6 @@
       "num_extra_rows": 0
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

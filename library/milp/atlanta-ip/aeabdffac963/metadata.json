@@ -46,9 +46,6 @@
       "metro_sites": 5
     },
     "usefulness": "passed",
-    "tiers": {
-      "unsolved": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.615,

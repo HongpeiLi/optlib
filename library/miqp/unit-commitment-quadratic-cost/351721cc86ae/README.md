@@ -56,7 +56,7 @@ Each seed writes `data.json` (the instance data) and `model.qps` (QPS). `--set n
 ## Validation
 
 - Verified by COPT 8.0.6.
-- Instance tiers {'medium': 2}, crosscheck agree, structural fidelity None.
+- Crosscheck agree, structural fidelity None.
 
 ## Provenance
 

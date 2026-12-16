@@ -35,10 +35,6 @@
       "regions": 4
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 1,
-      "medium": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9261,

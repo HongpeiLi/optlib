@@ -46,9 +46,6 @@
       "n_products": 4
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 1.0,

@@ -35,9 +35,6 @@
       "board_size": 36
     },
     "usefulness": "passed",
-    "tiers": {
-      "unsolved": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": {
       "structure_score": 0.9055,

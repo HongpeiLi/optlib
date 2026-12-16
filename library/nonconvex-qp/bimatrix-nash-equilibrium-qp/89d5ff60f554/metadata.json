@@ -44,9 +44,6 @@
       "game_class": "CovariantGame-Zero"
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

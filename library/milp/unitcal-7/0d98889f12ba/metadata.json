@@ -46,9 +46,6 @@
       "reserve_share": 0.055
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.8559,

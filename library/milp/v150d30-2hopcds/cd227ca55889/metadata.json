@@ -46,9 +46,6 @@
       "num_nodes": 96
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9739,

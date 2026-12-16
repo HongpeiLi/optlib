@@ -68,9 +68,6 @@
       "workload_level": 2
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

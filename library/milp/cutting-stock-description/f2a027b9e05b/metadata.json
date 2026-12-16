@@ -101,10 +101,6 @@
       "stock_length": 100
     },
     "usefulness": "passed",
-    "tiers": {
-      "trivial": 1,
-      "hard": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

@@ -46,10 +46,6 @@
       "num_cars": 100
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 1,
-      "unsolved": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

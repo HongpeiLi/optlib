@@ -79,10 +79,6 @@
       "pretravel_delay": 1.5
     },
     "usefulness": "passed",
-    "tiers": {
-      "trivial": 1,
-      "easy": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

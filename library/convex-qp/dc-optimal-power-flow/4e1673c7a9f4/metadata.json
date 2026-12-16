@@ -46,9 +46,6 @@
       "rating_margin": 0.15
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

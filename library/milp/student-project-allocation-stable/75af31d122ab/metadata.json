@@ -57,10 +57,6 @@
       "student_tens": 10
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 1,
-      "medium": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

@@ -35,10 +35,6 @@
       "boxes_count": 12
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 1,
-      "unsolved": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9855,

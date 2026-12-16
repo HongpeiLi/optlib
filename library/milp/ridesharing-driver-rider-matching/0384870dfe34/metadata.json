@@ -68,10 +68,6 @@
       "shifter_fraction": 0.25
     },
     "usefulness": "passed",
-    "tiers": {
-      "trivial": 1,
-      "medium": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

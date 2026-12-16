@@ -68,9 +68,6 @@
       "num_types": 2
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": {
       "structure_score": 0.5326,

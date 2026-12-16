@@ -46,9 +46,6 @@
       "prerequisite_probability": 0.2
     },
     "usefulness": "flagged",
-    "tiers": {
-      "trivial": 2
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

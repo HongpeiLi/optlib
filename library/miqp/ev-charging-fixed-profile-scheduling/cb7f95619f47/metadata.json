@@ -46,9 +46,6 @@
       "penetration_percent": 100
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": null,
     "crosscheck": "inconclusive",

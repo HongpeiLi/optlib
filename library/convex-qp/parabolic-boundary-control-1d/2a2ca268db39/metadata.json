@@ -35,10 +35,6 @@
       "n": 200
     },
     "usefulness": "passed",
-    "tiers": {
-      "easy": 1,
-      "hard": 1
-    },
     "diversity": "ok",
     "fidelity": null,
     "crosscheck": "agree",

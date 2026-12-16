@@ -120,7 +120,6 @@ def add(run: Path, library: Path = DEFAULT_LIBRARY, *, family: str | None = None
                  "points": [{k: point.get(k) for k in ("value", "seconds", "status", "outcome", "dimensions")}
                             for point in result.get("curve", [])]}
     specification = json.loads((run / "specification.json").read_text()) if (run / "specification.json").is_file() else {}
-    tiers = summary.get("usefulness", {}).get("tiers")
     metadata = {
         "id": f"{family_id}/{version}", "family_id": family_id, "version": version, "collection": library.name,
         "title": problem.get("title"), "miplib_instance": problem.get("miplib_instance"),
@@ -131,7 +130,7 @@ def add(run: Path, library: Path = DEFAULT_LIBRARY, *, family: str | None = None
         "model": config.get("model"), "review_model": config.get("review_model"),
         "parameter_schema": json.loads((run / "parameter_schema.json").read_text()) if (run / "parameter_schema.json").is_file() else None,
         "validated": {"seeds": config.get("seeds"), "profile": config.get("profile"),
-                      "usefulness": summary.get("usefulness", {}).get("status"), "tiers": tiers,
+                      "usefulness": summary.get("usefulness", {}).get("status"),
                       "diversity": summary.get("diversity", {}).get("status"),
                       "fidelity": {k: summary.get("fidelity", {}).get(k) for k in ("structure_score", "label")} if summary.get("fidelity") else None,
                       "crosscheck": summary.get("crosscheck", {}).get("status"),
@@ -380,7 +379,7 @@ def card(entry: Path) -> str:
     evaluation = meta.get("evaluation") or {}
     verifier = verified_by(entry)
     lines += [*([f"- Verified by {verifier}."] if verifier else []),
-              f"- Instance tiers {validated.get('tiers')}, crosscheck {validated.get('crosscheck')}, "
+              f"- Crosscheck {validated.get('crosscheck')}, "
               f"structural fidelity {(validated.get('fidelity') or {}).get('structure_score')}.",
               *([f"- Evaluation on new seeds: valid {evaluation.get('valid')}, non-trivial {evaluation.get('nontrivial')}, "
                  f"agrees with an independent model {evaluation.get('agree')}."] if evaluation else []),

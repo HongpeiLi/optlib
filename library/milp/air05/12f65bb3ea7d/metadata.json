@@ -46,9 +46,6 @@
       "pairings_per_leg": 14
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.958,

@@ -44,7 +44,7 @@ def make_entry(library_dir: Path, family="knapsack", version="abc123") -> Path:
         "description": "Generate new instances of a knapsack.", "formulation_summary": "Pick items under a capacity.",
         "created_utc": "2026-11-11T00:00:00+00:00",
         "generator_sha256": hashlib.sha256(GENERATOR.encode()).hexdigest(), "parameter_schema": SCHEMA,
-        "validated": {"tiers": {"easy": 2}, "crosscheck": "agree", "fidelity": None}, "model": "m",
+        "validated": {"crosscheck": "agree", "fidelity": None}, "model": "m",
         "workflow_version": "0.5.0", "problem_class": "packing",
         "evaluation": {"valid": True, "nontrivial": True, "agree": True}}))
     return entry

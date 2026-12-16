@@ -35,10 +35,6 @@
       "team_count": 9
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 1,
-      "unsolved": 1
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.6628,

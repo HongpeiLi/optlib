@@ -43,7 +43,7 @@ Each seed writes `data.json` (the instance data) and `model.dat-s` (SDPA sparse)
 ## Validation
 
 - Verified by BRISK 1.7.
-- Instance tiers {'easy': 2}, crosscheck agree, structural fidelity None.
+- Crosscheck agree, structural fidelity None.
 
 ## Provenance
 

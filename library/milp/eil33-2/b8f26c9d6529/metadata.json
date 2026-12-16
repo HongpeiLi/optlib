@@ -46,9 +46,6 @@
       "routes_per_customer": 128
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.9837,

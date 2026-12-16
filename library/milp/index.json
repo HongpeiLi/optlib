@@ -57,9 +57,6 @@
           "num_jobs": 30
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.877,
@@ -245,9 +242,6 @@
           "num_nodes": 40
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8384,
@@ -423,9 +417,6 @@
           "tracks": 6
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8891,
@@ -626,10 +617,6 @@
           "team_count": 9
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6628,
@@ -807,9 +794,6 @@
           "nodes": 40
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9998,
@@ -963,9 +947,6 @@
           "pairings_per_leg": 14
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.958,
@@ -1124,9 +1105,6 @@
           "num_stores": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9814,
@@ -1353,10 +1331,6 @@
           "pretravel_delay": 1.5
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "easy": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1516,9 +1490,6 @@
           "metro_sites": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.615,
@@ -1715,9 +1686,6 @@
           "page_fraction": 0.26
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -1831,9 +1799,6 @@
           "product_pairs": 8
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 1.0,
@@ -2001,10 +1966,6 @@
           "num_nodes": 500
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9993,
@@ -2170,9 +2131,6 @@
           "node_count": 400
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.7913,
@@ -2285,9 +2243,6 @@
           "num_bonds": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2434,9 +2389,6 @@
           "strip_width": 24
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9299,
@@ -2571,9 +2523,6 @@
           "customer_tens": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -2706,10 +2655,6 @@
           "num_cars": 100
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -2878,9 +2823,6 @@
           "tree_depth": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9686,
@@ -3074,10 +3016,6 @@
           "num_blocks": 128
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9498,
@@ -3228,9 +3166,6 @@
           "study_cell": 1
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -3427,9 +3362,6 @@
           "utilization": 0.95
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9929,
@@ -3589,10 +3521,6 @@
           "cohorts": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.846,
@@ -3764,9 +3692,6 @@
           "num_students": 50
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -3932,10 +3857,6 @@
           "one_person": false
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -4070,10 +3991,6 @@
           "num_jobs": 50
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9185,
@@ -4296,10 +4213,6 @@
           "stock_length": 100
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -4412,10 +4325,6 @@
           "rating_factor": 1.0
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -4606,9 +4515,6 @@
           "regular_time_ratio": 0.95
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.76,
@@ -4791,10 +4697,6 @@
           "num_zones": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8714,
@@ -5025,9 +4927,6 @@
           "routes_per_customer": 128
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9837,
@@ -5215,9 +5114,6 @@
           "window_slack": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -5374,9 +5270,6 @@
           "board_size": 36
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": {
           "structure_score": 0.9055,
@@ -5509,10 +5402,6 @@
           "num_rows": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -5635,9 +5524,6 @@
           "num_facilities": 40
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -5751,10 +5637,6 @@
           "boxes_count": 12
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9855,
@@ -5884,9 +5766,6 @@
           "release_factor": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8655,
@@ -6078,10 +5957,6 @@
           "use_wui": false
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -6281,10 +6156,6 @@
           "reserve_percent": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "easy": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -6410,9 +6281,6 @@
           "num_management_units": 64
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9426,
@@ -6637,9 +6505,6 @@
           "symbols": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9999,
@@ -6784,9 +6649,6 @@
           "passenger_network": false
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -6970,9 +6832,6 @@
           "num_tests": 32
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -7110,10 +6969,6 @@
           "randomize_opes": false
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 1,
-          "unsolved": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -7324,9 +7179,6 @@
           "num_units": 73
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.7882,
@@ -7552,9 +7404,6 @@
           "vehicle_blocks": 80
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8188,
@@ -7749,9 +7598,6 @@
           "num_machines": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -7842,9 +7688,6 @@
           "num_pairs": 250
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -8005,9 +7848,6 @@
           "visiting_students": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.7338,
@@ -8140,9 +7980,6 @@
           "num_periods": 64
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -8341,9 +8178,6 @@
           "survival_probability": 0.75
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.7364,
@@ -8569,9 +8403,6 @@
           "n_products": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 1.0,
@@ -8707,10 +8538,6 @@
           "num_customers": 225
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -8843,9 +8670,6 @@
           "n": 8
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -8949,10 +8773,6 @@
           "num_resources": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -9063,10 +8883,6 @@
           "regions": 4
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9261,
@@ -9235,10 +9051,6 @@
           "num_demands": 12
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9541,
@@ -9405,9 +9217,6 @@
           "weighted": true
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6599,
@@ -9552,9 +9361,6 @@
           "request_days": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6656,
@@ -9789,9 +9595,6 @@
           "workload_level": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -9964,9 +9767,6 @@
           "num_resources": 8
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9486,
@@ -10119,9 +9919,6 @@
           "num_machines": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -10244,9 +10041,6 @@
           "scheme": "QC"
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -10355,10 +10149,6 @@
           "num_vehicles": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -10577,9 +10367,6 @@
           "n": 8
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": null,
         "crosscheck": "agree",
@@ -10672,10 +10459,6 @@
           "jump_budget": 8
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "easy": 1
-        },
         "diversity": "near_duplicates",
         "fidelity": {
           "structure_score": 0.9291,
@@ -10801,10 +10584,6 @@
           "num_products": 25
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 1.0,
@@ -10962,9 +10741,6 @@
           "specialty": 0
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.7175,
@@ -11177,9 +10953,6 @@
           "n": 14
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": {
           "structure_score": 0.8951,
@@ -11310,9 +11083,6 @@
           "equipment_count": 17
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6873,
@@ -11533,10 +11303,6 @@
           "num_periods": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -11640,9 +11406,6 @@
           "duties_per_task": 48
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.901,
@@ -11834,9 +11597,6 @@
           "n_sources": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.5573,
@@ -11982,9 +11742,6 @@
           "num_blocks": 115
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9934,
@@ -12208,10 +11965,6 @@
           "shifter_fraction": 0.25
         },
         "usefulness": "passed",
-        "tiers": {
-          "trivial": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -12351,9 +12104,6 @@
           "open_percent": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9922,
@@ -12481,9 +12231,6 @@
           "node_count": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6697,
@@ -12662,9 +12409,6 @@
           "additional_positions": 16
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.7345,
@@ -12917,9 +12661,6 @@
           "num_types": 2
         },
         "usefulness": "flagged",
-        "tiers": {
-          "trivial": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": {
           "structure_score": 0.5326,
@@ -13119,9 +12860,6 @@
           "width_cap": 3
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -13269,9 +13007,6 @@
           "usage_fraction": 0.28
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6545,
@@ -13495,10 +13230,6 @@
           "sets_per_element": 5
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 1,
-          "hard": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -13620,9 +13351,6 @@
           "patterns": 1372
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9997,
@@ -13736,9 +13464,6 @@
           "num_ships": 28
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8925,
@@ -13907,9 +13632,6 @@
           "pi2": 0.25
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -14045,9 +13767,6 @@
           "product_lines": 12
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8948,
@@ -14300,9 +14019,6 @@
           "num_vertices": 224
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.945,
@@ -14426,9 +14142,6 @@
           "routes_per_link": 6
         },
         "usefulness": "passed",
-        "tiers": {
-          "unsolved": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9267,
@@ -14630,9 +14343,6 @@
           "placement_budget": 6200
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": {
           "structure_score": null,
@@ -14740,9 +14450,6 @@
           "reactor_count": 2
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -14910,9 +14617,6 @@
           "num_orders": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -15034,9 +14738,6 @@
           "relative_tolerance": 0.0001
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9276,
@@ -15232,10 +14933,6 @@
           "student_tens": 10
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 1,
-          "medium": 1
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -15353,9 +15050,6 @@
           "swath_count": 20
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.6916,
@@ -15489,9 +15183,6 @@
           "num_vertices": 80
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8872,
@@ -15629,9 +15320,6 @@
           "line_pairs": 11
         },
         "usefulness": "passed",
-        "tiers": {
-          "easy": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8837,
@@ -15873,9 +15561,6 @@
           "num_vertices": 679
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 1.0,
@@ -16005,9 +15690,6 @@
           "expansion_pairs": 1
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "inconclusive",
@@ -16118,9 +15800,6 @@
           "num_periods": 24
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "near_duplicates",
         "fidelity": {
           "structure_score": 0.441,
@@ -16277,9 +15956,6 @@
           "window_margin": 24
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -16398,9 +16074,6 @@
           "reserve_share": 0.055
         },
         "usefulness": "passed",
-        "tiers": {
-          "medium": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8559,
@@ -16654,9 +16327,6 @@
           "num_nodes": 96
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.9739,
@@ -16818,9 +16488,6 @@
           "stations": 1
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -17016,9 +16683,6 @@
           "p": 0.5
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",
@@ -17106,9 +16770,6 @@
           "trip_days": 7
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": {
           "structure_score": 0.8041,
@@ -17234,9 +16895,6 @@
           "num_sites": 60
         },
         "usefulness": "passed",
-        "tiers": {
-          "hard": 2
-        },
         "diversity": "ok",
         "fidelity": null,
         "crosscheck": "agree",

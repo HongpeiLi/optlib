@@ -35,9 +35,6 @@
       "additional_positions": 16
     },
     "usefulness": "passed",
-    "tiers": {
-      "hard": 2
-    },
     "diversity": "ok",
     "fidelity": {
       "structure_score": 0.7345,

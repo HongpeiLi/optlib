@@ -3107,9 +3107,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.877,
     "dimensions": {
@@ -3966,9 +3963,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8384,
     "dimensions": {
@@ -5134,10 +5128,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "unsolved": 1
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.6628,
     "dimensions": {
@@ -5702,9 +5692,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9998,
     "dimensions": {
@@ -6516,9 +6503,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.958,
     "dimensions": {
@@ -7576,9 +7560,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9814,
     "dimensions": {
@@ -8624,10 +8605,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "easy": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -9983,9 +9960,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "unsolved": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.615,
     "dimensions": {
@@ -10903,9 +10877,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -11703,9 +11674,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 1.0,
     "dimensions": {
@@ -12202,9 +12170,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.7913,
     "dimensions": {
@@ -13287,9 +13252,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -13927,9 +13889,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9299,
     "dimensions": {
@@ -14496,9 +14455,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -16151,10 +16107,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "unsolved": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -18547,9 +18499,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.9686,
     "dimensions": {
@@ -19048,10 +18997,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.9498,
     "dimensions": {
@@ -24456,9 +24401,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -25524,9 +25466,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9929,
     "dimensions": {
@@ -27155,10 +27094,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 1,
-     "unsolved": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.846,
     "dimensions": {
@@ -28165,9 +28100,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "unsolved": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -29063,10 +28995,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 1,
-     "unsolved": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -30096,10 +30024,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 1,
-     "unsolved": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.9185,
     "dimensions": {
@@ -32332,10 +32256,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -33335,10 +33255,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -34188,9 +34104,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.76,
     "dimensions": {
@@ -35165,10 +35078,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 1,
-     "unsolved": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.8714,
     "dimensions": {
@@ -36828,9 +36737,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -37389,9 +37295,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -39046,10 +38949,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "unsolved": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.9855,
     "dimensions": {
@@ -39738,9 +39637,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8655,
     "dimensions": {
@@ -40779,10 +40675,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -41283,10 +41175,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "easy": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -42298,9 +42186,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9426,
     "dimensions": {
@@ -43180,9 +43065,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9999,
     "dimensions": {
@@ -43950,9 +43832,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -45787,9 +45666,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -46602,10 +46478,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 1,
-     "unsolved": 1
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -47695,9 +47567,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.7882,
     "dimensions": {
@@ -48229,9 +48098,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.8188,
     "dimensions": {
@@ -49353,9 +49219,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -50523,9 +50386,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.7338,
     "dimensions": {
@@ -51549,9 +51409,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -52087,9 +51944,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 1.0,
     "dimensions": {
@@ -53199,10 +53053,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -53719,10 +53569,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -54387,10 +54233,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.9261,
     "dimensions": {
@@ -55504,10 +55346,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.9541,
     "dimensions": {
@@ -56372,9 +56210,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "unsolved": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.6599,
     "dimensions": {
@@ -57383,9 +57218,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "unsolved": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.6656,
     "dimensions": {
@@ -60449,9 +60281,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -62218,9 +62047,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9486,
     "dimensions": {
@@ -63126,9 +62952,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -64213,9 +64036,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -67123,10 +66943,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -68317,10 +68133,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "easy": 1
-    },
     "crosscheck": "agree",
     "fidelity": 0.9291,
     "dimensions": {
@@ -68885,10 +68697,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": 1.0,
     "dimensions": {
@@ -70358,9 +70166,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.7175,
     "dimensions": {
@@ -72901,9 +72706,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.6873,
     "dimensions": {
@@ -74182,10 +73984,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -75592,9 +75390,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.901,
     "dimensions": {
@@ -76176,9 +75971,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.5573,
     "dimensions": {
@@ -77167,9 +76959,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9934,
     "dimensions": {
@@ -78785,10 +78574,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -79382,9 +79167,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9922,
     "dimensions": {
@@ -80477,9 +80259,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.6697,
     "dimensions": {
@@ -81243,9 +81022,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.7345,
     "dimensions": {
@@ -83087,9 +82863,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.5326,
     "dimensions": {
@@ -85214,9 +84987,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -86222,9 +85992,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.6545,
     "dimensions": {
@@ -86775,10 +86542,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -88014,9 +87777,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9997,
     "dimensions": {
@@ -88715,9 +88475,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8925,
     "dimensions": {
@@ -89403,9 +89160,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -90546,9 +90300,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "unsolved": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": 0.8948,
     "dimensions": {
@@ -91073,9 +90824,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.945,
     "dimensions": {
@@ -92561,9 +92309,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "unsolved": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9267,
     "dimensions": {
@@ -93889,9 +93634,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -94884,9 +94626,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -96241,9 +95980,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9276,
     "dimensions": {
@@ -98288,10 +98024,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -99386,9 +99118,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.6916,
     "dimensions": {
@@ -99924,9 +99653,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8872,
     "dimensions": {
@@ -101241,9 +100967,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8837,
     "dimensions": {
@@ -101936,9 +101659,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 1.0,
     "dimensions": {
@@ -102725,9 +102445,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -103857,9 +103574,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.441,
     "dimensions": {
@@ -104677,9 +104391,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -105769,9 +105480,6 @@
     }
    },
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8559,
     "dimensions": {
@@ -106410,9 +106118,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.9739,
     "dimensions": {
@@ -107869,9 +107574,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -108366,9 +108068,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -109041,9 +108740,6 @@
     "upper_bounds": null
    },
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": 0.8041,
     "dimensions": {
@@ -109973,9 +109669,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -110462,9 +110155,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -111577,9 +111267,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -112080,9 +111767,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -112472,9 +112156,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -113007,9 +112688,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -113510,9 +113188,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -113959,9 +113634,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -114379,9 +114051,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -114960,9 +114629,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -115503,9 +115169,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -116707,9 +116370,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -117114,9 +116774,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -117768,10 +117425,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -118486,9 +118139,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -119183,9 +118833,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -119609,9 +119256,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -120577,9 +120221,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -121189,9 +120830,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -121618,10 +121256,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -122184,10 +121818,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -122904,10 +122534,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "easy": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -123528,9 +123154,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -125156,9 +124779,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -125876,9 +125496,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -127018,9 +126635,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -127867,9 +127481,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -128386,9 +127997,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -128761,9 +128369,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -129473,9 +129078,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -130207,9 +129809,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -130717,9 +130316,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -131188,9 +130784,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -131650,9 +131243,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -132308,9 +131898,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -133110,9 +132697,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -133745,9 +133329,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -134526,9 +134107,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -135158,10 +134736,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -136152,9 +135726,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -136804,9 +136375,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -137273,9 +136841,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -137915,9 +137480,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -138523,10 +138085,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -138981,9 +138539,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -139466,10 +139021,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -140044,9 +139595,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -140575,9 +140123,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -140983,9 +140528,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -141544,9 +141086,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -142072,9 +141611,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -142588,9 +142124,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -143132,9 +142665,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -143674,10 +143204,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "medium": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -144191,9 +143717,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -145751,9 +145274,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -146271,9 +145791,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -146652,10 +146169,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 1,
-     "easy": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -147044,9 +146557,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -147544,9 +147054,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -148086,10 +147593,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -148575,9 +148078,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -148993,9 +148493,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -153826,9 +153323,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -154342,9 +153836,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -154771,9 +154262,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -155280,9 +154768,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -155701,9 +155186,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -156558,9 +156040,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -157106,9 +156585,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -158223,9 +157699,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -162238,9 +161711,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -163064,9 +162534,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -163635,9 +163102,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -164281,9 +163745,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -164904,9 +164365,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -166234,9 +165692,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -167492,9 +166947,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -168562,9 +168014,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "inconclusive",
     "fidelity": null,
     "dimensions": {
@@ -169021,9 +168470,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -169377,9 +168823,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -170114,10 +169557,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 1,
-     "hard": 1
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -170523,9 +169962,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -171462,9 +170898,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -172525,9 +171958,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -173164,9 +172594,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -173776,9 +173203,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -174231,9 +173655,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -175463,9 +174884,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -176749,9 +176167,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "hard": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -177646,9 +177061,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -178319,9 +177731,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -179365,9 +178774,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -181606,9 +181012,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -182824,9 +182227,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -183342,9 +182742,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -183854,9 +183251,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "medium": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -185138,9 +184532,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "easy": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {
@@ -186237,9 +185628,6 @@
    },
    "data_fidelity": null,
    "validation": {
-    "tiers": {
-     "trivial": 2
-    },
     "crosscheck": "agree",
     "fidelity": null,
     "dimensions": {

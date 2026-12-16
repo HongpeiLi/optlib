@@ -46,9 +46,6 @@
       "num_periods": 24
     },
     "usefulness": "passed",
-    "tiers": {
-      "medium": 2
-    },
     "diversity": "near_duplicates",
     "fidelity": {
       "structure_score": 0.441,
