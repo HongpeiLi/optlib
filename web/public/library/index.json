@@ -232,7 +232,7 @@
      "description": "The model in SDPA sparse format: the block-diagonal objective and constraint matrices, one nonzero entry per line"
     }
    ],
-   "count": 27
+   "count": 28
   }
  ],
  "entries": [
@@ -179691,6 +179691,1224 @@
     "generator": "library/sdp/sensor-network-localization/generator.py",
     "bundle": "library/sdp/sensor-network-localization/sensor-network-localization.zip",
     "patterns": "library/sdp/sensor-network-localization/patterns.json"
+   }
+  },
+  {
+   "collection": "sdp",
+   "family": "sos-polynomial-lower-bound",
+   "version": "e68dc9717988",
+   "title": "Sum-of-squares lower bound for a polynomial",
+   "summary": "Choose nonnegative scalars $u$ and $v$ to maximize the lower bound $u-v$ on the polynomial\u2019s global minimum. A positive semidefinite Gram matrix with entries $Q_{\\beta,\\delta}$ must represent the polynomial minus $u-v$ as a sum of squares over the monomial basis indexed by $B$, matching every coefficient exactly.",
+   "problem": "A symmetric positive semidefinite Gram matrix represents the sum of squares in a monomial basis limited by total degree and by degree in each indeterminate. The objective maximizes the difference of two nonnegative scalars, which represents the lower bound. One equality per monomial matches the Gram representation to the polynomial, with the bound entering only the constant equality. At the default settings, the matrix has 252 rows and columns, and the model has 3,003 coefficient equalities.",
+   "formulation": {
+    "objective": {
+     "sense": "maximize",
+     "expression": "gamma_positive - gamma_negative",
+     "latex": "u-v"
+    },
+    "variables": [
+     {
+      "name": "Q",
+      "indices": [
+       "beta",
+       "delta"
+      ],
+      "type": "continuous",
+      "description": "Symmetric positive semidefinite Gram matrix with both axes indexed by the ordered monomial basis B.",
+      "symbol": "Q_{\\beta,\\delta}",
+      "domain": "Q \\succeq 0",
+      "forall": "\\beta \\in B,\\ \\delta \\in B"
+     },
+     {
+      "name": "gamma_positive",
+      "indices": [],
+      "type": "continuous",
+      "description": "Nonnegative additive part of the lower bound, with no finite upper bound.",
+      "symbol": "u",
+      "domain": "u \\ge 0",
+      "forall": ""
+     },
+     {
+      "name": "gamma_negative",
+      "indices": [],
+      "type": "continuous",
+      "description": "Nonnegative subtractive part of the lower bound, with no finite upper bound.",
+      "symbol": "v",
+      "domain": "v \\ge 0",
+      "forall": ""
+     }
+    ],
+    "constraints": [
+     {
+      "name": "coef",
+      "indices": [
+       "alpha"
+      ],
+      "expression": "For each alpha in A, sum_{beta in B: 2*beta = alpha} Q[beta,beta] + 2 * sum_{beta,delta in B: beta precedes delta and beta + delta = alpha} Q[beta,delta] + indicator(alpha = 0) * (gamma_positive - gamma_negative) = p_alpha.",
+      "optional": false,
+      "rows": [
+       "\\sum_{\\substack{\\beta \\in B \\\\ 2\\beta = \\alpha}} Q_{\\beta,\\beta} + 2\\sum_{\\substack{\\beta,\\delta \\in B \\\\ \\beta \\prec \\delta \\\\ \\beta + \\delta = \\alpha}} Q_{\\beta,\\delta} + h_{\\alpha}(u-v) = p_{\\alpha}"
+      ],
+      "forall": "\\alpha \\in A",
+      "condition": "where $h_{\\alpha}=1$ if $\\alpha=0$ and $h_{\\alpha}=0$ otherwise, and $\\beta \\prec \\delta$ means that $\\beta$ precedes $\\delta$ in the basis order"
+     }
+    ],
+    "symbols": [
+     {
+      "symbol": "B",
+      "meaning": "Monomial exponents bounded by half the polynomial's total degree and half its degree in each indeterminate, ordered by increasing total degree and then ascending lexicographic order",
+      "field": ""
+     },
+     {
+      "symbol": "h_{\\alpha}",
+      "meaning": "Constant-monomial indicator derived from the row exponent",
+      "field": ""
+     },
+     {
+      "symbol": "p_{\\alpha}",
+      "meaning": "Polynomial coefficient at the row exponent, zero when absent",
+      "field": "polynomial_coefficients"
+     },
+     {
+      "symbol": "A",
+      "meaning": "Union of the nonzero polynomial coefficients' exponents and all pairwise sums of basis exponents",
+      "field": ""
+     }
+    ],
+    "data": "1. 1. Set n to num_variables, an integer from 1 to 40 with default 5. Index the real indeterminates by i from 1 to n. An exponent nu is a vector of n nonnegative integers, |nu| is its total degree, and p_nu is the coefficient of the corresponding monomial. Store only nonzero coefficients and read every absent coefficient as zero. 2. 2. When n = 5 and use_neu2_at_five = 1, use the exact neu2 polynomial. For k from 1 to 5, square the residual 5 * 2^k - sum_{i=1..5} x_i^k, then add the five squares and collect equal exponents. This gives total degree D = 10 and coordinate scale a = 1, independently of the seed and coefficient_radius. The binary parameter use_neu2_at_five defaults to 0. All other cases use the synthetic construction in steps 3 and 4. 3. 3. For a synthetic polynomial, set D = 10 for n from 1 to 6, 8 for n from 7 to 10, 6 for n from 11 to 16, and 4 for n from 17 to 40. Set K to coefficient_radius, an integer from 1 to 4 with default 1. Visit every exponent nu of total degree less than D, in increasing total degree and then ascending lexicographic order. Using the supplied seed, draw each raw coefficient c_nu independently and uniformly from the integers from -K to K inclusive, including a draw for the constant. 4. 4. For each degree j from 1 to D-1, compute M_j = sum_{|nu| = j} |c_nu|. Choose the smallest power of two a that is at least sqrt(n) and also at least 2 * sqrt(n) * M_j^(1/(D-j)) for every such j. Set p_nu = c_nu / a^(D-|nu|) for all degrees below D, including the constant. At degree D, give each pure power x_i^D coefficient 1 and every mixed monomial coefficient zero. 5. 5. From the nonzero coefficients, take D as the largest total degree and D_i as the largest exponent of x_i. Form the basis B from exponents beta with |beta| <= floor(D/2) and beta_i <= floor(D_i/2) for every i. Order B by increasing total degree and then ascending lexicographic order. Form the row index set A from the nonzero polynomial exponents and all sums beta + delta for beta and delta in B. The zero vector belongs to A, and indicator(alpha = 0) equals one only for that vector. In both generation modes each D_i equals D, so B has binomial(n + D/2, D/2) elements and A has binomial(n + D, D) elements.",
+    "data_rules": [
+     {
+      "field": "num_variables",
+      "rule": "Convert num_variables to an integer n and coefficient_radius to an integer K. If use_neu2_at_five is present, its integer value is 1, and n = 5, select the exact neu2 polynomial and return 5 for num_variables. In every other case, including when the flag is absent, select the synthetic polynomial and return n.",
+      "basis": "parameter",
+      "evidence": "The num_variables parameter supplies the dimension. The use_neu2_at_five parameter selects the reference polynomial only at its specified dimension."
+     },
+     {
+      "field": "polynomial_coefficients",
+      "rule": "For exact neu2, start with an empty coefficient map. For each k from 1 through 5, form a residual with constant 5\u00b72^k and coefficient \u22121 on each of x\u2081^k through x\u2085^k. Square the residual by visiting every ordered pair of its terms, adding their exponent vectors, and accumulating the product of their coefficients at the resulting exponent. Sum all five squares, discard zero totals, and convert the remaining coefficients to floating point. At x = (2, 2, 2, 2, 2), each power sum equals its residual constant, so every residual vanishes and the polynomial attains its minimum of zero. For a synthetic polynomial, initialize the pseudorandom generator with seed. Choose the degree D from n = num_variables using the generator\u2019s assumed schedule. Set D = 10 for n \u2264 6, D = 8 for 7 \u2264 n \u2264 10, D = 6 for 11 \u2264 n \u2264 16, and D = 4 for n \u2265 17. Initialize coordinate_scale as described in its rule. Visit degrees j from 0 through D \u2212 1. At each degree, start the mass at zero and visit every nonnegative exponent vector of sum j in ascending lexicographic order, with each exponent capped at D. For each vector, including the constant monomial, independently draw one integer c uniformly from \u2212coefficient_radius through +coefficient_radius, inclusive. Keep each nonzero draw and add |c| to the mass for that degree. After each positive degree, update coordinate_scale using that mass. Once all draws and scale updates are complete, divide each retained degree-j coefficient by coordinate_scale^(D\u2212j). This applies the paper\u2019s scaling p(x) = f(ax)/a^D with a = coordinate_scale. Finally, assign 1.0 to each pure power x\u1d62^D, giving the leading part \u03a3\u1d62 x\u1d62^D. In both branches, each key lists the decimal exponents in variable order, separated by commas. An absent key denotes zero.",
+      "basis": "source",
+      "evidence": "The problem statement gives the squared residuals for exact neu2. For the synthetic polynomial, the degree schedule is a generator assumption because the Parrilo\u2013Sturmfels paper treats dimension and degree as separate parameters. With D = 2d, the paper gives the unit pure-power leading terms in equation (5.1). \"(5.1) f (x1, . . . , xn) = x2d 1 + x2d 2 + \u00b7 \u00b7 \u00b7 + x2d n + g(x1, . . . , xn)\" https://arxiv.org/pdf/math/0103170\nThe paper gives the law for the lower-degree coefficients, with K = coefficient_radius. \"coe\ufb03cients are independently and uniformly distributed among integ ers\nbetween \u2212K and K.\" https://arxiv.org/pdf/math/0103170\nThe paper gives the scaling formula that multiplies a degree-j coefficient by \u03b1^(j\u2212D). The generator chooses \u03b1 by the assumed coordinate_scale rule. \"Our remedy is a simple homogeneous scaling o f the form fs(x1, . . . , xn) = \u03b1\u22122d \u00b7 f (\u03b1x1, . . . , \u03b1xn), for some \u03b1 > 0.\" https://arxiv.org/pdf/math/0103170"
+     },
+     {
+      "field": "coordinate_scale",
+      "rule": "For exact neu2, return 1. For a synthetic polynomial, start with a = 1 and double a until a\u00b2 \u2265 num_variables. During coefficient generation, let M\u2c7c be the sum of the absolute raw integer draws at degree j. Skip the scale update for j = 0. After each degree j from 1 through D \u2212 1, set h = D \u2212 j and double the current a until a^(2h) \u2265 (4\u00b7num_variables)^h \u00b7 M\u2c7c\u00b2. A zero mass or an already satisfied inequality leaves a at its current value. Return the final a and use it for every degree in p(x) = f(ax)/a^D, where f is the polynomial before scaling.",
+      "basis": "assumed",
+      "evidence": "The problem statement supplies neu2 in its original coordinates. The Parrilo\u2013Sturmfels paper motivates homogeneous scaling. The initial dimension bound, degree-mass thresholds, and choice of a power of two are the generator\u2019s assumptions for selecting the scale from num_variables and the sampled coefficients."
+     }
+    ],
+    "sources": [
+     "https://arxiv.org/pdf/1310.4716",
+     "https://plato.asu.edu/ftp/sdp/00README",
+     "https://arxiv.org/pdf/math/0103170"
+    ]
+   },
+   "data_fields": [
+    {
+     "name": "num_variables",
+     "description": "Number n of dimensionless real indeterminates, ordered x_1 through x_n."
+    },
+    {
+     "name": "polynomial_coefficients",
+     "description": "Sparse map from n comma-separated nonnegative decimal exponents in variable order to the dimensionless coefficient of that monomial in p. An absent key denotes zero."
+    },
+    {
+     "name": "coordinate_scale",
+     "description": "Positive dimensionless coordinate scale a in p(x) = f(a*x) / a**deg(f), equal to one for the exact neu2 reference."
+    }
+   ],
+   "solution_fields": [
+    {
+     "name": "gram_matrix",
+     "description": "Dimensionless symmetric PSD matrix Q with both axes indexed by the prescribed monomials in increasing total degree, then ascending lexicographic exponent order."
+    },
+    {
+     "name": "gamma_positive",
+     "description": "Nonnegative dimensionless additive part of the certified lower bound gamma."
+    },
+    {
+     "name": "gamma_negative",
+     "description": "Nonnegative dimensionless subtractive part of the certified lower bound gamma."
+    }
+   ],
+   "checker": true,
+   "problem_class": "mathematical",
+   "miplib_instance": null,
+   "level": {
+    "rank": 2,
+    "name": "Synthetic",
+    "meaning": "Instances are drawn from a random model or a mathematical construction.",
+    "reason": "The neu2 benchmark sums the squared differences between the first five power sums and their values when all five variables equal two. Synthetic polynomials use the number of variables to set the degree, give each leading pure power coefficient one, and draw lower-degree coefficients independently from a uniform integer range before rescaling them by degree."
+   },
+   "reference": {
+    "citation": "Papachristodoulou et al. (2021)",
+    "authors": [
+     "Papachristodoulou",
+     "Anderson",
+     "Valmorbida",
+     "Prajna",
+     "Seiler",
+     "Parrilo",
+     "Peet",
+     "Jagt"
+    ],
+    "year": 2021,
+    "title": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User\u2019s guide Version 4.00",
+    "venue": "",
+    "url": "https://arxiv.org/pdf/1310.4716"
+   },
+   "definition": {
+    "title": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User\u2019s guide Version 4.00",
+    "authors": [
+     "Antonis Papachristodoulou",
+     "James Anderson",
+     "Giorgio Valmorbida",
+     "Stephen Prajna",
+     "Peter Seiler",
+     "Pablo A. Parrilo",
+     "Matthew M. Peet",
+     "Declan Jagt"
+    ],
+    "year": 2021,
+    "relation": "problem_class",
+    "url": "https://arxiv.org/pdf/1310.4716",
+    "citation": "Papachristodoulou et al. (2021)",
+    "relation_label": "A definition of the problem class the instance belongs to.",
+    "task_supplied": [
+     "The monomial basis holds every monomial whose total degree is at most half the polynomial's degree and whose degree in each variable is at most half the polynomial's degree in that variable.",
+     "The free scalar of the bound is written as the difference of two nonnegative scalars.",
+     "The benchmark polynomial neu2 is the sum over k = 1, \u2026, 5 of (b_k \u2212 \u03a3_i x_i^k)\u00b2 in five variables, with b = (10, 20, 40, 80, 160). Its relaxation has 252 basis monomials and 3,003 equality constraints, and its minimum is 0 at x = (2, 2, 2, 2, 2)."
+    ]
+   },
+   "parameters": [
+    {
+     "name": "coefficient_radius",
+     "role": "data",
+     "type": "integer",
+     "default": 2,
+     "minimum": 1,
+     "maximum": 4,
+     "description": "Positive integer K defining the inclusive uniform sampling interval [\u2212K,K] before coordinate scaling.",
+     "adjustable": true
+    },
+    {
+     "name": "num_variables",
+     "role": "size",
+     "type": "integer",
+     "default": 17,
+     "minimum": 1,
+     "maximum": 40,
+     "description": "Number of real indeterminates in a generated polynomial.",
+     "adjustable": true
+    }
+   ],
+   "scale": {
+    "parameters": [
+     "num_variables"
+    ],
+    "steps": [
+     {
+      "factor": 0.125,
+      "set": {
+       "num_variables": 2
+      },
+      "variables": 233,
+      "constraints": 66,
+      "nonzeros": 233,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 0.25,
+      "set": {
+       "num_variables": 4
+      },
+      "variables": 8003,
+      "constraints": 1001,
+      "nonzeros": 8003,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 0.5,
+      "set": {
+       "num_variables": 8
+      },
+      "variables": 122762,
+      "constraints": 12870,
+      "nonzeros": 122762,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 0.75,
+      "set": {
+       "num_variables": 13
+      },
+      "variables": 157082,
+      "constraints": 27132,
+      "nonzeros": 157082,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 1,
+      "set": {
+       "num_variables": 17
+      },
+      "variables": 14708,
+      "constraints": 5985,
+      "nonzeros": 14708,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 1.5,
+      "set": {
+       "num_variables": 26
+      },
+      "variables": 71633,
+      "constraints": 27405,
+      "nonzeros": 71633,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 2,
+      "set": {
+       "num_variables": 34
+      },
+      "variables": 198767,
+      "constraints": 73815,
+      "nonzeros": 198767,
+      "pattern": true,
+      "objective_nonzeros": 2
+     },
+     {
+      "factor": 3,
+      "set": {
+       "num_variables": 51
+      },
+      "variables": 950133,
+      "constraints": 341055,
+      "nonzeros": 950133,
+      "pattern": true,
+      "objective_nonzeros": 2
+     }
+    ],
+    "formula": {
+     "variables": "((1 + (num_variables+1)*(num_variables+2)*((num_variables+3)*(num_variables+4)*(num_variables+5) if num_variables <= 6 else (num_variables+3)*(num_variables+4) if num_variables <= 10 else num_variables+3 if num_variables <= 16 else 1) // (60 if num_variables <= 6 else 12 if num_variables <= 10 else 3 if num_variables <= 16 else 1))**2) // 8 + 2",
+     "constraints": "(num_variables+1)*(num_variables+2)*(num_variables+3)*(num_variables+4)*((num_variables+5)*(num_variables+6)*(num_variables+7)*(num_variables+8)*(num_variables+9)*(num_variables+10) if num_variables <= 6 else (num_variables+5)*(num_variables+6)*(num_variables+7)*(num_variables+8) if num_variables <= 10 else (num_variables+5)*(num_variables+6) if num_variables <= 16 else 1) // (3628800 if num_variables <= 6 else 40320 if num_variables <= 10 else 720 if num_variables <= 16 else 24)",
+     "nonzeros": "((1 + (num_variables+1)*(num_variables+2)*((num_variables+3)*(num_variables+4)*(num_variables+5) if num_variables <= 6 else (num_variables+3)*(num_variables+4) if num_variables <= 10 else num_variables+3 if num_variables <= 16 else 1) // (60 if num_variables <= 6 else 12 if num_variables <= 10 else 3 if num_variables <= 16 else 1))**2) // 8 + 2",
+     "trees": {
+      "variables": {
+       "op": "+",
+       "args": [
+        {
+         "op": "//",
+         "args": [
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "num": 1.0
+              },
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "<=",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 6.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 5.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "<=",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 10.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "<=",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 16.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 1.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "<=",
+                   "args": [
+                    {
+                     "var": "num_variables"
+                    },
+                    {
+                     "num": 6.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 60.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "<=",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 10.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 12.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "<=",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 16.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 3.0
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "num": 8.0
+          }
+         ]
+        },
+        {
+         "num": 2.0
+        }
+       ]
+      },
+      "constraints": {
+       "op": "//",
+       "args": [
+        {
+         "op": "*",
+         "args": [
+          {
+           "op": "*",
+           "args": [
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_variables"
+                  },
+                  {
+                   "num": 1.0
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_variables"
+                  },
+                  {
+                   "num": 2.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "num_variables"
+                },
+                {
+                 "num": 3.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "op": "+",
+             "args": [
+              {
+               "var": "num_variables"
+              },
+              {
+               "num": 4.0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "if": [
+            {
+             "op": "<=",
+             "args": [
+              {
+               "var": "num_variables"
+              },
+              {
+               "num": 6.0
+              }
+             ]
+            },
+            {
+             "op": "*",
+             "args": [
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 5.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 6.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 7.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "num_variables"
+                    },
+                    {
+                     "num": 8.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_variables"
+                  },
+                  {
+                   "num": 9.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "op": "+",
+               "args": [
+                {
+                 "var": "num_variables"
+                },
+                {
+                 "num": 10.0
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "if": [
+              {
+               "op": "<=",
+               "args": [
+                {
+                 "var": "num_variables"
+                },
+                {
+                 "num": 10.0
+                }
+               ]
+              },
+              {
+               "op": "*",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 5.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 6.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "num_variables"
+                    },
+                    {
+                     "num": 7.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "op": "+",
+                 "args": [
+                  {
+                   "var": "num_variables"
+                  },
+                  {
+                   "num": 8.0
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "if": [
+                {
+                 "op": "<=",
+                 "args": [
+                  {
+                   "var": "num_variables"
+                  },
+                  {
+                   "num": 16.0
+                  }
+                 ]
+                },
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "num_variables"
+                    },
+                    {
+                     "num": 5.0
+                    }
+                   ]
+                  },
+                  {
+                   "op": "+",
+                   "args": [
+                    {
+                     "var": "num_variables"
+                    },
+                    {
+                     "num": 6.0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "num": 1.0
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": [
+          {
+           "op": "<=",
+           "args": [
+            {
+             "var": "num_variables"
+            },
+            {
+             "num": 6.0
+            }
+           ]
+          },
+          {
+           "num": 3628800.0
+          },
+          {
+           "if": [
+            {
+             "op": "<=",
+             "args": [
+              {
+               "var": "num_variables"
+              },
+              {
+               "num": 10.0
+              }
+             ]
+            },
+            {
+             "num": 40320.0
+            },
+            {
+             "if": [
+              {
+               "op": "<=",
+               "args": [
+                {
+                 "var": "num_variables"
+                },
+                {
+                 "num": 16.0
+                }
+               ]
+              },
+              {
+               "num": 720.0
+              },
+              {
+               "num": 24.0
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "nonzeros": {
+       "op": "+",
+       "args": [
+        {
+         "op": "//",
+         "args": [
+          {
+           "op": "**",
+           "args": [
+            {
+             "op": "+",
+             "args": [
+              {
+               "num": 1.0
+              },
+              {
+               "op": "//",
+               "args": [
+                {
+                 "op": "*",
+                 "args": [
+                  {
+                   "op": "*",
+                   "args": [
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "+",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 2.0
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "<=",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 6.0
+                      }
+                     ]
+                    },
+                    {
+                     "op": "*",
+                     "args": [
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "op": "+",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 5.0
+                        }
+                       ]
+                      }
+                     ]
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "<=",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 10.0
+                        }
+                       ]
+                      },
+                      {
+                       "op": "*",
+                       "args": [
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 4.0
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "if": [
+                        {
+                         "op": "<=",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 16.0
+                          }
+                         ]
+                        },
+                        {
+                         "op": "+",
+                         "args": [
+                          {
+                           "var": "num_variables"
+                          },
+                          {
+                           "num": 3.0
+                          }
+                         ]
+                        },
+                        {
+                         "num": 1.0
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "if": [
+                  {
+                   "op": "<=",
+                   "args": [
+                    {
+                     "var": "num_variables"
+                    },
+                    {
+                     "num": 6.0
+                    }
+                   ]
+                  },
+                  {
+                   "num": 60.0
+                  },
+                  {
+                   "if": [
+                    {
+                     "op": "<=",
+                     "args": [
+                      {
+                       "var": "num_variables"
+                      },
+                      {
+                       "num": 10.0
+                      }
+                     ]
+                    },
+                    {
+                     "num": 12.0
+                    },
+                    {
+                     "if": [
+                      {
+                       "op": "<=",
+                       "args": [
+                        {
+                         "var": "num_variables"
+                        },
+                        {
+                         "num": 16.0
+                        }
+                       ]
+                      },
+                      {
+                       "num": 3.0
+                      },
+                      {
+                       "num": 1.0
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "num": 2.0
+            }
+           ]
+          },
+          {
+           "num": 8.0
+          }
+         ]
+        },
+        {
+         "num": 2.0
+        }
+       ]
+      }
+     },
+     "max_error": {
+      "variables": 0.0,
+      "constraints": 0.0,
+      "nonzeros": 0.0
+     }
+    }
+   },
+   "defaults": {
+    "time_limit": 120.0,
+    "quick_seconds": 10.0,
+    "variables": 14708,
+    "constraints": 5985,
+    "median_seconds": 12.48,
+    "seconds": [
+     12.48,
+     12.43,
+     12.53
+    ]
+   },
+   "data_fidelity": null,
+   "validation": {
+    "tiers": {
+     "easy": 2
+    },
+    "crosscheck": "agree",
+    "fidelity": null,
+    "dimensions": {
+     "variables": 31880,
+     "constraints": 3003,
+     "nonzeros": 31882,
+     "integer_variables": 0,
+     "matrices": 1,
+     "largest_matrix": 252,
+     "scalars": 2
+    },
+    "evaluation": null
+   },
+   "provenance": {
+    "model": "gpt-6.2-astra",
+    "workflow_version": "0.1.0",
+    "generator_sha256": "e68dc971798836bee98afbe76f801e3625fd2da14de87622f927861327d185ff",
+    "created": "2026-12-12"
+   },
+   "files": {
+    "generator": "library/sdp/sos-polynomial-lower-bound/generator.py",
+    "bundle": "library/sdp/sos-polynomial-lower-bound/sos-polynomial-lower-bound.zip",
+    "patterns": "library/sdp/sos-polynomial-lower-bound/patterns.json"
    }
   },
   {

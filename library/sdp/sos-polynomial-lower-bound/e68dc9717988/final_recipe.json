@@ -1,0 +1,137 @@
+{
+  "problem": {
+    "title": "Sum-of-squares lower bound of a polynomial",
+    "description": "SOSTOOLS 'findbound' SDP: maximize gamma such that p(x) - gamma = z(x)^T Q z(x) with Q PSD. Here z(x) is the vector of monomials of degree <= deg(p)/2, pruned to exponents of at most half the degree of p in each variable. The Gram matrix Q is the one matrix variable (252x252 for neu2). gamma is a free scalar, split into two nonnegative variables. The 3003 equality constraints match the coefficients of p - gamma monomial by monomial. The optimum is a lower bound on the global minimum of p. The benchmark instance neu2 of Hans Mittelmann's Several SDP codes on sparse and other SDP problems benchmark is an instance of this problem; its data: p_neu2(x) = sum_{k=1..5} (b_k - sum_{i=1..5} x_i^k)^2 with b = (10,20,40,80,160), as stated in Mittelmann's README. It has degree 10 in 5 variables and global minimum 0 at x = (2,...,2). SOSTOOLS built the SOS program, and Brian Borchers' converter turned the free variable into a difference of two nonnegative variables. No fetched source documents where the p_neu polynomials come from.",
+    "data_requirements": "Synthetic data are allowed where original data are unavailable; record every assumption. Choose default sizes for which the solver needs more than a few seconds, and declare size parameters in parameter_schema. Every generated instance must be feasible and well conditioned at every size and seed: construct the polynomial so that its sum-of-squares relaxation has a finite optimum (for example with a positive definite leading part) and keep the coefficients scaled so that the trace of the moment matrix stays moderate.",
+    "source_urls": [
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://arxiv.org/abs/math/0103170",
+      "https://ar5iv.arxiv.org/html/1310.4716",
+      "https://plato.asu.edu/ftp/sdp/neu2.dat-s.gz"
+    ],
+    "allow_synthetic_data": true,
+    "parameters": {}
+  },
+  "specification": {
+    "ready": true,
+    "family": "Polynomial sum-of-squares lower bound in Gram matrix form",
+    "title": "Sum-of-squares lower bound of a polynomial",
+    "formulation_summary": "Given a dimensionless real polynomial p in n indeterminates, maximize γ subject to the polynomial identity p(x) − γ = z(x)ᵀQz(x) and Q positive semidefinite. Every feasible γ bounds p from below on all of ℝⁿ. For the specified neu2 polynomial, γ = 0 is optimal: the five squared residuals give a Gram certificate at zero, and evaluating at x = (2,2,2,2,2) gives the matching upper bound.",
+    "variables": {
+      "gram_matrix": "Q is the single real symmetric PSD matrix. From the nonzero terms of p, compute D = deg(p) and D_i = deg_i(p). Form B from all nonnegative integer exponents β satisfying |β| ≤ floor(D/2) and β_i ≤ floor(D_i/2) for every i, where |β| is total degree. Order B by increasing total degree, then lexicographically by exponent tuple. Both axes of Q use this order, and z_β(x) = x^β.",
+      "gamma_positive": "Continuous scalar gamma_positive ≥ 0, with no finite upper bound.",
+      "gamma_negative": "Continuous scalar gamma_negative ≥ 0, with no finite upper bound. The certified lower bound is γ = gamma_positive − gamma_negative."
+    },
+    "objective": {
+      "sense": "maximize",
+      "expression": "gamma_positive − gamma_negative",
+      "constant": 0.0
+    },
+    "constraints": [
+      "Create one equality for each α in supp(p) ∪ {β + δ : β,δ ∈ B} ∪ {0}. Its right side is p_α, including zero for an absent coefficient.",
+      "The left side is Σ_{2β=α} Q[β,β] + 2Σ_{β preceding δ, β+δ=α} Q[β,δ] + 1_{α=0}(gamma_positive − gamma_negative). Lower and upper sides both equal p_α. Enumerating the upper triangle once and grouping entries by exponent sum constructs all rows, including cancellations of monomials absent from p.",
+      "For neu2, every individual degree is 10. The full basis through degree 5 has binom(10,5) = 252 entries, and its pair sums give all binom(15,5) = 3003 exponents through degree 10."
+    ],
+    "data_schema": {
+      "num_variables": "Integer n giving the number of dimensionless real indeterminates, ordered x₁ through xₙ.",
+      "polynomial_coefficients": "Sparse JSON object mapping an exponent to the dimensionless real coefficient of that monomial in the input polynomial p. Encode an exponent as its n nonnegative decimal integers separated by commas, in variable order, without spaces or leading zeros. Omit zero coefficients. This field alone, together with n, determines the SDP.",
+      "coordinate_scale": "Positive dimensionless scale a used to express the input as p(x) = a^(−D) f(ax). Use 1 for the exact neu2 input. For generated data, the original integer draw for exponent ν is recoverable as p_ν a^(D−|ν|), including omitted zeros."
+    },
+    "parameter_schema": [
+      {
+        "name": "num_variables",
+        "type": "integer",
+        "default": 5,
+        "minimum": 1,
+        "maximum": 40,
+        "role": "size",
+        "description": "Number of real indeterminates in a generated polynomial. The default reproduces the dimensions of the neu2 SDP."
+      },
+      {
+        "name": "coefficient_radius",
+        "type": "integer",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 4,
+        "role": "data",
+        "description": "Positive integer K defining the inclusive uniform sampling interval [−K,K] before coordinate scaling."
+      }
+    ],
+    "data_recipe": [
+      "1. To reconstruct the named reference input, use n = 5 and a = 1. Expand Σ_{k=1}⁵ (5·2^k − Σ_{i=1}⁵ x_i^k)² by polynomial multiplication, accumulating equal exponents before dropping zeros. This deterministic reference and the seeded synthetic instances use the same model builder. [assumed: the task explicitly supplies the exact neu2 formula and targets]",
+      "2. For seeded generation, take n from num_variables. [parameter: num_variables]",
+      "3. Fix the half-degree d at 5 for 1–6 variables, 4 for 7–10, 3 for 11–16, and 2 for 17–40. Set D = 2d. The smallest instance has a 6-entry basis and 11 rows. The default has 252 entries and 3003 rows. The largest variable count gives an 861-entry basis and 135751 rows. [assumed: the default matches the reference degree, and the degree bands keep full coefficient matching tractable to construct as n grows]",
+      "4. Take K from coefficient_radius. [parameter: coefficient_radius]",
+      "5. Start the raw polynomial f with Σ_i x_i^(2d). Every mixed monomial of degree 2d has coefficient zero. [source: \"f (x1, . . . , xn) = x2d 1 + x2d 2 + · · · + x2d n + g(x1, . . . , xn)\" https://arxiv.org/pdf/math/0103170]",
+      "6. Visit every exponent ν of total degree 0 through 2d−1 in graded lexicographic order. Draw one independent integer c_ν uniformly from −K through K, inclusive, using the supplied seed. Include the constant in the draws. [source: \"coefficients are independently and uniformly distributed among integers between −K and K\" https://arxiv.org/pdf/math/0103170]",
+      "7. Choose a reproducible power-of-two scale. For 1 ≤ j < D let A_j be the sum of absolute raw coefficients of degree j. Set R = max(1, 2 max_j A_j^(1/(D−j))) and take a to be the smallest power of two at least √n R. [assumed: this conservative scale gives a seed-independent bound on optimal moment trace and permits exact binary coefficient rescaling]",
+      "8. Return the coefficients p_ν = c_ν a^(|ν|−D), using the fixed leading coefficients from step 5. Preserve the scaled constant and omit only exact zeros. [source: \"Our remedy is a simple homogeneous scaling of the form fs(x1, . . . , xn) = α−2d · f (αx1, . . . , αxn), for some α > 0.\" https://arxiv.org/pdf/math/0103170]"
+    ],
+    "boundary_conditions": {
+      "domain": "The identity holds on all of ℝⁿ. The indeterminates index monomials and are unrestricted. The SDP decision variables are Q and the two scalars.",
+      "indicator": "1_{α=0} equals one exactly when every component of α is zero. In particular, the constant row is Q[0,0] + gamma_positive − gamma_negative = p₀, where index 0 denotes the constant monomial.",
+      "conservation": "Each monomial coefficient balances exactly across all Gram entries producing its exponent. There are no time periods, initial states or terminal states."
+    },
+    "assumptions": {
+      "source_supported": "Mittelmann's README identifies neu2 as the SOSTOOLS lower-bound instance and distinguishes it from neu2g and neu2c. Parrilo and Sturmfels give the SOS objective and, in Section 5.1, the independent integer sampling law, pure-power leading form and homogeneous scaling for their experimental family.",
+      "user_specified": "The neu2 power sums and targets, individual-degree pruning, single Gram block, split free scalar and exact coefficient equalities come from the task. Synthetic polynomials are permitted.",
+      "synthetic_data": "Seeded instances follow the Parrilo–Sturmfels law. Their lower-degree coefficients are primitive polynomial data. The SDP coefficients multiplying Q follow deterministically from monomial multiplication.",
+      "inferred_model": "The basis order, exponent encoding, profile ranges, degree bands and choice of scaling factor are implementation choices. Feasibility holds for every draw: homogenizing with one extra variable t makes the leading reference form Σ_i x_i^(2d) + t^(2d) strictly SOS on the homogeneous degree-d basis. Indeed, its dual pairing is positive against every nonzero PSD moment functional, since vanishing pure 2d moments force every mixed moment to vanish by moment Cauchy–Schwarz. Scaling the x coordinates relative to t makes every lower-degree perturbation arbitrarily small, so adding a sufficiently large constant to f yields an SOS certificate. Undoing the scaling preserves that certificate. Evaluation at zero gives the finite upper bound γ ≤ p₀."
+    },
+    "evidence_links": [
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://arxiv.org/pdf/math/0103170",
+      "https://arxiv.org/pdf/1310.4716"
+    ],
+    "limitations": [
+      "The retrieved README excerpt identifies the benchmark. The explicit neu2 formula is taken from the task. The original compressed SDPA file and its entry ordering were not independently verified.",
+      "The trace guarantee concerns the dual normalized moment matrix. In raw coordinates let T be the largest pure moment of degree D. Moment Cauchy–Schwarz bounds each degree-j moment in absolute value by T^(j/D). At an optimum the moment objective is at most f(0), by evaluation at zero, so T ≤ Σ_j A_j T^(j/D), summing over 1 ≤ j < D. This gives T^(1/D) ≤ R. After scaling, each degree-2k diagonal moment is at most n^(−k), and there are at most n^k such entries. Thus the optimal moment trace is at most d+1. This estimate requires no trace constraint in the SDP.",
+      "The conservative scale can make low-degree coefficients small. The trace estimate does not establish a floating-point condition number or solver accuracy for every seed. The default targets the benchmark dimensions, and its BRISK runtime has not been measured."
+    ]
+  },
+  "parameter_schema": [
+    {
+      "name": "coefficient_radius",
+      "type": "integer",
+      "role": "data",
+      "description": "Positive integer K defining the inclusive uniform sampling interval [−K,K] before coordinate scaling.",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 4,
+      "adjustable": true
+    },
+    {
+      "name": "num_variables",
+      "type": "integer",
+      "role": "size",
+      "description": "Number of real indeterminates in a generated polynomial. The default reproduces the dimensions of the neu2 SDP.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 40,
+      "adjustable": true
+    }
+  ],
+  "generator_sha256": "e68dc971798836bee98afbe76f801e3625fd2da14de87622f927861327d185ff",
+  "validation": {
+    "scope": "structural_and_numerical",
+    "structural_validation": "passed",
+    "reproducible_data": true,
+    "reproducible_model": true,
+    "distinct_models": true,
+    "mps_roundtrip": "passed",
+    "incumbent_validation": "passed",
+    "feasibility": "all_certified",
+    "solved_instances": 2,
+    "domain_validation": "not_available",
+    "feasibility_witness": "not_provided",
+    "feasibility_witnesses_checked": 0,
+    "feasibility_witnesses_not_provided": 2,
+    "usefulness": "passed",
+    "crosscheck": "agree",
+    "source_alignment": "agent_reviewed"
+  },
+  "implementation_recipe": "Use the supplied neu2 formula when selected, or the specified Parrilo-Sturmfels sampling law.",
+  "source_of_truth": "generator.py and per-instance data.json",
+  "note": "Specification is the initial plan; accepted code, its docstrings and review record final implementation details.",
+  "reuse_command": "python run.py generate --config library/sdp/sum-of-squares-lower-bound-of-a-polynomial/e68dc9717988/config.json --generator library/sdp/sum-of-squares-lower-bound-of-a-polynomial/e68dc9717988/generator.py --run-dir NEW_RUN_DIRECTORY"
+}

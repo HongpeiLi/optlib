@@ -48,7 +48,7 @@ An entry's level says how its instances are made ([levels](../README.md#levels))
 | [quantum-state-discrimination](quantum-state-discrimination/5bac8ba53dc1/README.md) | Minimum-error quantum state discrimination | Engineering and physical sciences | Synthetic | 3 | 8,778 | – | – |
 | [rdm-electronic-structure](rdm-electronic-structure/a210e38c36c7/README.md) | Variational two-electron reduced density matrix optimization | Engineering and physical sciences | Scenario | 2 | – | – | – |
 | [sensor-network-localization](sensor-network-localization/ababb264942c/README.md) | Semidefinite relaxation of planar sensor network localization | Engineering and physical sciences | Imitation | 6 | 53,098 | – | – |
-| [sos-polynomial-lower-bound](sos-polynomial-lower-bound/61cdbcf2bd19/README.md) | Sum-of-squares lower bound for a polynomial | Mathematical problem classes | withdrawn | 3 | 31,880 | – | – |
+| [sos-polynomial-lower-bound](sos-polynomial-lower-bound/e68dc9717988/README.md) | Sum-of-squares lower bound for a polynomial | Mathematical problem classes | Synthetic | 2 | 14,708 | – | – |
 | [sparse-pca-relaxation](sparse-pca-relaxation/b8154b9eeaca/README.md) | Semidefinite relaxation of sparse principal component analysis | Statistics, finance and machine learning | Synthetic | 2 | 3,136 | – | – |
 | [sparse-sos-chained-polynomial](sparse-sos-chained-polynomial/55e0630ee30a/README.md) | Sparse sum of squares relaxation of the chained singular function | Mathematical problem classes | Synthetic | 1 | 54,890 | – | – |
 | [stable-set-moment-relaxation](stable-set-moment-relaxation/c4bca6bb4926/README.md) | Order-two Lasserre relaxation of the Motzkin–Straus stable set program | Graph problems | Synthetic | 1 | 5,278 | – | – |

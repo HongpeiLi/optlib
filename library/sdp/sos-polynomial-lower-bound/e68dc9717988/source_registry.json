@@ -10,7 +10,7 @@
       "url": "http://www.optimization-online.org/DB_HTML/2012/07/3544.html",
       "title": "In this paper, we consider a first-order block-decomposition method for minimizing the sum of a convex differentiable function with Lipschitz continuous gradient, and two other proper closed convex (p",
       "kind": "html",
-      "sha256": "886f8349c6d24fe4b0f8c0fa4a78833d8f694f43c53d2fc12ec87ae5d4007af3"
+      "sha256": "28b4334ffcf164013bd151904d2e07117d2dfc19bb3f380e21d12b6fbbfe4353"
     },
     {
       "url": "https://optimization-online.org/wp-content/uploads/2012/07/3544.pdf",
@@ -28,7 +28,7 @@
       "url": "https://ar5iv.arxiv.org/html/1310.4716",
       "title": "SOSTOOLS",
       "kind": "html",
-      "sha256": "a0f6778b6b09c8d80d3d118105878478a6df6c3c00b6f51dfa15f4e63b284e48"
+      "sha256": "9ff98251fbcdb7272a4fed30d527108e1ee1e235069a52304235d89da3786331"
     },
     {
       "url": "https://arxiv.org/pdf/1310.4716",
@@ -41,6 +41,36 @@
       "title": "[PDF PAGE 1]",
       "kind": "pdf",
       "sha256": "e8a6258ecfa690a86dba376e1eea5de01704017c04c615fb70c5ce2e93bbbcbc"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/sparse_sdp.html",
+      "title": "9 Dec 2026 =================================================================",
+      "kind": "html",
+      "sha256": "5fdaa70ff066e7d146cb3d3a8ff96eaec11b5a905fd996ea6394374579a08632"
+    },
+    {
+      "url": "https://www.arxiv.org/pdf/2407.15049",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "cf85afabb2dbcc6c548faaa01d29dfc9821e77184156b0359f26e72e9e5815d2"
+    },
+    {
+      "url": "https://arxiv.org/pdf/2611.10812",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "daaf014e4526e2286c4cccd2b6ed8632df92051d0f7933d26f4852925b60a595"
+    },
+    {
+      "url": "https://optimization-online.org/2002/05/483/",
+      "title": "SOSTOOLS is a free MATLAB toolbox for formulating and solving sum of squares (SOS) optimization programs. It uses a simple notation and a flexible and intuitive high-level user interface to specify th",
+      "kind": "html",
+      "sha256": "156c59322336205223daa82f04b7b0ee3bac41fc8251446e7967763a0148bcd1"
+    },
+    {
+      "url": "https://optimization-online.org/wp-content/uploads/2002/05/483.pdf",
+      "title": "[PDF PAGE 1]",
+      "kind": "pdf",
+      "sha256": "2a2718f5eada95df8703fa1b8184def76953a5fc227b01ce5fedd3aa7b0cfd09"
     }
   ],
   "grounding_status": "documents_retrieved"

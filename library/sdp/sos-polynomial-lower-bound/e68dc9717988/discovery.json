@@ -1,0 +1,290 @@
+{
+  "research_plan": {
+    "queries": [
+      "Minimizing Polynomial Functions Parrilo",
+      "SOSTOOLS findbound polynomial lower bound Gram matrix monomial basis coefficient matching",
+      "Mittelmann sparse SDP benchmark neu2 polynomial test instance generation SOSTOOLS Borchers"
+    ],
+    "candidate_urls": [
+      "https://plato.asu.edu/ftp/sdp/00README",
+      "https://ar5iv.arxiv.org/html/1310.4716",
+      "https://arxiv.org/abs/math/0103170"
+    ],
+    "rationale": "Start with Mittelmann’s README to verify the five power-sum targets that define neu2 and identify any documented construction and conversion steps. Use the SOSTOOLS manual to check how findbound chooses its monomial basis and forms coefficient equalities. Use the Parrilo–Sturmfels paper for the mathematical formulation and why maximizing gamma gives a global lower bound. The generation query targets the origin of the neu polynomial family. If that origin remains undocumented, distinguish the reported neu2 formula from any synthetic generation rule."
+  },
+  "search_results": [
+    {
+      "query": "Minimizing Polynomial Functions Parrilo",
+      "results": [
+        {
+          "title": "Minimizing polynomial functions",
+          "year": 2003,
+          "doi": "https://doi.org/10.1090/dimacs/060/08",
+          "urls": [
+            "https://arxiv.org/pdf/math/0103170",
+            "http://arxiv.org/abs/math/0103170"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Sparse SOS Relaxations for Minimizing Functions that are Summations of Small Polynomials",
+          "year": 2008,
+          "doi": "https://doi.org/10.1137/060668791",
+          "urls": [
+            "https://arxiv.org/pdf/math/0606476",
+            "http://arxiv.org/abs/math/0606476"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Minimizing polynomial functions on quantum computers",
+          "year": 2019,
+          "doi": "https://doi.org/10.48550/arxiv.1903.08270",
+          "urls": [
+            "https://arxiv.org/pdf/1903.08270",
+            "http://arxiv.org/abs/1903.08270"
+          ],
+          "index": "openalex"
+        },
+        {
+          "title": "Minimizing Polynomial Functions",
+          "year": "2001",
+          "doi": null,
+          "urls": [
+            "https://arxiv.org/pdf/math/0103170v1"
+          ],
+          "index": "arxiv"
+        }
+      ]
+    },
+    {
+      "query": "SOSTOOLS findbound polynomial lower bound Gram matrix monomial basis coefficient matching",
+      "results": []
+    },
+    {
+      "query": "Mittelmann sparse SDP benchmark neu2 polynomial test instance generation SOSTOOLS Borchers",
+      "results": []
+    }
+  ],
+  "references": [],
+  "open_copies": [],
+  "failures": [
+    {
+      "query": "Minimizing Polynomial Functions Parrilo",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Minimizing+Polynomial+Functions+Parrilo&limit=5&fields=title%2Cyear%2CexternalIds%2CopenAccessPdf"
+    },
+    {
+      "query": "Minimizing Polynomial Functions Parrilo",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Minimizing%20Polynomial%20Functions%20Parrilo/rows/5 (Cau"
+    },
+    {
+      "query": "SOSTOOLS findbound polynomial lower bound Gram matrix monomial basis coefficient matching",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/SOSTOOLS%20findbound%20polynomial%20lower%20bound%20Gram%"
+    },
+    {
+      "query": "Mittelmann sparse SDP benchmark neu2 polynomial test instance generation SOSTOOLS Borchers",
+      "index": "semantic_scholar",
+      "error": "HTTPError",
+      "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Mittelmann+sparse+SDP+benchmark+neu2+polynomial+test+instance+generation+SOSTOOLS+Borchers&limit=5&fields=title%"
+    },
+    {
+      "query": "Mittelmann sparse SDP benchmark neu2 polynomial test instance generation SOSTOOLS Borchers",
+      "index": "zib_opus",
+      "error": "ConnectionError",
+      "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Mittelmann%20sparse%20SDP%20benchmark%20neu2%20polynomial"
+    },
+    {
+      "url": "https://plato.asu.edu/ftp/sdp/neu2.dat-s.gz",
+      "error": "ValueError",
+      "reason": "Source is not a text or PDF document"
+    }
+  ],
+  "retrieval_scope": "The task's named sources, the open copies of the publications an instance page cites, linked papers, proposed URLs, and open copies from OpenAlex, Semantic Scholar, arXiv, Optimization Online and ZIB-Opus searches and from the model provider's web search when it has one",
+  "retrieved_count": 12,
+  "grounding_status": "documents_retrieved",
+  "followups": [
+    {
+      "research_plan": {
+        "queries": [
+          "Several SDP codes on sparse and other SDP problems Mittelmann",
+          "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou"
+        ],
+        "candidate_urls": [
+          "https://plato.asu.edu/ftp/sparse_sdp.html"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "Several SDP codes on sparse and other SDP problems Mittelmann",
+          "results": []
+        },
+        {
+          "query": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "results": [
+            {
+              "title": "SOSTOOLS Version 4.00 Sum of Squares Optimization Toolbox for MATLAB",
+              "year": 2013,
+              "doi": "https://doi.org/10.48550/arxiv.1310.4716",
+              "urls": [
+                "https://arxiv.org/pdf/1310.4716",
+                "https://arxiv.org/abs/1310.4716"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "SOSTOOLS Version 4.00 Sum of Squares Optimization Toolbox for MATLAB",
+              "year": "2013",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/1310.4716v2"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "SOSTOOLS: Sum of Squares Optimization Toolbox for MATLAB — User’s Guide",
+              "year": 2002,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2002/05/483/"
+              ],
+              "index": "optimization_online"
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "Several SDP codes on sparse and other SDP problems Mittelmann",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Several%20SDP%20codes%20on%20sparse%20and%20other%20SDP%2"
+        },
+        {
+          "query": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=SOSTOOLS+Sum+of+Squares+Optimization+Toolbox+for+MATLAB+User+guide+Papachristodoulou&limit=5&fields=title%2Cyear"
+        },
+        {
+          "query": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/SOSTOOLS%20Sum%20of%20Squares%20Optimization%20Toolbox%20"
+        }
+      ],
+      "duplicate_documents": [
+        {
+          "url": "https://arxiv.org/pdf/1310.4716v2",
+          "resolved_url": "https://arxiv.org/pdf/1310.4716v2",
+          "sha256": "7db842c1b8281bd71de32e10906e0bc1b90a1448b5fa625c868f41f39657f1bb"
+        }
+      ],
+      "retrieved": [
+        "https://plato.asu.edu/ftp/sparse_sdp.html",
+        "https://www.arxiv.org/pdf/2407.15049",
+        "https://arxiv.org/pdf/2611.10812",
+        "https://optimization-online.org/2002/05/483/",
+        "https://optimization-online.org/wp-content/uploads/2002/05/483.pdf"
+      ]
+    },
+    {
+      "research_plan": {
+        "queries": [
+          "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann"
+        ],
+        "candidate_urls": [
+          "https://plato.asu.edu/ftp/sdp/neu2.dat-s.gz"
+        ]
+      },
+      "search_results": [
+        {
+          "query": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "results": [
+            {
+              "title": "SOSTOOLS Version 4.00 Sum of Squares Optimization Toolbox for MATLAB",
+              "year": 2013,
+              "doi": "https://doi.org/10.48550/arxiv.1310.4716",
+              "urls": [
+                "https://arxiv.org/pdf/1310.4716",
+                "https://arxiv.org/abs/1310.4716"
+              ],
+              "index": "openalex"
+            },
+            {
+              "title": "SOSTOOLS Version 4.00 Sum of Squares Optimization Toolbox for MATLAB",
+              "year": "2013",
+              "doi": null,
+              "urls": [
+                "https://arxiv.org/pdf/1310.4716v2"
+              ],
+              "index": "arxiv"
+            },
+            {
+              "title": "SOSTOOLS: Sum of Squares Optimization Toolbox for MATLAB — User’s Guide",
+              "year": 2002,
+              "doi": null,
+              "urls": [
+                "https://optimization-online.org/2002/05/483/"
+              ],
+              "index": "optimization_online"
+            }
+          ]
+        },
+        {
+          "query": "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann",
+          "results": []
+        }
+      ],
+      "references": [],
+      "open_copies": [],
+      "failures": [
+        {
+          "query": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=SOSTOOLS+Sum+of+Squares+Optimization+Toolbox+for+MATLAB+User+guide+Papachristodoulou&limit=5&fields=title%2Cyear"
+        },
+        {
+          "query": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User’s guide Papachristodoulou",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/SOSTOOLS%20Sum%20of%20Squares%20Optimization%20Toolbox%20"
+        },
+        {
+          "query": "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann",
+          "index": "semantic_scholar",
+          "error": "HTTPError",
+          "reason": "429 Client Error:  for url: https://api.semanticscholar.org/graph/v1/paper/search?query=Several+SDP-codes+on+sparse+and+other+SDP+problems+also+on+GPUs+Mittelmann&limit=5&fields=title%2Cyear%2Cexterna"
+        },
+        {
+          "query": "Several SDP-codes on sparse and other SDP problems (also on GPUs) Mittelmann",
+          "index": "zib_opus",
+          "error": "ConnectionError",
+          "reason": "HTTPSConnectionPool(host='opus4.kobv.de', port=443): Max retries exceeded with url: /opus4-zib/solrsearch/index/search/searchtype/simple/query/Several%20SDP-codes%20on%20sparse%20and%20other%20SDP%20p"
+        },
+        {
+          "url": "https://plato.asu.edu/ftp/sdp/neu2.dat-s.gz",
+          "error": "ValueError",
+          "reason": "Source is not a text or PDF document"
+        }
+      ],
+      "duplicate_documents": [
+        {
+          "url": "https://arxiv.org/pdf/1310.4716v2",
+          "resolved_url": "https://arxiv.org/pdf/1310.4716v2",
+          "sha256": "7db842c1b8281bd71de32e10906e0bc1b90a1448b5fa625c868f41f39657f1bb"
+        }
+      ],
+      "retrieved": []
+    }
+  ]
+}

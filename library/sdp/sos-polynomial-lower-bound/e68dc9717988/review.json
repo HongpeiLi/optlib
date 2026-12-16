@@ -1,0 +1,74 @@
+{
+  "semantic_checks": [
+    "The coefficient equalities enforce p(x) − γ = z(x)ᵀQz(x) on all real x. The decision variables are one symmetric PSD matrix and two continuous nonnegative scalars whose difference is γ.",
+    "For neu2, the degree bounds give 252 basis monomials and 3003 coefficient rows. The five residual coefficient vectors give a feasible Q at γ = 0 by summing their outer products. Evaluating the identity at (2,2,2,2,2) forces γ ≤ 0, so the model has the specified optimum.",
+    "The constant row also gives the finite upper bound γ ≤ p(0) on every generated instance because Q[0,0] is nonnegative. The formulation has no time index, initial or terminal conditions, flow balances, capacities, integer decisions, or big-M bounds."
+  ],
+  "constraint_evidence": [
+    {
+      "requirement": "Use every monomial satisfying both the total-degree and individual-degree caps, in graded lexicographic order.",
+      "executable_code": "L0125–L0132 compute degree and individual maxima from nonzero coefficients, then use `caps = [power // 2 for power in individual]` and `basis = [exponent for j in range(degree // 2 + 1) for exponent in _exponents(caps, j)]`. L0028–L0035 enumerate powers in ascending order and emit the last component only when `remaining <= caps[axis]`.",
+      "reason": "Each recursion fixes one component and passes the remaining degree to the next. Every admissible exponent occurs once, and the zero exponent is first."
+    },
+    {
+      "requirement": "Use one PSD Gram matrix and count every ordered basis pair in the coefficient of its product.",
+      "executable_code": "L0146 declares `'matrices': [{'name': 'Q', 'size': len(basis)}]`. L0133–L0136 use `for j in range(i, len(basis)):` and `rows.setdefault(key, []).append([['Q', i, j], 1.0 if i == j else 2.0])`. L0045 computes `return _key(a + b for a, b in zip(left, right))`.",
+      "reason": "The matrix declaration imposes the PSD domain. Each upper-triangular entry goes to its componentwise exponent sum. Weight two accounts for both orders of a distinct pair."
+    },
+    {
+      "requirement": "Match every polynomial or Gram-product coefficient exactly, including absent coefficients.",
+      "executable_code": "L0130 initializes `rows[key] = []` for each supported exponent. L0136 adds every product key. L0141–L0143 visit all rows, set `rhs = float(coefficients.get(key, 0.0))`, and assign `'lower': rhs, 'upper': rhs`.",
+      "reason": "A monomial produced by multiple pairs receives one equality containing all their contributions. If its polynomial coefficient is absent, that equality forces their sum to zero, including at the highest degree."
+    },
+    {
+      "requirement": "Add γ only to the constant row and maximize the free signed bound.",
+      "executable_code": "L0138 defines `bound = [['gamma_positive', 1.0], ['gamma_negative', -1.0]]`. L0139 applies `rows[_key([0] * n)].extend([name, weight] for name, weight in bound)`. L0145 sets `'sense': 'maximize'`. L0147 gives both scalars `'lower': 0.0, 'upper': None`, and L0148 sets `'objective': {'constant': 0.0, 'terms': bound}`.",
+      "reason": "Only the constant monomial times itself has exponent sum zero. Its row is exactly Q[0,0] + γ = p(0). The two scalars can represent any real γ, and the same signed difference is the objective."
+    }
+  ],
+  "counterexamples": [],
+  "assumptions": [
+    "The specification prescribes the basis order, exponent encoding, degree bands, and power-of-two scale. The returned polynomial coefficients already include that scale, so the builder uses them directly.",
+    "The additional `use_neu2_at_five` profile flag selects the task-supplied reference polynomial at five variables. Its default selects the seeded synthetic family. Both use the same model builder."
+  ],
+  "notes": "Sorting the coefficient keys at L0141 changes only the order of equalities. Matrix indices were assigned earlier from the prescribed basis. A common increase in the two scalar parts preserves both γ and every coefficient equality, as required by the split representation.",
+  "source_alignment": "Parrilo and Sturmfels state the largest-SOS-lower-bound objective on page 1 and give the pure-power leading form, uniform lower-degree integer coefficients, and homogeneous scaling in Section 5.1. The retrieved Mittelmann README identifies neu2 as the SOSTOOLS lower-bound instance. The explicit residual formula comes from the task. L0057–L0063 expand it by multiplying every ordered pair of residual terms and accumulating like exponents.",
+  "harness_checked_notes": [
+    "This was a static semantic review. Solver runtime, SDPA roundtrip, numerical residuals, and eigenvalue accuracy were not measured."
+  ],
+  "issues": [],
+  "approved": true,
+  "fidelity_review": {
+    "problem": "Find the largest real γ such that p(x) − γ = z(x)ᵀQz(x) for one symmetric positive semidefinite Gram matrix Q on the prescribed degree-capped monomial basis, with γ represented as the difference of two nonnegative scalars.",
+    "checks": [
+      {
+        "requirement": "Generate the synthetic polynomial according to the Parrilo–Sturmfels sampling and scaling rule.",
+        "executable_code": "L0078–L0088 select an even degree D. For each total degree j from 0 through D−1, L0025–L0037 and L0093–L0101 visit every exponent of that degree exactly once and draw its coefficient with randint(−radius, radius), including the constant. Only zero draws are omitted from storage. L0090–L0092 and L0102–L0107 choose one positive scale a for the whole polynomial. L0109–L0116 divide each degree-j coefficient by a^(D−j) and set each pure degree-D coefficient to 1. This computes a^(−D)f(ax) with leading part Σᵢ xᵢᴰ, which makes the polynomial bounded below. The degree schedule and choice of a are generator choices within the stated rule.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Reproduce the task-specified neu2 polynomial when selected at five variables.",
+        "executable_code": "L0075–L0076 select the reference branch. For each k from 1 through 5, L0057–L0063 form a constant 5·2ᵏ and five terms −xᵢᵏ, then multiply every ordered pair of terms and accumulate by exponent sum. The result is exactly Σₖ(5·2ᵏ − Σᵢ xᵢᵏ)². All five residuals vanish at (2,2,2,2,2), so the polynomial attains zero there. Its displayed sum of squares certifies γ = 0.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Use one PSD Gram matrix indexed by every monomial in the prescribed basis.",
+        "executable_code": "L0125–L0132 compute the maximum total degree D and each coordinate maximum Dᵢ from nonzero coefficients. L0025–L0037 enumerate each tuple of a requested total degree by assigning successive coordinates and using the remainder for the last coordinate. Thus L0131–L0132 include exactly the tuples with total degree at most floor(D/2) and coordinate i at most floor(Dᵢ/2). L0146 declares one SDP matrix block of that size. For neu2, D and every Dᵢ equal 10, giving 252 basis elements.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Match every coefficient of p − γ to its coefficient in zᵀQz, including coefficients equal to zero.",
+        "executable_code": "L0125–L0130 create a row for every nonzero input coefficient. L0133–L0136 visit every basis pair i ≤ j and add its matrix entry to the row for the componentwise exponent sum computed at L0044–L0045. A diagonal entry contributes once. An off-diagonal entry contributes twice, accounting for both orders in the symmetric Gram expansion. L0138–L0139 add γ_positive − γ_negative only to the constant row. L0141–L0143 set both row bounds to the input coefficient, defaulting to zero. For neu2, every exponent through degree 10 splits into two exponents through degree 5, so these loops produce all 3003 equalities.",
+        "verdict": "pass"
+      },
+      {
+        "requirement": "Maximize the free lower bound without imposing extra decision restrictions or fixing the objective.",
+        "executable_code": "L0138 and L0145–L0149 maximize γ_positive − γ_negative with zero objective constant and both scalars in [0,∞). Their difference can represent any real γ. From any feasible certificate, adding t > 0 to the constant-monomial diagonal of Q and to γ_negative preserves positive semidefiniteness and every equality while decreasing the objective by t. The objective therefore varies over the feasible set. The returned model contains only the Gram block, the two scalar parts and the coefficient equalities. Its terms are linear in the decisions and involve no binary logic or product linearization.",
+        "verdict": "pass"
+      }
+    ],
+    "counterexamples": [],
+    "issues": [],
+    "approved": true
+  }
+}

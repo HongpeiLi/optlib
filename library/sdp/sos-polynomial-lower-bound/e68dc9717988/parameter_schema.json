@@ -1,0 +1,22 @@
+[
+  {
+    "name": "coefficient_radius",
+    "type": "integer",
+    "role": "data",
+    "description": "Positive integer K defining the inclusive uniform sampling interval [\u2212K,K] before coordinate scaling.",
+    "default": 2,
+    "minimum": 1,
+    "maximum": 4,
+    "adjustable": true
+  },
+  {
+    "name": "num_variables",
+    "type": "integer",
+    "role": "size",
+    "description": "Number of real indeterminates in a generated polynomial.",
+    "default": 17,
+    "minimum": 1,
+    "maximum": 40,
+    "adjustable": true
+  }
+]

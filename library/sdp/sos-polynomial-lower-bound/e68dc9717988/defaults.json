@@ -1,0 +1,308 @@
+{
+  "generator_sha256": "e68dc971798836bee98afbe76f801e3625fd2da14de87622f927861327d185ff",
+  "model": "gpt-6.2-astra",
+  "created_utc": "2026-12-12T04:22:32+00:00",
+  "solver_name": "brisk",
+  "threads": 1,
+  "time_limit": 120.0,
+  "quick_seconds": 10.0,
+  "max_variables": 31880,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "previous": {
+    "num_variables": 5,
+    "coefficient_radius": 1
+  },
+  "chosen": {
+    "set": {
+      "num_variables": 17,
+      "coefficient_radius": 2
+    },
+    "variables": 14708,
+    "constraints": 5985,
+    "median_seconds": 12.48,
+    "seconds": [
+      12.48,
+      12.43,
+      12.53
+    ],
+    "slow": true
+  },
+  "candidates": [
+    {
+      "set": {},
+      "rationale": "the current defaults",
+      "round": 0,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 31880,
+          "constraints": 3003,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 6.65,
+          "objective": -1.8855746866e-09,
+          "dual_bound": 7.2286618394e-10,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 2,
+          "variables": 31880,
+          "constraints": 3003,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 6.98,
+          "objective": -1.0806873775e-09,
+          "dual_bound": 3.7395828708e-10,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 3,
+          "variables": 31880,
+          "constraints": 3003,
+          "build_seconds": 0.09,
+          "status": "optimal",
+          "seconds": 6.09,
+          "objective": -2.8294279297e-09,
+          "dual_bound": 3.1592109934e-10,
+          "gap": null,
+          "nodes": 10
+        }
+      ],
+      "variables": 31880,
+      "constraints": 3003,
+      "seconds": [
+        6.65,
+        6.98,
+        6.09
+      ],
+      "median_seconds": 6.65,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_variables": 4,
+        "coefficient_radius": 4
+      },
+      "rationale": "Radius 4 gives each lower-degree monomial an 8/9 chance of a nonzero coefficient, testing whether dense coefficient matching across widely different scales can slow the smaller degree-10 model.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 8003,
+          "constraints": 1001,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.71,
+          "objective": -3.7103993011e-09,
+          "dual_bound": 2.2605257019e-09,
+          "gap": null,
+          "nodes": 10
+        },
+        {
+          "seed": 2,
+          "variables": 8003,
+          "constraints": 1001,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.71,
+          "objective": -2.0103826547e-09,
+          "dual_bound": 9.3435347698e-10,
+          "gap": null,
+          "nodes": 10
+        },
+        {
+          "seed": 3,
+          "variables": 8003,
+          "constraints": 1001,
+          "build_seconds": 0.02,
+          "status": "optimal",
+          "seconds": 0.75,
+          "objective": -2.2789029288e-09,
+          "dual_bound": 5.7173197547e-10,
+          "gap": null,
+          "nodes": 11
+        }
+      ],
+      "variables": 8003,
+      "constraints": 1001,
+      "seconds": [
+        0.71,
+        0.71,
+        0.75
+      ],
+      "median_seconds": 0.71,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_variables": 17,
+        "coefficient_radius": 2
+      },
+      "rationale": "At the smallest quartic dimension, mixed quartic coefficients must cancel exactly among Gram entries that also belong to the same positive semidefinite matrix.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 14708,
+          "constraints": 5985,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 12.48,
+          "objective": -3.6464915866e-09,
+          "dual_bound": -4.9625759456e-10,
+          "gap": null,
+          "nodes": 9
+        },
+        {
+          "seed": 2,
+          "variables": 14708,
+          "constraints": 5985,
+          "build_seconds": 0.08,
+          "status": "optimal",
+          "seconds": 12.43,
+          "objective": -3.4314236118e-09,
+          "dual_bound": -2.7243073501e-10,
+          "gap": null,
+          "nodes": 9
+        },
+        {
+          "seed": 3,
+          "variables": 14708,
+          "constraints": 5985,
+          "build_seconds": 0.07,
+          "status": "optimal",
+          "seconds": 12.53,
+          "objective": -3.0600297797e-09,
+          "dual_bound": -6.3516282542e-11,
+          "gap": null,
+          "nodes": 9
+        }
+      ],
+      "variables": 14708,
+      "constraints": 5985,
+      "seconds": [
+        12.48,
+        12.43,
+        12.53
+      ],
+      "median_seconds": 12.48,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_variables": 18,
+        "coefficient_radius": 2
+      },
+      "rationale": "Holding the sampling law fixed raises the coefficient-matching workload to 7,315 equalities while keeping the Gram matrix at order 190.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 18147,
+          "constraints": 7315,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 21.04,
+          "objective": -4.3989706939e-09,
+          "dual_bound": 2.9476411598e-09,
+          "gap": null,
+          "nodes": 9
+        },
+        {
+          "seed": 2,
+          "variables": 18147,
+          "constraints": 7315,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 21.02,
+          "objective": -4.0197155261e-09,
+          "dual_bound": 3.1287647212e-09,
+          "gap": null,
+          "nodes": 9
+        },
+        {
+          "seed": 3,
+          "variables": 18147,
+          "constraints": 7315,
+          "build_seconds": 0.1,
+          "status": "optimal",
+          "seconds": 20.86,
+          "objective": -4.1061706247e-09,
+          "dual_bound": 3.1518025951e-09,
+          "gap": null,
+          "nodes": 9
+        }
+      ],
+      "variables": 18147,
+      "constraints": 7315,
+      "seconds": [
+        21.04,
+        21.02,
+        20.86
+      ],
+      "median_seconds": 21.02,
+      "solved": 3
+    },
+    {
+      "set": {
+        "num_variables": 20,
+        "coefficient_radius": 2
+      },
+      "rationale": "The quartic model imposes 10,626 coefficient equalities, including 4,845 square-free quartic rows that each require three off-diagonal Gram entries to sum to zero.",
+      "round": 1,
+      "runs": [
+        {
+          "seed": 1,
+          "variables": 26798,
+          "constraints": 10626,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 70.54,
+          "objective": -8.4752731414e-10,
+          "dual_bound": 2.1254368927e-10,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 2,
+          "variables": 26798,
+          "constraints": 10626,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 69.66,
+          "objective": -8.376589904e-10,
+          "dual_bound": 1.9924766712e-10,
+          "gap": null,
+          "nodes": 11
+        },
+        {
+          "seed": 3,
+          "variables": 26798,
+          "constraints": 10626,
+          "build_seconds": 0.17,
+          "status": "optimal",
+          "seconds": 68.98,
+          "objective": -8.6363938766e-10,
+          "dual_bound": 1.9228783473e-10,
+          "gap": null,
+          "nodes": 11
+        }
+      ],
+      "variables": 26798,
+      "constraints": 10626,
+      "seconds": [
+        70.54,
+        69.66,
+        68.98
+      ],
+      "median_seconds": 69.66,
+      "solved": 3
+    }
+  ]
+}

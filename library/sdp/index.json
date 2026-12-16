@@ -3262,19 +3262,19 @@
       }
     },
     {
-      "id": "sos-polynomial-lower-bound/61cdbcf2bd19",
+      "id": "sos-polynomial-lower-bound/e68dc9717988",
       "family_id": "sos-polynomial-lower-bound",
-      "version": "61cdbcf2bd19",
+      "version": "e68dc9717988",
       "collection": "sdp",
       "title": "Sum-of-squares lower bound of a polynomial",
       "miplib_instance": null,
       "description": "SOSTOOLS 'findbound' SDP: maximize gamma such that p(x) - gamma = z(x)^T Q z(x) with Q PSD. Here z(x) is the vector of monomials of degree <= deg(p)/2, pruned to exponents of at most half the degree of p in each variable. The Gram matrix Q is the one matrix variable (252x252 for neu2). gamma is a free scalar, split into two nonnegative variables. The 3003 equality constraints match the coefficients of p - gamma monomial by monomial. The optimum is a lower bound on the global minimum of p. The benchmark instance neu2 of Hans Mittelmann's Several SDP codes on sparse and other SDP problems benchmark is an instance of this problem; its data: p_neu2(x) = sum_{k=1..5} (b_k - sum_{i=1..5} x_i^k)^2 with b = (10,20,40,80,160), as stated in Mittelmann's README. It has degree 10 in 5 variables and global minimum 0 at x = (2,...,2). SOSTOOLS built the SOS program, and Brian Borchers' converter turned the free variable into a difference of two nonnegative variables. No fetched source documents where the p_neu polynomials come from.",
-      "formulation_summary": "Find the largest real \u03b3 for which p(x) \u2212 \u03b3 = z(x)\u1d40Qz(x) identically on R\u207f, with Q positive semidefinite. Every feasible \u03b3 is a global lower bound. For neu2 the optimum is exactly zero: its five squared residuals give a certificate at \u03b3 = 0, and all five vanish at x = (2,2,2,2,2).",
+      "formulation_summary": "Given a dimensionless real polynomial p in n indeterminates, maximize \u03b3 subject to the polynomial identity p(x) \u2212 \u03b3 = z(x)\u1d40Qz(x) and Q positive semidefinite. Every feasible \u03b3 bounds p from below on all of \u211d\u207f. For the specified neu2 polynomial, \u03b3 = 0 is optimal: the five squared residuals give a Gram certificate at zero, and evaluating at x = (2,2,2,2,2) gives the matching upper bound.",
       "problem_class": "mathematical",
       "tags": [],
-      "created_utc": "2026-11-26T21:50:02.947866+00:00",
+      "created_utc": "2026-12-12T04:14:53.378143+00:00",
       "workflow_version": "0.1.0",
-      "generator_sha256": "61cdbcf2bd19fd608f2ac1c99bac33b35e94bcd237170a0c0f7c032d0df5f468",
+      "generator_sha256": "e68dc971798836bee98afbe76f801e3625fd2da14de87622f927861327d185ff",
       "model": "gpt-6.2-astra",
       "review_model": null,
       "parameter_schema": [
@@ -3282,28 +3282,20 @@
           "name": "coefficient_radius",
           "type": "integer",
           "role": "data",
-          "description": "Inclusive integer radius K for the synthetic lower-degree coefficients. Applies when power_sum is false.",
-          "default": 1,
+          "description": "Positive integer K defining the inclusive uniform sampling interval [\u2212K,K] before coordinate scaling.",
+          "default": 2,
           "minimum": 1,
-          "maximum": 3,
+          "maximum": 4,
           "adjustable": true
         },
         {
-          "name": "polynomial_term_budget",
+          "name": "num_variables",
           "type": "integer",
           "role": "size",
-          "description": "Capacity for candidate terms in the paper's degree-ten family. Select the largest variable count n with C(n+9,9) + n \u2264 budget. Both input families use this n. Size changes at complete monomial layers.",
-          "default": 2007,
-          "minimum": 11,
-          "maximum": 24318,
-          "adjustable": true
-        },
-        {
-          "name": "power_sum",
-          "type": "boolean",
-          "role": "data",
-          "description": "False selects the paper's seeded polynomial family.",
-          "default": false,
+          "description": "Number of real indeterminates in a generated polynomial.",
+          "default": 17,
+          "minimum": 1,
+          "maximum": 40,
           "adjustable": true
         }
       ],
@@ -3314,12 +3306,11 @@
         ],
         "profile": {
           "coefficient_radius": 1,
-          "polynomial_term_budget": 2007,
-          "power_sum": false
+          "num_variables": 5
         },
         "usefulness": "passed",
         "tiers": {
-          "hard": 2
+          "easy": 2
         },
         "diversity": "ok",
         "fidelity": null,
@@ -3338,48 +3329,52 @@
       },
       "difficulty_curve": null,
       "definition": {
-        "url": "https://arxiv.org/pdf/math/0103170",
+        "url": "https://arxiv.org/pdf/1310.4716",
         "relation": "problem_class",
-        "title": "Minimizing Polynomial Functions",
+        "title": "SOSTOOLS Sum of Squares Optimization Toolbox for MATLAB User\u2019s guide Version 4.00",
         "authors": [
+          "Antonis Papachristodoulou",
+          "James Anderson",
+          "Giorgio Valmorbida",
+          "Stephen Prajna",
+          "Peter Seiler",
           "Pablo A. Parrilo",
-          "Bernd Sturmfels"
+          "Matthew M. Peet",
+          "Declan Jagt"
         ],
-        "year": 2001
+        "year": 2021,
+        "task_supplied": [
+          "The monomial basis holds every monomial whose total degree is at most half the polynomial's degree and whose degree in each variable is at most half the polynomial's degree in that variable.",
+          "The free scalar of the bound is written as the difference of two nonnegative scalars.",
+          "The benchmark polynomial neu2 is the sum over k = 1, \u2026, 5 of (b_k \u2212 \u03a3_i x_i^k)\u00b2 in five variables, with b = (10, 20, 40, 80, 160). Its relaxation has 252 basis monomials and 3,003 equality constraints, and its minimum is 0 at x = (2, 2, 2, 2, 2)."
+        ]
       },
       "scope": "Accepted by structural and numerical checks; source alignment agent-reviewed",
       "data_rules": [
         {
           "field": "num_variables",
-          "rule": "Convert polynomial_term_budget to an integer B. Start at n = 1. While C(n + 10, 9) + n + 1 \u2264 B, increment n by one. Return the resulting n for either value of power_sum. For schema-valid budgets, this is the largest n for which C(n + 9, 9) + n \u2264 B. The binomial counts all candidate monomials through degree nine, including the constant. The additional n counts the pure tenth powers. This calculation precedes coefficient generation and zero filtering.",
+          "rule": "Convert num_variables to an integer n and coefficient_radius to an integer K. If use_neu2_at_five is present, its integer value is 1, and n = 5, select the exact neu2 polynomial and return 5 for num_variables. In every other case, including when the flag is absent, select the synthetic polynomial and return n.",
           "basis": "parameter",
-          "evidence": "polynomial_term_budget alone determines num_variables."
+          "evidence": "The num_variables parameter supplies the dimension. The use_neu2_at_five parameter selects the reference polynomial only at its specified dimension."
         },
         {
-          "field": "polynomial_coefficients (when power_sum is false, distribution of each draw)",
-          "rule": "For each coefficient the generator samples, draw independently and uniformly from the integers \u2212K through K, inclusive, where K is coefficient_radius converted to an integer. Each of the 2K + 1 possible values has probability 1/(2K + 1).",
+          "field": "polynomial_coefficients",
+          "rule": "For exact neu2, start with an empty coefficient map. For each k from 1 through 5, form a residual with constant 5\u00b72^k and coefficient \u22121 on each of x\u2081^k through x\u2085^k. Square the residual by visiting every ordered pair of its terms, adding their exponent vectors, and accumulating the product of their coefficients at the resulting exponent. Sum all five squares, discard zero totals, and convert the remaining coefficients to floating point. At x = (2, 2, 2, 2, 2), each power sum equals its residual constant, so every residual vanishes and the polynomial attains its minimum of zero. For a synthetic polynomial, initialize the pseudorandom generator with seed. Choose the degree D from n = num_variables using the generator\u2019s assumed schedule. Set D = 10 for n \u2264 6, D = 8 for 7 \u2264 n \u2264 10, D = 6 for 11 \u2264 n \u2264 16, and D = 4 for n \u2265 17. Initialize coordinate_scale as described in its rule. Visit degrees j from 0 through D \u2212 1. At each degree, start the mass at zero and visit every nonnegative exponent vector of sum j in ascending lexicographic order, with each exponent capped at D. For each vector, including the constant monomial, independently draw one integer c uniformly from \u2212coefficient_radius through +coefficient_radius, inclusive. Keep each nonzero draw and add |c| to the mass for that degree. After each positive degree, update coordinate_scale using that mass. Once all draws and scale updates are complete, divide each retained degree-j coefficient by coordinate_scale^(D\u2212j). This applies the paper\u2019s scaling p(x) = f(ax)/a^D with a = coordinate_scale. Finally, assign 1.0 to each pure power x\u1d62^D, giving the leading part \u03a3\u1d62 x\u1d62^D. In both branches, each key lists the decimal exponents in variable order, separated by commas. An absent key denotes zero.",
           "basis": "source",
-          "evidence": "\"coe\ufb03cients are independently and uniformly distributed among integ ers\nbetween \u2212K and K.\" https://arxiv.org/pdf/math/0103170"
+          "evidence": "The problem statement gives the squared residuals for exact neu2. For the synthetic polynomial, the degree schedule is a generator assumption because the Parrilo\u2013Sturmfels paper treats dimension and degree as separate parameters. With D = 2d, the paper gives the unit pure-power leading terms in equation (5.1). \"(5.1) f (x1, . . . , xn) = x2d 1 + x2d 2 + \u00b7 \u00b7 \u00b7 + x2d n + g(x1, . . . , xn)\" https://arxiv.org/pdf/math/0103170\nThe paper gives the law for the lower-degree coefficients, with K = coefficient_radius. \"coe\ufb03cients are independently and uniformly distributed among integ ers\nbetween \u2212K and K.\" https://arxiv.org/pdf/math/0103170\nThe paper gives the scaling formula that multiplies a degree-j coefficient by \u03b1^(j\u2212D). The generator chooses \u03b1 by the assumed coordinate_scale rule. \"Our remedy is a simple homogeneous scaling o f the form fs(x1, . . . , xn) = \u03b1\u22122d \u00b7 f (\u03b1x1, . . . , \u03b1xn), for some \u03b1 > 0.\" https://arxiv.org/pdf/math/0103170"
         },
         {
-          "field": "polynomial_exponents, polynomial_coefficients (when power_sum is false, assignment of draws, fixed terms, and output order)",
-          "rule": "Use n = num_variables and convert coefficient_radius to an integer K. Initialize Python's random.Random with seed. Visit total degrees d from 0 through 9 in order, starting with the constant monomial. For each d, enumerate every length-n nonnegative integer exponent vector \u03b1 with sum d in ascending lexicographic order. Each successive coordinate runs from zero through the remaining degree, and the final coordinate takes the remainder. Assign the next inclusive integer draw from \u2212K through K to \u03b1. If the draw is zero, omit the pair without redrawing. Otherwise retain \u03b1 and its coefficient. After all draws, append (10e_i, 1) for each coordinate i in order, where e_i is the ith unit vector. Every mixed degree-ten monomial has coefficient zero. Sort all retained pairs by increasing total degree and then ascending lexicographic exponent. Return the exponent vectors as polynomial_exponents and their corresponding integers as polynomial_coefficients. Every omitted monomial has coefficient zero, even if all sampled terms were omitted.",
+          "field": "coordinate_scale",
+          "rule": "For exact neu2, return 1. For a synthetic polynomial, start with a = 1 and double a until a\u00b2 \u2265 num_variables. During coefficient generation, let M\u2c7c be the sum of the absolute raw integer draws at degree j. Skip the scale update for j = 0. After each degree j from 1 through D \u2212 1, set h = D \u2212 j and double the current a until a^(2h) \u2265 (4\u00b7num_variables)^h \u00b7 M\u2c7c\u00b2. A zero mass or an already satisfied inequality leaves a at its current value. Return the final a and use it for every degree in p(x) = f(ax)/a^D, where f is the polynomial before scaling.",
           "basis": "assumed",
-          "evidence": "The generator specializes the paper's degree-2d family to degree ten. This fixes the draw range at total degrees zero through nine and the leading terms at the pure tenth powers with coefficient one. The seeded Python generator, the assignment of successive draws to exponents, zero filtering, and the ordering of the aligned output lists are implementation choices."
-        },
-        {
-          "field": "polynomial_exponents, polynomial_coefficients (when power_sum is true)",
-          "rule": "Use n = num_variables and start with an empty coefficient map. For k = 1 through 5 in order, form the residual n\u00b72^k \u2212 \u03a3_i x_i^k. List its constant term first as the zero exponent vector with coefficient n\u00b72^k, followed in coordinate order by exponent k e_i with coefficient \u22121 for each i. Visit every ordered pair of residual terms, including each term paired with itself and both orders of every distinct pair. Add the two exponent vectors coordinatewise, multiply their coefficients, and add that product to the map entry for the summed exponent, starting the entry at zero on first use. Accumulate into the same map across all five squares. Discard entries with final coefficient zero, sort the surviving pairs by increasing total degree and then ascending lexicographic exponent, and return their exponents and integer coefficients as aligned lists. The planted point x_i = 2 for every i fixes each residual target at n\u00b72^k. Consequently the returned polynomial is a sum of squares with global minimum zero at that point.",
-          "basis": "parameter",
-          "evidence": "power_sum selects this deterministic rule. num_variables, derived from polynomial_term_budget, determines each exponent length, the coordinate terms, and each residual target. The problem statement supplies the benchmark construction. Using n\u00b72^k at other variable counts is the generator's inferred extension."
+          "evidence": "The problem statement supplies neu2 in its original coordinates. The Parrilo\u2013Sturmfels paper motivates homogeneous scaling. The initial dimension bound, degree-mass thresholds, and choice of a power of two are the generator\u2019s assumptions for selecting the scale from num_variables and the sampled coefficients."
         }
       ],
       "data_fidelity": null,
       "level": {
         "level": 2,
-        "reason": "The term budget fixes the number of variables in both constructions. The power-sum option adds five squared differences, each between a sum of powers and its value when all variables equal two; the random option draws each coefficient up to degree nine independently and uniformly from the chosen integer range, drops zero terms and adds each variable's tenth power with coefficient one."
-      },
-      "withdrawn": "An instance at the defaults is infeasible. Withdrawn on 2026-12-06 under the triviality criteria of library/triviality.json, until a new version replaces it."
+        "reason": "The neu2 benchmark sums the squared differences between the first five power sums and their values when all five variables equal two. Synthetic polynomials use the number of variables to set the degree, give each leading pure power coefficient one, and draw lower-degree coefficients independently from a uniform integer range before rescaling them by degree."
+      }
     },
     {
       "id": "sparse-pca-relaxation/b8154b9eeaca",
